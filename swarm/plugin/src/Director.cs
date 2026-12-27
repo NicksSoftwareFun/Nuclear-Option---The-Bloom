@@ -20,6 +20,7 @@ namespace TheBloom.Swarm
         public Vector3 Centroid;
         public Vector3 AimPoint;    // global: middle of the densest knot of creatures, where the carrier (and lock) sits
         public float NextAim;
+        public Vector3 AimOffset, AimOffsetGoal; // knot position relative to the centroid, eased so locks don't jump
         public Vector3 RouteGoal;
         public float LastRouteTime;
         public float NextThink;

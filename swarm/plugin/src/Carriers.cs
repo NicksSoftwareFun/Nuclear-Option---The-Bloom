@@ -122,7 +122,17 @@ namespace TheBloom.Swarm
                 Hide(c, p.Bodies);
             }
             Vector3 fwd = p.Heading.sqrMagnitude > 0.01f ? p.Heading : Vector3.forward;
-            if (now >= p.NextAim) { p.NextAim = now + 0.4f; p.AimPoint = DensestSpot(p); }
+            // The knot is found a few times a second, but the lock point eases toward it relative to the moving pack:
+            // snapping it made the targeting camera and HUD aim jump around (Nick 12-27).
+            if (now >= p.NextAim)
+            {
+                p.NextAim = now + 0.5f;
+                Vector3 goal = DensestSpot(p) - p.Centroid;
+                // Stay with the current knot unless the new one is clearly elsewhere.
+                if ((goal - p.AimOffsetGoal).sqrMagnitude > 15f * 15f || p.AimOffsetGoal == Vector3.zero) p.AimOffsetGoal = goal;
+            }
+            p.AimOffset = Vector3.MoveTowards(p.AimOffset, p.AimOffsetGoal, 6f * Time.deltaTime);
+            p.AimPoint = p.Centroid + p.AimOffset;
             c.transform.SetPositionAndRotation(p.AimPoint + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
         }
 

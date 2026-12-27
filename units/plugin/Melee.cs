@@ -312,7 +312,7 @@ namespace TheBloom
             Vector3 spin = Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.7f, 4.2f);
             // the plow gets under one side and heaves: three of four light vehicles go over, wherever they were hit
             float heave = 0f;
-            if (kind.rams && v.rb.mass < 30000f && Random.value < 0.75f)
+            if (kind.rams && v.rb.mass < 45000f && Random.value < 0.75f)
             {
                 Vector3 along = Flat(v.transform.forward).normalized;
                 float hand = Vector3.Dot(along, spin);

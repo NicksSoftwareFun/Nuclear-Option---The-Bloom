@@ -114,6 +114,15 @@ namespace BloomProbe
                 if (flyers.Count > 0 && (airTurn++ % 3 == 0 || !UnitRegistry.allUnits.Any(Bloom)))
                 {
                     var f = flyers[airTurn % flyers.Count];
+                    // a flyer on its way back over empty ground is dull, so most of those shots go to the defenders
+                    var post = UnitRegistry.allUnits.Where(o => o is GroundVehicle && !o.disabled && o.NetworkHQ != null && o.NetworkHQ != f.NetworkHQ).OrderBy(o => (o.transform.position - f.transform.position).sqrMagnitude).ToList();
+                    if (post.Count > 0 && airTurn % 3 != 0 && (post[0].transform.position - f.transform.position).magnitude > 1500f)
+                    {
+                        var g = post[rnd.Next(post.Count)];
+                        Shoot("defender " + g.definition.jsonKey, g, new Vector3(0.8f * (rnd.Next(2) * 2 - 1), 0.22f, 0.7f), 22f, 1f, 50f, 4f);
+                        for (float t = 0f; t < 6f && g != null && !g.disabled; t += Time.deltaTime) yield return null;
+                        continue;
+                    }
                     float len = Mathf.Max(f.definition.length, f.definition.width), sd = rnd.Next(2) * 2 - 1;
                     Vector3[] from = { new Vector3(0.8f * sd, 0.15f, 0.8f), new Vector3(0.5f * sd, 0.35f, -1f), new Vector3(1f * sd, -0.15f, 0.1f), new Vector3(0.35f * sd, 0.12f, 1f) };
                     var hunted = f is Aircraft hunter && hunter.weaponManager != null ? hunter.weaponManager.GetTargetList().FirstOrDefault(x => x != null && !x.disabled) ?? f.GetComponentsInChildren<Turret>().Select(x => x.GetTarget()).FirstOrDefault(x => x != null) : null;

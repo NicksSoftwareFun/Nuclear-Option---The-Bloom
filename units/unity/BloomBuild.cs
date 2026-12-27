@@ -99,7 +99,7 @@ public static class BloomBuild
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
             var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            int size = mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
+            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
             if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
             ti.textureType = type; ti.sRGBTexture = !(nrm || mask); ti.mipmapEnabled = true; ti.streamingMipmaps = true; ti.maxTextureSize = size; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4; ti.SaveAndReimport();
         }
@@ -470,9 +470,9 @@ public static class BloomBuild
     const float Awash = -1.1f;
     static void Foam(GameObject g, string id)
     {
-        const string tex = M + "Effects/ReefFoam.png"; var ti = (TextureImporter)AssetImporter.GetAtPath(tex); if (ti.wrapMode != TextureWrapMode.Repeat || !ti.alphaIsTransparency) { ti.wrapMode = TextureWrapMode.Repeat; ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.SaveAndReimport(); }
+        const string tex = M + "Effects/ReefFoam.png"; var ti = (TextureImporter)AssetImporter.GetAtPath(tex); if (ti.wrapModeV != TextureWrapMode.Clamp || !ti.alphaIsTransparency) { ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp; ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.SaveAndReimport(); }
         var mp = M + "Effects/Bloom_ReefFoam.mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(mp); var sh = Shader.Find("Universal Render Pipeline/Lit"); if (mat == null) { mat = new Material(sh); AssetDatabase.CreateAsset(mat, mp); }
-        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetFloat("_Smoothness", .2f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat);
+        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetColor("_BaseColor", new Color(.72f, .78f, .78f, .8f)); mat.SetFloat("_Smoothness", .1f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat);
         // the widest rock at the waterline in each direction
         const int N = 72; var rim = new float[N]; var body = g.GetComponent<MeshCollider>().sharedMesh; var bv = body.vertices; var bt = body.triangles;
         for (int i = 0; i < bt.Length; i += 3) for (int e = 0; e < 3; e++)
@@ -480,10 +480,12 @@ public static class BloomBuild
             Vector3 a = bv[bt[i + e]], b = bv[bt[i + (e + 1) % 3]]; if ((a.y > .1f) == (b.y > .1f)) continue; var c = Vector3.Lerp(a, b, (.1f - a.y) / (b.y - a.y)); int k = Mathf.FloorToInt((Mathf.Atan2(c.z, c.x) / (2 * Mathf.PI) + 1f) * N) % N; rim[k] = Mathf.Max(rim[k], new Vector2(c.x, c.z).magnitude);
         }
         for (int k = 0; k < N; k++) if (rim[k] < 8f) rim[k] = Mathf.Max(rim[(k + N - 1) % N], rim[(k + 1) % N], 12f);
+        // smoothed, so that the foam does not step at a corner of the rock
+        for (int pass = 0; pass < 3; pass++) { var o = (float[])rim.Clone(); for (int k = 0; k < N; k++) rim[k] = Mathf.Max(o[k] - .8f, (o[(k + N - 1) % N] + 2f * o[k] + o[(k + 1) % N]) / 4f); }
         var vs = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();
         for (int k = 0; k <= N; k++)
         {
-            float q = (rim[k % N] + rim[(k + N - 1) % N]) / 2f, an = k * 2 * Mathf.PI / N; var d = new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)); vs.Add(d * (q - 1.6f) + Vector3.up * .22f); vs.Add(d * (q + 7f) + Vector3.up * .16f); uv.Add(new Vector2(k * 4f / N, 0)); uv.Add(new Vector2(k * 4f / N, 1));
+            float q = (rim[k % N] + rim[(k + N - 1) % N]) / 2f, an = k * 2 * Mathf.PI / N; var d = new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)); vs.Add(d * (q - 2.2f) + Vector3.up * .22f); vs.Add(d * (q + 7f) + Vector3.up * .16f); uv.Add(new Vector2(k * 4f / N, 0)); uv.Add(new Vector2(k * 4f / N, 1));
             if (k < N) { int o = k * 2; tr.AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 }); }
         }
         var m = new Mesh { name = id + "_foam" }; m.SetVertices(vs); m.SetUVs(0, uv); m.SetTriangles(tr, 0); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds();

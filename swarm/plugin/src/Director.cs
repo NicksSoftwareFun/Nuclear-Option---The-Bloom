@@ -153,6 +153,7 @@ namespace TheBloom.Swarm
             Targets.Clear();
             Roads.Reset();
             Creep.Clear();
+            CreepRenderer.Clear();
             AutoWaves = false;
             HasSpawnPoint = false;
             WaveIndex = 0;

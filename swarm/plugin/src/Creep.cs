@@ -38,6 +38,83 @@ namespace TheBloom.Swarm
 
         public static float Freshness(in CreepCell c) => Mathf.Clamp01(1f - (Time.time - c.LastFed) / FreshSeconds);
 
-        public static void Clear() => Cells.Clear();
+        public static void Feed(Vector3 g, float amount)
+        {
+            long k = Key(g);
+            Cells.TryGetValue(k, out CreepCell c);
+            c.Strength = Mathf.Min(1f, c.Strength + amount);
+            c.LastFed = Time.time;
+            Cells[k] = c;
+        }
+
+        /// <summary>Adds creep in a disc, falling off towards the rim, with a ragged edge.</summary>
+        public static void FeedDisc(Vector3 g, float radius, float amount)
+        {
+            int r = Mathf.CeilToInt(radius / CellSize);
+            int cx = Mathf.FloorToInt(g.x / CellSize), cz = Mathf.FloorToInt(g.z / CellSize);
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    float d = Mathf.Sqrt(dx * dx + dz * dz) * CellSize;
+                    float edge = radius * (0.75f + 0.5f * Mathf.PerlinNoise((cx + dx) * 0.37f + 3.1f, (cz + dz) * 0.37f));
+                    if (d > edge) continue;
+                    long k = Key(cx + dx, cz + dz);
+                    Cells.TryGetValue(k, out CreepCell c);
+                    c.Strength = Mathf.Min(1f, c.Strength + amount * (1f - 0.6f * d / edge));
+                    c.LastFed = Time.time;
+                    Cells[k] = c;
+                }
+        }
+
+        private static float nextTick;
+        private static readonly List<long> scratch = new List<long>();
+        private static readonly Dictionary<int, float> hiveBorn = new Dictionary<int, float>();
+        public static int Hives;
+
+        /// <summary>
+        /// Once a second: living creatures feed the cell they stand on, hives spread a disc that
+        /// grows over time, and cells unfed for longer than FreshSeconds shrink and vanish.
+        /// </summary>
+        public static void Tick()
+        {
+            float now = Time.time;
+            if (now < nextTick) return;
+            nextTick = now + 1f;
+            if (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value) return;
+
+            // Creatures: a sample of the living feeds the ground under them.
+            for (int i = 0; i < Swarm.HighWater; i += 4)
+                if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], 0.004f);
+
+            // Hives: any unit whose key starts with Bloom_Hive or Bloom_Nest.
+            Hives = 0;
+            Vector3 origin = Datum.originPosition;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.definition == null) continue;
+                string key = u.definition.jsonKey;
+                if (key == null || !(key.StartsWith("Bloom_Hive") || key.StartsWith("Bloom_Nest"))) continue;
+                if (key.StartsWith("Bloom_HiveBoulder")) continue;
+                Hives++;
+                int id = u.GetInstanceID();
+                if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
+                float radius = Mathf.Min(Settings.CreepHiveMaxRadius.Value, 40f + (now - born) * Settings.CreepHiveGrowth.Value);
+                FeedDisc(u.transform.position - origin, radius, 0.08f);
+            }
+
+            // Decay: unfed cells recede, then vanish.
+            scratch.Clear();
+            foreach (var kv in Cells) scratch.Add(kv.Key);
+            foreach (long k in scratch)
+            {
+                CreepCell c = Cells[k];
+                if (now - c.LastFed < FreshSeconds) continue;
+                c.Strength -= 0.01f;
+                if (c.Strength <= 0f) Cells.Remove(k);
+                else Cells[k] = c;
+            }
+        }
+
+        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); }
     }
 }

@@ -23,6 +23,8 @@
     <EmbeddedResource Include="res\Skitter_glow.png" LogicalName="Skitter_glow.png" />
     <EmbeddedResource Include="res\Skate_albedo.png" LogicalName="Skate_albedo.png" />
     <EmbeddedResource Include="res\Skate_glow.png" LogicalName="Skate_glow.png" />
+    <EmbeddedResource Include="res\Creep_albedo.png" LogicalName="Creep_albedo.png" />
+    <EmbeddedResource Include="res\Creep_glow.png" LogicalName="Creep_glow.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />

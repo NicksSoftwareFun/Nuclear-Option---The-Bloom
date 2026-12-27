@@ -156,6 +156,56 @@ namespace TheBloom.Swarm
             return found;
         }
 
+        /// <summary>
+        /// If g is on a bridge deck (within 12 m of a deck centre line and within 4 m of its height),
+        /// pulls it back so it is at most halfWidth from the centre line. Returns true if it moved.
+        /// </summary>
+        public static bool ClampToDeck(ref Vector3 g, float y, float halfWidth)
+        {
+            if (deckCells.Count == 0) { DeckHeight(g, out _); if (deckCells.Count == 0) return false; } // builds the deck cells on first use
+            long key = Cell(g.x, g.z);
+            if (!deckCells.TryGetValue(key, out List<int> segs)) return false;
+            float best = 12f * 12f;
+            int bk = -1;
+            float bt = 0f;
+            foreach (int k in segs)
+            {
+                Vector3 a = deckA[k], b = deckB[k];
+                float abx = b.x - a.x, abz = b.z - a.z;
+                float len2 = abx * abx + abz * abz;
+                float t = len2 > 0.01f ? Mathf.Clamp01(((g.x - a.x) * abx + (g.z - a.z) * abz) / len2) : 0f;
+                float px = a.x + abx * t - g.x, pz = a.z + abz * t - g.z;
+                float d2 = px * px + pz * pz;
+                if (d2 < best) { best = d2; bk = k; bt = t; }
+            }
+            if (bk < 0) return false;
+            Vector3 c = Vector3.Lerp(deckA[bk], deckB[bk], bt);
+            if (Mathf.Abs(y - c.y) > 4f) return false; // under the bridge, not on it
+            float d = Mathf.Sqrt(best);
+            if (d <= halfWidth) return false;
+            float f = halfWidth / d;
+            g.x = c.x + (g.x - c.x) * f;
+            g.z = c.z + (g.z - c.z) * f;
+            return true;
+        }
+
+        /// <summary>True when a creature at g stands on (or at the edge of) a bridge deck.</summary>
+        public static bool NearDeck(Vector3 g)
+        {
+            if (deckCells.Count == 0) return false;
+            if (!deckCells.TryGetValue(Cell(g.x, g.z), out List<int> segs)) return false;
+            foreach (int k in segs)
+            {
+                Vector3 a = deckA[k], b = deckB[k];
+                float abx = b.x - a.x, abz = b.z - a.z;
+                float len2 = abx * abx + abz * abz;
+                float t = len2 > 0.01f ? Mathf.Clamp01(((g.x - a.x) * abx + (g.z - a.z) * abz) / len2) : 0f;
+                float px = a.x + abx * t - g.x, pz = a.z + abz * t - g.z;
+                if (px * px + pz * pz < 14f * 14f && Mathf.Abs(g.y - (a.y + (b.y - a.y) * t)) < 4f) return true;
+            }
+            return false;
+        }
+
         private static bool Ready()
         {
             LevelInfo li = LevelInfo.i;

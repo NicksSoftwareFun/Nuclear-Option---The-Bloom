@@ -1,0 +1,1868 @@
+[Error  :   BepInEx] Unable to start Unity log writer
+[Message:   BepInEx] BepInEx 5.4.23.4 - NuclearOption (12/17/2026 4:02:54 AM)
+[Info   :   BepInEx] Running under Unity v6000.3.28.9373741
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.4]
+[Info   :   BepInEx] 1 patcher plugin loaded
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 16 plugins to load
+[Info   :   BepInEx] Loading [Aryx FS-41 Eclipse 1.0.0]
+[Info   :Aryx FS-41 Eclipse] Plugin Aryx_NavalInterceptor1 is loaded.
+[Info   :Aryx FS-41 Eclipse] [Aryx Catapult Net] build=2c1efcf82e0f46c999e4591f2ef27bf9
+[Info   :   BepInEx] Loading [Aryx Weaponry Expansion 1.0.0]
+[Info   :Aryx Weaponry Expansion] Aryx Dynamics: AryxWeaponryExpansion active.
+[Info   :   BepInEx] Loading [Blueprinter 2.2.2]
+[Info   :   BepInEx] Loading [NOSMR 1.2.5]
+[Info   :     NOSMR] [NOSMR] Loaded
+[Info   :   BepInEx] Loading [The Bloom Editor Shots TEST BUILD 0.1.0]
+[Info   :   BepInEx] Loading [The Bloom Film TEST BUILD 0.1.30]
+[Info   :   BepInEx] Loading [The Bloom Flood Film TEST BUILD 0.1.31]
+[Info   :   BepInEx] Loading [The Bloom Probe TEST BUILD 0.1.0]
+[Info   :   BepInEx] Loading [Escalation Quick Start TEST BUILD 0.4.4]
+[Info   :Escalation Quick Start TEST BUILD] waiting for the main menu
+[Info   :   BepInEx] Loading [Modded Aircraft Mission Integration TEST BUILD 0.1.3]
+[Info   :   BepInEx] Loading [P220 Primrose TEST BUILD 1.1.2]
+[Info   :P220 Primrose TEST BUILD] P220 Primrose loaded
+[Info   :   BepInEx] Loading [PB-22 Trident TEST BUILD 1.3.2]
+[Info   :PB-22 Trident TEST BUILD] PB-22 landing fix applied
+[Info   :PB-22 Trident TEST BUILD] PB-22 Trident loaded
+[Info   :   BepInEx] Loading [The Bloom 0.1.36]
+[Info   : The Bloom] The Bloom loaded
+[Info   :   BepInEx] Loading [The Bloom Swarm 0.2.0]
+[Info   :The Bloom Swarm] The Bloom Swarm 0.2.0 loaded
+[Info   :   BepInEx] Loading [UL-2 Airtrike TEST BUILD 1.2.2]
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 nose gun fixed-aim patch True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 passenger MG over-head patch True/True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 combat altitude patch True, missile alert True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 tactics patches: attack True, radar warning True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 landing fix: run True, switch True, leave True, fields True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 takeoff side-step patched
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 laser fix True, seeker log True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 passenger module turret patch True
+[Info   :   BepInEx] Loading [SAH-24 Wild Vepr Rules 1.5.0]
+[Info   :SAH-24 Wild Vepr Rules] cockpit screens show the loaded weapons
+[Info   :SAH-24 Wild Vepr Rules] rear caps of the six-tube launchers blow out at launch
+[Info   :SAH-24 Wild Vepr Rules] gun magazine and cabin tank active
+[Info   :SAH-24 Wild Vepr Rules] ammunition selector active
+[Info   :SAH-24 Wild Vepr Rules] mixed belts active
+[Info   :SAH-24 Wild Vepr Rules] rules active: the nose laser closes the cabin bay, the side gun closes the inner pylons
+[Message:   BepInEx] Chainloader startup complete
+[Info   :Blueprinter] Updated game version to 0.35.4_com.nikkorap.blueprinter-v2.2.2_NOBUNDLES
+[Info   :The Bloom Swarm] Creep scatter ready: 9 kinds in 3 growth sizes
+[Info   : The Bloom] Menu picture set on 1 image(s)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Recorded 16 stock aircraft (encyclopedia load).
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :Blueprinter] [BundleCache] Cache hit from "C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\Aryx OA-27 Cavalier\Aryx.OA-27.Cavalier_1.0.4.nobp", size: 54349562 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\SAH24_Wild_Vepr\SAH-24 Wild Vepr_0.5.5.nobp", size: 188869502 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\The Bloom TEST BUILD 0.1.36\TheBloom.nobp", size: 177126220 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:Aryx_NavalInterceptor1:Aryx_NavalInterceptor1.Aryx FS-41 Eclipse_1.2.5.nobp", size: 88982515 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:AryxWeaponryExpansion:AryxWeaponryExpansion.Aryx Weapon Pack_1.1.4.nobp", size: 40478241 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:P220Primrose:P220Primrose.P220 Primrose TEST BUILD_1.1.2.nobp", size: 51691854 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:PB22Trident:PB22Trident.PB-22 Trident TEST BUILD_1.3.2.nobp", size: 56807171 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:UL2Airtrike:UL2Airtrike.UL-2 Airtrike TEST BUILD_1.2.2.nobp", size: 54517196 bytes
+[Info   :Blueprinter] [BundleRegistry] Loaded aryx_propattacker1 1.0.4 from C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\Aryx OA-27 Cavalier\Aryx.OA-27.Cavalier_1.0.4.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded superhind2082 0.5.5 from C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\SAH24_Wild_Vepr\SAH-24 Wild Vepr_0.5.5.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded thebloom 0.1.32 from C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\The Bloom TEST BUILD 0.1.36\TheBloom.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded aryx_interceptor1 1.2.5 from resource:Aryx_NavalInterceptor1:Aryx_NavalInterceptor1.Aryx FS-41 Eclipse_1.2.5.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded aryx_expanded_weapons 1.1.4 from resource:AryxWeaponryExpansion:AryxWeaponryExpansion.Aryx Weapon Pack_1.1.4.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded p220primrose 1.1.2 from resource:P220Primrose:P220Primrose.P220 Primrose TEST BUILD_1.1.2.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded pb22trident 1.3.2 from resource:PB22Trident:PB22Trident.PB-22 Trident TEST BUILD_1.3.2.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded ul2airtrike 1.2.2 from resource:UL2Airtrike:UL2Airtrike.UL-2 Airtrike TEST BUILD_1.2.2.nobp
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset Matte_black type UnityEngine.Material, UnityEngine.CoreModule has 3 matches, using first
+[Warning:Blueprinter] [PatchRunner] (aryx_expanded_weapons) Could not set m_Mesh1 patch debris2|UnityEngine.Mesh, UnityEngine.CoreModule location Aryx_Explosion_3000kg/shrapnel/ParticleSystemRenderer#0
+[Warning:Blueprinter] [PatchRunner] (aryx_expanded_weapons) Could not set m_Mesh2 patch debris3|UnityEngine.Mesh, UnityEngine.CoreModule location Aryx_Explosion_3000kg/shrapnel/ParticleSystemRenderer#0
+[Warning:Blueprinter] [PatchRunner] (aryx_expanded_weapons) Could not set m_Mesh3 patch debris4|UnityEngine.Mesh, UnityEngine.CoreModule location Aryx_Explosion_3000kg/shrapnel/ParticleSystemRenderer#0
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset aircraft_structure type UnityEngine.Material, UnityEngine.CoreModule has 2 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset Lit type UnityEngine.Material, UnityEngine.CoreModule has 8 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset tacScreenDisplay type UnityEngine.Material, UnityEngine.CoreModule has 3 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset CockpitWarningLight type UnityEngine.Material, UnityEngine.CoreModule has 3 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset Brass Mono Regular Material type UnityEngine.Material, UnityEngine.CoreModule has 4 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset MeshLight type UnityEngine.Material, UnityEngine.CoreModule has 2 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset LOD type UnityEngine.Material, UnityEngine.CoreModule has 2 matches, using first
+[Info   :Blueprinter] [Plugin] Loading additional assets
+[Info   :     NOSMR] [NOSMR] Detected client-hosted - using lobby metadata
+[Info   :     NOSMR] [NOSMR] Published 7 mod(s) to lobby metadata
+[Info   :The Bloom Swarm] Building types (key tier, * = swarm ignores): pillbox 3*; controlTower1 1; enrichmentPlant1 1; factory_large 1; factory_tall 1; hangar_med 6; Helipad 3; radarStation1 1; refinery_main 1; storageTank 4; revetment1 3; shelter1 8*; VehicleDepot1 1; ammunitionBunker 8*; guardTower1 1; fuelTank1 1; Emplacement1_23mm 2; Emplacement1_MANPADS 2; Emplacement1_ATGM 2; ammoDump 1; gabionBunker1 2*; Emplacement1_MG 2; hangar_underground_med 8*; hangar_underground_small 8*; hangar_large1 6; Dam1 1; orbitalRocket1 1;
+[Info   : The Bloom] Menu picture set on 1 image(s)
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2_double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2_single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2_single_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_bombletdispenser_single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_clusterbomb1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_DropTank1200
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_droptank_1200_empty
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_DropTank2000
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_droptank_2000_empty
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_DropTank450
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_droptank_150_empty
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalFlareLauncher16
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalFlareLauncher32
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_Internal_x2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_Internal_x4
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_Internal_x6
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_x2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_x3
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1_double_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1_internal_4x
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_double_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_double_internal_side
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_m
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_single_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_double_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_internal_8x
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_single_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Gunpod_Swivel30mm
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Gunpod_Swivel30mm_TA30
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HASAM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HLT_HAIL
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x3
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x4
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Nuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Nuke_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Nuke_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HLT_HSM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HLT_HSM_Nuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Triple
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Triple_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_External_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_Internal_Raised_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_RearSliding_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_NuclearSubmunition1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_NuclearSubmunition1_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double_Line_Compact_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double_Line_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Octo_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Quad
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Quad_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Triple
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_SmallCruiseMissile1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile_Rotary20x
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallJammingPod
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallJammingPod_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Submunitions_Internal_x8
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalTargetingPod
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalTargetingPod_Trainer
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_TuskoN
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_TuskoN_Tactical_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_TuskoN_Tactical
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_UCAV1_internal_EWAR
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_UCAV1_internal_Fighter
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_UCAV1_internal_Strike
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FoldingGunpod1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Bomb_125_Internal_x120
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_LightCATOBAR1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Supercarrier1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Supercarrier1_SAM_R85
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45Nuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45Nuke_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45Nuke_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AAM2_Quad_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AAM2_Triple_Compact
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AAM2_Triple_Compact_Event
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_ALND_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_ARM1_Internalx2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AShM2_Triple_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_JammingPod
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_Tailhook
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_bomb_250_internal_x6
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_Gun_20mm_1000rd_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_Gun_20mm_1000rd_Internal_LowRPM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_PulseRailgun_Turret_WM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_PulseRailgun_WM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_14.5mm_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_20mm_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_AGM1_2x_Compact
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_ATGM1_Hex
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_SwivelGunpod
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220_GlobalEye
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220_capPack
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220_laser20
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220Primrose
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_AShM1_tandem
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_AShM2_triple
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_AShM3_double
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_bomb_500_triple
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22Trident
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AGM48_Drum
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AGM48_x4
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AT60
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AT60_x6
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_CabinTank
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_AP
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_HE
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_PICK
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_AP
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_HE
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_PICK
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_AP
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_HE
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_PICK
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_GunMagazine
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_IRMS1_Drum
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_JammerRoom
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_LaserTurret
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Recoilless105
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Recoilless105_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Shell105HEAT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Troops8
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_WildVepr
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidSac
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidSprayer
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidWell
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_BrainCoral
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_BrineTyrant
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_CoralSpike
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_CoralSpire
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_EggNest
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_FlockCarrier
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_GreatSkate
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Hive
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_HiveBoulder
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Ironback
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Lobber
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Matron
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_MissileSkate
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Mortar
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_MortarGlob
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Nest
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_PackCarrier
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Plower
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Quillback
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Reef
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefHarvester
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefMaw
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefNursery
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefSpawner
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefSporeColony
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefWallA
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefWallB
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_RockPile
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_RockSlab
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_RockTooth
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Rookery
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SeaFan
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Skitter
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SmallFan
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SmokerVents
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Snapjaw
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SpitterPolyp
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SporePolyp
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_StagCoral
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_TableCoral
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_TubeSponge
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Warren
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Whips
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_WormTubes
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidSacs
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Quillback_Quills
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Quillback_Spit
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_AAM3_rail
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_AGM1_double
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_AGM1_rail
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_EYE_double
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_pm
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_ecm
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_gl
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_mg
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_spot
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_xbomb
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_sidegun
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_xbomb
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2Airtrike
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft ah31_kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Glaive2A_CruiseMissile1_internalx2 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Glaive2S_CruiseMissile1_internalx2 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_HawcX_BallisticMissile1_internalx2 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_HawcX_BallisticMissile1_single not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Orca_AGM_heavy_single not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Orca_AGM_heavy_triple not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Remora_ARM1_single not found
+[Info   :Blueprinter] [Plugin] Done in 7.37s
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft FS-41 Eclipse [Aryx_Interceptor1] (18500 kg empty, 18650 kg parts, fixed wing) matched to EW-25 Medusa [EW1] (19040 kg empty, 16580 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: EW1, by PartsMass: EW1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft OA-27 Cavalier [Aryx_PropAttacker1] (3210 kg empty, 3210 kg parts, fixed wing) matched to CI-22 Cricket [COIN] (3850 kg empty, 3100 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: COIN, by PartsMass: COIN
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft Bloom Flock [Bloom_FlockCarrier] (3850 kg empty, 3100 kg parts, fixed wing) matched to CI-22 Cricket [COIN] (3850 kg empty, 3100 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: COIN, by PartsMass: COIN
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft Bloom Great Skate [Bloom_GreatSkate] (70070 kg empty, 54311 kg parts, fixed wing) matched to SFB-81 Darkreach [Darkreach] (70070 kg empty, 54311 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: Darkreach, by PartsMass: Darkreach
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft Bloom Quillback [Bloom_Quillback] (7260 kg empty, 7550 kg parts, helicopter) matched to SAH-46 Chicane [AttackHelo1] (7260 kg empty, 7550 kg parts, helicopter) (by PartsMass). Nearest by EmptyWeight: UtilityHelo1, by PartsMass: AttackHelo1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft P220 Primrose [P220Primrose] (44700 kg empty, 44700 kg parts, fixed wing) matched to EW-25 Medusa [EW1] (19040 kg empty, 16580 kg parts, fixed wing) (manual override). Nearest by EmptyWeight: FastBomber1, by PartsMass: Darkreach
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft PB-22 Trident [PB22Trident] (56000 kg empty, 53600 kg parts, fixed wing) matched to SFB-81 Darkreach [Darkreach] (70070 kg empty, 54311 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: Darkreach, by PartsMass: Darkreach
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft SAH-24 Wild Vepr [SAH24_WildVepr] (8300 kg empty, 8300 kg parts, helicopter) matched to SAH-46 Chicane [AttackHelo1] (7260 kg empty, 7550 kg parts, helicopter) (by PartsMass). Nearest by EmptyWeight: UtilityHelo1, by PartsMass: AttackHelo1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft UL-2 Airtrike [UL2Airtrike] (680 kg empty, 651 kg parts, fixed wing) matched to CI-22 Cricket [COIN] (3850 kg empty, 3100 kg parts, fixed wing) (manual override). Nearest by EmptyWeight: COIN, by PartsMass: UCAV1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Found 9 modded aircraft and 15 vanilla aircraft. Vanilla keys: COIN (3850 kg empty, 3100 kg parts), UCAV1 (10700 kg empty, 2474 kg parts), trainer (5200 kg empty, 6111 kg parts), VTOLTrainer1 (5200 kg empty, 5890 kg parts), UtilityHelo1 (7260 kg empty, 7300 kg parts, helicopter), AttackHelo1 (7260 kg empty, 7550 kg parts, helicopter), CAS1 (5200 kg empty, 10620 kg parts), Fighter1 (10700 kg empty, 8680 kg parts), SmallFighter1 (10700 kg empty, 9080 kg parts), QuadVTOL1 (7260 kg empty, 28900 kg parts), Multirole1 (10700 kg empty, 16040 kg parts), EW1 (19040 kg empty, 16580 kg parts), Darkreach (70070 kg empty, 54311 kg parts), CargoJet1 (70070 kg empty, 172645 kg parts), FastBomber1 (34000 kg empty, 34100 kg parts)
+[Info   :Escalation Quick Start TEST BUILD] mission [User,Terminal Control 8 AI] ready
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 4 to match COIN (was 0)
+[Info   : The Bloom] Primeva: Bloom_FlockCarrier supply set from 4 to the mission's 0
+[Info   : The Bloom] Primeva: Bloom_Quillback supply set from 4 to the mission's 0
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: SAH24_WildVepr starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: UL2Airtrike starting count set to 4 to match COIN (was 0)
+[Info   : The Bloom] Boscali: Bloom_FlockCarrier supply set from 4 to the mission's 0
+[Info   : The Bloom] Boscali: Bloom_Quillback supply set from 4 to the mission's 0
+[Info   :Escalation Quick Start TEST BUILD] Primeva: AI aircraft limit 8, AI skill x1
+[Info   :Escalation Quick Start TEST BUILD] Boscali: AI aircraft limit 8, AI skill x1
+[Info   :Escalation Quick Start TEST BUILD] spectating, mission running: True, time scale 1
+[Info   :Escalation Quick Start TEST BUILD] command: run 150 Bloom Playtest - Sandrift Hive Defence
+[Info   :Escalation Quick Start TEST BUILD] mission [User,Bloom Playtest - Sandrift Hive Defence] ready
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   : The Bloom] Menu picture set on 1 image(s)
+[Info   : The Bloom] Loading picture Bloom_load2
+[Info   : The Bloom] The Bloom takes the place of Primeva
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   : The Bloom] Bloom Spore Polyp set on the ground, -37.1 m, slope 8
+[Info   : The Bloom] Bloom Spitter Polyp set on the ground, -5.9 m, slope 16
+[Info   : The Bloom] Bloom Spitter Polyp set on the ground, -21.1 m, slope 13
+[Info   : The Bloom] Bloom Smoker Ridge: 9 pieces set on the ground, -56 to 0 m from the middle, 0 openings
+[Info   : The Bloom] Bloom Coral Spire: 9 pieces set on the ground, -1 to 112 m from the middle, 2 openings
+[Info   : The Bloom] Bloom Hive set on the ground, -23.8 m, slope 10
+[Info   : The Bloom] Bloom Spore Polyp set on the ground, 9.2 m, slope 16
+[Info   :   Console] NP_GetDataEX not found. Must be using old version of SDK. This function is not available to use.
+[Info   :The Bloom Swarm] WAVES planned from Bloom_Hive: 800, 1600, 3200, 4000; first in 10 s
+[Info   :The Bloom Swarm] WAVES The hive is stirring. First wave in 10 seconds
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (27385,-20950) flood=0 creepCells=0 scatter=0
+[Info   :The Bloom Probe TEST BUILD] 
++ 5.1 shelter1#1 Boscali at (13512, 140, 18587)
++ 5.1 VehicleDepot1#2 Boscali at (27445, 134, -19144)
++ 5.1 ammunitionBunker#3 Boscali at (12964, 147, 20453)
++ 5.1 factory_large#4 none at (13093, 150, 18522)
++ 5.1 VehicleDepot1#5 Primeva at (-1452, 147, -25889)
++ 5.1 storageTank#6 none at (14249, 145, -6173)
++ 5.1 revetment1#7 Boscali at (18993, 134, 12653)
++ 5.1 VehicleDepot1#8 Primeva at (13243, 145, -7407)
++ 5.1 shelter1#9 Boscali at (27533, 135, -19315)
++ 5.1 radarStation1#10 none at (-1812, 678, 20318)
++ 5.1 ammunitionBunker#11 Boscali at (12892, 146, 20310)
++ 5.1 controlTower1#12 Primeva at (-746, 160, -27563)
++ 5.1 shelter1#13 Boscali at (-34351, 20, -12532)
++ 5.1 hangar_med#14 Primeva at (-1093, 138, -27407)
++ 5.1 factory_tall#15 none at (-19273, 159, 32712)
++ 5.1 ammunitionBunker#16 Primeva at (-1382, 141, -27272)
++ 5.1 revetment1#17 Primeva at (13365, 147, -7750)
++ 5.1 ammunitionBunker#18 Boscali at (27732, 136, -18735)
++ 5.1 shelter1#19 Boscali at (27529, 135, -19066)
++ 5.1 hangar_large1#20 Primeva at (-1092, 139, -27261)
++ 5.1 radarStation1#21 none at (-36485, 114, -10465)
++ 5.1 radarStation1#22 none at (29597, 645, -6406)
++ 5.1 Helipad#23 Boscali at (-17797, 141, 31987)
++ 5.1 shelter1#24 Primeva at (-824, 139, -27611)
++ 5.1 storageTank#25 none at (13399, 139, 18442)
++ 5.1 storageTank#26 none at (14459, 141, -5761)
++ 5.1 factory_large#27 none at (-35858, 31, -8688)
++ 5.1 VehicleDepot1#28 Boscali at (-17580, 143, 32392)
++ 5.1 factory_large#29 none at (13608, 153, 20027)
++ 5.1 hangar_med#30 Primeva at (-766, 135, -28058)
++ 5.1 shelter1#31 Primeva at (-876, 137, -27942)
++ 5.1 revetment1#32 Primeva at (-10361, 138, -6479)
++ 5.1 shelter1#33 Boscali at (27581, 133, -18972)
++ 5.1 Helipad#34 Boscali at (-34031, 19, -11580)
++ 5.1 factory_large#35 none at (-19774, 146, 31971)
++ 5.1 shelter1#36 Boscali at (13595, 144, 20561)
++ 5.1 ammunitionBunker#37 Boscali at (-18959, 137, 32399)
++ 5.1 ammunitionBunker#38 Boscali at (27782, 136, -18644)
++ 5.1 revetment1#39 Primeva at (13385, 147, -7795)
++ 5.1 ammunitionBunker#40 Boscali at (-19024, 137, 32566)
++ 5.1 controlTower1#41 Boscali at (27515, 157, -19578)
++ 5.1 hangar_med#42 Primeva at (-660, 138, -27718)
++ 5.1 factory_tall#43 none at (-35287, 42, -8536)
++ 5.1 revetment1#44 Boscali at (18901, 134, 12628)
++ 5.1 ammunitionBunker#45 Boscali at (27681, 135, -18827)
++ 5.1 shelter1#46 Primeva at (-1701, 144, -26294)
++ 5.1 shelter1#47 Primeva at (-764, 137, -27860)
++ 5.1 hangar_large1#48 Boscali at (-19480, 135, 32598)
++ 5.1 storageTank#49 none at (-1435, 140, -27100)
++ 5.1 shelter1#50 Boscali at (13648, 140, 18554)
++ 5.1 Helipad#51 Primeva at (-1557, 143, -26619)
++ 5.1 VehicleDepot1#52 Primeva at (-9136, 134, -6608)
++ 5.1 hangar_med#53 Boscali at (-34107, 19, -11879)
++ 5.1 VehicleDepot1#54 Boscali at (13542, 141, 19009)
++ 5.1 Helipad#55 Boscali at (13710, 145, 20449)
++ 5.1 factory_tall#56 none at (12707, 161, 18708)
++ 5.1 refinery_main#57 none at (14308, 173, -6374)
++ 5.1 ammunitionBunker#58 Primeva at (-1330, 140, -27518)
++ 5.1 hangar_med#59 Primeva at (-846, 140, -27406)
++ 5.1 shelter1#60 Boscali at (13218, 148, 21021)
++ 5.1 ammunitionBunker#61 Boscali at (12928, 146, 20382)
++ 5.1 factory_large#62 none at (12869, 150, 18634)
++ 5.1 hangar_med#63 Boscali at (13704, 144, 20611)
++ 5.1 radarStation1#64 none at (13512, 454, 6635)
++ 5.1 Helipad#65 Boscali at (27505, 136, -19207)
++ 5.1 shelter1#66 Primeva at (-1820, 145, -26134)
++ 5.1 storageTank#67 none at (12478, 139, 19804)
++ 5.1 ammunitionBunker#68 Boscali at (18865, 129, 12661)
++ 5.1 Helipad#69 Primeva at (-1075, 138, -27626)
++ 5.1 ammunitionBunker#70 Primeva at (-1274, 140, -27595)
++ 5.1 controlTower1#71 Boscali at (-33993, 39, -11360)
++ 5.1 Helipad#72 Boscali at (13236, 140, 19195)
++ 5.1 hangar_med#73 Boscali at (-34432, 20, -12525)
++ 5.1 Helipad#74 Boscali at (18805, 125, 12787)
++ 5.1 radarStation1#75 none at (-5867, 915, -24344)
++ 5.1 controlTower1#76 Boscali at (-18135, 162, 32102)
++ 5.1 Helipad#77 Boscali at (-34129, 20, -12464)
++ 5.1 refinery_main#78 none at (14049, 175, -6065)
++ 5.1 radarStation1#79 none at (7678, 795, -12377)
++ 5.1 shelter1#80 Boscali at (-34122, 19, -12014)
++ 5.1 hangar_med#81 Boscali at (12612, 136, 18813)
++ 5.1 Helipad#82 Primeva at (13496, 146, -7918)
++ 5.1 storageTank#83 none at (14095, 145, -6293)
++ 5.1 shelter1#84 Boscali at (-19730, 135, 32164)
++ 5.1 radarStation1#85 none at (-9315, 935, 10329)
++ 5.1 revetment1#86 Primeva at (-10496, 138, -6522)
++ 5.1 shelter1#87 Primeva at (-630, 137, -27874)
++ 5.1 revetment1#88 Primeva at (-10311, 138, -6471)
++ 5.1 Helipad#89 Primeva at (13329, 146, -7620)
++ 5.1 factory_large#90 none at (-34610, 31, -11916)
++ 5.1 ammunitionBunker#91 Primeva at (13386, 148, -7939)
++ 5.1 ammunitionBunker#92 Boscali at (-34099, 21, -11404)
++ 5.1 shelter1#93 Boscali at (-34116, 19, -11955)
++ 5.1 hangar_med#94 Boscali at (13038, 148, 20946)
++ 5.1 shelter1#95 Boscali at (-19616, 135, 32126)
++ 5.1 ammunitionBunker#96 Primeva at (-1382, 141, -27359)
++ 5.1 ammunitionBunker#97 Boscali at (-34086, 21, -11288)
++ 5.1 storageTank#98 none at (-17807, 141, 32158)
++ 5.1 radarStation1#99 none at (-15347, 747, -5106)
++ 5.1 Helipad#100 Boscali at (27680, 136, -19394)
++ 5.1 factory_tall#101 none at (13666, 169, 20216)
++ 5.1 ammunitionBunker#102 Primeva at (-10423, 138, -6496)
++ 5.1 VehicleDepot1#103 Boscali at (-34515, 21, -11702)
++ 5.1 shelter1#104 Boscali at (13678, 145, 20727)
++ 5.1 hangar_med#105 Primeva at (-611, 138, -27784)
++ 5.1 shelter1#106 Primeva at (-742, 138, -27723)
++ 5.1 Helipad#107 Boscali at (-18019, 141, 32061)
++ 5.1 ammunitionBunker#108 Boscali at (-18944, 137, 32513)
++ 5.1 VehicleDepot1#109 Boscali at (19008, 133, 12424)
++ 5.1 shelter1#110 Boscali at (-34300, 20, -12537)
++ 5.1 shelter1#111 Boscali at (27568, 135, -19406)
++ 5.1 Helipad#112 Primeva at (-9886, 136, -6440)
++ 5.1 hangar_med#113 Primeva at (-10128, 136, -6429)
++ 5.1 Helipad#114 Primeva at (-885, 140, -27300)
++ 5.1 factory_large#115 none at (14620, 151, -6086)
++ 5.1 factory_large#116 none at (-1416, 151, -26803)
++ 5.1 shelter1#117 Boscali at (-19787, 135, 32183)
++ 5.1 controlTower1#118 Boscali at (13060, 160, 19359)
++ 5.1 ammunitionBunker#119 Boscali at (-34112, 21, -11526)
++ 5.1 shelter1#120 Boscali at (-19673, 135, 32145)
++ 5.1 Helipad#121 Boscali at (12490, 140, 19589)
++ 5.1 factory_tall#122 none at (-19219, 159, 32695)
++ 5.1 Helipad#123 Boscali at (18771, 125, 12762)
++ 5.1 Helipad#124 Boscali at (-34096, 19, -12168)
++ 5.1 radarStation1#125 none at (-19168, 145, 32456)
++ 5.1 shelter1#126 Boscali at (13020, 147, 20850)
++ 5.1 storageTank#127 none at (14300, 141, -5880)
++ 5.1 Helipad#128 Primeva at (-9508, 142, -5569)
++ 5.1 hangar_med#129 Boscali at (-18702, 137, 32286)
++ 5.1 Bloom_SporePolyp#130 Primeva at (29630, 49, -23870)
++ 5.1 Bloom_SpitterPolyp#131 Primeva at (29540, 80, -23735)
++ 5.1 Bloom_SpitterPolyp#132 Primeva at (29430, 65, -23850)
++ 5.1 Bloom_SmokerVents#133 Primeva at (29980, 86, -23770)
++ 5.1 Bloom_CoralSpire#134 Primeva at (29060, 86, -23890)
++ 5.1 Bloom_Hive#135 Primeva at (29520, 62, -23830)
++ 5.1 Bloom_SporePolyp#136 Primeva at (29480, 95, -23720)
++ 5.1 MBT1#137 Boscali at (27325, 109, -20880)
++ 5.1 MBT1#138 Boscali at (27360, 109, -20905)
++ 5.1 Linebreaker_IFV#139 Boscali at (27300, 109, -20850)
++ 5.1 Linebreaker_IFV#140 Boscali at (27385, 106, -20950)
++ 5.1 AFV8_IFV#141 Boscali at (27345, 110, -20830)
++ 5.1 MBT1#142 Boscali at (27405, 130, -19380)
++ 5.1 SPAAG2#143 Boscali at (27300, 129, -19400)
++ 5.1 AFV8_IFV#144 Boscali at (27200, 128, -19500)
++ 5.1 SPAAG1#145 Boscali at (27380, 131, -19330)
++ 5.1 AFV8_SAM#146 Boscali at (27460, 130, -19300)
++ 5.1 HLT-MART#147 Boscali at (27500, 127, -18860)
++ 5.1 HLT-MART#148 Boscali at (27470, 130, -18930)
++ 5.1 AFV8_IFV#149 Boscali at (27330, 130, -19445)
++ 5.1 CAS1#150 Boscali at (27685, 948, -18599)
+[Info   :The Bloom Probe TEST BUILD] 
+= 10.1 fps 181
+   hits (count, max pierce, max blast): 
+   shots: 
+   aims: 
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 13.2 Bloom_Skitter#151 Primeva at (13233, 148, -7432)
++ 13.2 Bloom_Lobber#152 Primeva at (-1455, 149, -25916)
++ 13.2 Bloom_Ironback#153 Primeva at (-9158, 137, -6592)
+[Info   :The Bloom Swarm] Flock 1 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 1: 40 Skates
+[Info   :The Bloom Swarm] WAVES Wave 1 of 4: 800 Bloom and 40 Skates
+[Info   :The Bloom Swarm] WAVE 1: 800 creatures, 1 flocks
+[Info   :The Bloom Swarm] Flock renderer ready: 24 Skate frames, 3 LODs, 549 verts
+[Info   :The Bloom Swarm] WAVES spawn spot 0 at (29586,-23752)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=100 toSpawn=700 packs engaged=0 moving=0 routeEnd=0 noRoute=1 nearestPack=3563 m meanDist=3563 m from (27385,-20950) flood=0 creepCells=19 scatter=0
+[Info   :The Bloom Swarm] Swarm renderer using Universal Render Pipeline/Lit, Skitter 14+48 frames, 829 verts
+[Info   :The Bloom Probe TEST BUILD] 
++ 15.2 Bloom_FlockCarrier#154 Primeva at (29686, 70, -23723)
+[Info   :The Bloom Swarm] WAVES spawn spot 1 at (28788,-23098)
+[Info   :The Bloom Swarm] Pack carrier: Bloom_PackCarrier
+[Info   :The Bloom Swarm] WAVES spawn spot 2 at (28556,-22305)
+[Info   :The Bloom Probe TEST BUILD] 
++ 16.2 Bloom_PackCarrier#155 Primeva at (29589, 66, -23750)
++ 16.2 Bloom_PackCarrier#156 Primeva at (28789, 111, -23095)
+[Info   :The Bloom Swarm] Flock 1 chasing Nickvr628 [A-19 Brawler]
+[Info   :The Bloom Probe TEST BUILD] 
++ 17.2 Bloom_PackCarrier#157 Primeva at (28559, 90, -22308)
++ 17.2 Bloom_PackCarrier#158 Primeva at (29464, 77, -23796)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 18.2 Bloom_PackCarrier#159 Primeva at (28998, 77, -22955)
++ 18.2 Bloom_Skitter#160 Primeva at (13233, 148, -7432)
++ 18.2 Bloom_Lobber#161 Primeva at (-1455, 149, -25916)
++ 18.2 Bloom_Ironback#162 Primeva at (-9159, 140, -6592)
++ 18.2 Bloom_PackCarrier#163 Primeva at (28352, 60, -22510)
+[Info   :The Bloom Probe TEST BUILD] 
++ 19.2 Bloom_PackCarrier#164 Primeva at (29587, 55, -23859)
++ 19.2 Bloom_PackCarrier#165 Primeva at (28849, 109, -22927)
+[Info   :The Bloom Probe TEST BUILD] - 19.5 Bloom_PackCarrier#155 disabled at (29612, 61, -23760)
+[Info   :The Bloom Probe TEST BUILD] 
+= 20.2 fps 136
+   hits (count, max pierce, max blast): 
+   shots: 
+   aims: HLT-MART>Bloom_Hive x2; Linebreaker_IFV>Bloom_PackCarrier x1
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x2: [13206,-7443 v9.8 avg0.0 h2.13 tilt4] [13232,-7432 v0.3 avg0.0 h2.14 tilt0]
+   Bloom_Lobber x2: [-1472,-25925 v3.6 avg0.0 h2.08 tilt4] [-1456,-25916 v0.2 avg0.0 h2.06 tilt0]
+   Bloom_Ironback x2: [-9158,-6590 v0.0 avg0.0 h2.64 tilt0] [-9159,-6592 v0.1 avg0.0 h7.16 tilt0]
+   Bloom_PackCarrier x7: [28788,-23124 v0.0 avg0.0 h2.64 tilt0] [28543,-22291 v0.0 avg0.0 h2.50 tilt0] [29482,-23800 v0.0 avg0.0 h1.24 tilt0] [28993,-22966 v0.0 avg0.0 h0.00 tilt0] [28348,-22501 v0.0 avg0.0 h0.81 tilt0] [29605,-23811 v0.0 avg0.0 h1.37 tilt0]
+[Info   :The Bloom Probe TEST BUILD] - 20.8 Bloom_PackCarrier#158 disabled at (29488, 74, -23801)
+[Info   :The Bloom Probe TEST BUILD] 
++ 21.2 Missile_G2G#166 Boscali at (27395, 109, -20963)
+[Info   :The Bloom Probe TEST BUILD] - 21.4 Bloom_PackCarrier#159 disabled at (28988, 78, -22977)
+[Info   :The Bloom Probe TEST BUILD] 
++ 22.2 Missile_G2G#167 Boscali at (27205, 131, -19508)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 23.2 Bloom_Skitter#168 Primeva at (13233, 148, -7432)
++ 23.2 Bloom_Lobber#169 Primeva at (-1455, 149, -25916)
++ 23.2 Bloom_Ironback#170 Primeva at (-9158, 139, -6592)
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Game particle systems: TireSmoke DustLarge DustHuge ContactDust ContactSmoke 
+[Info   :The Bloom Swarm] Bloom effects use the game's particle material (CloudAware/Particles/Lit)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 24.2 Missile_G2G#171 Boscali at (27351, 112, -20835)
+[Info   :The Bloom Swarm] HUDTEST menu shown
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=796 toSpawn=0 packs engaged=0 moving=5 routeEnd=0 noRoute=0 nearestPack=1723 m meanDist=2767 m from (27385,-20950) flood=0 creepCells=247 scatter=1
+[Info   :The Bloom Probe TEST BUILD] 
++ 25.2 AAM3#172 Boscali at (27495, 139, -19368)
+[Info   :The Bloom Probe TEST BUILD] 
++ 26.2 Missile_G2G#173 Boscali at (27325, 111, -20881)
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\menu_main.png
+[Info   : The Bloom] Missile Skate thrown at A-19 Brawler
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 28.2 Bloom_MissileSkate#174 Primeva at (29592, 93, -23781)
++ 28.2 Bloom_Skitter#175 Primeva at (13233, 148, -7432)
++ 28.2 Bloom_Lobber#176 Primeva at (-1455, 149, -25916)
++ 28.2 Bloom_Ironback#177 Primeva at (-9159, 140, -6592)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 30.2 AAM3#178 Boscali at (27498, 140, -19371)
+= 30.2 fps 119
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 2,410,254
+   shots: MBT_gun 2; Skate_Throw 1; IFV_gun 20
+   aims: Bloom_SporePolyp>CAS1 x1; HLT-MART>Bloom_SpitterPolyp x2; MBT1>Bloom_PackCarrier x2; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_PackCarrier x1; Linebreaker_IFV>Bloom_PackCarrier x2
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x4: [13157,-7340 v11.4 avg11.4 h2.13 tilt0] [13175,-7402 v11.1 avg6.5 h2.13 tilt0] [13206,-7441 v9.8 avg0.0 h2.13 tilt4] [13232,-7432 v0.3 avg0.0 h2.14 tilt0]
+   Bloom_Lobber x4: [-1504,-25905 v3.8 avg3.7 h2.06 tilt0] [-1491,-25920 v4.2 avg3.6 h2.07 tilt1] [-1472,-25925 v3.9 avg0.0 h2.08 tilt4] [-1456,-25916 v0.2 avg0.0 h2.06 tilt0]
+   Bloom_Ironback x4: [-9156,-6565 v4.2 avg2.6 h2.58 tilt4] [-9162,-6579 v-0.3 avg1.3 h8.93 tilt6] [-9158,-6591 v0.2 avg0.0 h2.64 tilt0] [-9159,-6592 v0.1 avg0.0 h7.15 tilt0]
+   Bloom_PackCarrier x5: [28776,-23226 v0.0 avg10.5 h0.14 tilt0] [28472,-22217 v0.0 avg10.3 h1.00 tilt0] [28306,-22407 v0.0 avg10.3 h0.98 tilt0] [29668,-23834 v0.0 avg6.7 h3.83 tilt0] [28885,-23041 v0.0 avg0.0 h0.00 tilt0]
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\menu_settings.png
+[Info   :The Bloom Probe TEST BUILD] - 32.0 AAM3#172 disabled at (29273, 535, -22849)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 33.2 Bloom_Skitter#179 Primeva at (13233, 148, -7432)
++ 33.2 Bloom_Lobber#180 Primeva at (-1455, 149, -25916)
++ 33.2 Bloom_Ironback#181 Primeva at (-9159, 140, -6592)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] - 33.6 Missile_G2G#171 disabled at (28451, 66, -22198)
+[Info   :The Bloom Swarm] Blast 8 killed 28
+[Info   : The Bloom] Missile Skate thrown at A-19 Brawler
+[Info   :The Bloom Probe TEST BUILD] 
++ 34.2 Bloom_MissileSkate#182 Primeva at (29474, 116, -23702)
+[Info   :The Bloom Swarm] HUDTEST placing at (28716,78,-22681)
+[Info   :The Bloom Probe TEST BUILD] - 35.0 Missile_G2G#166 disabled at (28770, 147, -23272)
+[Info   :The Bloom Swarm] Blast 8 killed 31
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=703 toSpawn=0 packs engaged=0 moving=5 routeEnd=0 noRoute=0 nearestPack=1616 m meanDist=2852 m from (27385,-20950) flood=0 creepCells=412 scatter=24
+[Info   :The Bloom Probe TEST BUILD] 
++ 35.2 Missile_G2G#183 Boscali at (27326, 111, -20882)
+[Info   :The Bloom Probe TEST BUILD] - 35.6 Missile_G2G#173 disabled at (28435, 64, -22183)
+[Info   :The Bloom Swarm] Blast 8 killed 15
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\ring.png
+[Info   :The Bloom Probe TEST BUILD] - 37.1 AAM3#178 disabled at (29150, 617, -22942)
+[Info   :The Bloom Probe TEST BUILD] 
++ 37.3 AAM3#184 Boscali at (27495, 142, -19372)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 38.3 Bloom_Skitter#185 Primeva at (13233, 148, -7432)
++ 38.3 Bloom_Lobber#186 Primeva at (-1455, 149, -25916)
++ 38.3 Bloom_Ironback#187 Primeva at (-9158, 140, -6592)
+[Info   :The Bloom Swarm] Hive rock dropped, lands at (28716,-22681) in 16 s
+[Info   :The Bloom Swarm] HUDTEST rock at (29264,1677,-23394) target (28716,78,-22681)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 39.3 Bloom_HiveBoulder#188 Primeva at (29234, 1655, -23355)
+[Info   :The Bloom Probe TEST BUILD] 
+= 40.3 fps 129
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 3,0,0
+   shots: MBT_gun 5; Skate_Throw 2; IFV_gun 42; Spore_Burst 9; Spitter_Acid 2
+   aims: Bloom_SporePolyp>CAS1 x2; HLT-MART>Bloom_SpitterPolyp x2; Bloom_SpitterPolyp>CAS1 x2; SPAAG2>Bloom_FlockCarrier x1; SPAAG1>Bloom_FlockCarrier x1; AFV8_SAM>Bloom_FlockCarrier x1; MBT1>Bloom_PackCarrier x1
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x6: [13112,-7231 v11.5 avg11.7 h2.12 tilt0] [13138,-7292 v11.6 avg11.6 h2.12 tilt0] [13158,-7356 v12.4 avg9.8 h2.13 tilt0] [13190,-7401 v11.1 avg5.3 h2.14 tilt0] [13207,-7440 v4.4 avg0.0 h2.14 tilt4] [13232,-7432 v0.3 avg0.0 h2.13 tilt0]
+   Bloom_Lobber x6: [-1527,-25876 v4.5 avg3.8 h2.06 tilt1] [-1515,-25891 v4.3 avg3.8 h2.06 tilt1] [-1503,-25906 v3.7 avg3.6 h2.06 tilt0] [-1491,-25921 v4.3 avg3.6 h2.07 tilt1] [-1473,-25926 v4.3 avg0.0 h2.08 tilt4] [-1456,-25916 v0.2 avg0.0 h2.06 tilt0]
+   Bloom_Ironback x6: [-9117,-6552 v3.4 avg4.1 h2.65 tilt1] [-9133,-6557 v4.5 avg3.8 h2.64 tilt0] [-9166,-6568 v0.4 avg2.4 h2.65 tilt4] [-9163,-6579 v-1.6 avg1.3 h9.16 tilt3] [-9159,-6590 v0.0 avg0.0 h2.64 tilt0] [-9158,-6592 v0.1 avg0.0 h7.16 tilt0]
+   Bloom_PackCarrier x5: [28763,-23327 v0.0 avg10.5 h0.00 tilt0] [28399,-22142 v0.0 avg10.5 h0.74 tilt0] [28263,-22314 v0.0 avg10.3 h1.19 tilt0] [29768,-23860 v0.0 avg10.4 h0.79 tilt0] [28849,-23135 v0.0 avg10.1 h0.00 tilt0]
+[Info   :The Bloom Swarm] HUDTEST rock at (29195,1614,-23305) target (28716,78,-22681)
+[Info   :The Bloom Probe TEST BUILD] 
++ 42.3 AAM3#189 Boscali at (27494, 142, -19377)
+[Info   :The Bloom Swarm] HUDTEST rock at (29127,1512,-23215) target (28716,78,-22681)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 43.3 Bloom_Skitter#190 Primeva at (13233, 148, -7432)
++ 43.3 Bloom_Lobber#191 Primeva at (-1455, 149, -25916)
++ 43.3 Bloom_Matron#192 Primeva at (-9158, 142, -6592)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Swarm] HUDTEST rock at (29058,1370,-23126) target (28716,78,-22681)
+[Info   :The Bloom Probe TEST BUILD] - 44.6 AAM3#184 disabled at (29165, 574, -23182)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=673 toSpawn=0 packs engaged=0 moving=5 routeEnd=0 noRoute=0 nearestPack=1515 m meanDist=2926 m from (27385,-20950) flood=0 creepCells=538 scatter=57
+[Info   :The Bloom Probe TEST BUILD] - 45.2 Missile_G2G#167 disabled at (28757, 167, -23378)
+[Info   :The Bloom Swarm] Blast 8 killed 20
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\rock_falling.png
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\rock_falling.png
+[Info   :The Bloom Swarm] HUDTEST rock at (28986,1181,-23033) target (28716,78,-22681)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 48.3 Bloom_Skitter#193 Primeva at (13233, 148, -7432)
++ 48.3 Bloom_Lobber#194 Primeva at (-1455, 149, -25916)
++ 48.3 Bloom_Matron#195 Primeva at (-9157, 140, -6592)
++ 48.3 AAM3#196 Boscali at (27466, 135, -19317)
+[Info   :The Bloom Swarm] HUDTEST rock at (28917,958,-22943) target (28716,78,-22681)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] 
+= 50.3 fps 116
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 5,0,0
+   shots: MBT_gun 5; Skate_Throw 2; IFV_gun 42; Spore_Burst 18; Spitter_Acid 8
+   aims: Bloom_SporePolyp>CAS1 x2; HLT-MART>Bloom_SpitterPolyp x2; Bloom_SpitterPolyp>CAS1 x2; SPAAG2>Bloom_FlockCarrier x1; SPAAG1>Bloom_HiveBoulder x1
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x8: [13067,-7123 v12.5 avg11.7 h2.14 tilt0] [13092,-7183 v12.5 avg11.9 h2.12 tilt0] [13118,-7245 v10.9 avg11.7 h2.13 tilt1] [13141,-7297 v12.5 avg11.5 h2.11 tilt0] [13161,-7343 v11.2 avg10.7 h2.13 tilt0] [13186,-7395 v11.1 avg5.9 h2.14 tilt0]
+   Bloom_Lobber x8: [-1550,-25846 v3.2 avg3.8 h2.06 tilt1] [-1538,-25862 v2.9 avg3.8 h2.06 tilt1] [-1526,-25876 v3.1 avg3.8 h2.06 tilt1] [-1515,-25891 v4.5 avg3.8 h2.06 tilt1] [-1504,-25905 v4.3 avg3.7 h2.06 tilt0] [-1492,-25920 v3.8 avg3.7 h2.06 tilt0]
+   Bloom_Ironback x6: [-9110,-6517 v4.5 avg3.5 h2.65 tilt0] [-9106,-6539 v3.8 avg3.2 h2.66 tilt1] [-9131,-6557 v4.2 avg3.7 h2.64 tilt0] [-9137,-6570 v4.2 avg2.8 h2.64 tilt0] [-9161,-6567 v3.6 avg2.3 h2.69 tilt4] [-9159,-6582 v2.9 avg1.0 h11.13 tilt1]
+   Bloom_PackCarrier x5: [28748,-23439 v0.0 avg11.4 h0.00 tilt0] [28327,-22067 v0.0 avg10.4 h0.85 tilt0] [28221,-22220 v0.0 avg10.3 h0.43 tilt0] [29834,-23870 v0.0 avg6.7 h1.78 tilt0] [28829,-23226 v0.0 avg9.3 h0.00 tilt0]
+   Bloom_Matron x2: [-9161,-6589 v0.2 avg0.0 h5.49 tilt0] [-9157,-6592 v0.2 avg0.0 h5.51 tilt0]
+[Info   :The Bloom Probe TEST BUILD] - 50.5 AAM3#189 disabled at (29348, 515, -23575)
+[Info   :The Bloom Swarm] HUDTEST rock at (28849,696,-22854) target (28716,78,-22681)
+[Info   : The Bloom] Missile Skate behind A-19 Brawler: warned True, tag BIO, pilot PilotPlayerState player controlled, flares 0.00, trigger False, station 0
+[Info   :The Bloom Probe TEST BUILD] - 50.5 Missile_G2G#183 disabled at (28747, 173, -23435)
+[Info   :The Bloom Swarm] Blast 8 killed 5
+[Info   :The Bloom Swarm] HUDTEST rock at (28780,395,-22764) target (28716,78,-22681)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 53.3 Bloom_Skitter#197 Primeva at (13233, 148, -7432)
++ 53.3 Bloom_Lobber#198 Primeva at (-1455, 149, -25916)
++ 53.3 Bloom_Matron#199 Primeva at (-9159, 140, -6592)
++ 53.3 AAM3#200 Boscali at (27467, 135, -19319)
+[Info   : The Bloom] Egg of Bloom Matron burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 54.3 Missile_G2G#201 Boscali at (27305, 112, -20856)
+[Info   :The Bloom Probe TEST BUILD] - 54.4 Bloom_HiveBoulder#188 disabled at (28716, 78, -22681)
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring up)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=646 toSpawn=0 packs engaged=0 moving=5 routeEnd=0 noRoute=0 nearestPack=1412 m meanDist=2918 m from (27385,-20950) flood=0 creepCells=631 scatter=124
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring up)
+[Info   : The Bloom] Missile Skate behind A-19 Brawler: warned True, tag BIO, pilot PilotPlayerState player controlled, flares 0.00, trigger False, station 0
+[Info   : The Bloom] Hive landed at (28715.79, 77.60, -22680.89), unit 203
+[Info   : The Bloom] Missile Skate thrown at A-19 Brawler
+[Info   :The Bloom Probe TEST BUILD] 
++ 57.3 Missile_G2G#202 Boscali at (27376, 116, -20888)
++ 57.3 Bloom_Hive#203 Primeva at (28716, 77, -22681)
++ 57.3 Missile_G2G#204 Boscali at (27388, 108, -20953)
++ 57.3 Bloom_MissileSkate#205 Primeva at (29635, 53, -23883)
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] - 57.8 AAM3#196 disabled at (29493, 450, -23941)
+[Info   :The Bloom Probe TEST BUILD] 
++ 58.3 Bloom_Skitter#206 Primeva at (28702, 85, -22664)
++ 58.3 Bloom_Lobber#207 Primeva at (13233, 148, -7432)
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring down)
+[Info   : The Bloom] Egg of Bloom Matron burst
+[Info   :The Bloom Swarm] Flock 2 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 2: 40 Skates
+[Info   :The Bloom Swarm] WAVES Wave 2 of 4: 1600 Bloom and 40 Skates
+[Info   :The Bloom Swarm] WAVE 2: 1600 creatures, 1 flocks
+[Info   :The Bloom Probe TEST BUILD] 
++ 60.3 AAM3#208 Boscali at (27468, 135, -19322)
++ 60.3 Bloom_FlockCarrier#209 Primeva at (29698, 87, -23669)
+= 60.3 fps 95
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 5,0,0
+   shots: MBT_gun 8; Skate_Throw 3; IFV_gun 42; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; MBT1>Bloom_PackCarrier x2; SPAAG2>Bloom_FlockCarrier x1
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x10: [13060,-7009 v11.2 avg11.4 h2.13 tilt0] [13050,-7074 v10.9 avg11.7 h2.13 tilt0] [13072,-7136 v11.6 avg11.9 h2.14 tilt0] [13094,-7187 v11.6 avg12.0 h2.13 tilt0] [13114,-7235 v11.2 avg11.8 h2.12 tilt0] [13138,-7290 v11.8 avg11.6 h2.12 tilt0]
+   Bloom_Lobber x10: [-1573,-25816 v3.3 avg3.7 h2.06 tilt1] [-1561,-25832 v3.0 avg3.8 h2.06 tilt1] [-1550,-25846 v3.1 avg3.8 h2.06 tilt1] [-1538,-25862 v2.6 avg3.8 h2.06 tilt1] [-1527,-25876 v4.0 avg3.8 h2.06 tilt1] [-1516,-25890 v3.5 avg3.8 h2.06 tilt1]
+   Bloom_Ironback x6: [-9115,-6481 v3.9 avg3.7 h2.64 tilt0] [-9110,-6502 v4.5 avg3.7 h2.64 tilt0] [-9108,-6534 v3.3 avg3.3 h2.66 tilt1] [-9102,-6551 v2.8 avg4.0 h2.66 tilt2] [-9125,-6552 v2.5 avg3.9 h2.65 tilt0] [-9135,-6558 v4.2 avg3.6 h2.64 tilt0]
+   Bloom_PackCarrier x5: [28740,-23530 v0.0 avg9.2 h0.98 tilt0] [28258,-21994 v0.0 avg10.0 h0.70 tilt0] [28179,-22126 v0.0 avg10.3 h0.47 tilt0] [29737,-23833 v0.0 avg10.4 h0.00 tilt0] [28878,-23230 v0.0 avg4.9 h0.00 tilt0]
+   Bloom_Matron x3: [-9143,-6565 v7.8 avg3.0 h5.49 tilt0] [-9152,-6586 v2.9 avg0.8 h5.50 tilt0] [-9159,-6591 v0.3 avg0.0 h5.51 tilt0]
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring down)
+[Info   :The Bloom Probe TEST BUILD] 
++ 61.3 Bloom_PackCarrier#210 Primeva at (28451, 80, -22424)
++ 61.3 Bloom_PackCarrier#211 Primeva at (29486, 83, -23763)
+[Info   :The Bloom Swarm] Flock 2 chasing Nickvr628 [A-19 Brawler]
+[Info   :The Bloom Probe TEST BUILD] 
++ 62.4 Bloom_PackCarrier#212 Primeva at (28847, 97, -23042)
++ 62.4 Bloom_PackCarrier#213 Primeva at (28473, 86, -22402)
++ 62.4 Bloom_PackCarrier#214 Primeva at (29551, 56, -23878)
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring down)
+[Info   : The Bloom] Missile Skate dives after 35 s
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] - 63.3 AAM3#200 disabled at (29579, 381, -24168)
+[Info   :The Bloom Probe TEST BUILD] 
++ 63.4 Bloom_Skitter#215 Primeva at (28702, 84, -22664)
++ 63.4 Bloom_Lobber#216 Primeva at (13233, 148, -7432)
++ 63.4 Bloom_PackCarrier#217 Primeva at (28738, 103, -23072)
++ 63.4 Bloom_Matron#218 Primeva at (28743, 93, -22644)
++ 63.4 Bloom_PackCarrier#219 Primeva at (28358, 62, -22494)
+[Info   : The Bloom] Egg of Bloom Matron burst
+[Info   : The Bloom] Missile Skate bursts on A-19 Brawler
+[Info   :The Bloom Probe TEST BUILD] - 64.0 Bloom_MissileSkate#174 disabled at (30726, 367, -27337)
+[Info   :The Bloom Probe TEST BUILD] - 64.3 Bloom_PackCarrier#210 disabled at (28441, 77, -22412)
+[Info   :The Bloom Probe TEST BUILD] 
++ 64.4 Bloom_Ironback#220 Primeva at (28667, 70, -22709)
++ 64.4 Bloom_PackCarrier#221 Primeva at (29442, 61, -23866)
++ 64.4 Bloom_PackCarrier#222 Primeva at (28924, 112, -22920)
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\after_rock.png
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   :The Bloom Probe TEST BUILD] - 65.0 Bloom_PackCarrier#211 disabled at (29511, 78, -23771)
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1825 toSpawn=400 packs engaged=0 moving=15 routeEnd=0 noRoute=0 nearestPack=1319 m meanDist=2720 m from (27385,-20950) flood=0 creepCells=802 scatter=0
+[Info   :The Bloom Probe TEST BUILD] - 65.2 Bloom_PackCarrier#212 disabled at (28843, 102, -23065)
+[Info   :The Bloom Probe TEST BUILD] 
++ 65.4 Bloom_Skitter#223 Primeva at (28768, 91, -22638)
++ 65.4 Bloom_PackCarrier#224 Primeva at (28647, 98, -22311)
++ 65.4 AAM3#225 Boscali at (27468, 135, -19322)
++ 65.4 Bloom_PackCarrier#226 Primeva at (29476, 59, -23870)
+[Info   : The Bloom] Missile Skate thrown at A-19 Brawler
+[Info   :The Bloom Probe TEST BUILD] - 66.2 Bloom_PackCarrier#214 disabled at (29576, 54, -23880)
+[Info   :The Bloom Probe TEST BUILD] 
++ 66.4 Bloom_PackCarrier#227 Primeva at (28740, 86, -23170)
++ 66.4 Bloom_MissileSkate#228 Primeva at (29505, 102, -23800)
++ 66.4 Bloom_Skitter#229 Primeva at (28700, 90, -22627)
++ 66.4 Bloom_PackCarrier#230 Primeva at (28474, 84, -22474)
+[Info   :The Bloom Swarm] HUDTEST no SettingsMenu in the scene
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] - 67.3 Bloom_PackCarrier#219 disabled at (28347, 60, -22470)
+[Info   :The Bloom Probe TEST BUILD] 
++ 67.4 Bloom_PackCarrier#231 Primeva at (29533, 66, -23815)
++ 67.4 Bloom_Lobber#232 Primeva at (28680, 68, -22738)
++ 67.4 Bloom_PackCarrier#233 Primeva at (28845, 95, -23054)
++ 67.4 Bloom_PackCarrier#234 Primeva at (28474, 86, -22391)
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   :The Bloom Probe TEST BUILD] - 67.9 Bloom_PackCarrier#222 disabled at (28918, 116, -22942)
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\settings_page.png
+[Info   :The Bloom Swarm] HUDTEST done
+[Info   :The Bloom Probe TEST BUILD] 
++ 68.4 Bloom_Skitter#235 Primeva at (28702, 84, -22664)
++ 68.4 Bloom_Lobber#236 Primeva at (13233, 148, -7432)
++ 68.4 Bloom_Skitter#237 Primeva at (28662, 82, -22663)
++ 68.4 Missile_G2G#238 Boscali at (27348, 112, -20832)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   :The Bloom Probe TEST BUILD] - 69.3 Bloom_PackCarrier#227 disabled at (28740, 90, -23194)
+[Info   :The Bloom Probe TEST BUILD] 
++ 69.4 Bloom_Skitter#239 Primeva at (28783, 86, -22684)
++ 69.4 Bloom_Ironback#240 Primeva at (28713, 71, -22726)
+[Info   :The Bloom Probe TEST BUILD] - 69.9 Missile_G2G#201 disabled at (28739, 172, -23468)
+[Info   :The Bloom Swarm] Blast 8 killed 11
+[Info   :The Bloom Probe TEST BUILD] - 69.9 Bloom_PackCarrier#156 disabled at (28736, 173, -23462)
+[Info   :The Bloom Probe TEST BUILD] - 70.4 CAS1#150 disabled at (30977, 207, -28237)
+[Info   :The Bloom Probe TEST BUILD] - 70.4 Bloom_MissileSkate#182 disabled at (30983, 255, -28183)
+[Info   :The Bloom Probe TEST BUILD] - 70.4 Bloom_MissileSkate#205 disabled at (30727, 205, -27420)
+[Info   :The Bloom Probe TEST BUILD] 
++ 70.4 Missile_G2G#241 Boscali at (27313, 113, -20865)
++ 70.4 Missile_G2G#242 Boscali at (27209, 131, -19515)
++ 70.4 Bloom_Skitter#243 Primeva at (28721, 91, -22625)
+= 70.4 fps 87
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 12,0,0; Bloom_SporePolyp>CAS1 12,0,6064
+   shots: MBT_gun 12; Skate_Throw 4; IFV_gun 42; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; MBT1>Bloom_PackCarrier x2; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_PackCarrier x2; Linebreaker_IFV>Bloom_PackCarrier x2
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x17: [13085,-6894 v12.3 avg11.8 h2.14 tilt0] [13071,-6959 v11.1 avg11.7 h2.13 tilt0] [13057,-7022 v11.3 avg11.5 h2.13 tilt0] [13051,-7078 v10.8 avg11.7 h2.13 tilt0] [13068,-7126 v11.2 avg11.8 h2.13 tilt0] [13091,-7181 v12.5 avg11.9 h2.12 tilt0]
+   Bloom_Lobber x13: [-1596,-25786 v4.5 avg3.8 h2.06 tilt1] [-1584,-25802 v4.5 avg3.8 h2.06 tilt1] [-1573,-25817 v4.3 avg3.8 h2.06 tilt1] [-1561,-25832 v3.7 avg3.8 h2.06 tilt1] [-1550,-25846 v4.0 avg3.8 h2.06 tilt1] [-1539,-25860 v2.9 avg3.8 h2.06 tilt1]
+   Bloom_Ironback x8: [-9121,-6446 v2.5 avg3.6 h2.65 tilt0] [-9115,-6465 v4.2 avg3.8 h2.64 tilt0] [-9113,-6497 v2.4 avg3.7 h2.65 tilt0] [-9102,-6512 v4.2 avg3.9 h2.66 tilt1] [-9116,-6517 v3.5 avg3.6 h2.65 tilt0] [-9111,-6536 v4.2 avg3.2 h2.66 tilt1]
+   Bloom_PackCarrier x13: [28199,-21933 v0.0 avg8.5 h0.76 tilt0] [28136,-22032 v0.0 avg10.3 h0.33 tilt0] [29647,-23798 v0.0 avg9.7 h3.16 tilt0] [28888,-23172 v0.0 avg5.9 h0.00 tilt0] [28422,-22355 v0.0 avg0.0 h1.29 tilt0] [28769,-23148 v0.0 avg0.0 h0.00 tilt0]
+   Bloom_Matron x4: [-9101,-6523 v7.8 avg6.0 h5.51 tilt1] [-9142,-6556 v8.2 avg3.2 h5.49 tilt0] [-9163,-6576 v-5.7 avg1.5 h5.55 tilt4] [28743,-22644 v-0.1 avg0.0 h5.52 tilt5]
+[Info   :The Bloom Probe TEST BUILD] - 70.5 Bloom_PackCarrier#231 disabled at (29553, 64, -23824)
+[Info   : The Bloom] Bloom Lobber digs itself out
+[Info   : The Bloom] Bloom Hive 203 has sent 10 animals, 10 alive
+[Info   :The Bloom Probe TEST BUILD] - 71.0 Bloom_MissileSkate#228 disabled at (29855, 117, -24890)
+[Info   :The Bloom Probe TEST BUILD] - 71.2 Bloom_PackCarrier#234 disabled at (28460, 82, -22371)
+[Info   :The Bloom Probe TEST BUILD] 
++ 71.4 Missile_G2G#244 Boscali at (27388, 114, -20944)
++ 71.4 Bloom_Lobber#245 Primeva at (28728, 71, -22747)
+[Info   :The Bloom Probe TEST BUILD] - 71.6 AAM3#208 disabled at (29741, 297, -24630)
+[Info   :The Bloom Probe TEST BUILD] - 72.2 Missile_G2G#202 disabled at (28738, 172, -23466)
+[Info   :The Bloom Probe TEST BUILD] - 72.2 Missile_G2G#204 disabled at (28727, 174, -23446)
+[Info   :The Bloom Probe TEST BUILD] 
++ 72.4 Bloom_Skitter#246 Primeva at (28726, 89, -22636)
++ 72.4 AAM3#247 Boscali at (27474, 136, -19329)
+[Info   :The Bloom Probe TEST BUILD] 
++ 73.4 Bloom_Skitter#248 Primeva at (28702, 84, -22664)
+[Info   : The Bloom] Egg of Bloom Matron burst
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2188 toSpawn=0 packs engaged=0 moving=11 routeEnd=0 noRoute=0 nearestPack=1241 m meanDist=2643 m from (27385,-20950) flood=0 creepCells=949 scatter=415
+[Info   :The Bloom Probe TEST BUILD] - 77.2 AAM3#225 disabled at (29655, 299, -24859)
+[Info   :The Bloom Probe TEST BUILD] - 77.3 Bloom_PackCarrier#224 disabled at (28561, 76, -22233)
+[Info   :The Bloom Probe TEST BUILD] - 78.2 Missile_G2G#238 disabled at (28411, 70, -22300)
+[Info   :The Bloom Swarm] Blast 8 killed 33
+[Info   :The Bloom Probe TEST BUILD] 
++ 78.4 Bloom_Skitter#249 Primeva at (28702, 85, -22664)
++ 78.4 Missile_G2G#250 Boscali at (27387, 108, -20951)
+[Info   :The Bloom Probe TEST BUILD] - 79.9 Missile_G2G#241 disabled at (28423, 68, -22265)
+[Info   :The Bloom Swarm] Blast 8 killed 19
+[Info   :The Bloom Probe TEST BUILD] - 80.1 Missile_G2G#244 disabled at (28421, 68, -22263)
+[Info   :The Bloom Swarm] Blast 8 killed 6
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 80.5 Missile_G2G#251 Boscali at (27313, 113, -20868)
+= 80.5 fps 94
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 62,0,0; Bloom_SporePolyp>CAS1 12,0,6064
+   shots: MBT_gun 13; Skate_Throw 4; IFV_gun 42; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; MBT1>Bloom_Skitter x1; SPAAG2>Bloom_FlockCarrier x1; Linebreaker_IFV>Bloom_Skitter x2
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x20: [13055,-6785 v11.5 avg11.3 h2.12 tilt0] [13087,-6842 v10.6 avg11.8 h2.12 tilt0] [13082,-6907 v12.4 avg11.8 h2.14 tilt0] [13070,-6962 v11.0 avg11.8 h2.13 tilt0] [13059,-7012 v11.1 avg11.4 h2.13 tilt0] [13050,-7071 v10.7 avg11.7 h2.13 tilt1]
+   Bloom_Lobber x14: [-1618,-25756 v4.5 avg3.8 h2.06 tilt0] [-1607,-25771 v4.3 avg3.8 h2.06 tilt1] [-1595,-25787 v3.7 avg3.7 h2.06 tilt1] [-1584,-25802 v4.5 avg3.8 h2.06 tilt1] [-1573,-25816 v2.9 avg3.8 h2.06 tilt1] [-1562,-25831 v3.5 avg3.7 h2.06 tilt1]
+   Bloom_Ironback x8: [-9128,-6409 v4.4 avg3.7 h2.64 tilt0] [-9118,-6423 v4.2 avg4.2 h2.64 tilt1] [-9120,-6460 v2.6 avg3.8 h2.65 tilt0] [-9094,-6469 v4.2 avg4.4 h2.66 tilt1] [-9127,-6477 v4.2 avg4.1 h2.64 tilt2] [-9114,-6499 v5.1 avg3.7 h2.63 tilt0]
+   Bloom_PackCarrier x10: [28141,-21872 v0.0 avg8.4 h0.71 tilt0] [28091,-21939 v0.0 avg10.3 h0.43 tilt0] [29585,-23765 v0.0 avg7.2 h0.22 tilt0] [28881,-23135 v0.0 avg3.9 h0.00 tilt0] [28420,-22261 v0.0 avg9.4 h0.00 tilt0] [28758,-23248 v0.0 avg10.2 h0.00 tilt0]
+   Bloom_Matron x4: [-9104,-6460 v7.8 avg6.3 h5.50 tilt2] [-9111,-6507 v5.6 avg5.8 h5.50 tilt0] [-9110,-6550 v6.8 avg5.9 h5.50 tilt1] [28702,-22646 v7.8 avg4.1 h5.52 tilt3]
+[Info   :The Bloom Probe TEST BUILD] - 81.1 Bloom_PackCarrier#233 disabled at (28841, 123, -23114)
+[Info   :The Bloom Probe TEST BUILD] - 82.0 AAM3#247 disabled at (29244, 274, -24120)
+[Info   :The Bloom Probe TEST BUILD] 
++ 83.5 Bloom_Skitter#252 Primeva at (28702, 85, -22664)
+[Info   :The Bloom Probe TEST BUILD] 
++ 84.5 Missile_G2G#253 Boscali at (27347, 112, -20832)
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2115 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=1144 m meanDist=2652 m from (27385,-20950) flood=0 creepCells=1075 scatter=0
+[Info   :The Bloom Probe TEST BUILD] 
++ 85.5 AAM3#254 Boscali at (27495, 140, -19395)
+[Info   :The Bloom Probe TEST BUILD] - 86.1 Missile_G2G#242 disabled at (28561, 76, -22234)
+[Info   :The Bloom Probe TEST BUILD] 
++ 88.5 Bloom_Skitter#255 Primeva at (28702, 85, -22664)
++ 88.5 Missile_G2G#256 Boscali at (27386, 114, -20947)
+[Info   :The Bloom Probe TEST BUILD] - 88.6 Bloom_Skitter#206 disabled at (28404, 70, -22538)
+[Info   :The Bloom Probe TEST BUILD] - 88.6 Missile_G2G#250 disabled at (28403, 71, -22536)
+[Info   :The Bloom Probe TEST BUILD] 
++ 90.5 AAM3#257 Boscali at (27498, 140, -19405)
+= 90.5 fps 84
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 104,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 2,1546,23742
+   shots: MBT_gun 15; Skate_Throw 4; IFV_gun 42; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Skitter x1; AFV8_SAM>Bloom_FlockCarrier x1; MBT1>Bloom_Skitter x1
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x21: [12985,-6690 v11.0 avg11.9 h2.12 tilt0] [13025,-6741 v12.5 avg11.8 h2.12 tilt0] [13062,-6795 v11.0 avg11.4 h2.12 tilt0] [13088,-6845 v12.1 avg11.8 h2.12 tilt0] [13084,-6898 v11.3 avg11.7 h2.13 tilt0] [13072,-6955 v12.0 avg11.8 h2.14 tilt0]
+   Bloom_Lobber x14: [-1642,-25726 v4.5 avg3.8 h2.05 tilt0] [-1629,-25742 v3.8 avg3.7 h2.06 tilt0] [-1618,-25756 v4.5 avg3.8 h2.06 tilt0] [-1607,-25772 v4.3 avg3.8 h2.06 tilt1] [-1596,-25786 v4.2 avg3.8 h2.06 tilt1] [-1585,-25801 v4.4 avg3.8 h2.06 tilt1]
+   Bloom_Ironback x8: [-9134,-6373 v3.1 avg3.7 h2.64 tilt1] [-9131,-6383 v3.8 avg4.2 h2.64 tilt1] [-9130,-6425 v4.4 avg3.7 h2.64 tilt0] [-9101,-6428 v4.2 avg4.1 h2.64 tilt1] [-9133,-6436 v4.2 avg4.2 h2.64 tilt2] [-9124,-6458 v3.5 avg4.3 h2.65 tilt0]
+   Bloom_PackCarrier x9: [28068,-21796 v0.0 avg10.6 h0.61 tilt0] [28029,-21857 v0.0 avg10.4 h0.32 tilt0] [29524,-23734 v0.0 avg7.0 h0.00 tilt0] [28827,-23216 v0.0 avg10.0 h0.00 tilt0] [28352,-22189 v0.0 avg9.9 h1.19 tilt0] [28747,-23350 v0.0 avg10.4 h0.00 tilt0]
+   Bloom_Matron x4: [-9134,-6389 v7.6 avg7.7 h5.49 tilt0] [-9111,-6448 v7.8 avg6.0 h5.49 tilt0] [-9128,-6480 v7.8 avg7.2 h5.49 tilt2] [28641,-22640 v7.7 avg6.1 h5.51 tilt2]
+[Info   :The Bloom Probe TEST BUILD] - 90.7 Missile_G2G#251 disabled at (28401, 71, -22534)
+[Info   :The Bloom Probe TEST BUILD] 
++ 93.5 Bloom_Skitter#258 Primeva at (28702, 85, -22664)
++ 93.5 Missile_G2G#259 Boscali at (27406, 110, -20979)
+[Info   :The Bloom Probe TEST BUILD] 
++ 94.5 Missile_G2G#260 Boscali at (27333, 114, -20894)
++ 94.5 Missile_G2G#261 Boscali at (27349, 112, -20834)
++ 94.5 Bloom_Matron#262 Primeva at (29558, 69, -23805)
+[Info   :The Bloom Probe TEST BUILD] - 95.0 Bloom_Skitter#215 disabled at (28404, 70, -22537)
+[Info   :The Bloom Probe TEST BUILD] - 95.0 Missile_G2G#253 disabled at (28399, 71, -22531)
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2115 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=1042 m meanDist=2647 m from (27385,-20950) flood=0 creepCells=1181 scatter=233
+[Info   :The Bloom Probe TEST BUILD] - 95.1 AAM3#254 disabled at (29211, 267, -24305)
+[Info   :The Bloom Swarm] Flock 1 destroyed
+[Info   :The Bloom Probe TEST BUILD] - 95.1 Bloom_FlockCarrier#154 disabled at (29207, 270, -24306)
+[Info   :The Bloom Probe TEST BUILD] 
++ 95.5 AAM3#263 Boscali at (27498, 140, -19408)
++ 95.5 Bloom_Ironback#264 Primeva at (29465, 68, -23841)
+[Info   : The Bloom] Bloom Skitter digs itself out
+[Info   :The Bloom Probe TEST BUILD] 
++ 96.5 Bloom_Skitter#265 Primeva at (29583, 61, -23807)
+[Info   :The Bloom Probe TEST BUILD] - 98.2 Missile_G2G#256 disabled at (28402, 71, -22535)
+[Info   :The Bloom Probe TEST BUILD] - 98.2 Bloom_Skitter#235 disabled at (28409, 71, -22543)
+[Info   :The Bloom Probe TEST BUILD] - 98.2 AAM3#257 disabled at (28886, 380, -23520)
+[Info   :The Bloom Probe TEST BUILD] 
++ 98.6 Bloom_Skitter#266 Primeva at (28702, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] 
++ 100.6 AAM3#267 Boscali at (27475, 137, -19352)
+= 100.6 fps 84
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 5,1559,23992; AFV8_IFV>Bloom_Skitter 4,1543,23617; MBT1>Bloom_Skitter 3,1551,23579
+   shots: MBT_gun 19; Skate_Throw 4; IFV_gun 42; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; MBT1>Bloom_Skitter x2; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Skitter x1; SPAAG1>Bloom_FlockCarrier x1; Linebreaker_IFV>Bloom_Skitter x2
+   MBT1 x3: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x3: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x1: [27380,-19330 v0.0 avg0.0 h1.45 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x2: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5]
+   Bloom_Skitter x22: [12911,-6597 v10.5 avg11.8 h2.12 tilt0] [12952,-6649 v12.5 avg11.7 h2.12 tilt0] [12992,-6700 v12.5 avg11.8 h2.12 tilt0] [13026,-6744 v11.2 avg11.9 h2.12 tilt0] [13058,-6789 v11.3 avg11.2 h2.12 tilt0] [13086,-6839 v11.5 avg11.7 h2.12 tilt0]
+   Bloom_Lobber x14: [-1664,-25697 v2.4 avg3.6 h2.05 tilt0] [-1652,-25712 v3.8 avg3.7 h2.04 tilt0] [-1641,-25726 v4.5 avg3.8 h2.05 tilt0] [-1629,-25741 v4.5 avg3.8 h2.06 tilt0] [-1619,-25755 v3.7 avg3.8 h2.06 tilt0] [-1607,-25770 v4.5 avg3.8 h2.06 tilt0]
+   Bloom_Ironback x9: [-9140,-6336 v4.0 avg3.7 h2.64 tilt1] [-9122,-6344 v4.2 avg4.0 h2.66 tilt0] [-9136,-6390 v3.0 avg3.5 h2.66 tilt1] [-9118,-6394 v4.2 avg3.8 h2.66 tilt1] [-9140,-6394 v4.2 avg4.2 h2.64 tilt1] [-9129,-6422 v4.4 avg3.6 h2.64 tilt0]
+   Bloom_PackCarrier x9: [28007,-21733 v0.0 avg8.9 h0.04 tilt0] [27960,-21779 v0.0 avg10.4 h0.36 tilt0] [29479,-23733 v0.0 avg4.6 h0.00 tilt0] [28816,-23279 v0.0 avg6.4 h0.00 tilt0] [28216,-22070 v0.0 avg18.0 h0.50 tilt0] [28752,-23337 v0.0 avg1.4 h0.00 tilt0]
+   Bloom_Matron x5: [-9157,-6316 v7.8 avg7.6 h5.49 tilt1] [-9129,-6372 v7.8 avg7.8 h5.49 tilt1] [-9143,-6406 v7.8 avg7.6 h5.49 tilt2] [28567,-22623 v7.6 avg7.7 h5.52 tilt3] [29558,-23805 v0.1 avg0.0 h5.64 tilt13]
+[Info   :The Bloom Probe TEST BUILD] 
++ 101.6 Bloom_PackCarrier#268 Primeva at (28254, 66, -22101)
++ 101.6 Bloom_PackCarrier#269 Primeva at (28304, 66, -22127)
++ 101.6 Bloom_PackCarrier#270 Primeva at (28350, 65, -22148)
+[Info   :The Bloom Probe TEST BUILD] - 102.8 AAM3#263 disabled at (28788, 389, -23367)
+[Info   :The Bloom Probe TEST BUILD] 
++ 103.6 Bloom_PackCarrier#271 Primeva at (28275, 63, -22182)
++ 103.6 Bloom_Skitter#272 Primeva at (28702, 85, -22664)
++ 103.6 Missile_G2G#273 Boscali at (27408, 110, -20985)
+[Info   :The Bloom Probe TEST BUILD] - 103.7 Missile_G2G#259 disabled at (28542, 82, -22613)
+[Info   :The Bloom Probe TEST BUILD] 
++ 104.6 Missile_G2G#274 Boscali at (27334, 114, -20901)
++ 104.6 Missile_G2G#275 Boscali at (27350, 112, -20836)
+[Info   :The Bloom Probe TEST BUILD] - 105.0 Bloom_Skitter#229 disabled at (28401, 70, -22535)
+[Info   :The Bloom Probe TEST BUILD] - 105.0 Missile_G2G#261 disabled at (28396, 70, -22529)
+[Info   :The Bloom Probe TEST BUILD] - 105.0 Bloom_Skitter#248 disabled at (28406, 70, -22537)
+[Info   :The Bloom Probe TEST BUILD] - 105.0 Bloom_Skitter#237 disabled at (28403, 70, -22540)
+[Info   :The Bloom Probe TEST BUILD] - 105.0 Bloom_Skitter#223 disabled at (28408, 71, -22542)
+[Info   :The Bloom Probe TEST BUILD] - 105.0 Bloom_Skitter#243 disabled at (28392, 69, -22537)
+[Info   :The Bloom Swarm] Flock 3 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 3: 40 Skates
+[Info   :The Bloom Swarm] Flock 4 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 4: 40 Skates
+[Info   :The Bloom Swarm] WAVES Wave 3 of 4: 3200 Bloom and 80 Skates
+[Info   :The Bloom Swarm] WAVE 3: 3200 creatures, 2 flocks
+[Info   :The Bloom Swarm] WAVES Wave 3 of 4: reinforcements have arrived (6 vehicles)
+[Info   :The Bloom Swarm] WAVE 3: 6 reinforcements at (27880,-18350)
+[Info   :The Bloom Probe TEST BUILD] - 105.1 Missile_G2G#260 disabled at (28533, 81, -22610)
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2214 toSpawn=3100 packs engaged=0 moving=14 routeEnd=0 noRoute=0 nearestPack=963 m meanDist=2638 m from (27385,-20950) flood=0 creepCells=1289 scatter=347
+[Info   : The Bloom] Egg of Bloom Matron burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 105.6 AAM3#276 Boscali at (27477, 137, -19356)
++ 105.6 Bloom_FlockCarrier#277 Primeva at (29496, 60, -24000)
++ 105.6 Bloom_FlockCarrier#278 Primeva at (29407, 152, -23621)
++ 105.6 MBT1#279 Boscali at (27820, 134, -18395)
++ 105.6 MBT1#280 Boscali at (27859, 134, -18397)
++ 105.6 AFV8_IFV#281 Boscali at (27868, 135, -18359)
++ 105.6 AFV8_IFV#282 Boscali at (27907, 136, -18361)
++ 105.6 SPAAG1#283 Boscali at (27916, 135, -18323)
++ 105.6 HLT-MART#284 Boscali at (27955, 135, -18325)
++ 105.6 Bloom_PackCarrier#285 Primeva at (29592, 62, -23776)
+[Info   : The Bloom] Egg of Bloom Ironback burst
+[Info   :The Bloom Probe TEST BUILD] 
++ 106.6 Bloom_PackCarrier#286 Primeva at (29097, 63, -22895)
++ 106.6 Bloom_PackCarrier#287 Primeva at (28326, 55, -22513)
+[Info   :The Bloom Probe TEST BUILD] 
++ 107.6 Bloom_PackCarrier#288 Primeva at (29572, 64, -23790)
++ 107.6 Bloom_PackCarrier#289 Primeva at (28904, 109, -22909)
+[Info   :The Bloom Probe TEST BUILD] - 107.6 AAM3#267 disabled at (28729, 357, -23167)
+[Info   :The Bloom Swarm] Flock 2 destroyed
+[Info   :The Bloom Probe TEST BUILD] - 107.7 Bloom_FlockCarrier#209 disabled at (28727, 356, -23167)
+[Info   :The Bloom Probe TEST BUILD] - 107.8 AAM3#276 disabled at (27862, 205, -20524)
+[Info   :The Bloom Probe TEST BUILD] 
++ 108.6 Bloom_Skitter#290 Primeva at (28702, 85, -22663)
++ 108.6 Bloom_PackCarrier#291 Primeva at (28477, 87, -22405)
++ 108.6 Bloom_PackCarrier#292 Primeva at (29455, 65, -23849)
+[Info   :The Bloom Probe TEST BUILD] - 109.5 Bloom_PackCarrier#285 disabled at (29603, 60, -23774)
+[Info   :The Bloom Probe TEST BUILD] 
++ 109.6 Bloom_PackCarrier#293 Primeva at (28958, 112, -22890)
++ 109.6 Bloom_PackCarrier#294 Primeva at (28285, 53, -22449)
+[Info   :The Bloom Probe TEST BUILD] - 110.3 Bloom_PackCarrier#286 disabled at (29083, 63, -22921)
+[Info   :The Bloom Probe TEST BUILD] 
++ 110.6 Bloom_PackCarrier#295 Primeva at (29526, 70, -23801)
++ 110.6 Bloom_PackCarrier#296 Primeva at (28900, 101, -22866)
++ 110.6 Bloom_PackCarrier#297 Primeva at (28411, 72, -22503)
+= 110.6 fps 83
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 7,1559,23992; AFV8_IFV>Bloom_Skitter 12,1543,23617; MBT1>Bloom_Skitter 3,1551,23579; Linebreaker_IFV>Bloom_Matron 2,960,0
+   shots: MBT_gun 23; Skate_Throw 4; IFV_gun 42; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; MBT1>Bloom_Matron x1; AFV8_IFV>Bloom_Skitter x1; Linebreaker_IFV>Bloom_Matron x2; MBT1>Bloom_Skitter x1
+   MBT1 x5: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27820,-18395 v0.0 avg0.0 h1.50 tilt2] [27859,-18397 v0.0 avg0.0 h1.50 tilt3]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27868,-18359 v0.0 avg0.0 h1.70 tilt1] [27907,-18365 v5.6 avg0.0 h1.69 tilt0]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27916,-18325 v4.0 avg0.0 h1.40 tilt0]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x3: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x19: [12837,-6504 v12.5 avg11.9 h2.12 tilt0] [12877,-6555 v12.5 avg12.1 h2.12 tilt0] [12919,-6607 v12.1 avg11.8 h2.12 tilt0] [12954,-6651 v11.5 avg11.8 h2.12 tilt0] [12987,-6694 v11.0 avg11.8 h2.12 tilt0] [13023,-6738 v12.5 avg11.8 h2.12 tilt0]
+   Bloom_Lobber x14: [-1686,-25668 v4.4 avg3.7 h2.05 tilt0] [-1675,-25683 v2.6 avg3.7 h2.04 tilt0] [-1663,-25698 v3.4 avg3.6 h2.05 tilt0] [-1652,-25712 v2.8 avg3.7 h2.05 tilt0] [-1641,-25726 v3.1 avg3.7 h2.05 tilt0] [-1630,-25740 v2.7 avg3.8 h2.06 tilt0]
+   Bloom_Ironback x9: [-9141,-6296 v4.2 avg4.0 h2.64 tilt1] [-9123,-6302 v4.2 avg4.2 h2.64 tilt1] [-9145,-6354 v4.2 avg3.7 h2.64 tilt1] [-9116,-6355 v4.2 avg3.9 h2.64 tilt1] [-9155,-6357 v4.2 avg4.0 h2.64 tilt1] [-9132,-6385 v4.5 avg3.7 h2.64 tilt1]
+   Bloom_PackCarrier x23: [27941,-21686 v0.0 avg8.0 h0.61 tilt0] [27885,-21709 v0.0 avg10.3 h1.01 tilt0] [29444,-23730 v0.0 avg3.6 h0.00 tilt0] [28828,-23283 v0.0 avg1.3 h0.00 tilt0] [28162,-21979 v0.0 avg10.6 h0.66 tilt0] [28763,-23285 v0.0 avg5.4 h0.00 tilt0]
+   Bloom_Matron x5: [-9158,-6240 v6.3 avg7.7 h5.50 tilt1] [-9151,-6299 v8.3 avg7.6 h5.49 tilt1] [-9124,-6335 v7.8 avg7.3 h5.51 tilt0] [28496,-22598 v7.2 avg7.5 h5.51 tilt3] [29542,-23785 v7.8 avg2.5 h5.65 tilt13]
+[Info   :The Bloom Probe TEST BUILD] - 110.9 Bloom_Skitter#255 disabled at (28482, 75, -22600)
+[Info   :The Bloom Probe TEST BUILD] - 111.5 Bloom_PackCarrier#289 disabled at (28900, 113, -22930)
+[Info   :The Bloom Probe TEST BUILD] 
++ 111.6 Bloom_PackCarrier#298 Primeva at (29523, 79, -23752)
++ 111.6 Bloom_PackCarrier#299 Primeva at (29018, 103, -22784)
+[Info   :The Bloom Probe TEST BUILD] - 111.8 Bloom_PackCarrier#291 disabled at (28463, 83, -22385)
+[Info   :The Bloom Probe TEST BUILD] - 112.1 Bloom_PackCarrier#292 disabled at (29476, 63, -23853)
+[Info   :The Bloom Probe TEST BUILD] 
++ 112.6 Bloom_PackCarrier#300 Primeva at (28317, 56, -22424)
++ 112.6 Bloom_PackCarrier#301 Primeva at (29596, 59, -23800)
+[Info   :The Bloom Probe TEST BUILD] - 113.2 Bloom_Skitter#249 disabled at (28413, 71, -22545)
+[Info   :The Bloom Probe TEST BUILD] - 113.2 Bloom_Skitter#239 disabled at (28416, 71, -22549)
+[Info   :The Bloom Probe TEST BUILD] - 113.2 Missile_G2G#273 disabled at (28411, 71, -22543)
+[Info   :The Bloom Probe TEST BUILD] - 113.2 Bloom_Skitter#252 disabled at (28406, 71, -22544)
+[Info   :The Bloom Swarm] Blast 8 killed 7
+[Info   :The Bloom Probe TEST BUILD] - 113.3 Bloom_PackCarrier#294 disabled at (28274, 53, -22432)
+[Info   :The Bloom Probe TEST BUILD] 
++ 113.6 Bloom_Skitter#302 Primeva at (28702, 85, -22664)
++ 113.6 Bloom_PackCarrier#303 Primeva at (28759, 108, -23094)
++ 113.6 Missile_G2G#304 Boscali at (27411, 110, -20989)
++ 113.6 Bloom_PackCarrier#305 Primeva at (28257, 53, -22535)
+[Info   :The Bloom Probe TEST BUILD] - 113.8 Bloom_PackCarrier#295 disabled at (29527, 69, -23807)
+[Info   :The Bloom Probe TEST BUILD] - 114.5 Missile_G2G#274 disabled at (28411, 72, -22543)
+[Info   :The Bloom Swarm] Blast 8 killed 1
+[Info   :The Bloom Probe TEST BUILD] 
++ 114.7 Missile_G2G#306 Boscali at (27337, 115, -20905)
++ 114.7 Bloom_PackCarrier#307 Primeva at (29480, 66, -23840)
++ 114.7 Bloom_PackCarrier#308 Primeva at (28780, 110, -23096)
+[Info   :The Bloom Probe TEST BUILD] - 114.7 Bloom_PackCarrier#287 disabled at (28305, 54, -22468)
+[Info   :The Bloom Probe TEST BUILD] - 115.1 Missile_G2G#275 disabled at (28409, 69, -22543)
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4198 toSpawn=1000 packs engaged=0 moving=26 routeEnd=0 noRoute=0 nearestPack=868 m meanDist=2580 m from (27385,-20950) flood=0 creepCells=1473 scatter=1561
+[Info   :The Bloom Probe TEST BUILD] - 115.4 Bloom_PackCarrier#299 disabled at (29009, 107, -22807)
+[Info   :The Bloom Probe TEST BUILD] 
++ 115.7 Bloom_PackCarrier#309 Primeva at (28587, 93, -22310)
+[Info   :The Bloom Probe TEST BUILD] - 116.3 Bloom_PackCarrier#301 disabled at (29600, 58, -23801)
+[Info   :The Bloom Probe TEST BUILD] - 116.9 Bloom_PackCarrier#303 disabled at (28756, 110, -23107)
+[Info   :The Bloom Probe TEST BUILD] 
++ 117.7 AAM3#310 Boscali at (27511, 141, -19429)
++ 117.7 Bloom_PackCarrier#311 Primeva at (29082, 102, -22832)
+[Info   :The Bloom Probe TEST BUILD] - 118.0 Bloom_PackCarrier#307 disabled at (29484, 66, -23838)
+[Info   :The Bloom Probe TEST BUILD] 
++ 118.7 Bloom_Skitter#312 Primeva at (28702, 85, -22663)
++ 118.7 Bloom_PackCarrier#313 Primeva at (28726, 101, -23068)
+[Info   :The Bloom Probe TEST BUILD] 
++ 119.7 Bloom_PackCarrier#314 Primeva at (29456, 74, -23809)
+[Info   :The Bloom Probe TEST BUILD] 
+= 120.7 fps 61
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 6,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 17,1559,23992; AFV8_IFV>Bloom_Skitter 15,1543,23617; MBT1>Bloom_Skitter 8,1551,23579; Linebreaker_IFV>Bloom_Matron 4,960,0; MBT1>Bloom_Matron 3,1962,0
+   shots: MBT_gun 27; Skate_Throw 4; IFV_gun 90; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x1; MBT1>Bloom_Skitter x1; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Skitter x1; SPAAG1>Bloom_FlockCarrier x1; Linebreaker_IFV>Bloom_Ironback x1; AFV8_SAM>Bloom_FlockCarrier x1; MBT1>Bloom_Matron x1; Linebreaker_IFV>Bloom_Matron x1
+   MBT1 x5: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27821,-18476 v17.5 avg8.1 h1.43 tilt2] [27796,-18515 v18.3 avg13.4 h1.41 tilt1]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27830,-18452 v19.9 avg10.1 h1.72 tilt1] [27825,-18466 v20.2 avg13.0 h1.71 tilt1]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27837,-18431 v19.1 avg13.2 h1.41 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x3: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x17: [12796,-6395 v11.1 avg11.6 h2.13 tilt0] [12812,-6457 v10.8 avg11.7 h2.12 tilt0] [12843,-6513 v12.5 avg12.1 h2.11 tilt0] [12878,-6557 v12.4 avg12.1 h2.12 tilt0] [12913,-6600 v11.6 avg11.9 h2.12 tilt0] [12949,-6646 v12.5 avg11.8 h2.11 tilt0]
+   Bloom_Lobber x14: [-1709,-25638 v4.4 avg3.8 h2.06 tilt1] [-1698,-25653 v4.5 avg3.8 h2.06 tilt1] [-1685,-25669 v3.8 avg3.7 h2.05 tilt0] [-1675,-25683 v2.8 avg3.7 h2.04 tilt0] [-1664,-25697 v4.2 avg3.7 h2.04 tilt0] [-1654,-25710 v3.8 avg3.8 h2.04 tilt0]
+   Bloom_Ironback x9: [-9146,-6255 v4.2 avg4.2 h2.63 tilt2] [-9128,-6260 v4.2 avg4.2 h2.64 tilt2] [-9142,-6317 v3.7 avg3.7 h2.64 tilt1] [-9120,-6313 v4.2 avg4.2 h2.64 tilt1] [-9159,-6315 v4.2 avg4.2 h2.64 tilt1] [-9136,-6348 v3.5 avg3.7 h2.65 tilt1]
+   Bloom_PackCarrier x25: [27854,-21654 v0.0 avg9.3 h0.71 tilt0] [27798,-21658 v0.0 avg10.1 h1.22 tilt0] [29523,-23704 v0.0 avg8.3 h1.23 tilt0] [28832,-23188 v0.0 avg9.6 h0.00 tilt0] [28106,-21888 v0.0 avg10.7 h0.41 tilt0] [28778,-23205 v0.0 avg8.3 h0.00 tilt0]
+   Bloom_Matron x5: [-9092,-6213 v7.8 avg7.1 h5.51 tilt1] [-9153,-6227 v7.9 avg7.2 h5.56 tilt11] [-9152,-6262 v8.4 avg7.8 h5.48 tilt1] [28430,-22559 v7.6 avg7.6 h5.52 tilt3] [29485,-23742 v8.3 avg7.4 h5.51 tilt5]
+[Info   :The Bloom Probe TEST BUILD] - 120.9 Bloom_PackCarrier#311 disabled at (29078, 107, -22856)
+[Info   :The Bloom Probe TEST BUILD] - 121.8 Bloom_PackCarrier#305 disabled at (28239, 53, -22468)
+[Info   :The Bloom Probe TEST BUILD] - 122.2 Bloom_PackCarrier#313 disabled at (28814, 84, -23057)
+[Info   :The Bloom Probe TEST BUILD] 
++ 122.7 AAM3#315 Boscali at (27515, 143, -19442)
++ 122.7 Missile_G2G#316 Boscali at (27219, 133, -19540)
++ 122.7 Shell_155mm_guided#317 Boscali at (28025, 158, -18893)
++ 122.7 Bloom_Skitter#318 Primeva at (28703, 82, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 123.2 Missile_G2G#304 disabled at (28412, 75, -22544)
+[Info   :The Bloom Probe TEST BUILD] - 123.3 Bloom_PackCarrier#314 disabled at (29465, 76, -23799)
+[Info   :The Bloom Probe TEST BUILD] - 124.4 Missile_G2G#306 disabled at (28397, 77, -22525)
+[Info   :The Bloom Probe TEST BUILD] - 124.4 Bloom_Skitter#258 disabled at (28395, 70, -22547)
+[Info   :The Bloom Probe TEST BUILD] - 125.0 AAM3#310 disabled at (29030, 388, -23320)
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4187 toSpawn=0 packs engaged=0 moving=21 routeEnd=0 noRoute=0 nearestPack=786 m meanDist=2542 m from (27385,-20950) flood=0 creepCells=1614 scatter=2080
+[Info   :The Bloom Probe TEST BUILD] 
++ 127.8 AAM3#319 Boscali at (27519, 144, -19451)
++ 127.8 Bloom_Skitter#320 Primeva at (28703, 82, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 127.9 Shell_155mm_guided#317 disabled at (28537, 65, -22786)
+[Info   :The Bloom Probe TEST BUILD] 
++ 128.8 Shell_155mm_guided#321 Boscali at (28028, 160, -18940)
+[Info   :The Bloom Probe TEST BUILD] - 129.5 AAM3#315 disabled at (28915, 384, -23160)
+[Info   :The Bloom Probe TEST BUILD] 
+= 130.8 fps 50
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 19,1559,23992; AFV8_IFV>Bloom_Skitter 15,1543,23617; MBT1>Bloom_Skitter 9,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0
+   shots: MBT_gun 31; Skate_Throw 4; IFV_gun 150; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; SPAAG1>Bloom_FlockCarrier x2; HLT-MART>Bloom_Matron x1; MBT1>Bloom_Ironback x1; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_PackCarrier x1; AFV8_IFV>Bloom_Matron x1; Linebreaker_IFV>Bloom_Ironback x2; AFV8_SAM>Bloom_FlockCarrier x1; MBT1>Bloom_Skitter x1
+   MBT1 x5: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27708,-18620 v18.0 avg18.3 h1.40 tilt0] [27681,-18652 v18.3 avg17.9 h1.40 tilt0]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27730,-18616 v17.3 avg19.2 h1.68 tilt5] [27713,-18614 v18.2 avg18.5 h1.70 tilt1]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27735,-18588 v19.4 avg18.7 h1.40 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x3: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x18: [12806,-6278 v12.1 avg11.8 h2.13 tilt0] [12794,-6342 v11.1 avg11.7 h2.13 tilt0] [12797,-6405 v11.3 avg11.7 h2.13 tilt0] [12812,-6458 v10.8 avg11.9 h2.12 tilt0] [12839,-6506 v11.1 avg12.0 h2.12 tilt0] [12875,-6552 v12.0 avg11.9 h2.12 tilt0]
+   Bloom_Lobber x14: [-1731,-25608 v2.9 avg3.7 h2.06 tilt3] [-1721,-25622 v4.5 avg3.9 h2.06 tilt2] [-1708,-25639 v2.7 avg3.8 h2.06 tilt1] [-1697,-25653 v2.9 avg3.8 h2.06 tilt1] [-1687,-25668 v3.0 avg3.7 h2.05 tilt0] [-1676,-25681 v3.1 avg3.7 h2.05 tilt0]
+   Bloom_Ironback x9: [-9127,-6226 v4.2 avg3.4 h2.67 tilt3] [-9120,-6230 v4.2 avg3.1 h2.66 tilt2] [-9141,-6276 v4.2 avg4.2 h2.65 tilt2] [-9133,-6273 v4.2 avg4.2 h2.65 tilt2] [-9163,-6273 v4.2 avg4.2 h2.64 tilt2] [-9142,-6308 v4.2 avg4.0 h2.64 tilt1]
+   Bloom_PackCarrier x21: [27783,-21630 v0.0 avg7.5 h0.83 tilt0] [27719,-21618 v0.0 avg8.8 h2.07 tilt0] [29597,-23677 v0.0 avg8.0 h3.58 tilt0] [28839,-23146 v0.0 avg4.3 h0.00 tilt0] [28050,-21801 v0.0 avg10.4 h0.20 tilt0] [28783,-23175 v0.0 avg3.0 h0.00 tilt0]
+   Bloom_Matron x5: [-9016,-6199 v8.3 avg7.7 h5.51 tilt1] [-9078,-6210 v8.3 avg7.7 h5.52 tilt1] [-9128,-6209 v7.4 avg5.8 h5.51 tilt2] [28385,-22502 v8.1 avg7.4 h5.52 tilt3] [29411,-23736 v8.3 avg7.5 h5.52 tilt6]
+[Info   :The Bloom Probe TEST BUILD] 
++ 131.8 AAM3#322 Boscali at (27461, 133, -19299)
+[Info   :The Bloom Probe TEST BUILD] 
++ 132.8 Missile_G2G#323 Boscali at (27222, 133, -19549)
++ 132.8 Bloom_Skitter#324 Primeva at (28703, 83, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 133.4 Shell_155mm_guided#321 disabled at (28474, 87, -22421)
+[Info   :The Bloom Probe TEST BUILD] - 134.1 AAM3#319 disabled at (28810, 342, -22996)
+[Info   :The Bloom Probe TEST BUILD] - 134.6 Bloom_Skitter#266 disabled at (28374, 67, -22480)
+[Info   :The Bloom Probe TEST BUILD] 
++ 134.8 Shell_155mm_guided#325 Boscali at (28022, 157, -18979)
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4161 toSpawn=0 packs engaged=0 moving=21 routeEnd=0 noRoute=0 nearestPack=723 m meanDist=2514 m from (27385,-20950) flood=0 creepCells=1738 scatter=0
+[Info   :The Bloom Probe TEST BUILD] 
++ 136.9 AAM3#326 Boscali at (27461, 132, -19300)
+[Info   :The Bloom Probe TEST BUILD] 
++ 137.9 Bloom_Skitter#327 Primeva at (28703, 83, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 138.8 AAM3#322 disabled at (28674, 322, -22867)
+[Info   :The Bloom Swarm] Flock 3 destroyed
+[Info   :The Bloom Probe TEST BUILD] - 138.8 Bloom_FlockCarrier#277 disabled at (28671, 320, -22868)
+[Info   :The Bloom Probe TEST BUILD] - 139.2 AAM3#326 disabled at (27788, 185, -20262)
+[Info   :The Bloom Probe TEST BUILD] - 139.4 Shell_155mm_guided#325 disabled at (28376, 63, -22424)
+[Info   :The Bloom Probe TEST BUILD] 
++ 140.9 Shell_155mm_guided#328 Boscali at (27978, 145, -18535)
+= 140.9 fps 49
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 19,1559,23992; AFV8_IFV>Bloom_Skitter 16,1543,23617; MBT1>Bloom_Skitter 9,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0
+   shots: MBT_gun 35; Skate_Throw 4; IFV_gun 209; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; SPAAG1>Bloom_FlockCarrier x2; HLT-MART>Bloom_Lobber x1; MBT1>Bloom_Ironback x1; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Skitter x1; Linebreaker_IFV>Bloom_Ironback x2; AFV8_SAM>Bloom_FlockCarrier x1; MBT1>Bloom_Matron x1
+   MBT1 x5: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27592,-18760 v17.6 avg18.2 h1.42 tilt1] [27566,-18791 v18.0 avg18.0 h1.43 tilt1]
+   Linebreaker_IFV x2: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27603,-18742 v20.8 avg17.9 h1.72 tilt1] [27597,-18754 v17.6 avg18.2 h1.72 tilt1]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27615,-18732 v19.5 avg18.7 h1.41 tilt1]
+   AFV8_SAM x1: [27460,-19300 v0.0 avg0.0 h0.00 tilt7]
+   HLT-MART x3: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x19: [12867,-6179 v11.5 avg11.6 h2.14 tilt0] [12828,-6229 v12.5 avg11.8 h2.13 tilt0] [12803,-6288 v12.5 avg11.8 h2.14 tilt0] [12794,-6342 v12.2 avg11.7 h2.13 tilt0] [12796,-6398 v11.2 avg11.6 h2.13 tilt0] [12811,-6454 v10.7 avg11.7 h2.13 tilt0]
+   Bloom_Lobber x14: [-1754,-25579 v4.4 avg3.7 h2.07 tilt5] [-1743,-25593 v3.9 avg3.7 h2.06 tilt4] [-1730,-25610 v3.2 avg3.7 h2.06 tilt3] [-1720,-25623 v3.2 avg3.8 h2.06 tilt2] [-1709,-25638 v4.4 avg3.8 h2.06 tilt1] [-1699,-25651 v3.7 avg3.7 h2.06 tilt1]
+   Bloom_Ironback x9: [-9093,-6208 v3.9 avg3.9 h2.66 tilt1] [-9079,-6220 v4.2 avg4.2 h2.66 tilt2] [-9145,-6233 v4.2 avg4.2 h2.63 tilt3] [-9139,-6232 v4.2 avg4.1 h2.65 tilt3] [-9161,-6233 v3.4 avg4.0 h2.60 tilt7] [-9149,-6267 v4.2 avg4.2 h2.64 tilt2]
+   Bloom_PackCarrier x21: [27745,-21618 v0.0 avg4.0 h0.91 tilt0] [27650,-21588 v0.0 avg7.6 h2.32 tilt0] [29583,-23682 v0.0 avg1.5 h2.77 tilt0] [28840,-23134 v0.0 avg1.2 h0.00 tilt0] [27961,-21741 v0.0 avg10.8 h1.01 tilt0] [28786,-23163 v0.0 avg1.2 h0.00 tilt0]
+   Bloom_Matron x5: [-8940,-6186 v6.8 avg7.7 h5.50 tilt1] [-9002,-6197 v7.9 avg7.7 h5.51 tilt1] [-9053,-6205 v7.3 avg7.5 h5.51 tilt1] [28375,-22427 v7.5 avg7.5 h5.51 tilt2] [29349,-23694 v6.4 avg7.4 h5.53 tilt5]
+[Info   :The Bloom Probe TEST BUILD] - 141.0 Bloom_PackCarrier#309 disabled at (28406, 65, -22131)
+[Info   :The Bloom Probe TEST BUILD] 
++ 141.9 Bloom_PackCarrier#329 Primeva at (28197, 61, -22178)
++ 141.9 AAM3#330 Boscali at (27462, 133, -19302)
+[Info   :The Bloom Probe TEST BUILD] - 142.0 Bloom_Skitter#302 disabled at (28476, 74, -22587)
+[Info   :The Bloom Probe TEST BUILD] - 142.0 Bloom_Skitter#312 disabled at (28480, 74, -22591)
+[Info   :The Bloom Probe TEST BUILD] 
++ 142.9 Bloom_PackCarrier#331 Primeva at (28213, 60, -22215)
++ 142.9 Bloom_Skitter#332 Primeva at (28703, 83, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 143.9 Missile_G2G#316 disabled at (28749, 121, -23163)
+[Info   :The Bloom Swarm] Blast 8 killed 35
+[Info   :The Bloom Probe TEST BUILD] - 144.5 Bloom_Lobber#232 disabled at (28510, 76, -22604)
+[Info   :The Bloom Probe TEST BUILD] 
++ 145.0 Missile_G2G#333 Boscali at (27337, 134, -19462)
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4114 toSpawn=0 packs engaged=0 moving=22 routeEnd=0 noRoute=0 nearestPack=719 m meanDist=2467 m from (27385,-20950) flood=0 creepCells=1805 scatter=3184
+[Info   :The Bloom Probe TEST BUILD] - 146.0 Shell_155mm_guided#328 disabled at (28481, 89, -22412)
+[Info   :The Bloom Probe TEST BUILD] 
++ 147.0 Missile_G2G#334 Boscali at (27230, 134, -19562)
++ 147.0 AAM3#335 Boscali at (27460, 133, -19306)
+[Info   :The Bloom Probe TEST BUILD] - 147.4 AAM3#330 disabled at (28328, 282, -22236)
+[Info   :The Bloom Swarm] Flock 4 destroyed
+[Info   :The Bloom Probe TEST BUILD] - 147.5 Bloom_FlockCarrier#278 disabled at (28325, 281, -22236)
+[Info   :The Bloom Probe TEST BUILD] 
++ 148.0 Bloom_Skitter#336 Primeva at (28703, 83, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 149.1 AAM3#335 disabled at (27718, 180, -20175)
+[Info   :The Bloom Probe TEST BUILD] - 150.0 Bloom_Skitter#318 disabled at (28511, 76, -22602)
+[Info   :The Bloom Probe TEST BUILD] - 150.0 Bloom_Lobber#245 disabled at (28512, 76, -22608)
+[Info   :The Bloom Probe TEST BUILD] - 150.0 Bloom_Skitter#320 disabled at (28515, 76, -22606)
+[Info   :The Bloom Probe TEST BUILD] 
++ 150.0 Shell_155mm_guided#337 Boscali at (27954, 137, -18331)
+[Info   :The Bloom Swarm] Flock 5 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 5: 40 Skates
+[Info   :The Bloom Swarm] Flock 6 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 6: 40 Skates
+[Info   :The Bloom Swarm] Flock 7 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 7: 40 Skates
+[Info   :The Bloom Swarm] WAVES Wave 4 of 4: 4000 Bloom and 120 Skates
+[Info   :The Bloom Swarm] WAVE 4: 4000 creatures, 3 flocks
+[Info   :The Bloom Swarm] WAVES Wave 4 of 4: reinforcements have arrived (8 vehicles)
+[Info   :The Bloom Swarm] WAVE 4: 8 reinforcements at (27880,-18350)
+[Info   :The Bloom Probe TEST BUILD] 
++ 151.0 Bloom_FlockCarrier#338 Primeva at (29690, 99, -23718)
++ 151.0 Bloom_FlockCarrier#339 Primeva at (29374, 115, -23781)
++ 151.0 Bloom_FlockCarrier#340 Primeva at (29458, 118, -23762)
++ 151.0 MBT1#341 Boscali at (27796, 134, -18413)
++ 151.0 MBT1#342 Boscali at (27835, 134, -18415)
++ 151.0 MBT1#343 Boscali at (27844, 134, -18377)
++ 151.0 Linebreaker_IFV#344 Boscali at (27883, 135, -18379)
++ 151.0 Linebreaker_IFV#345 Boscali at (27892, 135, -18341)
++ 151.0 AFV8_SAM#346 Boscali at (27931, 136, -18343)
++ 151.0 HLT-MART#347 Boscali at (27940, 135, -18305)
++ 151.0 HLT-MART#348 Boscali at (27979, 135, -18308)
++ 151.0 Bloom_PackCarrier#349 Primeva at (28225, 63, -22130)
++ 151.0 Bloom_PackCarrier#350 Primeva at (28280, 56, -22592)
++ 151.0 Bloom_PackCarrier#351 Primeva at (28241, 62, -22158)
+[Info   :The Bloom Probe TEST BUILD] 
++ 152.0 Bloom_PackCarrier#352 Primeva at (29440, 54, -23910)
++ 152.0 Bloom_PackCarrier#353 Primeva at (28250, 62, -22181)
++ 152.0 Bloom_PackCarrier#354 Primeva at (28753, 102, -23036)
+[Info   :The Bloom Probe TEST BUILD] - 152.3 Bloom_Skitter#324 disabled at (28518, 76, -22607)
+[Info   :The Bloom Probe TEST BUILD] 
++ 153.0 Bloom_Skitter#355 Primeva at (28703, 83, -22665)
+[Info   :The Bloom Probe TEST BUILD] - 154.0 Missile_G2G#323 disabled at (28775, 122, -23168)
+[Info   :The Bloom Swarm] Blast 8 killed 40
+[Info   :The Bloom Swarm] Blast 0.5 killed 4
+[Info   :The Bloom Probe TEST BUILD] - 155.0 Bloom_PackCarrier#352 disabled at (29491, 58, -23874)
+[Info   :The Bloom Probe TEST BUILD] 
++ 155.1 Bloom_PackCarrier#356 Primeva at (28356, 62, -22514)
+[Info   :The Bloom Swarm] Blast 0.5 killed 1
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4200 toSpawn=2800 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=790 m meanDist=2407 m from (27385,-20950) flood=0 creepCells=1882 scatter=0
+[Info   :The Bloom Probe TEST BUILD] - 155.5 Shell_155mm_guided#337 disabled at (28427, 73, -22540)
+[Info   :The Bloom Probe TEST BUILD] 
++ 156.1 Missile_G2G#357 Boscali at (27333, 132, -19449)
++ 156.1 Missile_G2G#358 Boscali at (27201, 130, -19500)
++ 156.1 Shell_155mm_guided#359 Boscali at (27958, 138, -18368)
+[Info   :The Bloom Probe TEST BUILD] 
++ 158.1 Bloom_Skitter#360 Primeva at (28703, 84, -22664)
++ 158.1 Bloom_PackCarrier#361 Primeva at (29528, 60, -23861)
+[Info   :The Bloom Probe TEST BUILD] - 158.7 Bloom_PackCarrier#356 disabled at (28359, 62, -22481)
+[Info   :The Bloom Probe TEST BUILD] 
++ 159.1 Bloom_PackCarrier#362 Primeva at (29066, 113, -22811)
+[Info   :The Bloom Probe TEST BUILD] - 159.9 Bloom_PackCarrier#354 disabled at (28760, 103, -23028)
+[Info   :The Bloom Probe TEST BUILD] 
+= 160.1 fps 51
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 27,1559,23992; AFV8_IFV>Bloom_Skitter 16,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0
+   shots: MBT_gun 43; Skate_Throw 4; IFV_gun 330; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x1; MBT1>Bloom_Ironback x2; SPAAG2>Bloom_PackCarrier x1; AFV8_IFV>Bloom_Ironback x1; Linebreaker_IFV>Bloom_Skitter x1; AFV8_SAM>Bloom_FlockCarrier x1; Linebreaker_IFV>Bloom_Ironback x1
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27399,-19001 v17.3 avg30.8 h1.39 tilt6] [27385,-19063 v17.9 avg32.7 h1.43 tilt2] [27806,-18432 v12.5 avg0.0 h1.44 tilt1]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27842,-18421 v17.0 avg0.0 h1.48 tilt1] [27871,-18362 v13.8 avg0.0 h1.41 tilt1]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27409,-18968 v13.1 avg29.7 h1.92 tilt15] [27416,-18982 v14.2 avg29.1 h1.77 tilt6]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27423,-18960 v19.2 avg29.8 h1.37 tilt3]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27891,-18368 v13.9 avg0.0 h1.72 tilt1]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x18: [13046,-6040 v12.5 avg22.7 h2.11 tilt0] [12994,-6080 v12.3 avg22.3 h2.12 tilt0] [12943,-6119 v12.0 avg22.0 h2.14 tilt0] [12900,-6153 v11.1 avg21.7 h2.13 tilt0] [12857,-6189 v11.2 avg21.8 h2.13 tilt0] [12824,-6236 v11.4 avg21.9 h2.13 tilt0]
+   Bloom_Lobber x12: [-1798,-25523 v4.5 avg7.2 h2.07 tilt5] [-1787,-25536 v4.2 avg7.2 h2.07 tilt5] [-1773,-25553 v3.5 avg7.1 h2.07 tilt6] [-1763,-25567 v3.1 avg7.0 h2.07 tilt5] [-1752,-25581 v2.8 avg7.1 h2.06 tilt5] [-1742,-25595 v3.9 avg7.1 h2.06 tilt4]
+   Bloom_Ironback x9: [-9024,-6192 v4.0 avg7.1 h2.66 tilt1] [-9008,-6199 v3.7 avg7.4 h2.66 tilt1] [-9081,-6200 v3.9 avg7.2 h2.66 tilt1] [-9063,-6209 v3.1 avg7.9 h2.66 tilt1] [-9094,-6212 v2.6 avg7.1 h2.65 tilt1] [-9117,-6222 v4.2 avg5.5 h2.66 tilt2]
+   Bloom_PackCarrier x28: [27849,-21648 v0.0 avg10.8 h0.80 tilt0] [27808,-21638 v0.0 avg16.6 h0.98 tilt0] [29517,-23691 v0.0 avg6.8 h0.00 tilt0] [28860,-23097 v0.0 avg4.2 h0.00 tilt0] [27811,-21655 v0.0 avg17.3 h1.59 tilt0] [28835,-23148 v0.0 avg5.2 h0.00 tilt0]
+   Bloom_Matron x5: [-8795,-6160 v7.0 avg14.8 h5.51 tilt2] [-8857,-6171 v8.1 avg14.7 h5.51 tilt1] [-8908,-6182 v6.5 avg14.7 h5.51 tilt1] [28300,-22306 v6.6 avg14.2 h5.51 tilt1] [29227,-23650 v7.1 avg13.1 h5.52 tilt6]
+[Info   :The Bloom Probe TEST BUILD] 
++ 161.1 Bloom_PackCarrier#363 Primeva at (28304, 51, -22548)
+[Info   :The Bloom Probe TEST BUILD] - 161.5 Shell_155mm_guided#359 disabled at (28412, 73, -22524)
+[Info   :The Bloom Probe TEST BUILD] 
++ 162.1 AAM3#364 Boscali at (27529, 144, -19449)
++ 162.1 AAM3#365 Boscali at (27870, 138, -18381)
+[Info   :The Bloom Probe TEST BUILD] - 162.1 Bloom_PackCarrier#361 disabled at (29534, 59, -23863)
+[Info   :The Bloom Probe TEST BUILD] 
++ 163.1 Bloom_Skitter#366 Primeva at (28703, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 164.0 Bloom_PackCarrier#363 disabled at (28375, 65, -22452)
+[Info   :The Bloom Probe TEST BUILD] 
++ 164.1 Bloom_PackCarrier#367 Primeva at (29501, 53, -23898)
+[Info   :The Bloom Swarm] Blast 0.5 killed 2
+[Info   :The Bloom Probe TEST BUILD] - 164.7 Bloom_Skitter#246 disabled at (28509, 76, -22603)
+[Info   :The Bloom Probe TEST BUILD] - 164.7 Bloom_Skitter#327 disabled at (28503, 76, -22603)
+[Info   :The Bloom Probe TEST BUILD] 
++ 165.1 Shell_155mm_guided#368 Boscali at (28018, 160, -18907)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4200 toSpawn=700 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=812 m meanDist=2382 m from (27385,-20950) flood=0 creepCells=1949 scatter=4501
+[Info   :The Bloom Probe TEST BUILD] 
++ 166.2 AAM3#369 Boscali at (27458, 132, -19300)
+[Info   :The Bloom Probe TEST BUILD] - 166.7 Missile_G2G#333 disabled at (28820, 122, -23192)
+[Info   :The Bloom Swarm] Blast 8 killed 16
+[Info   :The Bloom Probe TEST BUILD] - 166.7 Bloom_Skitter#332 disabled at (28512, 76, -22606)
+[Info   :The Bloom Probe TEST BUILD] 
++ 167.2 Shell_155mm_guided#370 Boscali at (28052, 163, -19028)
++ 167.2 AAM3#371 Boscali at (27840, 137, -18436)
+[Info   :The Bloom Probe TEST BUILD] - 167.4 Missile_G2G#334 disabled at (28821, 113, -23066)
+[Info   :The Bloom Swarm] Blast 8 killed 38
+[Info   :The Bloom Probe TEST BUILD] - 167.5 Bloom_PackCarrier#367 disabled at (29526, 55, -23897)
+[Info   :The Bloom Probe TEST BUILD] 
++ 168.2 Bloom_PackCarrier#372 Primeva at (29597, 64, -23745)
++ 168.2 Bloom_Skitter#373 Primeva at (28703, 84, -22664)
++ 168.2 Bloom_PackCarrier#374 Primeva at (29003, 114, -22894)
+[Info   :The Bloom Probe TEST BUILD] - 169.4 AAM3#364 disabled at (29233, 432, -23263)
+[Info   :The Bloom Probe TEST BUILD] - 169.8 Shell_155mm_guided#368 disabled at (28488, 93, -22420)
+[Info   :The Bloom Probe TEST BUILD] 
+= 170.2 fps 47
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 38,1559,23992; AFV8_IFV>Bloom_Skitter 16,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0
+   shots: MBT_gun 47; Skate_Throw 4; IFV_gun 390; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x2; SPAAG1>Bloom_FlockCarrier x2; MBT1>Bloom_Skitter x1; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Ironback x1; Linebreaker_IFV>Bloom_PackCarrier x1; AFV8_SAM>Bloom_FlockCarrier x2; MBT1>Bloom_Ironback x1
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27395,-19178 v18.6 avg17.7 h1.43 tilt0] [27402,-19241 v17.1 avg17.9 h1.43 tilt1] [27754,-18565 v17.5 avg14.3 h1.41 tilt1]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27742,-18579 v19.4 avg18.6 h1.39 tilt1] [27794,-18516 v19.2 avg17.2 h1.38 tilt1]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27389,-19104 v16.3 avg13.8 h1.73 tilt2] [27391,-19147 v21.1 avg16.7 h1.70 tilt0]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27389,-19130 v19.4 avg17.3 h1.37 tilt0]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27816,-18486 v20.8 avg14.0 h1.72 tilt1]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x17: [13139,-5968 v12.5 avg11.8 h2.12 tilt1] [13088,-6007 v11.5 avg11.9 h2.12 tilt0] [13037,-6047 v12.2 avg11.8 h2.11 tilt0] [12993,-6081 v10.8 avg11.8 h2.12 tilt0] [12949,-6114 v12.0 avg11.8 h2.14 tilt0] [12903,-6150 v12.1 avg11.7 h2.14 tilt0]
+   Bloom_Lobber x12: [-1823,-25495 v3.9 avg3.7 h2.06 tilt4] [-1812,-25508 v3.6 avg3.8 h2.06 tilt4] [-1797,-25524 v4.4 avg3.8 h2.07 tilt5] [-1786,-25537 v3.9 avg3.8 h2.07 tilt5] [-1775,-25551 v3.6 avg3.8 h2.07 tilt6] [-1764,-25565 v4.5 avg3.7 h2.07 tilt5]
+   Bloom_Ironback x9: [-8988,-6180 v3.6 avg3.8 h2.66 tilt1] [-8971,-6192 v3.1 avg3.8 h2.66 tilt1] [-9044,-6202 v3.5 avg3.8 h2.66 tilt1] [-9026,-6202 v3.7 avg3.8 h2.66 tilt1] [-9056,-6206 v3.0 avg3.8 h2.66 tilt1] [-9075,-6214 v4.2 avg4.3 h2.66 tilt2]
+   Bloom_PackCarrier x29: [27858,-21643 v0.0 avg1.0 h0.65 tilt0] [27829,-21630 v0.0 avg2.2 h0.74 tilt0] [29497,-23695 v0.0 avg2.1 h0.00 tilt0] [28865,-23071 v0.0 avg2.6 h0.00 tilt0] [27814,-21643 v0.0 avg1.2 h1.43 tilt0] [28864,-23131 v0.0 avg3.3 h0.00 tilt0]
+   Bloom_Matron x5: [-8720,-6149 v7.4 avg7.6 h5.52 tilt3] [-8781,-6156 v6.7 avg7.7 h5.51 tilt2] [-8831,-6167 v7.0 avg7.8 h5.51 tilt1] [28246,-22254 v8.3 avg7.5 h5.49 tilt2] [29153,-23668 v8.2 avg7.6 h5.50 tilt4]
+[Info   :The Bloom Probe TEST BUILD] - 170.7 Bloom_PackCarrier#217 disabled at (28865, 111, -23130)
+[Info   :The Bloom Probe TEST BUILD] - 171.2 AAM3#365 disabled at (28890, 347, -23068)
+[Info   :The Bloom Probe TEST BUILD] 
++ 171.2 AAM3#375 Boscali at (27459, 132, -19301)
+[Info   :The Bloom Probe TEST BUILD] - 171.6 Bloom_PackCarrier#362 disabled at (29024, 114, -22882)
+[Info   :The Bloom Probe TEST BUILD] - 171.8 Shell_155mm_guided#370 disabled at (28430, 74, -22549)
+[Info   :The Bloom Probe TEST BUILD] 
++ 172.2 AAM3#376 Boscali at (27795, 134, -18531)
+[Info   :The Bloom Probe TEST BUILD] 
++ 173.2 Shell_155mm_guided#377 Boscali at (28054, 164, -19071)
++ 173.2 Shell_155mm_guided#378 Boscali at (28028, 164, -19026)
++ 173.2 Bloom_Skitter#379 Primeva at (28703, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 173.6 AAM3#369 disabled at (29073, 391, -22973)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4197 toSpawn=0 packs engaged=0 moving=27 routeEnd=0 noRoute=0 nearestPack=809 m meanDist=2369 m from (27385,-20950) flood=0 creepCells=2004 scatter=0
+[Info   :The Bloom Probe TEST BUILD] - 176.1 AAM3#371 disabled at (28826, 309, -23119)
+[Info   :The Bloom Probe TEST BUILD] - 176.2 Bloom_PackCarrier#372 disabled at (29594, 65, -23743)
+[Info   :The Bloom Probe TEST BUILD] 
++ 177.3 AAM3#380 Boscali at (27728, 136, -18618)
+[Info   :The Bloom Probe TEST BUILD] - 177.5 controlTower1#41 disabled at (27515, 157, -19578)
+[Info   :The Bloom Probe TEST BUILD] - 177.7 Missile_G2G#358 disabled at (28820, 117, -23126)
+[Info   :The Bloom Swarm] Blast 8 killed 35
+[Info   :The Bloom Probe TEST BUILD] - 177.9 Shell_155mm_guided#377 disabled at (28412, 73, -22544)
+[Info   :The Bloom Probe TEST BUILD] - 178.0 Missile_G2G#357 disabled at (28842, 126, -23172)
+[Info   :The Bloom Swarm] Blast 8 killed 46
+[Info   :The Bloom Probe TEST BUILD] - 178.1 AAM3#375 disabled at (28771, 327, -22827)
+[Info   :The Bloom Probe TEST BUILD] - 178.3 Shell_155mm_guided#378 disabled at (28497, 65, -22815)
+[Info   :The Bloom Probe TEST BUILD] 
++ 178.3 Bloom_Skitter#381 Primeva at (28703, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] 
++ 179.3 Shell_155mm_guided#382 Boscali at (28206, 192, -19100)
++ 179.3 Shell_155mm_guided#383 Boscali at (28018, 164, -19086)
+[Info   :The Bloom Probe TEST BUILD] - 180.0 Bloom_PackCarrier#374 disabled at (28969, 124, -22982)
+[Info   :The Bloom Probe TEST BUILD] - 180.1 AAM3#376 disabled at (28663, 297, -22777)
+[Info   :The Bloom Probe TEST BUILD] 
+= 180.4 fps 43
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 38,1559,23992; AFV8_IFV>Bloom_Skitter 16,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 1,1099,0
+   shots: MBT_gun 51; Skate_Throw 4; IFV_gun 420; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; SPAAG1>Bloom_FlockCarrier x2; HLT-MART>Bloom_Ironback x1; HLT-MART>Bloom_Skitter x2; MBT1>Bloom_Skitter x1; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Ironback x1; Linebreaker_IFV>Bloom_Skitter x2; AFV8_SAM>Bloom_FlockCarrier x2; MBT1>Bloom_Ironback x1
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27414,-19341 v14.5 avg16.5 h1.42 tilt2] [27395,-19376 v14.9 avg13.5 h1.43 tilt1] [27639,-18703 v18.2 avg18.0 h1.42 tilt1]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27621,-18725 v18.2 avg19.0 h1.43 tilt1] [27672,-18663 v19.3 avg19.1 h1.40 tilt0]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27411,-19301 v15.0 avg19.8 h1.71 tilt2] [27414,-19331 v12.1 avg18.5 h1.71 tilt2]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27412,-19311 v13.6 avg18.3 h1.41 tilt2]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27679,-18654 v22.2 avg21.7 h1.70 tilt0]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x19: [13234,-5896 v11.5 avg11.9 h2.12 tilt0] [13182,-5935 v11.4 avg11.9 h2.12 tilt1] [13132,-5974 v12.5 avg12.0 h2.11 tilt0] [13088,-6007 v10.6 avg12.0 h2.13 tilt0] [13043,-6042 v12.2 avg11.8 h2.11 tilt0] [12997,-6077 v10.9 avg11.9 h2.12 tilt0]
+   Bloom_Lobber x12: [-1850,-25469 v2.9 avg3.7 h2.06 tilt3] [-1837,-25481 v3.3 avg3.7 h2.06 tilt4] [-1822,-25496 v4.5 avg3.7 h2.06 tilt4] [-1811,-25509 v4.4 avg3.8 h2.07 tilt4] [-1799,-25522 v3.9 avg3.8 h2.07 tilt5] [-1787,-25535 v4.4 avg3.8 h2.07 tilt5]
+   Bloom_Ironback x9: [-8951,-6183 v3.4 avg3.7 h2.66 tilt1] [-8933,-6185 v3.6 avg3.8 h2.66 tilt1] [-9007,-6191 v4.2 avg3.8 h2.66 tilt1] [-8988,-6195 v2.6 avg3.9 h2.66 tilt1] [-9018,-6200 v3.8 avg3.8 h2.66 tilt1] [-9037,-6204 v4.5 avg3.9 h2.66 tilt1]
+   Bloom_PackCarrier x25: [27853,-21638 v0.0 avg0.7 h0.63 tilt0] [27823,-21623 v0.0 avg0.9 h0.71 tilt0] [29545,-23666 v0.0 avg5.6 h2.19 tilt0] [28875,-23057 v0.0 avg1.8 h0.00 tilt0] [27809,-21635 v0.0 avg1.0 h1.31 tilt0] [29477,-23744 v0.0 avg0.0 h0.00 tilt0]
+   Bloom_Matron x5: [-8698,-6219 v7.0 avg7.3 h5.50 tilt0] [-8710,-6158 v6.3 avg7.1 h5.50 tilt0] [-8755,-6156 v7.8 avg7.7 h5.53 tilt2] [28198,-22197 v6.4 avg7.5 h5.50 tilt1] [29081,-23687 v8.0 avg7.4 h5.51 tilt5]
+[Info   :The Bloom Probe TEST BUILD] 
++ 182.4 AAM3#384 Boscali at (27658, 137, -18710)
+[Info   :The Bloom Probe TEST BUILD] 
++ 183.4 Bloom_Skitter#385 Primeva at (28703, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 183.8 Shell_155mm_guided#382 disabled at (29151, 173, -22385)
+[Info   :The Bloom Probe TEST BUILD] - 183.9 Shell_155mm_guided#383 disabled at (28409, 72, -22517)
+[Info   :The Bloom Probe TEST BUILD] 
++ 184.4 Shell_155mm_guided#386 Boscali at (27992, 141, -18356)
++ 184.4 Shell_155mm_guided#387 Boscali at (27940, 137, -18313)
+[Info   :The Bloom Probe TEST BUILD] - 184.7 AAM3#380 disabled at (28769, 308, -22622)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4116 toSpawn=0 packs engaged=0 moving=25 routeEnd=0 noRoute=0 nearestPack=797 m meanDist=2339 m from (27385,-20950) flood=0 creepCells=2068 scatter=5624
+[Info   :The Bloom Probe TEST BUILD] - 185.7 Bloom_Skitter#360 disabled at (28434, 72, -22563)
+[Info   :The Bloom Probe TEST BUILD] 
++ 187.4 AAM3#388 Boscali at (27603, 136, -18769)
+[Info   :The Bloom Swarm] Flock 6 destroyed
+[Info   :The Bloom Probe TEST BUILD] - 187.6 Bloom_FlockCarrier#339 disabled at (28466, 305, -22538)
+[Info   :The Bloom Swarm] Flock 5 destroyed
+[Info   :The Bloom Probe TEST BUILD] 
++ 188.4 Bloom_Skitter#389 Primeva at (28703, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 188.4 Bloom_FlockCarrier#338 disabled at (28635, 325, -22513)
+[Info   :The Bloom Probe TEST BUILD] - 189.1 AAM3#384 disabled at (28505, 306, -22455)
+[Info   :The Bloom Probe TEST BUILD] 
++ 189.5 Shell_155mm_guided#390 Boscali at (27997, 150, -18751)
+[Info   :The Bloom Probe TEST BUILD] - 189.5 AAM3#388 disabled at (27879, 184, -19779)
+[Info   :The Bloom Probe TEST BUILD] - 189.8 Shell_155mm_guided#386 disabled at (29148, 165, -22372)
+[Info   :The Bloom Probe TEST BUILD] - 190.0 Shell_155mm_guided#387 disabled at (28438, 74, -22557)
+[Info   :The Bloom Probe TEST BUILD] 
++ 190.5 Shell_155mm_guided#391 Boscali at (28000, 143, -18384)
+= 190.5 fps 40
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 41,1559,23992; AFV8_IFV>Bloom_Skitter 16,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 1,1099,0; AFV8_IFV>Bloom_Ironback 3,117,0; Linebreaker_IFV>Bloom_Ironback 2,138,0
+   shots: MBT_gun 54; Skate_Throw 4; IFV_gun 478; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; SPAAG1>Bloom_FlockCarrier x2; HLT-MART>Bloom_Skitter x3; MBT1>Bloom_Skitter x2; SPAAG2>Bloom_FlockCarrier x1; AFV8_IFV>Bloom_Ironback x1; AFV8_SAM>Bloom_FlockCarrier x2
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27308,-19439 v18.2 avg14.4 h1.42 tilt2] [27260,-19459 v18.0 avg15.9 h1.43 tilt0] [27523,-18842 v17.9 avg18.1 h1.43 tilt1]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27506,-18861 v-0.3 avg17.8 h1.94 tilt8] [27552,-18799 v17.8 avg18.1 h1.49 tilt11]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27365,-19409 v14.3 avg11.7 h1.73 tilt0] [27324,-19433 v20.2 avg13.6 h1.70 tilt2]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27418,-19352 v-6.3 avg4.1 h1.40 tilt1]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27577,-18778 v15.7 avg16.1 h1.71 tilt1]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x20: [13331,-5821 v12.5 avg12.2 h2.13 tilt0] [13277,-5863 v11.7 avg11.9 h2.12 tilt0] [13226,-5902 v12.2 avg11.8 h2.11 tilt0] [13182,-5935 v11.0 avg11.9 h2.12 tilt1] [13137,-5970 v11.0 avg11.9 h2.12 tilt1] [13092,-6004 v11.7 avg12.0 h2.11 tilt0]
+   Bloom_Lobber x12: [-1880,-25448 v3.6 avg3.7 h2.06 tilt3] [-1865,-25458 v2.8 avg3.7 h2.06 tilt3] [-1848,-25470 v3.1 avg3.7 h2.06 tilt3] [-1836,-25482 v3.4 avg3.7 h2.06 tilt4] [-1824,-25494 v4.5 avg3.7 h2.07 tilt4] [-1812,-25508 v3.9 avg3.7 h2.06 tilt4]
+   Bloom_Ironback x9: [-8914,-6176 v3.0 avg3.8 h2.66 tilt1] [-8897,-6179 v3.6 avg3.7 h2.66 tilt1] [-8970,-6183 v2.9 avg3.8 h2.66 tilt1] [-8951,-6188 v4.0 avg3.8 h2.66 tilt1] [-8981,-6193 v4.2 avg3.8 h2.66 tilt1] [-8999,-6198 v4.3 avg3.8 h2.66 tilt1]
+   Bloom_PackCarrier x25: [27841,-21632 v0.0 avg1.4 h0.65 tilt0] [27806,-21615 v0.0 avg1.9 h0.83 tilt0] [29579,-23658 v0.0 avg3.6 h4.21 tilt0] [28880,-23041 v0.0 avg1.7 h0.00 tilt0] [27795,-21625 v0.0 avg1.7 h1.26 tilt0] [29441,-23723 v0.0 avg4.2 h0.00 tilt0]
+   Bloom_Matron x5: [-8684,-6293 v7.4 avg7.6 h5.50 tilt1] [-8706,-6236 v7.8 avg7.9 h5.52 tilt5] [-8701,-6183 v7.0 avg6.0 h5.50 tilt0] [28167,-22128 v6.9 avg7.5 h5.50 tilt2] [29014,-23719 v8.1 avg7.5 h5.52 tilt6]
+[Info   :The Bloom Probe TEST BUILD] 
++ 191.5 Shell_155mm_guided#392 Boscali at (27993, 151, -18649)
++ 191.5 Bloom_PackCarrier#393 Primeva at (28182, 60, -22239)
+[Info   :The Bloom Probe TEST BUILD] - 191.7 Bloom_Skitter#355 disabled at (28377, 67, -22488)
+[Info   :The Bloom Probe TEST BUILD] - 191.7 Bloom_Skitter#336 disabled at (28379, 68, -22493)
+[Info   :The Bloom Probe TEST BUILD] 
++ 192.5 AAM3#394 Boscali at (27566, 134, -18846)
+[Info   :The Bloom Probe TEST BUILD] - 193.0 AAM3#394 disabled at (27593, 139, -18971)
+[Info   :The Bloom Probe TEST BUILD] 
++ 193.5 Bloom_Skitter#395 Primeva at (28702, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 194.5 Bloom_Skitter#366 disabled at (28418, 71, -22551)
+[Info   :The Bloom Probe TEST BUILD] - 194.6 Shell_155mm_guided#390 disabled at (28387, 55, -22685)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4108 toSpawn=0 packs engaged=0 moving=26 routeEnd=0 noRoute=0 nearestPack=780 m meanDist=2311 m from (27385,-20950) flood=0 creepCells=2144 scatter=6355
+[Info   :The Bloom Probe TEST BUILD] 
++ 195.5 Shell_155mm_guided#396 Boscali at (28004, 153, -18792)
+[Info   :The Bloom Probe TEST BUILD] - 195.9 Shell_155mm_guided#391 disabled at (29151, 170, -22380)
+[Info   :The Bloom Swarm] Flock 7 destroyed
+[Info   :The Bloom Probe TEST BUILD] - 196.5 Bloom_FlockCarrier#340 disabled at (28286, 284, -22235)
+[Info   :The Bloom Probe TEST BUILD] 
++ 196.5 Shell_155mm_guided#397 Boscali at (27990, 141, -18432)
+[Info   :The Bloom Probe TEST BUILD] - 196.6 Shell_155mm_guided#392 disabled at (28410, 73, -22527)
+[Info   :The Bloom Probe TEST BUILD] 
++ 197.5 Shell_155mm_guided#398 Boscali at (27978, 150, -18684)
+[Info   :The Bloom Probe TEST BUILD] 
++ 198.6 Bloom_Skitter#399 Primeva at (28702, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] 
+= 200.6 fps 42
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 41,1559,23992; AFV8_IFV>Bloom_Skitter 24,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 1,1099,0; AFV8_IFV>Bloom_Ironback 3,117,0; Linebreaker_IFV>Bloom_Ironback 2,138,0; AFV8_SAM>shelter1 1,200,0
+   shots: MBT_gun 58; Skate_Throw 4; IFV_gun 503; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x1; HLT-MART>Bloom_Skitter x2; MBT1>Bloom_Skitter x2; SPAAG2>Bloom_Skitter x1; AFV8_IFV>Bloom_Ironback x1; Linebreaker_IFV>Bloom_Skitter x2
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27140,-19510 v17.3 avg18.2 h1.42 tilt0] [27104,-19524 v18.1 avg16.8 h1.41 tilt1] [27451,-18920 v13.7 avg10.6 h1.46 tilt16]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27423,-18964 v19.3 avg13.2 h1.41 tilt3] [27484,-18890 v13.7 avg11.4 h1.39 tilt0]
+   AFV8_IFV x5: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27200,-19500 v0.0 avg0.0 h1.70 tilt1] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27200,-19482 v21.2 avg18.1 h1.69 tilt0] [27147,-19507 v17.3 avg19.1 h1.70 tilt1]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27336,-19425 v18.7 avg10.9 h1.41 tilt1]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27446,-18936 v22.2 avg20.5 h1.69 tilt1]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x19: [13424,-5749 v10.8 avg11.9 h2.13 tilt0] [13371,-5790 v12.5 avg11.9 h2.13 tilt0] [13322,-5828 v10.7 avg12.2 h2.13 tilt0] [13277,-5863 v11.2 avg11.9 h2.12 tilt0] [13232,-5897 v11.8 avg11.9 h2.11 tilt0] [13187,-5932 v11.9 avg11.9 h2.11 tilt1]
+   Bloom_Lobber x12: [-1911,-25429 v4.2 avg3.6 h2.06 tilt2] [-1895,-25437 v3.0 avg3.7 h2.06 tilt2] [-1878,-25449 v2.7 avg3.7 h2.06 tilt3] [-1865,-25459 v3.0 avg3.7 h2.06 tilt3] [-1851,-25468 v3.3 avg3.7 h2.06 tilt3] [-1837,-25480 v3.5 avg3.7 h2.06 tilt4]
+   Bloom_Ironback x9: [-8878,-6163 v4.3 avg3.8 h2.66 tilt1] [-8860,-6172 v4.2 avg3.7 h2.66 tilt1] [-8933,-6182 v2.6 avg3.7 h2.66 tilt1] [-8913,-6181 v2.8 avg3.8 h2.66 tilt1] [-8943,-6186 v3.1 avg3.8 h2.66 tilt1] [-8962,-6190 v3.1 avg3.8 h2.66 tilt1]
+   Bloom_PackCarrier x26: [27837,-21625 v0.0 avg0.8 h0.63 tilt0] [27786,-21607 v0.0 avg2.2 h0.91 tilt0] [29578,-23658 v0.0 avg0.2 h4.43 tilt0] [28882,-23027 v0.0 avg1.4 h0.00 tilt0] [27794,-21621 v0.0 avg0.3 h1.25 tilt0] [29399,-23703 v0.0 avg4.7 h0.00 tilt0]
+   Bloom_Matron x5: [-8670,-6368 v7.4 avg7.6 h5.51 tilt0] [-8684,-6311 v8.1 avg7.7 h5.49 tilt1] [-8683,-6257 v6.7 avg7.6 h5.50 tilt1] [28138,-22058 v8.3 avg7.6 h5.49 tilt1] [28939,-23717 v6.7 avg7.5 h5.53 tilt6]
+[Info   :The Bloom Probe TEST BUILD] - 200.7 Shell_155mm_guided#396 disabled at (28437, 58, -22745)
+[Info   :The Bloom Probe TEST BUILD] 
++ 201.6 Shell_155mm_guided#400 Boscali at (28007, 155, -18856)
+[Info   :The Bloom Probe TEST BUILD] - 201.8 Shell_155mm_guided#397 disabled at (28377, 67, -22468)
+[Info   :The Bloom Probe TEST BUILD] - 202.6 Shell_155mm_guided#398 disabled at (28413, 73, -22536)
+[Info   :The Bloom Probe TEST BUILD] - 203.1 Bloom_Skitter#379 disabled at (28410, 71, -22544)
+[Info   :The Bloom Probe TEST BUILD] - 203.4 Bloom_Skitter#373 disabled at (28395, 69, -22525)
+[Info   :The Bloom Probe TEST BUILD] 
++ 203.6 Bloom_Skitter#401 Primeva at (28702, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 204.7 Bloom_Skitter#381 disabled at (28444, 73, -22569)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4108 toSpawn=0 packs engaged=0 moving=26 routeEnd=0 noRoute=0 nearestPack=776 m meanDist=2292 m from (27385,-20950) flood=0 creepCells=2208 scatter=0
+[Info   :The Bloom Probe TEST BUILD] - 206.8 Shell_155mm_guided#400 disabled at (28471, 61, -22793)
+[Info   :The Bloom Probe TEST BUILD] 
++ 208.7 Bloom_Skitter#402 Primeva at (28702, 84, -22664)
+[Info   :The Bloom Probe TEST BUILD] - 209.1 AFV8_IFV#144 disabled at (27200, 128, -19500)
+[Info   :The Bloom Probe TEST BUILD] 
++ 210.7 Shell_155mm_guided#403 Boscali at (28013, 156, -18872)
+= 210.7 fps 62
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 45,1559,23992; AFV8_IFV>Bloom_Skitter 24,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 2,1099,0; AFV8_IFV>Bloom_Ironback 3,117,0; Linebreaker_IFV>Bloom_Ironback 2,138,0; AFV8_SAM>shelter1 1,200,0; SPAAG1>AFV8_IFV 8,398,22
+   shots: MBT_gun 61; Skate_Throw 4; IFV_gun 540; Spore_Burst 21; Spitter_Acid 8
+   aims: AFV8_IFV>Bloom_PackCarrier x3; HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x1; SPAAG1>Bloom_PackCarrier x1; HLT-MART>Bloom_Skitter x1; MBT1>Bloom_Skitter x2; SPAAG2>Bloom_Skitter x1; MBT1>Bloom_PackCarrier x3; AFV8_IFV>Bloom_Skitter x1; Linebreaker_IFV>Bloom_PackCarrier x2
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [26981,-19574 v11.5 avg17.1 h1.42 tilt0] [26958,-19579 v13.8 avg15.6 h1.43 tilt0] [27384,-19072 v17.6 avg16.6 h1.44 tilt2]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27390,-19141 v18.0 avg18.1 h1.40 tilt0] [27386,-19040 v17.5 avg17.9 h1.48 tilt1]
+   AFV8_IFV x4: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27007,-19564 v17.4 avg20.9 h1.71 tilt0] [26988,-19571 v11.5 avg17.1 h1.71 tilt0]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27167,-19493 v16.8 avg18.2 h1.41 tilt2]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27389,-19125 v22.2 avg19.7 h1.72 tilt1]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x18: [13518,-5676 v12.5 avg11.8 h2.13 tilt0] [13464,-5718 v11.4 avg11.8 h2.14 tilt0] [13416,-5755 v11.0 avg11.9 h2.13 tilt0] [13370,-5791 v12.5 avg11.8 h2.13 tilt0] [13327,-5824 v12.3 avg12.0 h2.14 tilt0] [13283,-5858 v12.5 avg12.1 h2.11 tilt0]
+   Bloom_Lobber x12: [-1945,-25416 v4.2 avg3.7 h2.06 tilt2] [-1929,-25422 v3.8 avg3.7 h2.06 tilt2] [-1909,-25429 v4.2 avg3.6 h2.06 tilt2] [-1895,-25437 v4.4 avg3.7 h2.06 tilt2] [-1881,-25447 v4.2 avg3.7 h2.06 tilt3] [-1866,-25457 v3.8 avg3.7 h2.06 tilt3]
+   Bloom_Ironback x9: [-8841,-6161 v3.2 avg3.7 h2.66 tilt2] [-8824,-6166 v3.9 avg3.6 h2.66 tilt1] [-8897,-6171 v4.4 avg3.8 h2.66 tilt1] [-8877,-6175 v2.9 avg3.7 h2.66 tilt1] [-8906,-6181 v3.6 avg3.7 h2.66 tilt1] [-8925,-6181 v2.9 avg3.8 h2.66 tilt1]
+   Bloom_PackCarrier x26: [27841,-21620 v0.0 avg0.6 h0.56 tilt0] [27805,-21605 v0.0 avg1.9 h0.76 tilt0] [29586,-23656 v0.0 avg0.8 h4.14 tilt0] [28882,-23031 v0.0 avg0.4 h0.00 tilt0] [27798,-21616 v0.0 avg0.7 h1.09 tilt0] [29373,-23701 v0.0 avg2.6 h0.00 tilt0]
+   Bloom_Matron x5: [-8657,-6444 v7.3 avg7.8 h5.51 tilt1] [-8665,-6385 v7.2 avg7.7 h5.50 tilt0] [-8675,-6332 v7.2 avg7.5 h5.50 tilt1] [28110,-21987 v8.0 avg7.6 h5.49 tilt1] [28864,-23719 v6.5 avg7.6 h5.53 tilt6]
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=3991 toSpawn=0 packs engaged=0 moving=26 routeEnd=0 noRoute=0 nearestPack=777 m meanDist=2269 m from (27385,-20950) flood=0 creepCells=2279 scatter=8142
+[Info   :The Bloom Probe TEST BUILD] - 215.5 Shell_155mm_guided#403 disabled at (28424, 74, -22467)
+[Info   :The Bloom Probe TEST BUILD] 
++ 216.8 Shell_155mm_guided#404 Boscali at (28009, 155, -18895)
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Probe TEST BUILD] 
++ 219.8 Missile_G2G#405 Boscali at (26933, 132, -19684)
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Probe TEST BUILD] 
+= 220.8 fps 52
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 45,1559,23992; AFV8_IFV>Bloom_Skitter 24,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 2,1099,0; AFV8_IFV>Bloom_Ironback 3,117,0; Linebreaker_IFV>Bloom_Ironback 2,138,0; AFV8_SAM>shelter1 1,200,0; SPAAG1>AFV8_IFV 8,398,22
+   shots: MBT_gun 70; Skate_Throw 4; IFV_gun 566; Spore_Burst 21; Spitter_Acid 8
+   aims: AFV8_IFV>Bloom_PackCarrier x3; HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x1; SPAAG1>Bloom_PackCarrier x1; HLT-MART>Bloom_Skitter x1; MBT1>Bloom_PackCarrier x5; SPAAG2>Bloom_Skitter x1; AFV8_IFV>Bloom_Skitter x1; Linebreaker_IFV>Bloom_PackCarrier x2; Linebreaker_IFV>Bloom_Skitter x2; MBT1>Bloom_Skitter x1
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [26927,-19656 v17.1 avg9.8 h1.41 tilt0] [26937,-19698 v17.5 avg12.1 h1.43 tilt0] [27404,-19249 v18.0 avg17.8 h1.43 tilt1]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27413,-19320 v12.2 avg18.0 h1.41 tilt2] [27399,-19225 v18.6 avg18.6 h1.41 tilt1]
+   AFV8_IFV x4: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [26921,-19627 v15.4 avg10.7 h1.69 tilt1] [26924,-19644 v16.9 avg9.7 h1.69 tilt1]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [27003,-19566 v14.6 avg18.0 h1.42 tilt0]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27422,-19313 v13.3 avg19.1 h1.71 tilt4]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x18: [13612,-5605 v10.7 avg11.8 h2.13 tilt0] [13558,-5646 v12.1 avg11.8 h2.14 tilt0] [13509,-5683 v12.4 avg11.8 h2.13 tilt0] [13463,-5719 v11.3 avg11.7 h2.14 tilt0] [13420,-5752 v12.5 avg11.8 h2.13 tilt0] [13376,-5786 v12.5 avg11.8 h2.14 tilt0]
+   Bloom_Lobber x12: [-1980,-25405 v2.7 avg3.7 h2.06 tilt2] [-1963,-25410 v4.3 avg3.6 h2.06 tilt2] [-1943,-25417 v2.7 avg3.6 h2.06 tilt2] [-1928,-25423 v2.9 avg3.6 h2.06 tilt2] [-1912,-25428 v3.1 avg3.6 h2.06 tilt2] [-1896,-25436 v4.3 avg3.6 h2.06 tilt2]
+   Bloom_Ironback x9: [-8805,-6159 v2.7 avg3.6 h2.66 tilt1] [-8788,-6159 v3.2 avg3.7 h2.66 tilt2] [-8860,-6163 v2.8 avg3.7 h2.66 tilt1] [-8841,-6169 v2.8 avg3.7 h2.66 tilt1] [-8870,-6174 v3.0 avg3.7 h2.66 tilt1] [-8889,-6170 v4.4 avg3.8 h2.66 tilt1]
+   Bloom_PackCarrier x26: [27839,-21617 v0.0 avg0.4 h0.54 tilt0] [27804,-21600 v0.0 avg0.5 h0.71 tilt0] [29574,-23653 v0.0 avg1.2 h1.09 tilt0] [28886,-23015 v0.0 avg1.6 h0.00 tilt0] [27798,-21610 v0.0 avg0.6 h0.99 tilt0] [29349,-23685 v0.0 avg3.0 h5.04 tilt0]
+   Bloom_Matron x5: [-8643,-6520 v7.4 avg7.7 h5.51 tilt2] [-8641,-6458 v8.4 avg7.7 h5.52 tilt1] [-8669,-6408 v8.3 avg7.6 h5.52 tilt1] [28083,-21917 v7.3 avg7.5 h5.49 tilt1] [28790,-23720 v6.4 avg7.4 h5.53 tilt6]
+[Info   :The Bloom Probe TEST BUILD] - 221.6 Shell_155mm_guided#404 disabled at (28392, 68, -22542)
+[Info   :The Bloom Probe TEST BUILD] - 221.6 Bloom_Skitter#395 disabled at (28425, 72, -22557)
+[Info   :The Bloom Probe TEST BUILD] - 221.6 Bloom_Skitter#389 disabled at (28389, 69, -22513)
+[Info   :The Bloom Probe TEST BUILD] 
++ 221.8 Missile_G2G#406 Boscali at (26955, 136, -19716)
++ 221.8 Missile_G2G#407 Boscali at (26943, 134, -19683)
+[Info   :The Bloom Probe TEST BUILD] 
++ 222.8 Shell_155mm_guided#408 Boscali at (28021, 158, -18920)
++ 222.8 Missile_G2G#409 Boscali at (26950, 135, -19694)
+[Info   :The Bloom Probe TEST BUILD] - 223.6 Bloom_PackCarrier#308 disabled at (28880, 112, -23053)
+[Info   :The Bloom Probe TEST BUILD] 
++ 223.8 Missile_G2G#410 Boscali at (27352, 137, -19495)
+[Info   :The Bloom Probe TEST BUILD] - 224.9 Bloom_Skitter#399 disabled at (28442, 73, -22569)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=3902 toSpawn=0 packs engaged=0 moving=25 routeEnd=0 noRoute=0 nearestPack=771 m meanDist=2245 m from (27385,-20950) flood=0 creepCells=2391 scatter=9222
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Probe TEST BUILD] - 227.6 Shell_155mm_guided#408 disabled at (28439, 74, -22557)
+[Info   :The Bloom Probe TEST BUILD] 
++ 228.9 Shell_155mm_guided#411 Boscali at (28002, 145, -18567)
+[Info   :The Bloom Probe TEST BUILD] 
+= 230.9 fps 52
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 49,1559,23992; AFV8_IFV>Bloom_Skitter 24,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 2,1099,0; AFV8_IFV>Bloom_Ironback 3,117,0; Linebreaker_IFV>Bloom_Ironback 2,138,0; AFV8_SAM>shelter1 1,200,0; SPAAG1>AFV8_IFV 8,398,22; HLT-MART>Bloom_Skitter 2,0,16
+   shots: MBT_gun 75; Skate_Throw 4; IFV_gun 630; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_SpitterPolyp x2; HLT-MART>Bloom_Ironback x1; SPAAG1>Bloom_Skitter x1; SPAAG2>Bloom_Skitter x1; AFV8_IFV>Bloom_Skitter x1; MBT1>Bloom_Skitter x1
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [26982,-19830 v18.0 avg18.2 h1.42 tilt2] [26995,-19869 v17.2 avg18.0 h1.43 tilt2] [27396,-19383 v13.7 avg13.4 h1.43 tilt1]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27423,-19365 v2.0 avg4.6 h1.41 tilt3] [27407,-19368 v12.5 avg14.3 h1.41 tilt1]
+   AFV8_IFV x4: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [26977,-19815 v18.0 avg19.6 h1.69 tilt3] [26979,-19823 v18.0 avg18.7 h1.75 tilt2]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [26922,-19634 v16.2 avg10.5 h1.39 tilt1]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27365,-19408 v13.9 avg11.1 h1.72 tilt0]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x15: [13706,-5534 v11.0 avg11.9 h2.13 tilt0] [13652,-5575 v11.7 avg11.9 h2.13 tilt0] [13603,-5612 v11.0 avg11.8 h2.13 tilt0] [13557,-5647 v12.2 avg11.9 h2.14 tilt0] [13513,-5680 v11.8 avg11.8 h2.14 tilt0] [13470,-5713 v11.7 avg11.9 h2.13 tilt0]
+   Bloom_Lobber x12: [-2016,-25394 v3.2 avg3.7 h2.06 tilt1] [-1998,-25399 v2.9 avg3.6 h2.06 tilt1] [-1978,-25405 v4.1 avg3.6 h2.06 tilt2] [-1962,-25410 v3.0 avg3.6 h2.06 tilt2] [-1946,-25416 v3.6 avg3.7 h2.06 tilt2] [-1929,-25422 v3.0 avg3.6 h2.06 tilt2]
+   Bloom_Ironback x9: [-8772,-6146 v3.5 avg3.6 h2.66 tilt2] [-8753,-6152 v2.9 avg3.6 h2.66 tilt2] [-8824,-6164 v3.6 avg3.6 h2.66 tilt1] [-8805,-6162 v4.2 avg3.7 h2.66 tilt1] [-8834,-6168 v2.7 avg3.7 h2.66 tilt1] [-8852,-6162 v3.9 avg3.7 h2.65 tilt2]
+   Bloom_PackCarrier x25: [27839,-21614 v0.0 avg0.3 h0.51 tilt0] [27804,-21595 v0.0 avg0.4 h0.69 tilt0] [29567,-23655 v0.0 avg0.8 h2.18 tilt0] [28884,-22995 v0.0 avg2.0 h0.00 tilt0] [27798,-21606 v0.0 avg0.4 h0.89 tilt0] [29331,-23637 v0.0 avg5.2 h0.00 tilt0]
+   Bloom_Matron x5: [-8630,-6595 v7.9 avg7.6 h5.51 tilt2] [-8630,-6535 v7.2 avg7.8 h5.51 tilt2] [-8655,-6484 v6.5 avg7.7 h5.51 tilt1] [28055,-21848 v7.6 avg7.5 h5.50 tilt4] [28729,-23679 v8.1 avg7.4 h5.52 tilt6]
+[Info   :The Bloom Probe TEST BUILD] - 231.5 Bloom_Skitter#401 disabled at (28440, 73, -22567)
+[Info   :The Bloom Probe TEST BUILD] - 234.4 Shell_155mm_guided#411 disabled at (28398, 57, -22747)
+[Info   :The Bloom Probe TEST BUILD] 
++ 234.9 Shell_155mm_guided#412 Boscali at (28179, 194, -19095)
+[Info   :The Bloom Probe TEST BUILD] - 235.2 Bloom_Skitter#402 disabled at (28442, 73, -22569)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=3831 toSpawn=0 packs engaged=0 moving=25 routeEnd=0 noRoute=0 nearestPack=769 m meanDist=2226 m from (27385,-20950) flood=0 creepCells=2503 scatter=655
+[Info   :The Bloom Probe TEST BUILD] 
++ 235.9 Shell_155mm_guided#413 Boscali at (28112, 173, -18814)
+[Info   :The Bloom Probe TEST BUILD] - 239.4 Shell_155mm_guided#412 disabled at (29144, 168, -22380)
+[Info   :The Bloom Probe TEST BUILD] - 239.7 Missile_G2G#405 disabled at (28881, 130, -23106)
+[Info   :The Bloom Swarm] Blast 8 killed 32
+[Info   :The Bloom Probe TEST BUILD] 
++ 240.0 Shell_155mm_guided#414 Boscali at (27479, 134, -18963)
++ 240.0 Shell_155mm_guided#415 Boscali at (27941, 137, -18311)
+[Info   :The Bloom Probe TEST BUILD] - 240.1 Bloom_Skitter#265 disabled at (28896, 138, -23149)
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Probe TEST BUILD] - 240.7 Shell_155mm_guided#413 disabled at (29044, 159, -22376)
+[Info   :The Bloom Probe TEST BUILD] 
+= 241.0 fps 57
+   hits (count, max pierce, max blast): Linebreaker_IFV>MBT1 27,410,1568; ?>CAS1 142,0,0; Bloom_SporePolyp>CAS1 12,0,6064; Linebreaker_IFV>Bloom_Skitter 50,1559,23992; AFV8_IFV>Bloom_Skitter 26,1543,23617; MBT1>Bloom_Skitter 12,1551,23579; Linebreaker_IFV>Bloom_Matron 13,1516,0; MBT1>Bloom_Matron 4,2161,0; AFV8_IFV>Bloom_Matron 6,118,0; Linebreaker_IFV>Bloom_Lobber 7,0,632; MBT1>Bloom_Lobber 2,0,15342; MBT1>Bloom_Ironback 2,1903,0; SPAAG1>controlTower1 102,390,4; HLT-MART>Bloom_Ironback 2,1099,0; AFV8_IFV>Bloom_Ironback 3,117,0; Linebreaker_IFV>Bloom_Ironback 2,138,0; AFV8_SAM>shelter1 1,200,0; SPAAG1>AFV8_IFV 8,398,22; HLT-MART>Bloom_Skitter 2,0,16; SPAAG1>Bloom_Skitter 12,207,1889
+   shots: MBT_gun 77; Skate_Throw 4; IFV_gun 630; Spore_Burst 21; Spitter_Acid 8
+   aims: HLT-MART>Bloom_Matron x1; HLT-MART>Bloom_SpitterPolyp x3; SPAAG1>Bloom_Matron x1
+   MBT1 x8: [27325,-20880 v0.0 avg0.0 h1.50 tilt0] [27360,-20905 v0.0 avg0.0 h1.50 tilt1] [27405,-19380 v0.0 avg0.0 h1.50 tilt0] [27039,-20003 v17.8 avg18.3 h1.45 tilt1] [27052,-20041 v18.6 avg18.1 h1.42 tilt0] [27244,-19465 v18.2 avg17.2 h1.42 tilt0]
+   Linebreaker_IFV x4: [27300,-20850 v0.0 avg0.0 h1.45 tilt1] [27385,-20950 v0.0 avg0.0 h0.00 tilt3] [27420,-19362 v6.9 avg0.4 h1.43 tilt4] [27276,-19452 v19.2 avg15.6 h1.43 tilt0]
+   AFV8_IFV x4: [27345,-20830 v0.0 avg0.0 h1.70 tilt0] [27330,-19445 v0.0 avg0.0 h1.70 tilt4] [27038,-19983 v14.1 avg17.9 h1.70 tilt1] [27037,-19996 v17.8 avg18.3 h1.70 tilt0]
+   SPAAG2 x1: [27300,-19400 v0.0 avg0.0 h1.45 tilt2]
+   SPAAG1 x2: [27380,-19330 v0.0 avg0.0 h1.45 tilt1] [26975,-19811 v19.0 avg18.5 h1.41 tilt2]
+   AFV8_SAM x2: [27460,-19300 v0.0 avg0.0 h0.00 tilt7] [27225,-19474 v19.6 avg15.4 h1.70 tilt0]
+   HLT-MART x5: [27500,-18860 v0.0 avg0.0 h1.05 tilt18] [27470,-18930 v0.0 avg0.0 h1.00 tilt5] [27955,-18325 v0.0 avg0.0 h1.00 tilt0] [27940,-18305 v0.0 avg0.0 h1.00 tilt0] [27979,-18308 v0.0 avg0.0 h1.00 tilt0]
+   Bloom_Skitter x12: [13799,-5463 v12.2 avg11.7 h2.14 tilt0] [13747,-5503 v12.5 avg11.8 h2.14 tilt0] [13697,-5541 v11.7 avg11.8 h2.14 tilt0] [13651,-5575 v12.0 avg11.8 h2.13 tilt0] [13608,-5608 v12.4 avg11.8 h2.14 tilt0] [13564,-5642 v11.5 avg11.8 h2.14 tilt0]
+   Bloom_Lobber x12: [-2052,-25384 v2.4 avg3.7 h2.05 tilt0] [-2034,-25389 v4.0 avg3.8 h2.06 tilt0] [-2013,-25395 v4.3 avg3.7 h2.06 tilt1] [-1997,-25400 v4.2 avg3.6 h2.06 tilt1] [-1981,-25404 v3.7 avg3.6 h2.06 tilt2] [-1963,-25409 v3.3 avg3.6 h2.06 tilt2]
+   Bloom_Ironback x9: [-8736,-6140 v2.9 avg3.7 h2.66 tilt4] [-8717,-6152 v2.9 avg3.6 h2.65 tilt0] [-8790,-6153 v3.0 avg3.6 h2.66 tilt2] [-8769,-6155 v3.6 avg3.6 h2.66 tilt2] [-8798,-6162 v3.0 avg3.6 h2.66 tilt2] [-8816,-6162 v3.2 avg3.7 h2.66 tilt1]
+   Bloom_PackCarrier x25: [27840,-21612 v0.0 avg0.2 h0.46 tilt0] [27809,-21593 v0.0 avg0.5 h0.61 tilt0] [29593,-23654 v0.0 avg2.6 h4.08 tilt0] [28861,-23055 v0.0 avg6.4 h0.00 tilt0] [27801,-21604 v0.0 avg0.4 h0.73 tilt0] [29317,-23585 v0.0 avg5.5 h0.40 tilt0]
+   Bloom_Matron x5: [-8618,-6669 v7.3 avg7.5 h5.51 tilt2] [-8623,-6609 v8.4 avg7.5 h5.52 tilt2] [-8641,-6559 v6.8 avg7.6 h5.50 tilt2] [28027,-21777 v7.4 avg7.6 h5.51 tilt4] [28721,-23607 v7.9 avg7.2 h5.52 tilt5]
+[Info   :The Bloom Probe TEST BUILD] - 241.2 Missile_G2G#406 disabled at (28881, 130, -23106)
+[Info   :The Bloom Swarm] Blast 8 killed 15
+[Info   :The Bloom Probe TEST BUILD] - 241.5 Missile_G2G#407 disabled at (28881, 130, -23105)
+[Info   :The Bloom Swarm] Blast 8 killed 13
+[Info   :The Bloom Probe TEST BUILD] 
++ 242.0 Shell_155mm_guided#416 Boscali at (28113, 173, -18823)
+[Info   :The Bloom Probe TEST BUILD] - 242.4 Missile_G2G#409 disabled at (28881, 130, -23104)
+[Info   :The Bloom Swarm] Blast 8 killed 15
+[Info   :The Bloom Swarm] Blast 0.1 killed 3
+[Info   :The Bloom Swarm] Blast 0.1 killed 1

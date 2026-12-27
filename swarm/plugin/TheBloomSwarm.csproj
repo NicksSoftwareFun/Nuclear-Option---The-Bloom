@@ -19,6 +19,13 @@
     <EmbeddedResource Include="res\skate_fly.bin.gz" LogicalName="skate_fly.bin.gz" />
     <EmbeddedResource Include="res\skitter_run.bin.gz" LogicalName="skitter_run.bin.gz" />
     <EmbeddedResource Include="res\skitter_attack.bin.gz" LogicalName="skitter_attack.bin.gz" />
+    <EmbeddedResource Include="res\skitter_flail.bin.gz" LogicalName="skitter_flail.bin.gz" />
+    <EmbeddedResource Include="res\skitter_emerge.bin.gz" LogicalName="skitter_emerge.bin.gz" />
+    <EmbeddedResource Include="res\skitter_strafe.bin.gz" LogicalName="skitter_strafe.bin.gz" />
+    <EmbeddedResource Include="res\skitter_idle.bin.gz" LogicalName="skitter_idle.bin.gz" />
+    <EmbeddedResource Include="res\scatter.bin.gz" LogicalName="scatter.bin.gz" />
+    <EmbeddedResource Include="res\Scatter_albedo.png" LogicalName="Scatter_albedo.png" />
+    <EmbeddedResource Include="res\Scatter_glow.png" LogicalName="Scatter_glow.png" />
     <EmbeddedResource Include="res\Skitter_albedo.png" LogicalName="Skitter_albedo.png" />
     <EmbeddedResource Include="res\Skitter_glow.png" LogicalName="Skitter_glow.png" />
     <EmbeddedResource Include="res\Skate_albedo.png" LogicalName="Skate_albedo.png" />
@@ -32,6 +39,8 @@
   <!-- Game and BepInEx assemblies are not committed. Copy them from
        Nuclear Option\NuclearOption_Data\Managed and BepInEx\core into lib\ before building. -->
   <ItemGroup>
+    <Reference Include="lib_game\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="lib_game\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="lib\Assembly-CSharp.dll" Private="false" />
     <Reference Include="lib\Mirage.dll" Private="false" />
     <Reference Include="lib\BepInEx.dll" Private="false" />

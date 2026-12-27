@@ -28,15 +28,49 @@ namespace TheBloom.Swarm
         private static int wave;
         private static bool record = true;
         private static int capArg = 800;
+        private static int containers;
+        private static readonly System.Collections.Generic.List<Container> testContainers = new System.Collections.Generic.List<Container>();
+        private static Container shotContainer;
+        private static Vector3 shotContainerPos;
+        private static bool hasShotContainer;
+
+        /// <summary>Test setup: supply containers along the north half of the deck, to check that they blow up under the swarm.</summary>
+        private static void SpawnContainers(FactionHQ hq)
+        {
+            if (containers <= 0 || Encyclopedia.i == null || Encyclopedia.i.otherUnits == null) return;
+            UnitDefinition def = null;
+            foreach (UnitDefinition d in Encyclopedia.i.otherUnits)
+                if (d != null && d.unitPrefab != null && d.unitPrefab.GetComponent<Container>() != null) { def = d; break; }
+            if (def == null) { SwarmPlugin.Log.LogInfo("ASSAULT no container type found"); return; }
+            Spawner sp = NetworkSceneSingleton<Spawner>.i;
+            int made = 0;
+            for (int k = 0; k < containers; k++)
+            {
+                float f = Mathf.Lerp(0.55f, 0.9f, (k + 0.5f) / containers);
+                Vector3 p = DeckPoint(f);
+                Vector3 dir = DeckPoint(Mathf.Min(1f, f + 0.01f)) - DeckPoint(Mathf.Max(0f, f - 0.01f)); dir.y = 0f; dir.Normalize();
+                p += new Vector3(dir.z, 0f, -dir.x) * ((k & 1) == 0 ? -4f : 4f) + Vector3.up * 1.5f;
+                try { Container ct = sp.SpawnContainer(def.unitPrefab, new GlobalPosition(p), Quaternion.LookRotation(dir), hq, "Bloom Test Container " + k); if (ct != null) { made++; testContainers.Add(ct); } }
+                catch (Exception ex) { SwarmPlugin.Log.LogWarning("Container spawn failed: " + ex.Message); break; }
+            }
+            SwarmPlugin.Log.LogInfo($"ASSAULT spawned {made} containers ({def.jsonKey}) on the deck");
+        }
 
         static Assault()
         {
             string[] args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, "-bloomgroundcam") >= 0) { groundCam = true; Order = GroundOrder; }
             if (Array.IndexOf(args, "-bloomnvg") >= 0) nightVision = true;
+            int fs = Array.IndexOf(args, "-bloomshot");
+            if (fs >= 0 && fs + 1 < args.Length && float.TryParse(args[fs + 1], out float sl)) ShotLength = Mathf.Clamp(sl, 4f, 60f);
+            int fc = Array.IndexOf(args, "-bloomcontainers");
+            if (fc >= 0 && fc + 1 < args.Length && int.TryParse(args[fc + 1], out int nc)) containers = Mathf.Clamp(nc, 0, 40);
             int fa = Array.IndexOf(args, "-bloomairflocks");
             if (fa >= 0 && fa + 1 < args.Length && int.TryParse(args[fa + 1], out int nf)) airFlocks = Mathf.Clamp(nf, 0, 20);
-            if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.CreepView, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.LowChase };
+            if (Array.IndexOf(args, "-bloomheavy") >= 0)
+                Order = new[] { Shot.BridgeEnd, Shot.BloomAir, Shot.LowChase, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.BloomAir, Shot.BridgeSide, Shot.ContainerView, Shot.Aerial, Shot.DefenderView };
+            else if (containers > 0) Order = new[] { Shot.ContainerView, Shot.BridgeEnd, Shot.ContainerView, Shot.CreepView, Shot.ContainerView, Shot.DefenderView };
+            else if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.CreepView, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.LowChase };
             int i = Array.IndexOf(args, "-bloomassault");
             if (i >= 0)
             {
@@ -110,6 +144,7 @@ namespace TheBloom.Swarm
                 int nb = 0; foreach (Bridge b in UnityEngine.Object.FindObjectsByType<Bridge>(FindObjectsSortMode.None)) nb++;
                 SwarmPlugin.Log.LogInfo($"ASSAULT destroyable bridges in scene: {nb}");
                 SwarmPlugin.Log.LogInfo($"ASSAULT start: {duration:0} s, cap {Settings.Cap}, target {Flocks.Name(boscali)}");
+                SpawnContainers(boscali);
                 return;
             }
 
@@ -278,7 +313,7 @@ namespace TheBloom.Swarm
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
-            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} creepCells={Creep.CellCount} creepChunks={CreepRenderer.ChunkCount} creepRebuilds={CreepRenderer.Rebuilds} shot={shotName}");
+            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms (packs {Director.PacksMs:0.00} step {Director.StepMs:0.00}) draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} airborne={Swarm.AirborneCount} launched={Swarm.Launched} creepCells={Creep.CellCount} creepChunks={CreepRenderer.ChunkCount} creepRebuilds={CreepRenderer.Rebuilds} containersBlown={ContainerPatch.Explosions} shot={shotName}");
         }
 
         // ---- Camera ----
@@ -292,9 +327,9 @@ namespace TheBloom.Swarm
         private static Pack focus;
         private static Unit defender;
 
-        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView, CreepView }
+        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView, CreepView, ContainerView, BloomAir }
         private static Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.CreepView, Shot.BridgeEnd, Shot.Aerial, Shot.CreepView, Shot.LowChase, Shot.DefenderView };
-        private const float ShotLength = 8f;
+        private static float ShotLength = 8f;
         private static readonly Shot[] GroundOrder = { Shot.GroundRush, Shot.GroundRush, Shot.DefenderView, Shot.GroundRush, Shot.GroundRush, Shot.BridgeEnd };
         private static bool groundCam, nightVision;
         private static int airFlocks;
@@ -447,16 +482,46 @@ namespace TheBloom.Swarm
                     // On the deck ahead of the pack, looking back at it as it comes on.
                     Vector3 north = (BridgeNorth - BridgeSouth); north.y = 0f; north.Normalize();
                     // Starts 60 m ahead and lets the pack close to 22 m over the shot.
-                    e = c + north * Mathf.Lerp(60f, 22f, st / ShotLength) + Vector3.Cross(Vector3.up, north) * 3f + Vector3.up * 7f;
+                    e = c + north * Mathf.Lerp(60f, 22f, st / shotLen) + Vector3.Cross(Vector3.up, north) * 3f + Vector3.up * 7f;
                     e.y = Mathf.Max(e.y, c.y + 8f);
                     target = c + Vector3.up * 1.5f;
                     fov = 40f;
                     break;
                 }
+                case Shot.BloomAir:
+                    if (shotAir != null && !shotAir.disabled)
+                    {
+                        // Behind and above a Bloom flyer, looking past it at what it is heading for.
+                        Vector3 ap = shotAir.transform.position - origin;
+                        Vector3 av = shotAir.rb != null ? shotAir.rb.linearVelocity : shotAir.transform.forward * 60f;
+                        Vector3 af = av.sqrMagnitude > 4f ? av.normalized : shotAir.transform.forward;
+                        Vector3 aside = Vector3.Cross(Vector3.up, af).normalized;
+                        float back = shotAir.definition != null && shotAir.definition.jsonKey.Contains("GreatSkate") ? 70f : 35f;
+                        e = ap - af * back + Vector3.up * back * 0.35f + aside * back * 0.25f;
+                        target = ap + af * 120f + Vector3.down * 25f;
+                        fov = 55f;
+                        lastAirPos = ap;
+                    }
+                    else { e = lastAirPos + Vector3.up * 60f + Vector3.forward * 60f; target = lastAirPos; }
+                    break;
+                case Shot.ContainerView:
+                    if (shotContainer != null && !shotContainer.disabled) shotContainerPos = shotContainer.transform.position - origin;
+                    if (hasShotContainer)
+                    {
+                        // Beside the container, a little ahead of it, looking back at it and the pack arriving.
+                        Vector3 cp = shotContainerPos;
+                        Vector3 toPack = c - cp; toPack.y = 0f;
+                        Vector3 dirP = toPack.sqrMagnitude > 1f ? toPack.normalized : -fwd;
+                        e = cp - dirP * 30f + Vector3.Cross(Vector3.up, dirP) * 14f + Vector3.up * 9f;
+                        target = cp + dirP * 6f;
+                    }
+                    else { e = c - fwd * 40f + Vector3.up * 20f; target = c; }
+                    fov = 50f;
+                    break;
                 case Shot.CreepView:
                     // Ahead of and above the pack, looking back down the trail of creep it has left.
                     e = c + fwd * 35f + SunSide(side) * 30f + Vector3.up * 50f;
-                    target = c - fwd * Mathf.Lerp(60f, 110f, st / ShotLength);
+                    target = c - fwd * Mathf.Lerp(60f, 110f, st / shotLen);
                     fov = 50f;
                     break;
                 default: // Aerial
@@ -474,11 +539,21 @@ namespace TheBloom.Swarm
                 e.y = h.point.y - origin.y + 5f;
 
             // Lift the eye until nothing solid (towers, piers, hillsides) is between it and the pack.
-            for (int tries = 0; tries < (lowShot ? 0 : 4); tries++)
+            // A fat ray, so a tower right beside the lens (filling half the frame) also counts as in the way.
+            for (int tries = 0; tries < (lowShot ? 0 : 6); tries++)
             {
                 Vector3 a = e + origin, b = target + origin;
-                if (!Physics.Linecast(a, b + (a - b).normalized * 6f, 1 << PhysicsLayers.Statics)) break;
-                e += Vector3.up * 12f + (e - target).normalized * -6f;
+                Vector3 ab = b - a;
+                Shot cur = Order[shotIndex % Order.Length];
+                bool high = cur == Shot.BridgeSide || cur == Shot.Aerial || cur == Shot.CreepView;
+                float dist = ab.magnitude - (high ? 15f : 6f);
+                bool blocked = dist > 1f && (high
+                    ? Physics.SphereCast(a, 4f, ab.normalized, out _, dist, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)
+                    : Physics.Linecast(a, a + ab.normalized * dist, 1 << PhysicsLayers.Statics));
+                if (!blocked) break;
+                // Slide along the column first (past the tower), then go higher.
+                if ((tries & 1) == 0) e += fwd * 25f;
+                else e += Vector3.up * 12f + (e - target).normalized * -6f;
             }
 
             bool fresh = now - shotStart < 0.05f;
@@ -491,6 +566,51 @@ namespace TheBloom.Swarm
             Vector3 eyeL = eyeG + origin;
             csm.mainCamera.transform.SetPositionAndRotation(eyeL, Quaternion.LookRotation((lookG + origin) - eyeL, Vector3.up));
             csm.mainCamera.fieldOfView = fov;
+        }
+
+        private static Aircraft shotAir;
+        private static Vector3 lastAirPos;
+
+        /// <summary>A Bloom flyer unit (Great Skate, Quillback, missile Skate) still in the air, nearest the swarm's lead pack first.</summary>
+        private static bool PickBloomAir()
+        {
+            shotAir = null;
+            Pack lead = Lead();
+            Vector3 c = lead != null ? lead.Centroid : Vector3.zero;
+            Vector3 origin = Datum.originPosition;
+            float bd = float.MaxValue;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (!(u is Aircraft a) || a.disabled || a.definition == null || Carriers.Is(a)) continue;
+                string k = a.definition.jsonKey;
+                if (k == null || !k.StartsWith("Bloom_") || k.EndsWith("Carrier")) continue;
+                if (a.radarAlt < 10f) continue;
+                float d = ((a.transform.position - origin) - c).sqrMagnitude;
+                if (d < bd) { bd = d; shotAir = a; }
+            }
+            return shotAir != null;
+        }
+
+        /// <summary>A pack within 70 m of a test container that is still standing.</summary>
+        private static Pack PackNearContainer()
+        {
+            shotContainer = null;
+            hasShotContainer = false;
+            Pack best = null;
+            float bd = 70f * 70f;
+            Vector3 origin = Datum.originPosition;
+            foreach (Container ct in testContainers)
+            {
+                if (ct == null || ct.disabled) continue;
+                Vector3 cp = ct.transform.position - origin;
+                foreach (Pack p in Director.Packs)
+                {
+                    if (p.Members.Count == 0) continue;
+                    float d = (p.Centroid - cp).sqrMagnitude;
+                    if (d < bd) { bd = d; best = p; shotContainer = ct; shotContainerPos = cp; hasShotContainer = true; }
+                }
+            }
+            return best;
         }
 
         private static void NextShot(float now)
@@ -510,11 +630,13 @@ namespace TheBloom.Swarm
                     case Shot.GroundRush: p = DeckLead(); break;
                     case Shot.FlockView: p = FlockClose() ? Lead() : null; break;
                     case Shot.CreepView: p = CreepRenderer.ChunkCount >= 3 ? Lead() : null; break;
+                    case Shot.ContainerView: p = PackNearContainer(); break;
+                    case Shot.BloomAir: p = PickBloomAir() ? Lead() : null; break;
                     default: p = Lead(); break;
                 }
                 if (p == null) continue;
                 shotLen = ShotLength;
-                if (s == Shot.FlockView) shotLen = 14f;
+                if (s == Shot.FlockView) shotLen = Mathf.Max(14f, ShotLength);
                 if (s == Shot.GroundRush)
                 {
                     // A fixed spot low on the deck, 150-220 m ahead of the pack, at the lane edge.
@@ -524,7 +646,7 @@ namespace TheBloom.Swarm
                     Vector3 dir = DeckPoint(Mathf.Min(1f, groundF + 0.01f)) - DeckPoint(Mathf.Max(0f, groundF - 0.01f)); dir.y = 0f; dir.Normalize();
                     float lane = UnityEngine.Random.value < 0.5f ? -9f : 9f; // at the deck edge, beside the column rather than in it
                     groundEye = spot + new Vector3(dir.z, 0f, -dir.x) * lane + Vector3.up * 2.2f;
-                    shotLen = 16f;
+                    shotLen = Mathf.Max(16f, ShotLength);
                 }
                 focus = p;
                 shotStart = now;

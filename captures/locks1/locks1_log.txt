@@ -1,0 +1,74 @@
+[Info   :   BepInEx] Loading [The Bloom Swarm 0.2.0]
+[Info   :The Bloom Swarm] The Bloom Swarm 0.2.0 loaded
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=7 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=3 byType: Missile_G2G=3 
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=4 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=4 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=4 byType: Missile_G2G=4 
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=5 byType: Missile_G2G=5 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=5 byType: Missile_G2G=5 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=5 byType: Missile_G2G=5 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=5 byType: Missile_G2G=5 
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=6 byType: Missile_G2G=6 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=6 byType: Missile_G2G=6 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=6 byType: Missile_G2G=6 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=6 byType: Missile_G2G=6 
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=7 byType: Missile_G2G=7 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=7 byType: Missile_G2G=7 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=7 byType: Missile_G2G=7 
+[Info   :The Bloom Swarm] LOCKS Missile_G2G launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=2 launchedTotal=8 byType: Missile_G2G=8 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=8 byType: Missile_G2G=8 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=3 missilesGuiding=1 launchedTotal=8 byType: Missile_G2G=8 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=3 missilesGuiding=0 launchedTotal=8 byType: Missile_G2G=8 
+[Info   :The Bloom Probe TEST BUILD] - 36.2 Bloom_Quillback#148 disabled at (34960, 22, -36334)
+[Info   :The Bloom Probe TEST BUILD] - 43.1 Bloom_AcidSac#149 disabled at (33283, 457, -36208)
+[Info   :The Bloom Probe TEST BUILD] - 44.0 Bloom_AcidSac#152 disabled at (33046, 499, -36288)
+[Info   :The Bloom Probe TEST BUILD] - 45.5 Bloom_AcidSac#151 disabled at (32782, 426, -36181)
+[Info   :The Bloom Probe TEST BUILD] - 46.5 Bloom_AcidSac#150 disabled at (32591, 339, -36294)
+[Info   :The Bloom Probe TEST BUILD] - 49.2 Bloom_AcidSac#154 disabled at (32012, 108, -36353)
+[Info   :The Bloom Probe TEST BUILD] - 50.3 Bloom_AcidSac#153 disabled at (31786, 20, -36110)
+[Info   :The Bloom Probe TEST BUILD] - 54.0 Bloom_AcidSac#157 disabled at (31885, 20, -36170)
+[Info   :The Bloom Probe TEST BUILD] - 54.0 Bloom_AcidSac#158 disabled at (31886, 20, -36299)
+[Info   :The Bloom Probe TEST BUILD] - 54.7 Bloom_AcidSac#160 disabled at (31713, 20, -36170)
+[Info   :The Bloom Probe TEST BUILD] - 54.8 Bloom_AcidSac#159 disabled at (31708, 23, -36299)
+[Info   :The Bloom Probe TEST BUILD] - 57.7 Bloom_AcidSac#155 disabled at (31848, 23, -36420)
+[Info   :The Bloom Probe TEST BUILD] - 57.8 Bloom_AcidSac#162 disabled at (31853, 20, -36050)
+[Info   :The Bloom Probe TEST BUILD] - 57.9 Bloom_AcidSac#163 disabled at (31858, 20, -36182)
+[Info   :The Bloom Probe TEST BUILD] - 58.0 Bloom_AcidSac#164 disabled at (31856, 20, -36314)
+[Info   :The Bloom Probe TEST BUILD] - 58.1 Bloom_AcidSac#161 disabled at (31859, 22, -36419)
+[Info   :The Bloom Probe TEST BUILD] - 63.4 Bloom_AcidSac#156 disabled at (30254, 368, -34721)
+[Info   :The Bloom Probe TEST BUILD] - 64.7 Bloom_GreatSkate#143 disabled at (33574, 42, -35065)
+[Info   :The Bloom Probe TEST BUILD] - 74.1 Bloom_GreatSkate#142 disabled at (31139, 194, -34873)
+[Info   :The Bloom Probe TEST BUILD] - 115.7 Bloom_AcidSac#172 disabled at (31778, 20, -36362)
+[Info   :The Bloom Probe TEST BUILD] - 116.9 Bloom_Quillback#144 disabled at (33443, 50, -36318)
+[Info   :Escalation Quick Start TEST BUILD] RUN END: Victory declared by Primeva at t=124 s
+[Error  :   BepInEx] Unable to start Unity log writer
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object

@@ -7,6 +7,10 @@ namespace TheBloom.Swarm
     {
         public float Strength;   // 0..1
         public float LastFed;    // Time.time when a creature or corpse last fed it
+        public float Y;          // ground height last seen there (global), for the flood check
+        public bool HasY;
+        public float Since;      // Time.time the cell was first creeped (for the scatter that grows on old creep)
+        public float WitherAt;   // >0: the hive feeding it died; the cell goes at this time
     }
 
     /// <summary>
@@ -41,10 +45,52 @@ namespace TheBloom.Swarm
         public static void Feed(Vector3 g, float amount)
         {
             long k = Key(g);
-            Cells.TryGetValue(k, out CreepCell c);
+            if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = Time.time;
             c.Strength = Mathf.Min(1f, c.Strength + amount);
             c.LastFed = Time.time;
+            c.Y = g.y; c.HasY = true;
             Cells[k] = c;
+        }
+
+        /// <summary>Flood water tears up the creep where it carries creatures off.</summary>
+        public static void Wash(Vector3 g)
+        {
+            int cx = Mathf.FloorToInt(g.x / CellSize), cz = Mathf.FloorToInt(g.z / CellSize);
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    long k = Key(cx + dx, cz + dz);
+                    if (!Cells.TryGetValue(k, out CreepCell c)) continue;
+                    c.Strength -= dx == 0 && dz == 0 ? 0.5f : 0.2f;
+                    if (c.Strength <= 0f) Cells.Remove(k); else Cells[k] = c;
+                }
+        }
+
+        private static readonly List<long> drowned = new List<long>();
+
+        /// <summary>Cells under flood water fade out over a few seconds (once a second).</summary>
+        private static void Drown()
+        {
+            if (WaterManager.i == null) return;
+            WaterManager.BurstWaterBlocks blocks = WaterManager.GetWaterBlocks();
+            if (blocks.waterBlocks.Length == 0) return;
+            Vector3 origin = Datum.originPosition;
+            BurstDatum datum = Datum.GetBurstDatum();
+            drowned.Clear();
+            foreach (var kv in Cells)
+            {
+                if (!kv.Value.HasY || kv.Value.Y + 0.5f >= blocks.highestGlobalY) continue;
+                int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
+                Vector3 w = new Vector3((cx + 0.5f) * CellSize, kv.Value.Y + 0.3f, (cz + 0.5f) * CellSize) + origin;
+                WaterManager.UnderwaterSource src = WaterManager.Burst_GetUnderwaterSource(datum, blocks, w, 0.5f);
+                if (src.IsUnderwater && !src.IsSea) drowned.Add(kv.Key);
+            }
+            foreach (long k in drowned)
+            {
+                CreepCell c = Cells[k];
+                c.Strength -= 0.3f;
+                if (c.Strength <= 0f) Cells.Remove(k); else Cells[k] = c;
+            }
         }
 
         /// <summary>Adds creep in a disc, falling off towards the rim, with a ragged edge.</summary>
@@ -59,9 +105,10 @@ namespace TheBloom.Swarm
                     float edge = radius * (0.75f + 0.5f * Mathf.PerlinNoise((cx + dx) * 0.37f + 3.1f, (cz + dz) * 0.37f));
                     if (d > edge) continue;
                     long k = Key(cx + dx, cz + dz);
-                    Cells.TryGetValue(k, out CreepCell c);
+                    if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = Time.time;
                     c.Strength = Mathf.Min(1f, c.Strength + amount * (1f - 0.6f * d / edge));
                     c.LastFed = Time.time;
+                    if (!c.HasY) { c.Y = g.y; c.HasY = true; }
                     Cells[k] = c;
                 }
         }
@@ -69,6 +116,11 @@ namespace TheBloom.Swarm
         private static float nextTick;
         private static readonly List<long> scratch = new List<long>();
         private static readonly Dictionary<int, float> hiveBorn = new Dictionary<int, float>();
+        private struct HiveSeen { public Vector3 G; public float Radius; public float Seen; }
+        private static readonly Dictionary<int, HiveSeen> hiveSeen = new Dictionary<int, HiveSeen>();
+        private static readonly List<int> deadHives = new List<int>();
+        /// <summary>Seconds for the creep of a destroyed hive to die back from its centre to its edge.</summary>
+        public const float WitherSeconds = 14f;
         public static int Hives;
 
         /// <summary>
@@ -81,6 +133,8 @@ namespace TheBloom.Swarm
             if (now < nextTick) return;
             nextTick = now + 1f;
             if (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value) return;
+
+            Drown();
 
             // Creatures: a sample of the living feeds the ground under them.
             for (int i = 0; i < Swarm.HighWater; i += 4)
@@ -113,6 +167,24 @@ namespace TheBloom.Swarm
                 if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
                 float radius = Mathf.Min(Settings.CreepHiveMaxRadius.Value, 40f + (now - born) * Settings.CreepHiveGrowth.Value);
                 FeedDisc(u.transform.position - origin, radius, 0.08f);
+                hiveSeen[id] = new HiveSeen { G = u.transform.position - origin, Radius = radius, Seen = now };
+            }
+
+            // A hive that is gone (destroyed or removed): its creep dies back outward from the centre over some seconds.
+            deadHives.Clear();
+            foreach (var kv in hiveSeen) if (kv.Value.Seen < now - 0.5f) deadHives.Add(kv.Key);
+            foreach (int id in deadHives)
+            {
+                HiveSeen h = hiveSeen[id];
+                hiveSeen.Remove(id); hiveBorn.Remove(id);
+                Wither(h.G, h.Radius + 60f, now);
+            }
+            if (deadHives.Count > 0 || withering)
+            {
+                withering = false;
+                scratch.Clear();
+                foreach (var kv in Cells) if (kv.Value.WitherAt > 0f) { withering = true; if (now >= kv.Value.WitherAt) scratch.Add(kv.Key); }
+                foreach (long k in scratch) Cells.Remove(k);
             }
 
             scratch.Clear();
@@ -150,6 +222,36 @@ namespace TheBloom.Swarm
             }
         }
 
-        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); }
+        private static bool withering;
+
+        private static void Wither(Vector3 g, float radius, float now)
+        {
+            scratch.Clear();
+            foreach (var kv in Cells) scratch.Add(kv.Key);
+            int n = 0;
+            foreach (long k in scratch)
+            {
+                int cx = (int)(k >> 32), cz = (int)(uint)k;
+                float dx = (cx + 0.5f) * CellSize - g.x, dz = (cz + 0.5f) * CellSize - g.z;
+                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d > radius) continue;
+                // Another living hive still feeds this ground: leave it.
+                bool fed = false;
+                foreach (var h in hiveSeen.Values)
+                {
+                    float hx = (cx + 0.5f) * CellSize - h.G.x, hz = (cz + 0.5f) * CellSize - h.G.z;
+                    if (hx * hx + hz * hz < h.Radius * h.Radius) { fed = true; break; }
+                }
+                if (fed) continue;
+                CreepCell c = Cells[k];
+                c.WitherAt = now + 1f + d / Mathf.Max(1f, radius) * WitherSeconds + Random.Range(0f, 1.5f);
+                Cells[k] = c;
+                n++;
+            }
+            withering = n > 0;
+            SwarmPlugin.Log.LogInfo($"Creep: a hive at ({g.x:0},{g.z:0}) is gone, {n} cells die back over {WitherSeconds:0} s");
+        }
+
+        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); hiveSeen.Clear(); withering = false; Scatter.Clear(); }
     }
 }

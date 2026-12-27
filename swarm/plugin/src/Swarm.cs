@@ -10,6 +10,7 @@ namespace TheBloom.Swarm
         Moving = 1,
         Clinging = 2,
         Corpse = 3,
+        Airborne = 4, // thrown by a blast or fallen off an edge: ballistic, tumbling, flailing
     }
 
     /// <summary>
@@ -25,6 +26,8 @@ namespace TheBloom.Swarm
         public const float HitRadius = 0.75f * SizeScale;
         public static float Radius => Settings.CreatureRadius.Value * SizeScale;
         public const float CorpseSeconds = 25f;
+        /// <summary>Furthest a walking creature may stray from a bridge deck's centre line.</summary>
+        public const float DeckHalfWidth = 7f;
 
         public static readonly Vector3[] Pos = new Vector3[Capacity];
         public static readonly Vector3[] Vel = new Vector3[Capacity];
@@ -42,6 +45,64 @@ namespace TheBloom.Swarm
         public static readonly int[] ClingSlot = new int[Capacity];
         public static readonly Vector3[] ClingPos = new Vector3[Capacity];
         public static readonly CreatureState[] State = new CreatureState[Capacity];
+        public static readonly Vector3[] AirVel = new Vector3[Capacity];
+        public static readonly Vector3[] Spin = new Vector3[Capacity];
+        public static readonly Vector3[] Tumble = new Vector3[Capacity];
+        public static readonly float[] AirPeakY = new float[Capacity];
+        public static readonly bool[] AirDead = new bool[Capacity];
+        /// <summary>Carried off by flood water until this time, then removed (0 = not washed away).</summary>
+        public static readonly float[] WashUntil = new float[Capacity];
+        public static int KilledByFlood;
+        /// <summary>Creatures killed (by anything) since Waves last reset it at mission start.</summary>
+        public static int TotalKilled;
+
+        /// <summary>Flood water picks a creature (or corpse) up and carries it off; it disappears at 'until'.</summary>
+        public static void WashAway(int i, Vector3 vel, float until)
+        {
+            CreatureState s = State[i];
+            bool alive = s == CreatureState.Moving || s == CreatureState.Clinging;
+            Launch(i, vel);
+            if (State[i] != CreatureState.Airborne) return;
+            if (alive) { AliveCount--; KilledByFlood++; TotalKilled++; }
+            AirDead[i] = true;
+            WashUntil[i] = until;
+            Spin[i] *= 0.5f;
+        }
+        /// <summary>Time a creature started digging itself out of the ground (spawn), or -1.</summary>
+        public static readonly float[] EmergeStart = new float[Capacity];
+        /// <summary>Run out of a warren tunnel from TunnelA to TunnelB, starting at TunnelStart (-1 = not in a tunnel).</summary>
+        /// <summary>Until this time the creature sidesteps facing StrafeLook instead of turning to its motion.</summary>
+        public static readonly float[] StrafeUntil = new float[Capacity];
+        public static readonly Vector3[] StrafeLook = new Vector3[Capacity];
+        public static readonly Vector3[] TunnelA = new Vector3[Capacity];
+        public static readonly Vector3[] TunnelB = new Vector3[Capacity];
+        public static readonly float[] TunnelStart = new float[Capacity];
+        public static readonly float[] TunnelSecs = new float[Capacity];
+
+        /// <summary>-1 waiting inside, 0..1 running out, 1 out (or never in a tunnel).</summary>
+        public static float Tunnel01(int i)
+        {
+            float st = TunnelStart[i];
+            if (st < 0f) return 1f;
+            float now = Time.time;
+            if (now < st) return -1f;
+            float t = (now - st) / TunnelSecs[i];
+            if (t >= 1f) { TunnelStart[i] = -1f; return 1f; }
+            return t;
+        }
+        public const float EmergeSeconds = 40f / 30f; // the Emerge clip's length
+
+        /// <summary>0 while still under ground, 1 once fully out (or not emerging).</summary>
+        public static float Emerge01(int i)
+        {
+            float st = EmergeStart[i];
+            if (st < 0f) return 1f;
+            float t = (Time.time - st) / EmergeSeconds;
+            if (t >= 1f) { EmergeStart[i] = -1f; return 1f; }
+            return Mathf.Max(0f, t);
+        }
+        public static int AirborneCount;
+        public static int Launched;
 
         public static int HighWater;
         public static int AliveCount;
@@ -93,10 +154,131 @@ namespace TheBloom.Swarm
             State[i] = CreatureState.Moving;
             AliveCount++;
             Terrain.MarkFresh(i);
+            // Creatures dig their way up out of the ground instead of popping in.
+            EmergeStart[i] = Settings.BurrowSpawn.Value ? Time.time + Random.Range(0f, 0.6f) : -1f;
+            TunnelStart[i] = -1f;
+            StrafeUntil[i] = 0f;
+            WashUntil[i] = 0f;
+            if (Nests.PourOut(i)) return i;
+            if (EmergeStart[i] >= 0f && (i & 1) == 0) BloomFx.Dust(globalPos, Vector3.up * 6f);
             return i;
         }
 
-        public static bool IsAlive(int i) => State[i] == CreatureState.Moving || State[i] == CreatureState.Clinging;
+        public static bool IsAlive(int i) => State[i] == CreatureState.Moving || State[i] == CreatureState.Clinging
+                                             || (State[i] == CreatureState.Airborne && !AirDead[i]);
+
+        /// <summary>
+        /// Throws a creature (living or freshly dead) into the air with the given global velocity.
+        /// It tumbles and flails until it lands; a long drop or hard landing kills it.
+        /// </summary>
+        public static void Launch(int i, Vector3 vel)
+        {
+            CreatureState s = State[i];
+            if (s == CreatureState.Free || s == CreatureState.Airborne) { if (s == CreatureState.Airborne) AirVel[i] += vel; return; }
+            bool dead = s == CreatureState.Corpse;
+            if (dead) CorpseCount--;
+            if (ClingTarget[i] >= 0) Targets.ReleaseSlot(ClingTarget[i], ClingSlot[i]);
+            ClingTarget[i] = -1;
+            ClingSlot[i] = -1;
+            State[i] = CreatureState.Airborne;
+            AirDead[i] = dead;
+            AirVel[i] = vel;
+            AirPeakY[i] = Pos[i].y;
+            float sp = dead ? 200f : 420f;
+            Spin[i] = new Vector3(Random.Range(-sp, sp), Random.Range(-sp, sp) * 0.5f, Random.Range(-sp, sp));
+            Tumble[i] = Vector3.zero;
+            AirborneCount++;
+            Launched++;
+        }
+
+        private static readonly RaycastHit[] airHit = new RaycastHit[1];
+
+        /// <summary>Ballistic flight for thrown and falling creatures, with a landing test against the ground.</summary>
+        public static void StepAirborne(float dt)
+        {
+            if (AirborneCount == 0 || dt <= 0f) return;
+            Vector3 origin = Datum.originPosition;
+            int mask = (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer);
+            int count = 0;
+            for (int i = 0; i < HighWater; i++)
+            {
+                if (State[i] != CreatureState.Airborne) continue;
+                count++;
+                if (WashUntil[i] > 0f)
+                {
+                    // Tumbling along in the flood, bobbing near where it was picked up, then gone.
+                    Vector3 wv = AirVel[i];
+                    wv.y *= 1f - 2f * dt;
+                    AirVel[i] = wv;
+                    Pos[i] += wv * dt;
+                    Tumble[i] += Spin[i] * dt;
+                    Phase[i] += 14f * dt;
+                    if (Time.time >= WashUntil[i]) { WashUntil[i] = 0f; AirborneCount--; count--; Free(i); }
+                    continue;
+                }
+                Vector3 v = AirVel[i];
+                v.y -= 9.81f * dt;
+                v *= 1f - 0.05f * dt; // a little air drag
+                Vector3 from = Pos[i];
+                Vector3 to = from + v * dt;
+                AirVel[i] = v;
+                Tumble[i] += Spin[i] * dt;
+                Phase[i] += 14f * dt;
+                if (to.y > AirPeakY[i]) AirPeakY[i] = to.y;
+                // Landing: ray from the old position to just below the new one.
+                Vector3 seg = to - from;
+                seg.y -= 0.3f;
+                float len = seg.magnitude;
+                bool landed = false;
+                float groundY = 0f;
+                bool water = false;
+                // Cheap skip: well above the last known ground and still rising or high up, no ray needed.
+                bool needRay = to.y < GroundY[i] + 6f + Mathf.Max(0f, -v.y) * dt * 2f || v.y < -25f;
+                if (needRay && len > 1e-3f && Physics.RaycastNonAlloc(from + origin + Vector3.up * 0.3f, seg / len, airHit, len + 0.3f, mask, QueryTriggerInteraction.Ignore) > 0)
+                {
+                    landed = true;
+                    to = airHit[0].point - origin;
+                    groundY = to.y;
+                    water = airHit[0].collider != null && airHit[0].collider.gameObject.layer == Terrain.WaterLayer;
+                }
+                else if (Roads.DeckHeight(to, out float deckY) && from.y >= deckY - 0.5f && to.y <= deckY)
+                {
+                    // Bridge decks have gaps in their colliders: land on the deck line instead of falling through.
+                    landed = true; to.y = deckY; groundY = deckY;
+                }
+                else if (to.y <= 0f) { landed = true; to.y = 0f; groundY = 0f; water = true; }
+                else if (to.y < GroundY[i] - 400f) { landed = true; groundY = to.y; } // slipped through the ground: count it as a fatal fall
+                Pos[i] = to;
+                if (!landed) continue;
+
+                float drop = AirPeakY[i] - groundY;
+                float impact = -v.y;
+                AirborneCount--;
+                Tumble[i] = Vector3.zero;
+                if (AirDead[i])
+                {
+                    State[i] = CreatureState.Corpse;
+                    DeathTime[i] = Time.time;
+                    CorpseCount++;
+                    if (!water) BloomFx.GroundGoo(to + origin, Vector3.down * 3f, SizeScale * 0.4f);
+                    continue;
+                }
+                if (!water && (drop > Settings.LethalFall.Value || impact > 16f))
+                {
+                    State[i] = CreatureState.Moving; // so Kill applies
+                    BloomFx.GroundGoo(to + origin, Vector3.down * 5f, SizeScale * 0.6f);
+                    KilledByFall++;
+                    Kill(i, true);
+                    continue;
+                }
+                State[i] = CreatureState.Moving;
+                GroundY[i] = groundY;
+                InWater[i] = water;
+                Vel[i] = new Vector3(v.x, 0f, v.z) * 0.3f;
+                Pred[i] = to;
+            }
+            AirborneCount = count == 0 ? 0 : AirborneCount;
+        }
 
         public static void Kill(int i, bool leaveCorpse = true)
         {
@@ -105,6 +287,13 @@ namespace TheBloom.Swarm
             ClingTarget[i] = -1;
             ClingSlot[i] = -1;
             AliveCount--;
+            TotalKilled++;
+            if (State[i] == CreatureState.Airborne)
+            {
+                if (leaveCorpse) { AirDead[i] = true; Creep.OnCorpse(Pos[i]); }
+                else { AirborneCount--; Free(i); }
+                return;
+            }
             if (leaveCorpse)
             {
                 State[i] = CreatureState.Corpse;
@@ -146,6 +335,7 @@ namespace TheBloom.Swarm
             HighWater = 0;
             AliveCount = 0;
             CorpseCount = 0;
+            AirborneCount = 0;
             HasBounds = false;
             SpatialHash.Clear();
         }
@@ -175,6 +365,7 @@ namespace TheBloom.Swarm
             float now = Time.time;
             for (int i = 0; i < HighWater; i++)
             {
+                if (State[i] == CreatureState.Airborne && AirDead[i] && Pos[i].y < -50f) { AirborneCount--; Free(i); continue; }
                 if (State[i] == CreatureState.Corpse && now - DeathTime[i] > CorpseSeconds) Free(i);
             }
         }
@@ -229,25 +420,94 @@ namespace TheBloom.Swarm
                 if (s != CreatureState.Moving && s != CreatureState.Clinging) continue;
 
                 Vector3 np = Pred[i];
+                // Smooth the solver's push-back so creatures packed into a jam settle instead of
+                // shaking back and forth every frame.
+                if (s == CreatureState.Moving)
+                {
+                    Vector3 step = np - Pos[i];
+                    Vector3 prevStep = Vel[i] * dt;
+                    Vector3 smooth = Vector3.Lerp(prevStep, step, 0.35f);
+                    if (Vector3.Dot(step, prevStep) < 0f) smooth *= 0.5f; // direction flip = jitter
+                    np = new Vector3(Pos[i].x + smooth.x, np.y, Pos[i].z + smooth.z);
+                }
                 Vector3 nv = (np - Pos[i]) * invDt;
                 nv.y = 0f;
                 float cap = MaxSpeed[i] * 1.6f;
                 if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
                 if (s == CreatureState.Moving) Vel[i] = nv;
 
+                // Running out of a warren tunnel: follow it, ignoring the pack until outside.
+                if (s == CreatureState.Moving && TunnelStart[i] >= 0f)
+                {
+                    float t01 = Tunnel01(i);
+                    if (t01 < 1f)
+                    {
+                        Vector3 a = TunnelA[i], b = TunnelB[i];
+                        Pos[i] = t01 < 0f ? a : Vector3.Lerp(a, b, t01);
+                        if (t01 >= 0.98f) GroundY[i] = b.y;
+                        Pred[i] = Pos[i];
+                        Vector3 d = b - a;
+                        Yaw[i] = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                        Vel[i] = t01 < 0f ? Vector3.zero : new Vector3(d.x, 0f, d.z) / TunnelSecs[i];
+                        Phase[i] += (t01 < 0f ? 0f : 9f) * dt;
+                        if (t01 > 0.85f && ((i + Time.frameCount) & 7) == 0) BloomFx.Dust(Pos[i], Vector3.up * 4f);
+                        continue;
+                    }
+                    GroundY[i] = TunnelB[i].y;
+                    Terrain.MarkFresh(i);
+                }
+
+                // Still digging out: hold position and rise out of the ground.
+                if (s == CreatureState.Moving && EmergeStart[i] >= 0f)
+                {
+                    float e01 = Emerge01(i);
+                    if (e01 < 1f)
+                    {
+                        float gy0 = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                        Pos[i] = new Vector3(Pos[i].x, SwarmRenderer.HasEmergeClip ? gy0 : gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
+                        Pred[i] = Pos[i];
+                        Vel[i] = Vector3.zero;
+                        Phase[i] += 6f * dt;
+                        if (((i + Time.frameCount) & 15) == 0) BloomFx.Dust(Pos[i] + Vector3.up * BodyHeight, Vector3.up * 3f);
+                        if (Pos[i].x < mn.x) mn.x = Pos[i].x; if (Pos[i].y < mn.y) mn.y = Pos[i].y; if (Pos[i].z < mn.z) mn.z = Pos[i].z;
+                        if (Pos[i].x > mx.x) mx.x = Pos[i].x; if (Pos[i].y > mx.y) mx.y = Pos[i].y; if (Pos[i].z > mx.z) mx.z = Pos[i].z;
+                        any = true;
+                        continue;
+                    }
+                }
+
+                // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
+                if (s == CreatureState.Moving && ((i + Time.frameCount) & 3) == 0 && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
+
                 // Height follows the terrain samples, smoothed.
                 float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i] && Roads.NearDeck(Pos[i]))
+                {
+                    // Pushed to a deck edge by the crowd: stay on the deck. Only blasts throw creatures off.
+                    Vector3 keep = Pos[i];
+                    Roads.ClampToDeck(ref keep, Pos[i].y, DeckHalfWidth - 1f);
+                    Pos[i] = keep; Pred[i] = keep; Vel[i] *= 0.3f;
+                    continue;
+                }
+                if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i])
+                {
+                    // Ground fell away (stepped off a ledge, deck edge or cliff): fall instead of snapping down.
+                    Pos[i] = new Vector3(np.x, Pos[i].y, np.z);
+                    Launch(i, new Vector3(nv.x, 1.5f, nv.z));
+                    continue;
+                }
                 np.y = Mathf.Lerp(Pos[i].y, gy, Mathf.Clamp01(10f * dt));
-                if (Mathf.Abs(np.y - gy) > 8f) np.y = gy;
+                if (np.y - gy < -8f) np.y = gy;
                 Pos[i] = np;
 
                 float speed = Mathf.Sqrt(nv.x * nv.x + nv.z * nv.z);
-                if (s == CreatureState.Moving && speed > 0.4f)
+                if (s == CreatureState.Moving && speed > 1.5f)
                 {
                     float targetYaw = Mathf.Atan2(nv.x, nv.z) * Mathf.Rad2Deg;
+                    if (StrafeUntil[i] > Time.time) { Vector3 lk = StrafeLook[i] - np; targetYaw = Mathf.Atan2(lk.x, lk.z) * Mathf.Rad2Deg; }
                     Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * dt);
                 }
-                Phase[i] += (s == CreatureState.Clinging ? 9f : speed * 1.9f / SizeScale) * dt;
+                Phase[i] += (s == CreatureState.Clinging ? 9f : (speed > 1f ? speed : 0f) * 1.9f / SizeScale) * dt;
 
                 if (np.x < mn.x) mn.x = np.x;
                 if (np.y < mn.y) mn.y = np.y;

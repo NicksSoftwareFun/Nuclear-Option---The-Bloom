@@ -45,7 +45,7 @@ namespace TheBloom.Swarm
 
             float now = Time.time;
             picks.TryGetValue(__instance, out Pick pick);
-            bool valid = pick.Until > now && pick.Member >= 0 && Flocks.Alive[pick.Member] && Flocks.FlockId[pick.Member] == f.Id;
+            bool valid = pick.Until > now && pick.Member >= 0 && pick.Member < Flocks.Alive.Length && Flocks.Alive[pick.Member] && Flocks.FlockId[pick.Member] == f.Id; // a pack pick (PackKey + i) is out of range here
             if (!valid)
             {
                 if (pick.Member >= 0 && taken.TryGetValue(pick.Member, out int c)) { if (c <= 1) taken.Remove(pick.Member); else taken[pick.Member] = c - 1; }

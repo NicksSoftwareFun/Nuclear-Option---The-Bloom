@@ -12,7 +12,7 @@ namespace TheBloom.Swarm
     {
         private const float RayStart = 60f;
         private const float RayLength = 200f;
-        private const int WaterLayer = 4;
+        internal const int WaterLayer = 4;
 
         private static NativeArray<RaycastCommand> commands;
         private static NativeArray<RaycastHit> hits;

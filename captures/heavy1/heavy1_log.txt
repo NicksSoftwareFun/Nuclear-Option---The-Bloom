@@ -1,0 +1,666 @@
+[Info   :   BepInEx] Loading [The Bloom Swarm 0.2.0]
+[Info   :The Bloom Swarm] The Bloom Swarm 0.2.0 loaded
+[Info   :The Bloom Swarm] Building types (key tier, * = swarm ignores): pillbox 3*; controlTower1 1; enrichmentPlant1 1; factory_large 1; factory_tall 1; hangar_med 6; Helipad 3; radarStation1 1; refinery_main 1; storageTank 4; revetment1 3; shelter1 8*; VehicleDepot1 1; ammunitionBunker 8*; guardTower1 1; fuelTank1 1; Emplacement1_23mm 2; Emplacement1_MANPADS 2; Emplacement1_ATGM 2; ammoDump 1; gabionBunker1 2*; Emplacement1_MG 2; hangar_underground_med 8*; hangar_underground_small 8*; hangar_large1 6; Dam1 1; orbitalRocket1 1;
+[Info   :The Bloom Swarm] ASSAULT waiting for mission
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] ASSAULT destroyable bridges in scene: 0
+[Info   :The Bloom Swarm] ASSAULT start: 300 s, cap 4000, target Boscali
+[Info   :The Bloom Swarm] ASSAULT spawned 6 containers (MunitionsContainer1) on the deck
+[Info   :The Bloom Swarm] Flock 1 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 1: 40 Skates
+[Info   :The Bloom Swarm] Flock 2 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 2: 40 Skates
+[Info   :The Bloom Swarm] Flock 3 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 3: 40 Skates
+[Info   :The Bloom Swarm] Flock 4 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 4: 40 Skates
+[Info   :The Bloom Swarm] ASSAULT wave 1 at 0 s: 3200 spawned, 3200 alive, 32 packs, 4 carriers
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 0.0 s on pack 17 (100)
+[Info   :The Bloom Swarm] Swarm renderer using Universal Render Pipeline/Lit, Skitter 14+18 frames, 829 verts
+[Info   :The Bloom Swarm] Flock renderer ready: 24 Skate frames, 3 LODs, 549 verts
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] Pack carrier: Bloom_PackCarrier
+[Info   :The Bloom Swarm] Flock 4 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Flock 3 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Flock 2 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Flock 1 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] ASSAULT front 2342 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=200 at (-6785,261,-12283) speed=5.2 coh=0.00 wp=31 s=398/558 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=100 at (-8040,53,-8015) engaged=False target=Munitions Container wp=4 coh=0.05 s=247/247 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=100 at (-8033,66,-8028) engaged=False target=Munitions Container wp=4 coh=0.08 s=235/235 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=100 at (-8009,66,-8083) engaged=False target=Munitions Container wp=4 coh=0.11 s=176/176 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=2 fps=65 frame=15.5 ms sim=6.72 ms draw=0.80 ms alive=3200 pass=1600 bridge=1580 past=20 packs=24 merges=8 splits=0 flyers=160 airStrikes=0 bites=0 flyersKilled=0 carriers=28 defenders=34 aimingAtSwarm=0 kills bullet=0 blast=0 crush=0 fell=0 airborne=6 launched=6 creepCells=369 creepChunks=21 creepRebuilds=28 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] Game particle systems: TireSmoke DustLarge DustHuge ContactDust ContactSmoke 
+[Info   :The Bloom Swarm] Bloom effects use the game's particle material (CloudAware/Particles/Lit)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] Recording to X:\Nuclear Option Mods\TheBloom\captures\frames\20261227_074814
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT front 2401 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=200 at (-6767,249,-12202) speed=5.2 coh=0.00 wp=31 s=424/558 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=73 at (-8030,57,-8030) engaged=False target=Munitions Container wp=4 coh=0.07 s=247/247 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=90 at (-8027,64,-8040) engaged=False target=Munitions Container wp=4 coh=0.08 s=235/235 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=96 at (-8006,65,-8091) engaged=False target=Munitions Container wp=4 coh=0.09 s=176/176 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=7 fps=44 frame=22.9 ms sim=6.84 ms draw=0.83 ms alive=3158 pass=1600 bridge=1558 past=0 packs=22 merges=10 splits=0 flyers=160 airStrikes=0 bites=9 flyersKilled=0 carriers=26 defenders=34 aimingAtSwarm=12 kills bullet=8 blast=23 crush=0 fell=11 airborne=40 launched=68 creepCells=494 creepChunks=32 creepRebuilds=87 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT wave 2 at 10 s: 600 spawned, 3713 alive, 27 packs, 25 carriers
+[Info   :The Bloom Swarm] Blast 8 killed 50
+[Info   :The Bloom Swarm] Container explosion effect: explosion_100kg
+[Info   :The Bloom Swarm] Blast 3 killed 34
+[Info   :The Bloom Swarm] Container Munitions Container exploded
+[Info   :The Bloom Swarm] Blast 3 killed 9
+[Info   :The Bloom Swarm] Container Munitions Container exploded
+[Info   :The Bloom Swarm] ASSAULT front 2432 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=200 at (-6745,244,-12123) speed=5.2 coh=0.00 wp=31 s=450/558 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=37 at (-8012,51,-8063) engaged=False target=Munitions Container wp=4 coh=0.05 s=247/247 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=53 at (-8012,62,-8070) engaged=False target=Munitions Container wp=4 coh=0.11 s=235/235 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=68 at (-7991,64,-8128) engaged=False target=Munitions Container wp=4 coh=0.15 s=176/176 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=12 fps=38 frame=26.0 ms sim=8.28 ms draw=0.94 ms alive=3571 pass=1800 bridge=1771 past=0 packs=27 merges=11 splits=0 flyers=133 airStrikes=0 bites=9 flyersKilled=27 carriers=31 defenders=34 aimingAtSwarm=14 kills bullet=49 blast=146 crush=0 fell=34 airborne=136 launched=245 creepCells=607 creepChunks=34 creepRebuilds=152 containersBlown=2 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] Blast 8 killed 42
+[Info   :The Bloom Swarm] Blast 8 killed 20
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] Blast 8 killed 59
+[Info   :The Bloom Swarm] Blast 8 killed 36
+[Info   :The Bloom Swarm] ASSAULT front 2496 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=200 at (-6724,239,-12045) speed=5.2 coh=0.00 wp=31 s=476/558 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=22 at (-7973,47,-8152) engaged=False target=Munitions Container wp=4 coh=0.14 s=235/235 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=27 at (-7973,64,-8167) engaged=True target=Munitions Container wp=4 coh=0.13 s=176/176 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 36 n=34 at (-7969,66,-8184) engaged=True target=Munitions Container wp=5 coh=0.05 s=155/155 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=17 fps=40 frame=24.7 ms sim=7.50 ms draw=1.00 ms alive=3322 pass=1800 bridge=1522 past=0 packs=25 merges=12 splits=0 flyers=81 airStrikes=17 bites=9 flyersKilled=79 carriers=29 defenders=34 aimingAtSwarm=14 kills bullet=92 blast=331 crush=0 fell=55 airborne=157 launched=460 creepCells=688 creepChunks=37 creepRebuilds=216 containersBlown=2 shot=BridgeEnd
+[Info   :The Bloom Swarm] Blast 3 killed 33
+[Info   :The Bloom Swarm] Container Munitions Container exploded
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=2 byType: AAM3=2 
+[Info   :The Bloom Swarm] Blast 8 killed 48
+[Info   :The Bloom Swarm] ASSAULT wave 3 at 20 s: 400 spawned, 3631 alive, 29 packs, 29 carriers
+[Info   :The Bloom Swarm] ASSAULT shot BloomAir at 20.0 s on pack 24 (18)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=2 byType: AAM3=2 
+[Info   :The Bloom Swarm] ASSAULT front 2620 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=200 at (-6702,234,-11973) speed=5.2 coh=0.00 wp=31 s=502/558 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=14 at (-7967,66,-8188) engaged=False target=Munitions Container wp=4 coh=0.43 s=101/290 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 36 n=21 at (-7964,66,-8196) engaged=False target=Munitions Container wp=5 coh=0.19 s=126/268 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=11 at (-7953,44,-8201) engaged=False target=Munitions Container wp=4 coh=0.18 s=112/278 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=22 fps=38 frame=26.4 ms sim=8.41 ms draw=1.03 ms alive=3605 pass=1798 bridge=1807 past=0 packs=29 merges=12 splits=0 flyers=31 airStrikes=33 bites=9 flyersKilled=129 carriers=33 defenders=34 aimingAtSwarm=14 kills bullet=104 blast=428 crush=0 fell=63 airborne=61 launched=574 creepCells=753 creepChunks=40 creepRebuilds=280 containersBlown=3 shot=BloomAir
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 22.4 s on pack 36 (46)
+[Info   :The Bloom Swarm] Flock 3 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Blast 8 killed 53
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=2 byType: AAM3=2 
+[Info   :The Bloom Swarm] Blast 8 killed 33
+[Info   :The Bloom Swarm] Blast 8 killed 14
+[Info   :The Bloom Swarm] Flock 4 destroyed
+[Info   :The Bloom Swarm] Blast 8 killed 9
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT shot FlockView at 26.0 s on pack 31 (40)
+[Info   :The Bloom Swarm] ASSAULT front 2703 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=200 at (-6689,228,-11909) speed=5.2 coh=0.03 wp=31 s=528/558 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=34 at (-7932,55,-8307) engaged=False target=Munitions Container wp=6 coh=0.06 s=149/149 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=30 at (-7905,67,-8360) engaged=True target=Munitions Container wp=6 coh=0.05 s=136/136 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 23 n=32 at (-7898,67,-8374) engaged=True target=Munitions Container wp=6 coh=1.00 s=118/118 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=27 fps=39 frame=25.8 ms sim=8.07 ms draw=1.04 ms alive=3448 pass=1798 bridge=1650 past=0 packs=26 merges=12 splits=0 flyers=11 airStrikes=42 bites=9 flyersKilled=149 carriers=29 defenders=34 aimingAtSwarm=14 kills bullet=145 blast=541 crush=0 fell=66 airborne=70 launched=707 creepCells=805 creepChunks=40 creepRebuilds=346 containersBlown=3 shot=FlockView
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=3 byType: AAM3=3 
+[Info   :The Bloom Swarm] Flock 1 destroyed
+[Info   :The Bloom Swarm] Flock 3 destroyed
+[Info   :The Bloom Swarm] ASSAULT wave 4 at 30 s: 400 spawned, 3820 alive, 29 packs, 26 carriers
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=4 byType: AAM3=4 
+[Info   :The Bloom Swarm] Flock 2 destroyed
+[Info   :The Bloom Swarm] ASSAULT front 2433 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6729,240,-11833) speed=5.2 coh=0.09 wp=29 s=231/231 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 46 n=99 at (-7991,66,-8131) engaged=False target=Munitions Container wp=5 coh=0.07 s=316/316 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=23 at (-7917,57,-8324) engaged=True target=Munitions Container wp=6 coh=0.11 s=149/149 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=27 at (-7903,67,-8367) engaged=True target=Munitions Container wp=6 coh=0.05 s=136/136 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=32 fps=38 frame=26.3 ms sim=9.27 ms draw=1.07 ms alive=3816 pass=1798 bridge=2018 past=0 packs=29 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=29 defenders=34 aimingAtSwarm=14 kills bullet=165 blast=546 crush=0 fell=73 airborne=3 launched=713 creepCells=855 creepChunks=41 creepRebuilds=405 containersBlown=3 shot=FlockView
+[Info   :The Bloom Swarm] Blast 8 killed 39
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=5 byType: AAM3=5 
+[Info   :The Bloom Swarm] Blast 8 killed 36
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 35.8 s on pack 46 (68)
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=7 byType: AAM3=7 
+[Info   :The Bloom Swarm] ASSAULT front 2503 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6734,239,-11806) speed=5.2 coh=0.00 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 46 n=60 at (-7979,65,-8166) engaged=False target=Munitions Container wp=5 coh=0.02 s=316/316 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=30 at (-7898,61,-8378) engaged=True target=Munitions Container wp=6 coh=0.05 s=136/136 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 23 n=21 at (-7889,67,-8397) engaged=True target=Munitions Container wp=6 coh=1.00 s=118/118 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=37 fps=40 frame=25.2 ms sim=8.78 ms draw=1.04 ms alive=3673 pass=1798 bridge=1875 past=0 packs=28 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=28 defenders=33 aimingAtSwarm=14 kills bullet=202 blast=651 crush=0 fell=74 airborne=42 launched=823 creepCells=912 creepChunks=42 creepRebuilds=463 containersBlown=3 shot=CreepView
+[Info   :The Bloom Swarm] Blast 8 killed 42
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=9 byType: AAM3=9 
+[Info   :The Bloom Swarm] ASSAULT wave 5 at 40 s: 379 spawned, 4000 alive, 32 packs, 28 carriers
+[Info   :The Bloom Swarm] Blast 45 killed 89
+[Info   :The Bloom Swarm] ASSAULT front 2552 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6746,239,-11771) speed=5.2 coh=0.00 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 46 n=39 at (-7955,66,-8229) engaged=False target=Munitions Container wp=5 coh=0.00 s=316/316 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=23 at (-7897,59,-8378) engaged=True target=Munitions Container wp=6 coh=0.05 s=136/136 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 23 n=19 at (-7891,67,-8391) engaged=True target=Munitions Container wp=6 coh=1.00 s=118/118 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=42 fps=35 frame=28.6 ms sim=9.85 ms draw=1.06 ms alive=3899 pass=1798 bridge=2101 past=0 packs=32 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=32 defenders=33 aimingAtSwarm=14 kills bullet=219 blast=785 crush=0 fell=76 airborne=106 launched=983 creepCells=966 creepChunks=43 creepRebuilds=520 containersBlown=3 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=10 byType: AAM3=10 
+[Info   :The Bloom Swarm] Blast 8 killed 23
+[Info   :The Bloom Swarm] Blast 8 killed 1
+[Info   :The Bloom Swarm] ASSAULT shot BloomAir at 44.8 s on pack 27 (20)
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=11 byType: AAM3=11 
+[Info   :The Bloom Swarm] ASSAULT front 2790 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6757,240,-11741) speed=5.2 coh=0.00 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=30 at (-7887,61,-8402) engaged=True target=Munitions Container wp=6 coh=0.05 s=136/136 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 45 n=51 at (-7871,67,-8458) engaged=True target=Munitions Container wp=8 coh=1.00 s=22/22 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 50 n=62 at (-7869,67,-8460) engaged=True target=Munitions Container wp=8 coh=1.00 s=26/26 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=47 fps=39 frame=25.7 ms sim=9.43 ms draw=1.00 ms alive=3789 pass=1798 bridge=1991 past=0 packs=30 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=30 defenders=33 aimingAtSwarm=14 kills bullet=237 blast=874 crush=0 fell=79 airborne=43 launched=1070 creepCells=1009 creepChunks=46 creepRebuilds=570 containersBlown=3 shot=BloomAir
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=12 byType: AAM3=12 
+[Info   :The Bloom Swarm] Blast 8 killed 45
+[Info   :The Bloom Swarm] ASSAULT wave 6 at 50 s: 312 spawned, 4000 alive, 34 packs, 30 carriers
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=14 byType: AAM3=14 
+[Info   :The Bloom Swarm] ASSAULT front 2589 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6765,239,-11712) speed=5.2 coh=0.01 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 54 n=12 at (-7999,65,-8110) engaged=False target=Munitions Container wp=5 coh=0.42 s=61/351 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 53 n=85 at (-7889,67,-8408) engaged=True target=Munitions Container wp=8 coh=1.00 s=25/25 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=15 at (-7879,55,-8416) engaged=True target=Munitions Container wp=6 coh=0.05 s=136/136 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=52 fps=35 frame=28.6 ms sim=10.25 ms draw=1.03 ms alive=3969 pass=1790 bridge=2179 past=0 packs=34 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=34 defenders=33 aimingAtSwarm=14 kills bullet=265 blast=977 crush=0 fell=80 airborne=62 launched=1186 creepCells=1074 creepChunks=46 creepRebuilds=622 containersBlown=3 shot=BloomAir
+[Info   :The Bloom Swarm] Blast 8 killed 18
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 52.7 s on pack 17 (100)
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=17 byType: AAM3=17 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 8 killed 56
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT front 2666 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6769,236,-11690) speed=5.2 coh=0.04 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 54 n=7 at (-7975,66,-8176) engaged=False target=Munitions Container wp=5 coh=0.71 s=113/351 speed=11.5
+[Info   :The Bloom Swarm] ASSAULT pack 53 n=64 at (-7882,64,-8427) engaged=True target=Munitions Container wp=8 coh=1.00 s=25/25 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 45 n=31 at (-7876,67,-8448) engaged=True target=Munitions Container wp=8 coh=1.00 s=22/22 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=57 fps=37 frame=27.1 ms sim=10.06 ms draw=1.03 ms alive=3867 pass=1661 bridge=2206 past=0 packs=33 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=33 defenders=33 aimingAtSwarm=14 kills bullet=280 blast=1062 crush=0 fell=82 airborne=74 launched=1281 creepCells=1136 creepChunks=50 creepRebuilds=674 containersBlown=3 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=17 byType: AAM3=17 
+[Info   :The Bloom Swarm] Blast 8 killed 53
+[Info   :The Bloom Swarm] ASSAULT wave 7 at 60 s: 227 spawned, 4000 alive, 35 packs, 32 carriers
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2830 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 21 n=92 at (-7752,69,-8783) speed=0.0 coh=1.00 wp=11 s=72/0 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 45 n=20 at (-7877,67,-8449) engaged=True target=Munitions Container wp=8 coh=1.00 s=22/22 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 53 n=36 at (-7867,62,-8468) engaged=True target=Munitions Container wp=8 coh=1.00 s=25/25 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 50 n=25 at (-7859,68,-8488) engaged=True target=Munitions Container wp=8 coh=1.00 s=26/26 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=62 fps=36 frame=27.6 ms sim=10.59 ms draw=1.06 ms alive=3986 pass=1580 bridge=2406 past=0 packs=35 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=33 aimingAtSwarm=15 kills bullet=302 blast=1145 crush=0 fell=85 airborne=43 launched=1366 creepCells=1178 creepChunks=50 creepRebuilds=732 containersBlown=3 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] Blast 8 killed 43
+[Info   :The Bloom Swarm] Blast 0.12 killed 6
+[Info   :The Bloom Swarm] LOCKS Bloom_GreatSkate Bloom Great Skate destroyed
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=1 launchedTotal=20 byType: AAM3=20 
+[Info   :The Bloom Swarm] Blast 8 killed 8
+[Info   :The Bloom Swarm] ASSAULT front 2892 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6780,234,-11660) speed=5.2 coh=0.03 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 53 n=15 at (-7860,56,-8487) engaged=True target=Munitions Container wp=8 coh=1.00 s=25/25 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=29 at (-7825,68,-8579) engaged=False target=Munitions Container wp=8 coh=0.10 s=114/170 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 26 n=27 at (-7816,68,-8601) engaged=False target=Munitions Container wp=8 coh=0.11 s=165/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=67 fps=37 frame=27.1 ms sim=9.93 ms draw=1.05 ms alive=3754 pass=1546 bridge=2208 past=0 packs=32 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=32 defenders=32 aimingAtSwarm=14 kills bullet=407 blast=1271 crush=0 fell=86 airborne=61 launched=1500 creepCells=1223 creepChunks=50 creepRebuilds=779 containersBlown=3 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS Bloom_GreatSkate Bloom Great Skate destroyed
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=21 byType: AAM3=21 
+[Info   :The Bloom Swarm] Blast 8 killed 19
+[Info   :The Bloom Swarm] ASSAULT wave 8 at 70 s: 385 spawned, 4000 alive, 34 packs, 30 carriers
+[Info   :The Bloom Swarm] Blast 3 killed 44
+[Info   :The Bloom Swarm] Container Munitions Container exploded
+[Info   :The Bloom Swarm] ASSAULT front 2437 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 34 n=78 at (-7743,70,-8810) speed=0.0 coh=1.00 wp=11 s=73/0 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 61 n=85 at (-7994,66,-8127) engaged=False target=Munitions Container wp=5 coh=0.08 s=334/334 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 60 n=92 at (-7890,67,-8411) engaged=True target=Munitions Container wp=8 coh=1.00 s=10/10 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=27 at (-7831,68,-8564) engaged=False target=Munitions Container wp=8 coh=0.15 s=140/170 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=72 fps=37 frame=27.1 ms sim=10.37 ms draw=1.09 ms alive=3921 pass=1533 bridge=2388 past=0 packs=34 merges=13 splits=0 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=34 defenders=32 aimingAtSwarm=15 kills bullet=434 blast=1462 crush=0 fell=86 airborne=58 launched=1688 creepCells=1253 creepChunks=51 creepRebuilds=830 containersBlown=4 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=2 launchedTotal=22 byType: AAM3=22 
+[Info   :The Bloom Swarm] ASSAULT shot ContainerView at 72.7 s on pack 52 (75)
+[Info   :The Bloom Swarm] Blast 8 killed 45
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=22 byType: AAM3=22 
+[Info   :The Bloom Swarm] ASSAULT front 2509 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6787,231,-11638) speed=5.2 coh=0.03 wp=28 s=361/361 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 61 n=82 at (-7979,66,-8170) engaged=False target=Munitions Container wp=5 coh=0.17 s=334/334 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 60 n=62 at (-7893,67,-8402) engaged=True target=Munitions Container wp=8 coh=1.00 s=10/10 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=16 at (-7828,68,-8568) engaged=False target=Munitions Container wp=8 coh=0.06 s=166/170 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=77 fps=34 frame=29.5 ms sim=9.99 ms draw=1.10 ms alive=3810 pass=1526 bridge=2284 past=0 packs=36 merges=13 splits=1 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=32 aimingAtSwarm=15 kills bullet=449 blast=1558 crush=0 fell=86 airborne=67 launched=1797 creepCells=1293 creepChunks=52 creepRebuilds=882 containersBlown=4 shot=ContainerView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=22 byType: AAM3=22 
+[Info   :The Bloom Swarm] ASSAULT wave 9 at 80 s: 216 spawned, 4000 alive, 39 packs, 36 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=22 byType: AAM3=22 
+[Info   :The Bloom Swarm] ASSAULT front 2671 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6789,229,-11629) speed=5.2 coh=0.05 wp=28 s=167/167 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 61 n=61 at (-7947,66,-8251) engaged=False target=Munitions Container wp=5 coh=0.26 s=334/334 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 60 n=61 at (-7892,67,-8402) engaged=True target=Munitions Container wp=8 coh=1.00 s=10/10 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=16 at (-7840,68,-8540) engaged=False target=Munitions Container wp=8 coh=0.13 s=170/170 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=82 fps=35 frame=28.8 ms sim=10.62 ms draw=1.16 ms alive=3972 pass=1515 bridge=2457 past=0 packs=38 merges=13 splits=1 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=32 aimingAtSwarm=15 kills bullet=478 blast=1581 crush=0 fell=88 airborne=9 launched=1834 creepCells=1324 creepChunks=53 creepRebuilds=931 containersBlown=4 shot=ContainerView
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=1 launchedTotal=23 byType: AAM3=23 
+[Info   :The Bloom Swarm] ASSAULT front 2820 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6798,220,-11587) speed=5.2 coh=0.00 wp=27 s=357/357 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 60 n=70 at (-7892,67,-8401) engaged=True target=Munitions Container wp=8 coh=1.00 s=10/10 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=16 at (-7847,68,-8521) engaged=True target=Munitions Container wp=8 coh=0.19 s=170/170 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 26 n=30 at (-7830,68,-8567) engaged=False target=Munitions Container wp=8 coh=0.00 s=202/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=87 fps=34 frame=29.6 ms sim=10.87 ms draw=1.12 ms alive=3902 pass=1494 bridge=2408 past=0 packs=37 merges=13 splits=1 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=15 kills bullet=523 blast=1605 crush=0 fell=89 airborne=16 launched=1861 creepCells=1354 creepChunks=53 creepRebuilds=979 containersBlown=4 shot=ContainerView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=23 byType: AAM3=23 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] ASSAULT wave 10 at 90 s: 153 spawned, 4000 alive, 39 packs, 37 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=23 byType: AAM3=23 
+[Info   :The Bloom Swarm] ASSAULT front 2928 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 44 n=59 at (-7775,69,-8722) speed=0.0 coh=1.00 wp=11 s=89/0 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 26 n=47 at (-7842,68,-8536) engaged=False target=Munitions Container wp=8 coh=0.00 s=202/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 22 n=18 at (-7809,69,-8615) engaged=False target=Munitions Container wp=9 coh=0.00 s=163/163 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 57 n=24 at (-7799,69,-8655) engaged=True target=Munitions Container wp=11 coh=1.00 s=18/18 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=92 fps=33 frame=30.2 ms sim=11.20 ms draw=1.06 ms alive=3967 pass=1363 bridge=2604 past=0 packs=37 merges=13 splits=1 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=15 kills bullet=602 blast=1614 crush=0 fell=89 airborne=2 launched=1867 creepCells=1398 creepChunks=53 creepRebuilds=1029 containersBlown=4 shot=ContainerView
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 92.8 s on pack 26 (36)
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=3 missilesGuiding=0 launchedTotal=23 byType: AAM3=23 
+[Info   :The Bloom Swarm] Container Munitions Container exploded
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=2 missilesGuiding=0 launchedTotal=23 byType: AAM3=23 
+[Info   :The Bloom Swarm] ASSAULT front 2967 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6815,186,-11488) speed=5.2 coh=0.08 wp=27 s=357/357 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 26 n=20 at (-7826,68,-8576) engaged=False target=Munitions Container wp=8 coh=0.00 s=202/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 22 n=18 at (-7815,68,-8599) engaged=False target=Munitions Container wp=9 coh=0.00 s=163/163 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 57 n=22 at (-7801,69,-8648) engaged=True target=Munitions Container wp=11 coh=1.00 s=18/18 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=97 fps=37 frame=27.1 ms sim=10.51 ms draw=1.02 ms alive=3863 pass=1262 bridge=2601 past=0 packs=36 merges=14 splits=1 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=32 aimingAtSwarm=15 kills bullet=645 blast=1673 crush=0 fell=91 airborne=22 launched=1931 creepCells=1435 creepChunks=53 creepRebuilds=1074 containersBlown=5 shot=Aerial
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=2 missilesGuiding=1 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 11 at 100 s: 184 spawned, 4000 alive, 38 packs, 36 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2995 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6821,181,-11469) speed=5.2 coh=0.06 wp=27 s=357/357 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 26 n=27 at (-7819,68,-8584) engaged=False target=Munitions Container wp=8 coh=0.00 s=202/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 57 n=19 at (-7804,69,-8640) engaged=False target=Munitions Container wp=11 coh=0.11 s=18/18 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=34 at (-7789,69,-8678) engaged=True target=Munitions Container wp=11 coh=1.00 s=94/94 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=102 fps=36 frame=27.9 ms sim=10.90 ms draw=1.00 ms alive=3939 pass=1221 bridge=2718 past=0 packs=36 merges=15 splits=1 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=32 aimingAtSwarm=15 kills bullet=681 blast=1745 crush=0 fell=91 airborne=44 launched=2018 creepCells=1466 creepChunks=54 creepRebuilds=1124 containersBlown=5 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=2 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=1 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3007 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6826,178,-11454) speed=5.2 coh=0.05 wp=27 s=357/357 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 26 n=16 at (-7820,68,-8582) engaged=False target=Munitions Container wp=8 coh=0.00 s=202/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=43 at (-7793,69,-8669) engaged=True target=Munitions Container wp=11 coh=1.00 s=94/94 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 59 n=34 at (-7785,69,-8688) engaged=True target=Munitions Container wp=11 coh=0.09 s=71/71 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=107 fps=34 frame=29.5 ms sim=11.37 ms draw=1.15 ms alive=3889 pass=1221 bridge=2668 past=0 packs=38 merges=15 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=32 aimingAtSwarm=15 kills bullet=712 blast=1758 crush=0 fell=97 airborne=7 launched=2032 creepCells=1505 creepChunks=54 creepRebuilds=1172 containersBlown=5 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=1 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 109.9 s on pack 17 (100)
+[Info   :The Bloom Swarm] ASSAULT wave 12 at 110 s: 115 spawned, 4000 alive, 39 packs, 37 carriers
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3020 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6829,174,-11442) speed=5.2 coh=0.06 wp=27 s=357/357 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=43 at (-7797,69,-8656) engaged=True target=Munitions Container wp=11 coh=1.00 s=94/94 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 29 n=51 at (-7790,69,-8679) engaged=False target=- wp=10 coh=0.18 s=205/205 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 59 n=29 at (-7784,69,-8692) engaged=True target=Munitions Container wp=11 coh=0.09 s=71/71 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=112 fps=33 frame=30.7 ms sim=11.90 ms draw=1.27 ms alive=3956 pass=1214 bridge=2742 past=0 packs=38 merges=15 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=32 aimingAtSwarm=15 kills bullet=740 blast=1778 crush=0 fell=97 airborne=9 launched=2050 creepCells=1541 creepChunks=55 creepRebuilds=1222 containersBlown=5 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT front 3063 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6832,170,-11431) speed=5.2 coh=0.08 wp=27 s=357/357 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 59 n=32 at (-7783,69,-8697) engaged=True target=Munitions Container wp=11 coh=0.09 s=71/71 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 29 n=29 at (-7775,69,-8717) engaged=False target=- wp=10 coh=0.10 s=205/205 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 52 n=31 at (-7775,69,-8720) engaged=False target=- wp=10 coh=0.00 s=192/192 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=117 fps=37 frame=27.3 ms sim=10.93 ms draw=1.08 ms alive=3787 pass=1189 bridge=2598 past=0 packs=37 merges=15 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=15 kills bullet=835 blast=1852 crush=0 fell=97 airborne=47 launched=2139 creepCells=1571 creepChunks=56 creepRebuilds=1277 containersBlown=5 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 4
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT wave 13 at 120 s: 318 spawned, 4000 alive, 41 packs, 37 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 2916 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6846,154,-11378) speed=5.2 coh=0.06 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 79 n=17 at (-7866,68,-8477) engaged=False target=Munitions Container wp=8 coh=0.35 s=84/329 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 59 n=15 at (-7782,66,-8686) engaged=True target=Munitions Container wp=11 coh=0.09 s=71/71 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 52 n=17 at (-7773,67,-8716) engaged=False target=- wp=10 coh=0.00 s=192/192 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=122 fps=37 frame=26.7 ms sim=11.54 ms draw=1.23 ms alive=3937 pass=1163 bridge=2774 past=0 packs=40 merges=15 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=40 defenders=32 aimingAtSwarm=15 kills bullet=913 blast=1937 crush=0 fell=102 airborne=26 launched=2236 creepCells=1628 creepChunks=58 creepRebuilds=1325 containersBlown=5 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3139 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6858,147,-11340) speed=5.2 coh=0.07 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 78 n=58 at (-7749,70,-8792) engaged=True target=Munitions Container wp=11 coh=1.00 s=17/17 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 44 n=20 at (-7739,68,-8806) engaged=False target=- wp=10 coh=0.00 s=223/223 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=20 at (-7737,70,-8825) engaged=False target=- wp=11 coh=0.00 s=180/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=127 fps=38 frame=26.1 ms sim=10.68 ms draw=1.04 ms alive=3797 pass=1140 bridge=2657 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=32 aimingAtSwarm=15 kills bullet=993 blast=1994 crush=0 fell=105 airborne=11 launched=2289 creepCells=1672 creepChunks=59 creepRebuilds=1375 containersBlown=5 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 130.0 s on pack 78 (37)
+[Info   :The Bloom Swarm] ASSAULT wave 14 at 130 s: 293 spawned, 4000 alive, 36 packs, 33 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2720 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6862,142,-11313) speed=5.2 coh=0.11 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 82 n=89 at (-7884,67,-8423) engaged=False target=Munitions Container wp=8 coh=0.09 s=371/379 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 81 n=65 at (-7781,69,-8699) engaged=True target=Munitions Container wp=11 coh=1.00 s=76/76 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 78 n=30 at (-7737,70,-8826) engaged=True target=Munitions Container wp=11 coh=1.00 s=17/17 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=132 fps=39 frame=25.8 ms sim=11.12 ms draw=1.07 ms alive=3921 pass=1135 bridge=2786 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=32 aimingAtSwarm=15 kills bullet=1097 blast=2058 crush=0 fell=106 airborne=37 launched=2361 creepCells=1726 creepChunks=60 creepRebuilds=1426 containersBlown=5 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.5 killed 6
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] ASSAULT front 2787 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6863,138,-11298) speed=5.2 coh=0.15 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 82 n=85 at (-7864,68,-8476) engaged=False target=Munitions Container wp=8 coh=0.15 s=379/379 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 81 n=45 at (-7782,69,-8698) engaged=True target=Munitions Container wp=11 coh=1.00 s=76/76 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 78 n=19 at (-7736,70,-8828) engaged=True target=Munitions Container wp=11 coh=1.00 s=17/17 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=137 fps=38 frame=26.0 ms sim=10.64 ms draw=1.09 ms alive=3802 pass=1134 bridge=2668 past=0 packs=34 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=34 defenders=32 aimingAtSwarm=15 kills bullet=1138 blast=2136 crush=0 fell=106 airborne=31 launched=2443 creepCells=1773 creepChunks=61 creepRebuilds=1486 containersBlown=5 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 15 at 140 s: 234 spawned, 4000 alive, 37 packs, 34 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3032 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6863,136,-11291) speed=5.2 coh=0.19 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 82 n=30 at (-7822,68,-8596) engaged=False target=Munitions Container wp=8 coh=0.00 s=379/379 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 81 n=38 at (-7784,69,-8691) engaged=True target=Munitions Container wp=11 coh=1.00 s=76/76 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 85 n=33 at (-7764,69,-8751) engaged=True target=Munitions Container wp=11 coh=1.00 s=5/5 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=142 fps=39 frame=25.4 ms sim=11.32 ms draw=1.08 ms alive=3953 pass=1133 bridge=2820 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=15 kills bullet=1183 blast=2173 crush=0 fell=107 airborne=0 launched=2488 creepCells=1808 creepChunks=63 creepRebuilds=1539 containersBlown=5 shot=LowChase
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT front 3169 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6863,135,-11288) speed=5.2 coh=0.20 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 85 n=33 at (-7768,69,-8744) engaged=True target=Munitions Container wp=11 coh=1.00 s=5/5 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 78 n=16 at (-7762,69,-8759) engaged=True target=Munitions Container wp=11 coh=1.00 s=17/17 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=27 at (-7736,70,-8824) engaged=False target=- wp=11 coh=0.00 s=180/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=147 fps=41 frame=24.3 ms sim=10.90 ms draw=1.07 ms alive=3830 pass=1133 bridge=2697 past=0 packs=34 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=34 defenders=32 aimingAtSwarm=15 kills bullet=1261 blast=2218 crush=0 fell=107 airborne=27 launched=2527 creepCells=1835 creepChunks=64 creepRebuilds=1592 containersBlown=5 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 148.4 s on pack 85 (44)
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] ASSAULT wave 16 at 150 s: 218 spawned, 4000 alive, 36 packs, 33 carriers
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT front 2856 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6863,135,-11287) speed=5.2 coh=0.20 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 88 n=18 at (-7890,67,-8412) engaged=False target=Munitions Container wp=8 coh=0.39 s=85/394 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=68 at (-7773,69,-8728) engaged=True target=Munitions Container wp=11 coh=1.00 s=64/64 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 85 n=26 at (-7771,69,-8733) engaged=True target=Munitions Container wp=11 coh=1.00 s=5/5 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT diag t=152 fps=40 frame=24.7 ms sim=11.42 ms draw=1.11 ms alive=3948 pass=1127 bridge=2821 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=32 aimingAtSwarm=15 kills bullet=1306 blast=2271 crush=0 fell=109 airborne=21 launched=2581 creepCells=1859 creepChunks=66 creepRebuilds=1644 containersBlown=5 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 155.4 s on pack 17 (100)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 2955 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6863,135,-11286) speed=5.2 coh=0.21 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 88 n=9 at (-7866,68,-8481) engaged=False target=Munitions Container wp=8 coh=0.33 s=125/394 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=54 at (-7771,69,-8732) engaged=True target=Munitions Container wp=11 coh=1.00 s=64/64 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=21 at (-7738,70,-8822) engaged=False target=- wp=11 coh=0.00 s=152/219 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=157 fps=44 frame=22.7 ms sim=10.94 ms draw=1.11 ms alive=3842 pass=1116 bridge=2726 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=32 aimingAtSwarm=15 kills bullet=1322 blast=2361 crush=0 fell=109 airborne=33 launched=2678 creepCells=1884 creepChunks=68 creepRebuilds=1698 containersBlown=5 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 17 at 160 s: 177 spawned, 4000 alive, 36 packs, 34 carriers
+[Info   :The Bloom Swarm] ASSAULT front 3154 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6864,135,-11285) speed=5.2 coh=0.20 wp=26 s=333/333 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=26 at (-7760,69,-8763) engaged=True target=Munitions Container wp=11 coh=1.00 s=64/64 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=21 at (-7744,70,-8804) engaged=False target=- wp=11 coh=0.00 s=178/219 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 58 n=29 at (-7729,70,-8848) engaged=True target=Munitions Container wp=13 coh=0.10 s=208/208 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=162 fps=44 frame=22.8 ms sim=11.40 ms draw=1.15 ms alive=3937 pass=1094 bridge=2843 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=32 aimingAtSwarm=15 kills bullet=1332 blast=2431 crush=0 fell=111 airborne=36 launched=2749 creepCells=1905 creepChunks=68 creepRebuilds=1750 containersBlown=5 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3175 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6864,135,-11284) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=15 at (-7770,69,-8735) engaged=True target=Munitions Container wp=11 coh=1.00 s=64/64 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=16 at (-7746,70,-8803) engaged=False target=- wp=11 coh=0.00 s=204/219 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=19 at (-7733,70,-8840) engaged=False target=- wp=11 coh=0.00 s=227/285 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=167 fps=43 frame=23.4 ms sim=11.02 ms draw=1.06 ms alive=3845 pass=1078 bridge=2767 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=32 aimingAtSwarm=15 kills bullet=1351 blast=2504 crush=0 fell=111 airborne=30 launched=2824 creepCells=1911 creepChunks=69 creepRebuilds=1807 containersBlown=5 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 18 at 170 s: 168 spawned, 4000 alive, 37 packs, 35 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3005 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6864,135,-11283) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 92 n=50 at (-7778,69,-8714) engaged=True target=Munitions Container wp=11 coh=1.00 s=71/71 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=19 at (-7755,70,-8780) engaged=False target=- wp=10 coh=0.16 s=141/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=18 at (-7736,70,-8830) engaged=True target=Munitions Container wp=11 coh=0.05 s=63/63 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=172 fps=44 frame=22.9 ms sim=11.36 ms draw=1.06 ms alive=3939 pass=1069 bridge=2870 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=15 kills bullet=1364 blast=2565 crush=0 fell=111 airborne=29 launched=2890 creepCells=1908 creepChunks=68 creepRebuilds=1849 containersBlown=5 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot ContainerView at 175.4 s on pack 49 (17)
+[Info   :The Bloom Swarm] ASSAULT front 3064 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6864,135,-11283) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 92 n=32 at (-7774,69,-8724) engaged=True target=Munitions Container wp=11 coh=1.00 s=71/71 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 49 n=13 at (-7764,69,-8758) engaged=False target=- wp=10 coh=0.08 s=167/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=16 at (-7743,70,-8810) engaged=True target=Munitions Container wp=11 coh=0.05 s=63/63 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=177 fps=41 frame=24.4 ms sim=10.48 ms draw=1.08 ms alive=3784 pass=1066 bridge=2718 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1370 blast=2711 crush=0 fell=114 airborne=77 launched=3066 creepCells=1926 creepChunks=67 creepRebuilds=1906 containersBlown=5 shot=ContainerView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 177.2 s on pack 92 (45)
+[Info   :The Bloom Swarm] ASSAULT wave 19 at 180 s: 230 spawned, 4000 alive, 39 packs, 36 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 3
+[Info   :The Bloom Swarm] ASSAULT front 3147 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6864,135,-11283) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 92 n=31 at (-7766,69,-8749) engaged=True target=Munitions Container wp=11 coh=1.00 s=71/71 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=27 at (-7757,69,-8770) engaged=True target=Munitions Container wp=11 coh=1.00 s=9/9 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=29 at (-7744,70,-8807) engaged=True target=Munitions Container wp=11 coh=0.05 s=63/63 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=182 fps=44 frame=22.7 ms sim=11.21 ms draw=1.09 ms alive=3944 pass=1063 bridge=2881 past=0 packs=38 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=31 aimingAtSwarm=14 kills bullet=1411 blast=2733 crush=0 fell=121 airborne=16 launched=3090 creepCells=1941 creepChunks=68 creepRebuilds=1953 containersBlown=5 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3111 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6865,135,-11282) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=26 at (-7773,69,-8728) engaged=True target=Munitions Container wp=11 coh=1.00 s=9/9 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 92 n=25 at (-7772,69,-8734) engaged=True target=Munitions Container wp=11 coh=1.00 s=71/71 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=27 at (-7746,70,-8802) engaged=True target=Munitions Container wp=11 coh=0.05 s=63/63 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=187 fps=43 frame=23.2 ms sim=10.89 ms draw=1.09 ms alive=3913 pass=1054 bridge=2859 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1419 blast=2753 crush=0 fell=124 airborne=6 launched=3111 creepCells=1953 creepChunks=69 creepRebuilds=2004 containersBlown=5 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 20 at 190 s: 109 spawned, 4000 alive, 39 packs, 37 carriers
+[Info   :The Bloom Swarm] Blast 3 killed 45
+[Info   :The Bloom Swarm] Container Munitions Container exploded
+[Info   :The Bloom Swarm] ASSAULT front 3126 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6865,134,-11282) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=27 at (-7783,69,-8699) engaged=False target=- wp=10 coh=0.19 s=118/202 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 92 n=13 at (-7781,69,-8708) engaged=False target=- wp=10 coh=0.23 s=71/199 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=22 at (-7749,70,-8796) engaged=False target=- wp=11 coh=0.05 s=94/200 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=192 fps=42 frame=23.6 ms sim=11.34 ms draw=1.01 ms alive=3930 pass=1010 bridge=2920 past=0 packs=38 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=31 aimingAtSwarm=14 kills bullet=1434 blast=2830 crush=0 fell=124 airborne=48 launched=3204 creepCells=1968 creepChunks=69 creepRebuilds=2050 containersBlown=6 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 192.5 s on pack 17 (100)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT front 3121 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6865,135,-11282) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=18 at (-7792,66,-8671) engaged=False target=- wp=9 coh=0.00 s=110/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=19 at (-7749,70,-8791) engaged=False target=- wp=11 coh=0.05 s=120/200 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 65 n=25 at (-7732,68,-8832) engaged=False target=- wp=11 coh=0.08 s=254/254 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=197 fps=43 frame=23.4 ms sim=10.77 ms draw=1.05 ms alive=3849 pass=985 bridge=2864 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1457 blast=2884 crush=0 fell=128 airborne=23 launched=3262 creepCells=1989 creepChunks=69 creepRebuilds=2102 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 21 at 200 s: 223 spawned, 4000 alive, 39 packs, 36 carriers
+[Info   :The Bloom Swarm] Blast 0.1 killed 5
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3109 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6865,135,-11281) speed=5.2 coh=0.20 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 100 n=18 at (-7766,69,-8745) engaged=False target=- wp=10 coh=0.17 s=100/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 41 n=18 at (-7763,69,-8751) engaged=False target=- wp=10 coh=0.00 s=136/232 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 74 n=23 at (-7739,70,-8821) engaged=False target=- wp=11 coh=0.04 s=256/256 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=202 fps=41 frame=24.7 ms sim=11.36 ms draw=1.09 ms alive=3949 pass=963 bridge=2986 past=0 packs=38 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=31 aimingAtSwarm=14 kills bullet=1491 blast=2971 crush=0 fell=130 airborne=43 launched=3361 creepCells=2007 creepChunks=69 creepRebuilds=2144 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] ASSAULT front 3171 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6866,134,-11280) speed=5.2 coh=0.21 wp=26 s=184/184 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 100 n=20 at (-7762,69,-8755) engaged=False target=- wp=10 coh=0.05 s=126/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 80 n=27 at (-7729,70,-8847) engaged=False target=- wp=11 coh=0.07 s=242/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 74 n=15 at (-7727,70,-8854) engaged=False target=- wp=11 coh=0.00 s=256/256 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=207 fps=41 frame=24.6 ms sim=10.77 ms draw=1.01 ms alive=3847 pass=930 bridge=2917 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=31 aimingAtSwarm=14 kills bullet=1520 blast=3040 crush=0 fell=134 airborne=43 launched=3424 creepCells=2006 creepChunks=70 creepRebuilds=2196 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 22 at 210 s: 209 spawned, 4000 alive, 37 packs, 34 carriers
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 2850 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6866,134,-11278) speed=5.2 coh=0.20 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 103 n=9 at (-7900,67,-8374) engaged=False target=- wp=6 coh=0.67 s=45/271 speed=11.5
+[Info   :The Bloom Swarm] ASSAULT pack 102 n=105 at (-7782,69,-8702) engaged=False target=- wp=10 coh=0.12 s=193/193 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 80 n=36 at (-7730,70,-8844) engaged=False target=- wp=11 coh=0.06 s=242/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=212 fps=42 frame=24.1 ms sim=11.31 ms draw=1.06 ms alive=3978 pass=912 bridge=3066 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1550 blast=3088 crush=0 fell=134 airborne=19 launched=3483 creepCells=2015 creepChunks=71 creepRebuilds=2237 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 212.5 s on pack 102 (99)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3057 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6867,134,-11277) speed=5.2 coh=0.19 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 102 n=94 at (-7787,69,-8687) engaged=False target=- wp=10 coh=0.15 s=193/193 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 80 n=36 at (-7736,70,-8827) engaged=False target=- wp=11 coh=0.06 s=242/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 86 n=51 at (-7731,70,-8843) engaged=False target=- wp=11 coh=0.12 s=225/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=217 fps=42 frame=24.0 ms sim=11.17 ms draw=1.10 ms alive=3952 pass=901 bridge=3051 past=0 packs=34 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=34 defenders=31 aimingAtSwarm=14 kills bullet=1574 blast=3088 crush=0 fell=136 airborne=0 launched=3483 creepCells=2031 creepChunks=72 creepRebuilds=2288 containersBlown=6 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 23 at 220 s: 89 spawned, 4000 alive, 35 packs, 34 carriers
+[Info   :The Bloom Swarm] ASSAULT front 3064 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6867,134,-11277) speed=5.2 coh=0.20 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 102 n=68 at (-7789,69,-8682) engaged=False target=- wp=10 coh=0.15 s=193/193 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 80 n=33 at (-7735,70,-8831) engaged=False target=- wp=11 coh=0.06 s=242/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=39 at (-7732,70,-8836) engaged=False target=- wp=11 coh=0.08 s=191/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=222 fps=42 frame=23.6 ms sim=11.22 ms draw=1.07 ms alive=3992 pass=897 bridge=3095 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=31 aimingAtSwarm=14 kills bullet=1589 blast=3122 crush=0 fell=136 airborne=10 launched=3515 creepCells=2034 creepChunks=73 creepRebuilds=2341 containersBlown=6 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3078 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6867,134,-11276) speed=5.2 coh=0.19 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 102 n=45 at (-7790,69,-8680) engaged=False target=- wp=10 coh=0.16 s=193/193 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=38 at (-7739,70,-8818) engaged=False target=- wp=11 coh=0.05 s=217/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 86 n=44 at (-7734,70,-8835) engaged=False target=- wp=11 coh=0.02 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=227 fps=41 frame=24.5 ms sim=10.97 ms draw=1.06 ms alive=3957 pass=895 bridge=3062 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=31 aimingAtSwarm=14 kills bullet=1602 blast=3144 crush=0 fell=136 airborne=8 launched=3533 creepCells=2054 creepChunks=73 creepRebuilds=2392 containersBlown=6 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT wave 24 at 230 s: 83 spawned, 4000 alive, 36 packs, 35 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3077 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6867,134,-11276) speed=5.2 coh=0.19 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 102 n=31 at (-7796,68,-8668) engaged=False target=- wp=10 coh=0.06 s=193/193 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=34 at (-7741,70,-8813) engaged=False target=- wp=11 coh=0.06 s=243/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 86 n=43 at (-7739,70,-8820) engaged=False target=- wp=11 coh=0.16 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=232 fps=41 frame=24.6 ms sim=11.25 ms draw=1.01 ms alive=3996 pass=893 bridge=3103 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1614 blast=3176 crush=0 fell=136 airborne=16 launched=3565 creepCells=2067 creepChunks=72 creepRebuilds=2442 containersBlown=6 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 232.6 s on pack 102 (26)
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 6
+[Info   :The Bloom Swarm] Blast 0.1 killed 3
+[Info   :The Bloom Swarm] Blast 0.1 killed 3
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 236.8 s on pack 17 (100)
+[Info   :The Bloom Swarm] ASSAULT front 3097 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6867,134,-11275) speed=5.2 coh=0.19 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=43 at (-7755,69,-8774) engaged=False target=- wp=11 coh=0.21 s=257/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 86 n=40 at (-7741,70,-8815) engaged=False target=- wp=11 coh=0.08 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=44 at (-7737,70,-8825) engaged=False target=- wp=11 coh=0.09 s=235/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=237 fps=40 frame=24.8 ms sim=10.85 ms draw=1.01 ms alive=3935 pass=880 bridge=3055 past=0 packs=35 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=35 defenders=31 aimingAtSwarm=14 kills bullet=1625 blast=3225 crush=0 fell=137 airborne=23 launched=3606 creepCells=2102 creepChunks=72 creepRebuilds=2496 containersBlown=6 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 25 at 240 s: 119 spawned, 4000 alive, 37 packs, 35 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3116 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6868,134,-11274) speed=5.2 coh=0.18 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=31 at (-7746,70,-8797) engaged=False target=- wp=11 coh=0.06 s=257/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=39 at (-7740,70,-8815) engaged=False target=- wp=11 coh=0.03 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 86 n=34 at (-7738,70,-8825) engaged=False target=- wp=11 coh=0.06 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=242 fps=42 frame=23.6 ms sim=11.11 ms draw=1.08 ms alive=3983 pass=868 bridge=3115 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1640 blast=3280 crush=0 fell=138 airborne=27 launched=3672 creepCells=2123 creepChunks=72 creepRebuilds=2556 containersBlown=6 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3130 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6868,134,-11273) speed=5.2 coh=0.18 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=24 at (-7742,70,-8807) engaged=False target=- wp=11 coh=0.04 s=257/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=29 at (-7737,70,-8823) engaged=False target=- wp=11 coh=0.00 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 51 n=19 at (-7731,70,-8839) engaged=False target=- wp=11 coh=0.11 s=175/237 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=247 fps=42 frame=23.9 ms sim=11.15 ms draw=1.20 ms alive=3857 pass=862 bridge=2995 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1669 blast=3375 crush=0 fell=140 airborne=43 launched=3790 creepCells=2136 creepChunks=74 creepRebuilds=2617 containersBlown=6 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 26 at 250 s: 161 spawned, 4000 alive, 39 packs, 37 carriers
+[Info   :The Bloom Swarm] ASSAULT front 3016 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6868,134,-11272) speed=5.2 coh=0.18 wp=26 s=178/178 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 109 n=53 at (-7785,69,-8694) engaged=False target=- wp=10 coh=0.09 s=179/179 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=23 at (-7750,69,-8785) engaged=False target=- wp=11 coh=0.26 s=257/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=27 at (-7745,70,-8799) engaged=False target=- wp=11 coh=0.04 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=252 fps=41 frame=24.3 ms sim=11.18 ms draw=1.08 ms alive=3988 pass=850 bridge=3138 past=0 packs=39 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=39 defenders=31 aimingAtSwarm=14 kills bullet=1678 blast=3391 crush=0 fell=145 airborne=10 launched=3808 creepCells=2158 creepChunks=73 creepRebuilds=2666 containersBlown=6 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 256.8 s on pack 109 (31)
+[Info   :The Bloom Swarm] ASSAULT front 3025 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6869,133,-11269) speed=5.2 coh=0.16 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 109 n=31 at (-7787,69,-8689) engaged=False target=- wp=9 coh=0.00 s=209/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=24 at (-7753,69,-8775) engaged=False target=- wp=11 coh=0.00 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=20 at (-7753,69,-8777) engaged=False target=- wp=11 coh=0.25 s=257/257 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=257 fps=43 frame=23.5 ms sim=11.15 ms draw=1.20 ms alive=3912 pass=842 bridge=3070 past=0 packs=38 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=38 defenders=31 aimingAtSwarm=14 kills bullet=1686 blast=3458 crush=0 fell=146 airborne=57 launched=3879 creepCells=2180 creepChunks=73 creepRebuilds=2716 containersBlown=6 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 27 at 260 s: 89 spawned, 4000 alive, 39 packs, 38 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3010 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6869,132,-11267) speed=5.2 coh=0.17 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 109 n=23 at (-7789,69,-8684) engaged=False target=- wp=9 coh=0.00 s=235/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=22 at (-7755,69,-8767) engaged=False target=- wp=10 coh=0.14 s=109/262 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 84 n=18 at (-7753,69,-8776) engaged=False target=- wp=10 coh=0.06 s=84/261 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=262 fps=36 frame=27.5 ms sim=12.20 ms draw=1.36 ms alive=3963 pass=837 bridge=3126 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1714 blast=3466 crush=0 fell=148 airborne=7 launched=3888 creepCells=2210 creepChunks=74 creepRebuilds=2769 containersBlown=6 shot=Aerial
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 264.5 s on pack 17 (100)
+[Info   :The Bloom Swarm] ASSAULT front 3005 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11267) speed=5.2 coh=0.16 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=19 at (-7755,69,-8772) engaged=False target=- wp=10 coh=0.11 s=135/262 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 96 n=38 at (-7729,70,-8842) engaged=False target=- wp=11 coh=0.13 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 101 n=55 at (-7729,70,-8847) engaged=False target=- wp=11 coh=0.05 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=267 fps=40 frame=25.1 ms sim=11.11 ms draw=1.18 ms alive=3860 pass=832 bridge=3028 past=0 packs=34 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=34 defenders=31 aimingAtSwarm=14 kills bullet=1776 blast=3507 crush=0 fell=148 airborne=16 launched=3931 creepCells=2233 creepChunks=74 creepRebuilds=2828 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 28 at 270 s: 152 spawned, 4000 alive, 36 packs, 34 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3010 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11266) speed=5.2 coh=0.17 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 112 n=52 at (-7785,69,-8693) engaged=False target=- wp=10 coh=0.19 s=196/196 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=18 at (-7762,69,-8754) engaged=False target=- wp=10 coh=0.06 s=161/262 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 96 n=38 at (-7738,70,-8815) engaged=False target=- wp=11 coh=0.08 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=272 fps=44 frame=23.0 ms sim=11.08 ms draw=1.05 ms alive=4000 pass=830 bridge=3170 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1788 blast=3507 crush=0 fell=148 airborne=0 launched=3931 creepCells=2248 creepChunks=74 creepRebuilds=2880 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3007 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11266) speed=5.2 coh=0.17 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 112 n=48 at (-7793,69,-8671) engaged=False target=- wp=9 coh=0.15 s=192/268 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 91 n=16 at (-7763,69,-8743) engaged=False target=- wp=10 coh=0.13 s=187/262 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 96 n=37 at (-7744,70,-8800) engaged=False target=- wp=11 coh=0.03 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=277 fps=42 frame=23.9 ms sim=11.02 ms draw=1.06 ms alive=3963 pass=829 bridge=3134 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1794 blast=3538 crush=0 fell=148 airborne=15 launched=3969 creepCells=2276 creepChunks=74 creepRebuilds=2931 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 29 at 280 s: 55 spawned, 4000 alive, 36 packs, 35 carriers
+[Info   :The Bloom Swarm] ASSAULT front 3095 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11266) speed=5.2 coh=0.16 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 112 n=26 at (-7783,69,-8698) engaged=False target=- wp=9 coh=0.00 s=218/268 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 96 n=42 at (-7743,70,-8805) engaged=False target=- wp=11 coh=0.02 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 101 n=45 at (-7740,70,-8818) engaged=False target=- wp=11 coh=0.09 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=282 fps=44 frame=22.6 ms sim=10.99 ms draw=1.07 ms alive=3970 pass=828 bridge=3142 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1824 blast=3555 crush=0 fell=149 airborne=7 launched=3983 creepCells=2304 creepChunks=74 creepRebuilds=2988 containersBlown=6 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 284.6 s on pack 112 (25)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3081 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11266) speed=5.2 coh=0.17 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 112 n=22 at (-7794,69,-8670) engaged=False target=- wp=9 coh=0.00 s=243/268 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 96 n=39 at (-7745,70,-8796) engaged=False target=- wp=11 coh=0.08 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 101 n=44 at (-7746,70,-8798) engaged=False target=- wp=11 coh=0.02 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=287 fps=43 frame=23.2 ms sim=10.84 ms draw=1.05 ms alive=3946 pass=828 bridge=3118 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1839 blast=3564 crush=0 fell=149 airborne=5 launched=3993 creepCells=2330 creepChunks=75 creepRebuilds=3043 containersBlown=6 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT wave 30 at 290 s: 77 spawned, 4000 alive, 37 packs, 36 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 2996 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11266) speed=5.2 coh=0.17 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 112 n=18 at (-7803,66,-8638) engaged=False target=- wp=9 coh=0.00 s=268/268 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 107 n=19 at (-7754,70,-8776) engaged=False target=- wp=11 coh=0.05 s=150/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 101 n=42 at (-7751,70,-8782) engaged=False target=- wp=11 coh=0.02 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=292 fps=41 frame=24.4 ms sim=11.08 ms draw=1.04 ms alive=3995 pass=829 bridge=3166 past=0 packs=37 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=37 defenders=31 aimingAtSwarm=14 kills bullet=1845 blast=3586 crush=0 fell=149 airborne=8 launched=4017 creepCells=2350 creepChunks=75 creepRebuilds=3099 containersBlown=6 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 293.2 s on pack 107 (33)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] ASSAULT front 3071 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 2 n=300 at (-6870,132,-11266) speed=5.2 coh=0.17 wp=26 s=170/170 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 107 n=30 at (-7778,69,-8711) engaged=False target=- wp=10 coh=0.07 s=143/209 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 101 n=41 at (-7757,69,-8766) engaged=False target=- wp=11 coh=0.02 s=259/259 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 96 n=35 at (-7751,69,-8780) engaged=False target=- wp=11 coh=0.11 s=151/177 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=297 fps=43 frame=23.3 ms sim=10.93 ms draw=1.01 ms alive=3971 pass=825 bridge=3146 past=0 packs=36 merges=17 splits=2 flyers=0 airStrikes=43 bites=9 flyersKilled=160 carriers=36 defenders=31 aimingAtSwarm=14 kills bullet=1867 blast=3587 crush=0 fell=150 airborne=0 launched=4017 creepCells=2386 creepChunks=76 creepRebuilds=3144 containersBlown=6 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] Recording stopped: 8880 frames
+[Info   :The Bloom Swarm] ASSAULT DONE 8880 frames in X:\Nuclear Option Mods\TheBloom\captures\frames\20261227_074814; killed by bullets 1882, blasts 3600, crushed 0; alive 3943
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=24 byType: AAM3=24 
+[Error  :   BepInEx] Unable to start Unity log writer
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object

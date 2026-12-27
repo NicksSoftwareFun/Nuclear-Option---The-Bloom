@@ -92,7 +92,7 @@ namespace TheBloom.Swarm
             for (int s = 0; s < ng; s += Batch) { int n = Mathf.Min(Batch, ng - s); System.Array.Copy(debrisGlow, s, tmp, 0, n); Graphics.RenderMeshInstanced(rpg, chunk, 0, tmp, n, 0); }
         }
 
-        private static byte[] Resource(string name)
+        public static byte[] Resource(string name)
         {
             using (Stream s = typeof(FlockRenderer).Assembly.GetManifestResourceStream(name))
             {

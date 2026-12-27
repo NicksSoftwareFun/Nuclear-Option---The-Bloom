@@ -31,7 +31,7 @@ namespace TheBloom.Swarm
             if (lines.Count > MaxLines) lines.RemoveAt(0);
             scroll.y = float.MaxValue;
             SwarmPlugin.Log?.LogInfo(text);
-            if (popup)
+            if (popup && visible) // debug popups only while the Bloom Log (F10) is open; players see the wave banner only
             {
                 banner = text;
                 bannerUntil = Time.time + 4f;
@@ -42,6 +42,7 @@ namespace TheBloom.Swarm
         {
             if (GameManager.gameState != GameState.SinglePlayer && GameManager.gameState != GameState.Multiplayer) return;
             if (Settings.LogKey.Value.IsDown()) visible = !visible;
+            if (Settings.MenuKey.Value.IsDown()) Settings.MenuVisible.Value = !Settings.MenuVisible.Value;
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (Settings.ClearKey.Value.IsDown())
             {
@@ -96,7 +97,7 @@ namespace TheBloom.Swarm
               .Append("  crushed ").Append(Swarm.KilledByCrush)
               .Append("  absorbed ").Append(Swarm.Absorbed).Append('\n');
             sb.Append("Road nodes ").Append(Roads.NodeCount)
-              .Append("   creep cells ").Append(Creep.CellCount).Append(" chunks ").Append(CreepRenderer.ChunkCount).Append(" rebuilds ").Append(CreepRenderer.Rebuilds).Append(" hives ").Append(Creep.Hives)
+              .Append("   creep cells ").Append(Creep.CellCount).Append(" chunks ").Append(CreepRenderer.ChunkCount).Append(" rebuilds ").Append(CreepRenderer.Rebuilds).Append(" hives ").Append(Creep.Hives).Append(" scatter ").Append(Scatter.Pieces).Append(" nests ").Append(Nests.All.Count).Append(" poured ").Append(Nests.Poured).Append(" lifted ").Append(Nests.Lifted)
               .Append("   auto waves ").Append(Director.AutoWaves ? "on" : "off").Append('\n');
 
             int shown = 0;

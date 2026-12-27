@@ -187,7 +187,8 @@ namespace TheBloom.Swarm
             if (!drops.isPlaying) drops.Play();
             if (!mist.isPlaying) mist.Play();
             Vector3 through = bulletVel.sqrMagnitude > 1f ? bulletVel.normalized : -bodyNormal;
-            for (int k = 0; k < 10; k++)
+            int nb = Mathf.RoundToInt(10 * Settings.FxDensity.Value);
+            for (int k = 0; k < nb; k++)
             {
                 // Most spray leaves the entry wound, some is carried through with the round.
                 Vector3 dir = (k < 7 ? bodyNormal : through) + Random.insideUnitSphere * 0.5f;
@@ -237,6 +238,7 @@ namespace TheBloom.Swarm
             Camera cam = Camera.main;
             if (cam != null && (cam.transform.position - localPos).sqrMagnitude > 1500f * 1500f) return;
             int n = gooThisFrame <= 12 ? 14 : (gooThisFrame <= 40 ? 4 : 0);
+            n = Mathf.RoundToInt(n * Settings.FxDensity.Value);
             if (n == 0) return;
             for (int k = 0; k < n; k++)
             {
@@ -248,11 +250,28 @@ namespace TheBloom.Swarm
             Emit(mist, localPos + Vector3.up * (0.8f * scale), Vector3.up * 1.5f, Random.Range(1.8f, 2.8f) * scale, Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 176, 64, 150));
         }
 
+        /// <summary>Creep growth going: a soft puff of purple and amber smoke (used when The Bloom's own puff is missing).</summary>
+        public static void Smoke(Vector3 localPos, float size)
+        {
+            if (!Ready()) return;
+            if (!mist.isPlaying) mist.Play();
+            Camera cam = Camera.main;
+            if (cam != null && (cam.transform.position - localPos).sqrMagnitude > 2500f * 2500f) return;
+            int n = Mathf.Clamp(Mathf.RoundToInt((2 + size * 0.4f) * Settings.FxDensity.Value), 1, 8);
+            for (int k = 0; k < n; k++)
+            {
+                Color32 c = k % 2 == 0 ? new Color32(120, 45, 175, 170) : new Color32(255, 176, 64, 160);
+                Emit(mist, localPos + Random.insideUnitSphere * (0.4f * size), Vector3.up * Random.Range(1f, 3f) + Random.insideUnitSphere * 1.5f,
+                    Random.Range(0.7f, 1.2f) * Mathf.Max(1.5f, size), Random.Range(1.2f, 2.2f), c);
+            }
+        }
+
         // Dust kicked up by the crowd, from the game's own pooled ground dust.
         private static int dustId = -2;
 
         public static void Dust(Vector3 globalPos, Vector3 vel)
         {
+            if (Random.value > Settings.FxDensity.Value) return;
             var pem = SceneSingleton<ParticleEffectManager>.i;
             if (pem == null) return;
             if (dustId == -2) { try { dustId = pem.GetSystemID("ContactDust"); } catch { dustId = -1; } }

@@ -26,6 +26,9 @@ namespace TheBloom.Swarm
             bodies.Clear();
             bodies.AddRange(a.GetComponentsInChildren<Rigidbody>(true));
             foreach (Rigidbody rb in bodies) { rb.isKinematic = true; rb.useGravity = false; rb.detectCollisions = false; }
+            // A ground carrier's own vehicle code would still run its ground job and set velocities on the
+            // kinematic body: 2-3 Unity warnings a frame in stress80k and work for nothing. It is moved by hand.
+            if (a is GroundVehicle gv && gv.enabled) gv.enabled = false;
             foreach (Collider c in a.GetComponentsInChildren<Collider>(true)) c.enabled = false;
             foreach (Renderer r in a.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; r.forceRenderingOff = true; }
             foreach (AudioSource s in a.GetComponentsInChildren<AudioSource>(true)) s.mute = true;

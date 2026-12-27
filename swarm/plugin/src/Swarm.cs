@@ -437,11 +437,9 @@ namespace TheBloom.Swarm
 
             SpatialHash.Build(Pred, minDist);
             int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
-            for (int p = 0; p < passes; p++)
-            {
-                SpatialHash.Separate(Pred, minDist);
-                Targets.PushOutOfFootprints(Pred, r);
-            }
+            for (int p = 0; p < passes; p++) SpatialHash.Separate(Pred, minDist);
+            // Vehicle and building footprints once, last, so nothing ends inside a hull.
+            Targets.PushOutOfFootprints(Pred, r);
 
             bool emergeClip = SwarmRenderer.HasEmergeClip;
             Par.For(hw, 2048, (a, b) =>

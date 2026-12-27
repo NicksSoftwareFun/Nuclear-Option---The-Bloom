@@ -39,6 +39,8 @@
   <!-- Game and BepInEx assemblies are not committed. Copy them from
        Nuclear Option\NuclearOption_Data\Managed and BepInEx\core into lib\ before building. -->
   <ItemGroup>
+    <Reference Include="lib_game\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="lib_game\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="lib\Assembly-CSharp.dll" Private="false" />
     <Reference Include="lib\Mirage.dll" Private="false" />
     <Reference Include="lib\BepInEx.dll" Private="false" />

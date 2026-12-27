@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
             CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
             if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
-            float maxDistSq = 6000f * 6000f;
+            float maxDistSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
             float now = Time.time;
             int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0, nem = emerge != null ? emerge.Length : 0, nst = strafe != null ? strafe.Length : 0, nid = idle != null ? idle.Length : 0;
             for (int b = 0; b < bucketCount.Length; b++) bucketCount[b] = 0;

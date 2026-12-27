@@ -42,6 +42,7 @@ namespace TheBloom.Swarm
         {
             if (GameManager.gameState != GameState.SinglePlayer && GameManager.gameState != GameState.Multiplayer) return;
             if (Settings.LogKey.Value.IsDown()) visible = !visible;
+            if (Settings.MenuKey.Value.IsDown()) Settings.MenuVisible.Value = !Settings.MenuVisible.Value;
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (Settings.ClearKey.Value.IsDown())
             {

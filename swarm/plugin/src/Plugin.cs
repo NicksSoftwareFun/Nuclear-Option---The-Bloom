@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>
@@ -81,6 +81,7 @@ namespace TheBloom.Swarm
             Creep.Tick();
             CreepRenderer.Tick();
             Scatter.Tick();
+            try { HiveDrop.Tick(); } catch (System.Exception ex) { SwarmPlugin.Log.LogError("HiveDrop: " + ex.Message); HiveDrop.Cancel(); }
             LockWatch.Tick();
         }
 
@@ -97,7 +98,7 @@ namespace TheBloom.Swarm
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
         }
 
-        private void OnGUI() { BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); }
+        private void OnGUI() { BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
 
         private void OnDestroy() => Swarm.Shutdown();
     }
@@ -114,6 +115,9 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> BurrowSpawn;
         public static ConfigEntry<bool> MeleeStrafe;
         public static ConfigEntry<bool> ScatterEnabled;
+        public static ConfigEntry<bool> MenuVisible;
+        public static ConfigEntry<float> FxDensity;
+        public static ConfigEntry<float> CrowdDrawDistance;
         public static ConfigEntry<int> ScatterPerCell;
         public static ConfigEntry<float> ScatterRange;
         public static ConfigEntry<float> LethalFall;
@@ -152,6 +156,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<KeyboardShortcut> SpawnKey;
         public static ConfigEntry<KeyboardShortcut> ClearKey;
         public static ConfigEntry<KeyboardShortcut> LogKey;
+        public static ConfigEntry<KeyboardShortcut> MenuKey;
         public static ConfigEntry<KeyboardShortcut> WaveKey;
         public static ConfigEntry<KeyboardShortcut> FlockKey;
         public static ConfigEntry<KeyboardShortcut> RecordKey;
@@ -193,6 +198,9 @@ namespace TheBloom.Swarm
             BlastKnockback = cfg.Bind(prefix + "Physics", "BlastKnockback", 1f, "How hard blasts throw creatures and bodies around (0 = off).");
             MeleeStrafe = cfg.Bind(prefix + "Swarm", "MeleeStrafe", true, "Creatures in a fight break off, strafe sideways and lunge back in, and the ones waiting for room circle the target.");
             BurrowSpawn = cfg.Bind(prefix + "Swarm", "BurrowSpawn", true, "New creatures dig up out of the ground and Skates burst up from it, instead of appearing.");
+            MenuVisible = cfg.Bind(prefix + "Menu", "ShowBloomMenu", false, "Show the Bloom menu (also switched in the game's gameplay settings).");
+            FxDensity = cfg.Bind(prefix + "Effects", "GooAndDustAmount", 1f, "Amount of goo, blood and dust particles (0 to 1). Lower it to protect the frame rate.");
+            CrowdDrawDistance = cfg.Bind(prefix + "Swarm", "CrowdDrawDistance", 6000f, "Crowd creatures are drawn out to this distance from the camera, in metres.");
             ScatterEnabled = cfg.Bind(prefix + "Creep", "Scatter", true, "Coral and Bloom rock grow on creep that has been there a while, denser the older it is. Decoration only, no collision.");
             ScatterPerCell = cfg.Bind(prefix + "Creep", "ScatterPerCell", 8, "Most coral and rock pieces on each 20 m creep cell once it is old.");
             ScatterRange = cfg.Bind(prefix + "Creep", "ScatterRange", 2500f, "Coral and rock pieces are drawn out to this distance from the camera, in metres.");
@@ -229,6 +237,7 @@ namespace TheBloom.Swarm
             SpawnKey = cfg.Bind(prefix + "Keys", "SpawnWave", new KeyboardShortcut(KeyCode.F9), "Spawn a wave on the ground where the camera looks.");
             ClearKey = cfg.Bind(prefix + "Keys", "ClearSwarm", new KeyboardShortcut(KeyCode.F9, KeyCode.LeftShift), "Remove every swarm creature.");
             LogKey = cfg.Bind(prefix + "Keys", "BloomLog", new KeyboardShortcut(KeyCode.F10), "Show or hide the Bloom Log.");
+            MenuKey = cfg.Bind(prefix + "Keys", "BloomMenu", new KeyboardShortcut(KeyCode.F7, KeyCode.LeftShift), "Show or hide the Bloom menu.");
             FlockKey = cfg.Bind(prefix + "Keys", "SpawnFlock", new KeyboardShortcut(KeyCode.F8, KeyCode.LeftShift), "Spawn a Skate flock 3 km out, heading for the nearest target.");
             RecordKey = cfg.Bind(prefix + "Keys", "Record", new KeyboardShortcut(KeyCode.F11, KeyCode.LeftShift), "Start or stop recording frames.");
 

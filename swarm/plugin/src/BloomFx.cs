@@ -187,7 +187,8 @@ namespace TheBloom.Swarm
             if (!drops.isPlaying) drops.Play();
             if (!mist.isPlaying) mist.Play();
             Vector3 through = bulletVel.sqrMagnitude > 1f ? bulletVel.normalized : -bodyNormal;
-            for (int k = 0; k < 10; k++)
+            int nb = Mathf.RoundToInt(10 * Settings.FxDensity.Value);
+            for (int k = 0; k < nb; k++)
             {
                 // Most spray leaves the entry wound, some is carried through with the round.
                 Vector3 dir = (k < 7 ? bodyNormal : through) + Random.insideUnitSphere * 0.5f;
@@ -237,6 +238,7 @@ namespace TheBloom.Swarm
             Camera cam = Camera.main;
             if (cam != null && (cam.transform.position - localPos).sqrMagnitude > 1500f * 1500f) return;
             int n = gooThisFrame <= 12 ? 14 : (gooThisFrame <= 40 ? 4 : 0);
+            n = Mathf.RoundToInt(n * Settings.FxDensity.Value);
             if (n == 0) return;
             for (int k = 0; k < n; k++)
             {
@@ -253,6 +255,7 @@ namespace TheBloom.Swarm
 
         public static void Dust(Vector3 globalPos, Vector3 vel)
         {
+            if (Random.value > Settings.FxDensity.Value) return;
             var pem = SceneSingleton<ParticleEffectManager>.i;
             if (pem == null) return;
             if (dustId == -2) { try { dustId = pem.GetSystemID("ContactDust"); } catch { dustId = -1; } }

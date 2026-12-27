@@ -111,7 +111,7 @@ namespace BloomProbe
                     continue;
                 }
                 var flyers = UnitRegistry.allUnits.Where(o => o is Aircraft && !o.disabled && o.radarAlt > 12f && o.definition != null && o.definition.jsonKey.StartsWith("Bloom_") && !o.definition.jsonKey.EndsWith("Carrier")).ToList();
-                if (flyers.Count > 0 && (airTurn++ % 3 != 2 || !UnitRegistry.allUnits.Any(Bloom)))
+                if (flyers.Count > 0 && (airTurn++ % 3 == 0 || !UnitRegistry.allUnits.Any(Bloom)))
                 {
                     var f = flyers[airTurn % flyers.Count];
                     float len = Mathf.Max(f.definition.length, f.definition.width), sd = rnd.Next(2) * 2 - 1;

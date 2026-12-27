@@ -86,6 +86,19 @@ namespace TheBloom.Swarm
             for (int i = 0; i < Swarm.HighWater; i += 4)
                 if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], 0.012f);
 
+            // Defenders' ground vehicles burn back the creep they sit on and drive over.
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (!(u is GroundVehicle) || u.disabled || Carriers.Is(u) || u.definition == null) continue;
+                string vk = u.definition.jsonKey;
+                if (vk != null && vk.StartsWith("Bloom_")) continue;
+                Vector3 vg = u.transform.position - Datum.originPosition;
+                long k = Key(vg);
+                if (!Cells.TryGetValue(k, out CreepCell vc)) continue;
+                vc.Strength -= 0.03f;
+                if (vc.Strength <= 0f) Cells.Remove(k); else Cells[k] = vc;
+            }
+
             // Hives: any unit whose key starts with Bloom_Hive or Bloom_Nest.
             Hives = 0;
             Vector3 origin = Datum.originPosition;

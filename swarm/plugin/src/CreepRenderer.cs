@@ -119,8 +119,7 @@ namespace TheBloom.Swarm
                 c.Fresh = kv.Value.x > 0f ? kv.Value.y / kv.Value.x : 0f;
                 if (c.Renderer != null)
                 {
-                    mpb.SetColor("_EmissionColor", Amber(c.Fresh));
-                    c.Renderer.SetPropertyBlock(mpb);
+                    Tint(c);
                 }
             }
             // Chunks whose creep is gone.
@@ -207,7 +206,14 @@ namespace TheBloom.Swarm
             c.Mesh.SetTriangles(tris, 0);
             c.Mesh.RecalculateBounds();
             c.Go.transform.position = new Vector3(bx, 0f, bz) + origin;
+            Tint(c);
+        }
+
+        /// <summary>Fed creep glows amber; unfed creep loses its glow and goes dull and dark.</summary>
+        private static void Tint(Chunk c)
+        {
             mpb.SetColor("_EmissionColor", Amber(c.Fresh));
+            mpb.SetColor("_BaseColor", Color.Lerp(new Color(0.55f, 0.55f, 0.58f), Color.white, c.Fresh));
             c.Renderer.SetPropertyBlock(mpb);
         }
 

@@ -65,6 +65,7 @@ namespace TheBloom
                 Bleed.On(u);
                 b.anim = u.GetComponentInChildren<Animator>();
                 if (b.anim != null) b.anim.Play("Move", 0, UnityEngine.Random.value);
+                b.melee = Melee.On(u, b);
             }
             all[u] = b;
             return b;
@@ -82,11 +83,24 @@ namespace TheBloom
 
         // speed of the legs while it runs out of a hive or digs itself out
         internal float Pour;
+        // speed of the legs in close combat, where it also moves sideways
+        internal float Stride;
+        private Melee melee;
+        internal Vector3 Push => push;
+        internal bool Has(string clip) => anim != null && anim.HasState(0, Animator.StringToHash(clip));
+
+        // plays a whole body attack, or the bite of the head when the model has no such clip
+        internal void Act(string clip)
+        {
+            if (anim == null) return;
+            if (Has(clip)) anim.CrossFadeInFixedTime(clip, 0.08f, 0);
+            else if (clip != "Charge") anim.SetTrigger(Attack);
+        }
 
         internal void Move(float speed)
         {
             if (anim == null) return;
-            if (Pour > Mathf.Abs(speed)) speed = Pour;
+            if (Mathf.Max(Pour, Stride) > Mathf.Abs(speed)) speed = Mathf.Max(Pour, Stride);
             shown = Mathf.Lerp(shown, Mathf.Abs(speed), 6f * Time.deltaTime);
             float natural = gait[0];
             if (gait[3] > 0f) natural = Mathf.Lerp(gait[0], gait[2], Mathf.InverseLerp(gait[1], gait[3], shown));
@@ -115,6 +129,7 @@ namespace TheBloom
             if (Time.time >= nextLook) { nextLook = Time.time + 0.4f; Look(); }
             if (self.rb.isKinematic) return;
             if (Pour > 0f) Holding = true; // it cannot march off before it is out
+            if (melee != null && melee.Busy) { Holding = true; return; } // it moves itself
             if (push != Vector3.zero) self.rb.AddForce(push, ForceMode.Acceleration);
             // it brakes hard in the last few metres so that it stops beside a hull and not against it
             if (Holding) { Vector3 v = self.rb.linearVelocity; v.y = 0f; self.rb.AddForce(Vector3.ClampMagnitude(-v * 4f, 18f), ForceMode.Acceleration); }

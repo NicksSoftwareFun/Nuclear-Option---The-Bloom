@@ -178,7 +178,9 @@ namespace TheBloom.Swarm
                 bool landed = false;
                 float groundY = 0f;
                 bool water = false;
-                if (len > 1e-3f && Physics.RaycastNonAlloc(from + origin + Vector3.up * 0.3f, seg / len, airHit, len + 0.3f, mask, QueryTriggerInteraction.Ignore) > 0)
+                // Cheap skip: well above the last known ground and still rising or high up, no ray needed.
+                bool needRay = to.y < GroundY[i] + 6f + Mathf.Max(0f, -v.y) * dt * 2f || v.y < -25f;
+                if (needRay && len > 1e-3f && Physics.RaycastNonAlloc(from + origin + Vector3.up * 0.3f, seg / len, airHit, len + 0.3f, mask, QueryTriggerInteraction.Ignore) > 0)
                 {
                     landed = true;
                     to = airHit[0].point - origin;
@@ -186,6 +188,7 @@ namespace TheBloom.Swarm
                     water = airHit[0].collider != null && airHit[0].collider.gameObject.layer == Terrain.WaterLayer;
                 }
                 else if (to.y <= 0f) { landed = true; to.y = 0f; groundY = 0f; water = true; }
+                else if (to.y < GroundY[i] - 400f) { landed = true; groundY = to.y; } // slipped through the ground: count it as a fatal fall
                 Pos[i] = to;
                 if (!landed) continue;
 

@@ -162,7 +162,7 @@ namespace TheBloom.Swarm
                     if (Physics.Raycast(from, Vector3.down, out RaycastHit h, 8000f, mask, QueryTriggerInteraction.Ignore) && h.point.y - origin.y > 0.5f)
                     {
                         hit[i] = true;
-                        verts[i] = new Vector3(x * Step, h.point.y - origin.y + Lift, z * Step);
+                        verts[i] = new Vector3(x * Step, h.point.y - origin.y + Lift + 2.5f * (1f - h.normal.y), z * Step);
                         norms[i] = h.normal;
                     }
                     uvs[i] = new Vector2(gx / TexTile, gz / TexTile);

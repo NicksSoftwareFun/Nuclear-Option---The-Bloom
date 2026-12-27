@@ -246,33 +246,16 @@ namespace TheBloom
         }
     }
 
-    // The warning shows it as [BIO]. It is asked of the seeker, because the short method on the missile itself may be compiled into its callers.
-    [HarmonyPatch(typeof(IRSeeker), nameof(IRSeeker.GetSeekerType))]
+    // The warning shows it as [BIO]. The Skate has the plain seeker without a kind of its own. It is asked of the seeker, because the short method on the missile itself may be compiled into its callers.
+    [HarmonyPatch(typeof(MissileSeeker), nameof(MissileSeeker.GetSeekerType))]
     internal static class SkateSeekerPatch
     {
         internal const string Tag = "BIO";
         internal static bool AsHeat;
 
-        private static void Postfix(IRSeeker __instance, ref string __result)
+        private static void Postfix(MissileSeeker __instance, ref string __result)
         {
-            if (!AsHeat && Plugin.Is(__instance.GetComponent<Missile>(), MissileSkate.Key)) __result = Tag;
-        }
-    }
-
-    // It finds its way by itself. The game's heat seeker would lose the aircraft behind every hill, and the pilot his warning with it.
-    [HarmonyPatch]
-    internal static class SkateOwnSensesPatch
-    {
-        private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
-        {
-            foreach (var n in new[] { "Seek", "LoseLock", "IRSeeker_OnTargetFlare" }) yield return AccessTools.Method(typeof(IRSeeker), n);
-        }
-
-        private static bool Prefix(IRSeeker __instance)
-        {
-            if (__instance == null) return false;
-            var m = __instance.GetComponent<Missile>();
-            return m == null || m.disabled || !Plugin.Is(m, MissileSkate.Key);
+            if (Plugin.Is(__instance.GetComponent<Missile>(), MissileSkate.Key)) __result = AsHeat ? "IR" : Tag;
         }
     }
 

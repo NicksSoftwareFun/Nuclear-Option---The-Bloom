@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.18")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.19")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -22,7 +22,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch) })
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch) })
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }
@@ -402,6 +402,7 @@ namespace TheBloom
                 foreach (var gone in new List<VehicleDepot>(waves.Keys)) if (gone == null) waves.Remove(gone);
                 var b = __instance.attachedUnit as Building;
                 var s = b == null || !Plugin.InGame ? null : HiveSettings.Read(b.SavedUnit as SavedBuilding);
+                if (s == null && b != null && b.TryGetComponent<HiveOrders>(out var orders)) s = orders.Settings;
                 waves[__instance] = own = s != null && s["wave"] > 0;
             }
             if (own) __result = false;
@@ -424,7 +425,7 @@ namespace TheBloom
                 int listed = 0;
                 if (side != null && side.supplies != null) foreach (var s in side.supplies) if (s != null && s.UnitType == d.jsonKey) listed += s.Count;
                 int now = __instance.GetUnitSupply(d);
-                if (now != listed) __instance.ModifyUnitSupply(d, listed - now);
+                if (now != listed) { __instance.ModifyUnitSupply(d, listed - now); Plugin.Log.LogInfo(__instance.faction.factionName + ": " + d.jsonKey + " supply set from " + now + " to the mission's " + listed); }
                 if (listed == 0 && !__instance.restrictedAircraft.Contains(d.jsonKey)) __instance.restrictedAircraft.Add(d.jsonKey);
             }
         }

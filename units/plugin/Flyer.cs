@@ -76,6 +76,50 @@ namespace TheBloom
             lying += Time.deltaTime;
             if (lying > 3f) unit.DisableUnit();
         }
+        // The racks on both flanks turn on their own and throw a volley at whatever the animal is hunting on that side.
+        private const float QuillReach = 1500f, QuillSpeed = 620f;
+        private readonly List<Weapon> racks = new List<Weapon>();
+        private WeaponStation quills;
+        private Unit prey;
+        private float nextLook;
+        private bool open;
+
+        private void FixedUpdate()
+        {
+            if (skate || unit.disabled || !unit.LocalSim || unit.Player != null || !Plugin.InGame) return;
+            if (quills == null)
+            {
+                foreach (var s in unit.weaponStations)
+                    foreach (var w in s.Weapons)
+                        if (w != null && w.name == "Quillback_Quills") { quills = s; racks.Add(w); }
+                if (quills == null) return;
+            }
+            if (Time.time > nextLook)
+            {
+                nextLook = Time.time + 0.5f;
+                prey = null;
+                var list = unit.weaponManager.GetTargetList();
+                if (list.Count > 0) prey = list[0];
+                else foreach (var s in unit.weaponStations) foreach (var t in s.Turrets) if (t != null && t.GetTarget() != null) prey = t.GetTarget();
+                open = prey != null && !prey.disabled && !(prey is Missile) && (prey.transform.position - transform.position).magnitude < QuillReach && prey.LineOfSight(transform.position - Vector3.up * 4f, 5f);
+            }
+            if (!open || prey == null || prey.disabled) return;
+            foreach (var w in racks)
+            {
+                if (w == null || !w.IsAttached()) continue;
+                Transform rack = w.transform.parent;
+                float side = Mathf.Sign(transform.InverseTransformPoint(rack.position).x);
+                Vector3 to = prey.transform.position + Vector3.up - rack.position;
+                float time = to.magnitude / QuillSpeed;
+                Vector3 speed = (prey.rb != null ? prey.rb.linearVelocity : Vector3.zero) - unit.rb.linearVelocity;
+                to += speed * time + Vector3.up * (4.905f * time * time);
+                Vector3 local = transform.InverseTransformDirection(to.normalized);
+                if (Vector3.Angle(local, new Vector3(side, 0f, 0.9f)) > 70f || local.y > 0.35f) continue;
+                rack.rotation = Quaternion.LookRotation(to, transform.up);
+                w.Fire(unit, prey, unit.rb.linearVelocity, quills, default);
+            }
+        }
+
         private bool flown;
         private float lying;
 
@@ -128,6 +172,21 @@ namespace TheBloom
     internal static class DropPatch
     {
         private static void Prefix(Unit owner) => Flyer.Of(owner)?.Shoot(true);
+    }
+
+    // Sacs are soft and wobble as they fall, so they come down around the target and not all on top of it.
+    [HarmonyPatch(typeof(Missile), nameof(Missile.SetAimpoint))]
+    internal static class ScatterPatch
+    {
+        private const float Spread = 32f;
+
+        private static void Prefix(Missile __instance, ref GlobalPosition __0)
+        {
+            if (!Plugin.InGame || !Plugin.Is(__instance, "Bloom_AcidSac")) return;
+            uint id = __instance.persistentID.Id * 2654435761u;
+            float turn = (id & 0xffff) / 65535f * Mathf.PI * 2f, reach = Mathf.Sqrt((id >> 16) / 65535f) * Spread;
+            __0 += new Vector3(Mathf.Cos(turn) * reach, 0f, Mathf.Sin(turn) * reach);
+        }
     }
 
     // the acid of a burst sac

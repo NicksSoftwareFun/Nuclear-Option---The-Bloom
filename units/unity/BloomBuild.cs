@@ -257,6 +257,13 @@ public static class BloomBuild
     }
     static GameObject Save(GameObject g, string rel)
     {
+        // stock parts name meshes that a Bloom unit no longer has, and the game trips over the empty entries when the unit breaks
+        foreach (var c in g.GetComponentsInChildren<Component>(true))
+        {
+            if (c == null) continue; var so = new SerializedObject(c); var l = so.FindProperty("disintegrateObjects"); if (l == null || !l.isArray) continue; bool cut = false;
+            for (int i = l.arraySize - 1; i >= 0; i--) if (l.GetArrayElementAtIndex(i).objectReferenceValue == null) { l.DeleteArrayElementAtIndex(i); cut = true; }
+            if (cut) so.ApplyModifiedPropertiesWithoutUndo();
+        }
         var p = PrefabUtility.SaveAsPrefabAsset(g, M + rel, out bool ok); UnityEngine.Object.DestroyImmediate(g); if (!ok) throw new Exception("save failed " + rel); return p;
     }
 
@@ -580,10 +587,10 @@ public static class BloomBuild
         Edit(Need(Deep(g, "rotorhub").gameObject, "RotorShaft"), "exteriorSound", Silence, "interiorSound", Silence, "rotorStrikeSound", Silence, "volume", 0f);
         // the chin turret is the mouth
         var tu = Deep(g, "turret").gameObject; tu.transform.position = new Vector3(0, -.1f, 5.4f); var old = Deep(g, "gun").gameObject;
-        var spit = new Wpn { id = "Quillback_Spit", name = "Acid spit", range = 1500, minRange = 0, vel = 420, grav = 1, pierce = 420, blast = .5f, rate = 150, mag = 5, reload = 5, life = 8, tracer = 1, size = 4, spread = 3, surf = .55f, air = .25f, tier = 5, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1f) };
+        var spit = new Wpn { id = "Quillback_Spit", name = "Acid spit", range = 1300, minRange = 0, vel = 420, grav = 1, pierce = 420, blast = .5f, rate = 150, mag = 8, reload = 4, life = 8, tracer = 1, size = 4, spread = 3, surf = .55f, air = .25f, tier = 5, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1f) };
         var gun = MakeGun(lcv, tu.transform, unit, rb, spit); UnityEngine.Object.DestroyImmediate(old); var turret = Need(tu, "Turret"); var ts = new SerializedObject(turret); ts.FindProperty("aimSafetyWeapon").objectReferenceValue = gun; var w = ts.FindProperty("weaponStations").GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); w.arraySize = 1; w.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
         // quill racks on both flanks shoot straight ahead
-        var quill = new Wpn { id = "Quillback_Quills", name = "Quill volley", range = 2200, minRange = 150, vel = 620, grav = 1, pierce = 560, blast = .12f, rate = 700, mag = 14, reload = 9, life = 6, tracer = 1, size = 1.4f, spread = 7, surf = .7f, air = .4f, tier = 6, sound = "spines", muzzle = Vector3.zero };
+        var quill = new Wpn { id = "Quillback_Quills", name = "Quill volley", range = 2200, minRange = 150, vel = 620, grav = 1, pierce = 560, blast = .12f, rate = 700, mag = 14, reload = 9, life = 6, tracer = 1, size = 1.4f, spread = 7, surf = .25f, air = .4f, tier = 6, sound = "spines", muzzle = Vector3.zero };
         var racks = new List<UnityEngine.Object>(); var parts = new List<UnityEngine.Object>(); var at = new List<UnityEngine.Object>();
         foreach (var side in new[] { -1, 1 }) { var bay = Deep(g, side < 0 ? "weaponbay_L" : "weaponbay_R"); var h = new GameObject("rack" + (side < 0 ? "_L" : "_R")).transform; h.SetParent(bay, false); h.position = new Vector3(1.95f * side, 0, 4.6f); h.rotation = Quaternion.identity; racks.Add(MakeGun(lcv, h, unit, rb, quill)); parts.Add(Need(bay.gameObject, "AeroPart")); at.Add(h); }
         var empty = StockPrefab("gun_30mmHE_750_turret"); var mSpit = Mount("gun_30mmHE_750_turret", "Quillback_Spit", "Acid spit", Load("Quillback_Spit"), 5000, empty); var mQuill = Mount("gun_30mmHE_750_turret", "Quillback_Quills", "Quill volley", Load("Quillback_Quills"), 5000, empty);
@@ -609,7 +616,7 @@ public static class BloomBuild
         var pts = new[] { new Vector3(-.95f, -2.1f, 2.6f), new Vector3(.95f, -2.1f, 2.6f), new Vector3(-1.15f, -2.1f, .3f), new Vector3(1.15f, -2.1f, .3f), new Vector3(-1f, -2.1f, -2f), new Vector3(1f, -2.1f, -2f) }; var at = new List<UnityEngine.Object>();
         foreach (var p in pts) { var h = new GameObject("sac" + at.Count).transform; h.SetParent(((Component)body).transform, false); h.position = p; h.rotation = Quaternion.identity; at.Add(h); }
         Hardpoint(sets.GetArrayElementAtIndex(0), "Acid sacs", sacs, at.ToArray(), at.Select(x => (UnityEngine.Object)body).ToArray(), null, null); so.ApplyModifiedPropertiesWithoutUndo();
-        var par = CloneData(f.param, M + "Definitions/Bloom_GreatSkate_Parameters.asset", "aircraftName", "Bloom Great Skate", "maxSpeed", f.maxSpeed, "cruiseThrottle", f.cruise, "takeoffMusic", null); Loadout(par, sacs); FlyerSave(f, g, unit, par);
+        var par = CloneData(f.param, M + "Definitions/Bloom_GreatSkate_Parameters.asset", "aircraftName", "Bloom Great Skate", "aircraftGLimit", 2.5f, "turningRadius", 2500f, "maxSpeed", f.maxSpeed, "cruiseThrottle", f.cruise, "takeoffMusic", null); Loadout(par, sacs); FlyerSave(f, g, unit, par);
     }
     [MenuItem("The Bloom/8 Build flyers")]
     public static string Flyers() { log.Clear(); BuildQuillback(); BuildSkate(); AssetDatabase.SaveAssets(); return log.ToString(); }

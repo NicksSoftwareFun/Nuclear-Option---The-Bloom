@@ -56,7 +56,7 @@ namespace BloomProbe
             }
             if (subject != null) anchor = subject.transform.position.ToGlobalPosition();
             Vector3 a = anchor.ToLocalPosition() + Vector3.up * lift;
-            Vector3 aim = fresh ? a : Vector3.SmoothDamp(lookAt.ToLocalPosition(), a, ref aimVel, 0.12f, 9999f, Time.deltaTime);
+            Vector3 aim = fresh || subject is Missile ? a : Vector3.SmoothDamp(lookAt.ToLocalPosition(), a, ref aimVel, 0.12f, 9999f, Time.deltaTime);
             if (fresh) aimVel = Vector3.zero;
             lookAt = aim.ToGlobalPosition();
             Vector3 e;
@@ -116,7 +116,15 @@ namespace BloomProbe
                     var f = flyers[airTurn % flyers.Count];
                     float len = Mathf.Max(f.definition.length, f.definition.width), sd = rnd.Next(2) * 2 - 1;
                     Vector3[] from = { new Vector3(0.8f * sd, 0.15f, 0.8f), new Vector3(0.5f * sd, 0.35f, -1f), new Vector3(1f * sd, -0.15f, 0.1f), new Vector3(0.35f * sd, 0.12f, 1f) };
-                    Shoot("air " + f.definition.jsonKey, f, from[airTurn % from.Length], len * 1.5f, 0f, 48f, 5f * sd);
+                    var hunted = f is Aircraft hunter && hunter.weaponManager != null ? hunter.weaponManager.GetTargetList().FirstOrDefault(x => x != null && !x.disabled) ?? f.GetComponentsInChildren<Turret>().Select(x => x.GetTarget()).FirstOrDefault(x => x != null) : null;
+                    if (hunted != null && f.definition.jsonKey == "Bloom_Quillback" && airTurn % 2 == 0)
+                    {
+                        // from behind the animal, looking past it at its prey
+                        Vector3 d = (f.transform.position - hunted.transform.position).normalized;
+                        d = Quaternion.Euler(0f, 14f * sd, 0f) * new Vector3(d.x, 0f, d.z).normalized + Vector3.up * 0.3f;
+                        Shoot("air hunt " + f.definition.jsonKey, f, Quaternion.Euler(0f, -f.transform.eulerAngles.y, 0f) * d, len * 2f, 2f, 40f, 0f);
+                    }
+                    else Shoot("air " + f.definition.jsonKey, f, from[airTurn % from.Length], len * 1.5f, 0f, 48f, 5f * sd);
                     for (float t = 0f; t < 7f && f != null && !f.disabled; t += Time.deltaTime) yield return null;
                     continue;
                 }

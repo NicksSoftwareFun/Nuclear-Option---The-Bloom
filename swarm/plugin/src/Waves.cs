@@ -28,6 +28,7 @@ namespace TheBloom.Swarm
             public int Start;               // creatures already out at mission start
             public float Spread = 600f;     // ...scattered this far around the source
             public float Hold = 0f;         // ...and holding still this long before they move
+            public bool HasLine; public Vector2 LineA, LineB; // ...spread along this line instead of a circle
             public readonly Dictionary<int, string[]> Reinforce = new Dictionary<int, string[]>();
             public bool HasReinforceAt;
             public Vector2 ReinforceAt;
@@ -89,6 +90,12 @@ namespace TheBloom.Swarm
                     case "swarmstart": p.Start = Mathf.Clamp((int)F(v, 0f), 0, 8000); break;
                     case "swarmspread": p.Spread = Mathf.Clamp(F(v, p.Spread), 50f, 5000f); break;
                     case "swarmhold": p.Hold = Mathf.Clamp(F(v, 0f), 0f, 3600f); break;
+                    case "swarmline":
+                    {
+                        string[] q = v.Split('/');
+                        if (q.Length == 4) { p.LineA = new Vector2(F(q[0], 0f), F(q[1], 0f)); p.LineB = new Vector2(F(q[2], 0f), F(q[3], 0f)); p.HasLine = true; }
+                        break;
+                    }
                     case "reinforceat":
                     {
                         string[] xz = v.Split('/');
@@ -205,10 +212,10 @@ namespace TheBloom.Swarm
             Settings.BurrowSpawn.Value = false; // they are already out, not digging up
             try
             {
+                int packs = Mathf.CeilToInt(plan.Start / (float)size);
                 for (int guard = 0; left > 0 && guard < 400; guard++)
                 {
-                    Vector2 o = Random.insideUnitCircle * plan.Spread;
-                    Vector3 c = sourcePos + new Vector3(o.x, 0f, o.y);
+                    Vector3 c = StartSpot(guard % Mathf.Max(1, packs), packs);
                     Director.LastSpawned.Clear();
                     int n = Director.SpawnPacks(c, 1, Mathf.Min(size, left), false, Vector3.zero, Settings.RunSpeed.Value);
                     if (n <= 0) break;
@@ -240,6 +247,38 @@ namespace TheBloom.Swarm
                 float m = d.magnitude; nearest = Mathf.Min(nearest, m); sumD += m * p.Members.Count; nd += p.Members.Count;
             }
             SwarmPlugin.Log.LogInfo($"WAVES report wave={Wave} alive={Swarm.AliveCount} toSpawn={toSpawn} packs engaged={engaged} moving={moving} routeEnd={idle} noRoute={noRoute} nearestPack={(nearest < 1e8f ? nearest : -1f):0} m meanDist={(nd > 0 ? sumD / nd : -1f):0} m from ({home.x:0},{home.z:0}) flood={Swarm.KilledByFlood}");
+        }
+
+        /// <summary>A starting spot: evenly along the swarmline (or in the circle), skipping slopes over 30 degrees.</summary>
+        private static Vector3 StartSpot(int k, int packs)
+        {
+            Vector3 best = sourcePos;
+            for (int tryN = 0; tryN < 8; tryN++)
+            {
+                Vector3 c;
+                if (plan.HasLine)
+                {
+                    Vector2 a = plan.LineA, b = plan.LineB, d = b - a;
+                    float t = Mathf.Clamp01((k + 0.5f + Random.Range(-0.4f, 0.4f)) / packs);
+                    Vector2 n = d.sqrMagnitude > 1f ? new Vector2(-d.y, d.x).normalized : Vector2.right;
+                    Vector2 q = a + d * t + n * Random.Range(-plan.Spread, plan.Spread);
+                    c = new Vector3(q.x, sourcePos.y, q.y);
+                }
+                else
+                {
+                    Vector2 o = Random.insideUnitCircle * plan.Spread;
+                    c = sourcePos + new Vector3(o.x, 0f, o.y);
+                }
+                Vector3 org = Datum.originPosition;
+                if (Physics.Raycast(new Vector3(c.x + org.x, 4000f + org.y, c.z + org.z), Vector3.down, out RaycastHit h, 8000f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore))
+                {
+                    c.y = h.point.y - org.y;
+                    best = c;
+                    if (h.normal.y >= 0.866f) return c; // 30 degrees or flatter
+                }
+                else best = c;
+            }
+            return best;
         }
 
         private static int AliveInWave()

@@ -86,6 +86,41 @@ namespace TheBloom.Swarm
             usage.Clear();
         }
 
+        // Bridge deck segments (global), for keeping creatures on decks where the deck collider has gaps.
+        private static readonly List<Vector3> deckA = new List<Vector3>(), deckB = new List<Vector3>();
+        private static RoadNetwork deckNet;
+
+        public static bool DeckHeight(Vector3 g, out float deckY)
+        {
+            deckY = 0f;
+            LevelInfo li = LevelInfo.i;
+            RoadNetwork net = li != null ? li.roadNetwork : null;
+            if (net == null || net.roads == null) return false;
+            if (!ReferenceEquals(net, deckNet))
+            {
+                deckNet = net;
+                deckA.Clear(); deckB.Clear();
+                foreach (Road r in net.roads)
+                {
+                    if (r == null || r.points == null || !r.IsBridge()) continue;
+                    for (int k = 0; k + 1 < r.points.Count; k++) { deckA.Add(r.points[k].AsVector3()); deckB.Add(r.points[k + 1].AsVector3()); }
+                }
+            }
+            float best = 7f * 7f;
+            bool found = false;
+            for (int k = 0; k < deckA.Count; k++)
+            {
+                Vector3 a = deckA[k], b = deckB[k];
+                float abx = b.x - a.x, abz = b.z - a.z;
+                float len2 = abx * abx + abz * abz;
+                float t = len2 > 0.01f ? Mathf.Clamp01(((g.x - a.x) * abx + (g.z - a.z) * abz) / len2) : 0f;
+                float px = a.x + abx * t - g.x, pz = a.z + abz * t - g.z;
+                float d2 = px * px + pz * pz;
+                if (d2 < best) { best = d2; deckY = Mathf.Lerp(a.y, b.y, t); found = true; }
+            }
+            return found;
+        }
+
         private static bool Ready()
         {
             LevelInfo li = LevelInfo.i;

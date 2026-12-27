@@ -50,6 +50,13 @@ namespace TheBloom.Swarm
                 float y = h.point.y - oy;
                 // Global sea level is y = 0.
                 if (y < 0f) { y = 0f; Swarm.InWater[i] = true; }
+                // A sudden drop while on a bridge means a gap in the deck collider: stay on the road surface.
+                float was = fresh[i] ? Swarm.Pos[i].y : Swarm.GroundY[i];
+                if (y < was - 2f && Roads.DeckHeight(Swarm.Pos[i], out float deck) && Mathf.Abs(deck - was) < 3f)
+                {
+                    y = deck;
+                    Swarm.InWater[i] = false;
+                }
                 Swarm.GroundY[i] = y;
                 if (fresh[i])
                 {

@@ -118,12 +118,12 @@ namespace TheBloom.Swarm
                 made += Director.SpawnPacks(PassTop, 5 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
                 // Bridge packs go down the deck centre line in narrow strips so none land in the water.
-                made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.05f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.85f), 8 * k, size, 2f, true, Airport, speed);
+                made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.05f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.92f), 10 * k, size, 2f, true, Airport, speed);
             }
             else
             {
                 if ((wave % 3) == 0)
-                    made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.03f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.3f), 3 * k, size, 2f, true, Airport, speed);
+                    made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.03f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.6f), 3 * k, size, 2f, true, Airport, speed);
                 else
                     made += Director.SpawnPacks((wave % 3) == 1 ? PassExit : PassTop, 3 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);

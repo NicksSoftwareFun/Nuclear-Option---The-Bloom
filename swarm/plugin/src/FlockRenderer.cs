@@ -175,7 +175,7 @@ namespace TheBloom.Swarm
             using (var src = new GZipStream(new MemoryStream(gz), CompressionMode.Decompress))
             using (var dst = new MemoryStream()) { src.CopyTo(dst); raw = dst.ToArray(); }
             var r = new BinaryReader(new MemoryStream(raw));
-            if (new string(r.ReadChars(4)) != "BSKT") return null;
+            if (new string(r.ReadChars(4)) != "BSKT") { SwarmPlugin.Log.LogWarning($"Mesh resource {file} is not BSKT data"); return null; }
             int v = r.ReadInt32(), t = r.ReadInt32(), nf = r.ReadInt32();
             var uv = new Vector2[v];
             for (int i = 0; i < v; i++) uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle());

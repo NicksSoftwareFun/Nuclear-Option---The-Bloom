@@ -1,0 +1,1213 @@
+[Error  :   BepInEx] Unable to start Unity log writer
+[Message:   BepInEx] BepInEx 5.4.23.4 - NuclearOption (12/17/2026 4:02:54 AM)
+[Info   :   BepInEx] Running under Unity v6000.3.28.9373741
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.4]
+[Info   :   BepInEx] 1 patcher plugin loaded
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 15 plugins to load
+[Info   :   BepInEx] Loading [Aryx FS-41 Eclipse 1.0.0]
+[Info   :Aryx FS-41 Eclipse] Plugin Aryx_NavalInterceptor1 is loaded.
+[Info   :Aryx FS-41 Eclipse] [Aryx Catapult Net] build=2c1efcf82e0f46c999e4591f2ef27bf9
+[Info   :   BepInEx] Loading [Aryx Weaponry Expansion 1.0.0]
+[Info   :Aryx Weaponry Expansion] Aryx Dynamics: AryxWeaponryExpansion active.
+[Info   :   BepInEx] Loading [Blueprinter 2.2.2]
+[Info   :   BepInEx] Loading [NOSMR 1.2.5]
+[Info   :     NOSMR] [NOSMR] Loaded
+[Info   :   BepInEx] Loading [The Bloom Editor Shots TEST BUILD 0.1.0]
+[Info   :   BepInEx] Loading [The Bloom Film TEST BUILD 0.1.27]
+[Info   :   BepInEx] Loading [The Bloom Probe TEST BUILD 0.1.0]
+[Info   :   BepInEx] Loading [Escalation Quick Start TEST BUILD 0.4.4]
+[Info   :Escalation Quick Start TEST BUILD] waiting for the main menu
+[Info   :   BepInEx] Loading [Modded Aircraft Mission Integration TEST BUILD 0.1.3]
+[Info   :   BepInEx] Loading [P220 Primrose TEST BUILD 1.1.2]
+[Info   :P220 Primrose TEST BUILD] P220 Primrose loaded
+[Info   :   BepInEx] Loading [PB-22 Trident TEST BUILD 1.3.2]
+[Info   :PB-22 Trident TEST BUILD] PB-22 landing fix applied
+[Info   :PB-22 Trident TEST BUILD] PB-22 Trident loaded
+[Info   :   BepInEx] Loading [The Bloom 0.1.28]
+[Info   : The Bloom] The Bloom loaded
+[Info   :   BepInEx] Loading [The Bloom Swarm 0.2.0]
+[Info   :The Bloom Swarm] The Bloom Swarm 0.2.0 loaded
+[Info   :   BepInEx] Loading [UL-2 Airtrike TEST BUILD 1.2.2]
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 nose gun fixed-aim patch True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 passenger MG over-head patch True/True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 combat altitude patch True, missile alert True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 tactics patches: attack True, radar warning True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 landing fix: run True, switch True, leave True, fields True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 takeoff side-step patched
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 laser fix True, seeker log True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 passenger module turret patch True
+[Info   :   BepInEx] Loading [SAH-24 Wild Vepr Rules 1.5.0]
+[Info   :SAH-24 Wild Vepr Rules] cockpit screens show the loaded weapons
+[Info   :SAH-24 Wild Vepr Rules] rear caps of the six-tube launchers blow out at launch
+[Info   :SAH-24 Wild Vepr Rules] gun magazine and cabin tank active
+[Info   :SAH-24 Wild Vepr Rules] ammunition selector active
+[Info   :SAH-24 Wild Vepr Rules] mixed belts active
+[Info   :SAH-24 Wild Vepr Rules] rules active: the nose laser closes the cabin bay, the side gun closes the inner pylons
+[Message:   BepInEx] Chainloader startup complete
+[Info   :Blueprinter] Updated game version to 0.35.4_com.nikkorap.blueprinter-v2.2.2_NOBUNDLES
+[Info   : The Bloom] Menu picture set on 1 image(s)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Recorded 16 stock aircraft (encyclopedia load).
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :Blueprinter] [BundleCache] Cache hit from "C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\Aryx OA-27 Cavalier\Aryx.OA-27.Cavalier_1.0.4.nobp", size: 54349562 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\SAH24_Wild_Vepr\SAH-24 Wild Vepr_0.5.5.nobp", size: 188869502 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\The Bloom TEST BUILD 0.1.28\TheBloom.nobp", size: 129230190 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:Aryx_NavalInterceptor1:Aryx_NavalInterceptor1.Aryx FS-41 Eclipse_1.2.5.nobp", size: 88982515 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:AryxWeaponryExpansion:AryxWeaponryExpansion.Aryx Weapon Pack_1.1.4.nobp", size: 40478241 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:P220Primrose:P220Primrose.P220 Primrose TEST BUILD_1.1.2.nobp", size: 51691854 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:PB22Trident:PB22Trident.PB-22 Trident TEST BUILD_1.3.2.nobp", size: 56807171 bytes
+[Info   :Blueprinter] [BundleCache] Cache hit from "resource:UL2Airtrike:UL2Airtrike.UL-2 Airtrike TEST BUILD_1.2.2.nobp", size: 54517196 bytes
+[Info   :Blueprinter] [BundleRegistry] Loaded aryx_propattacker1 1.0.4 from C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\Aryx OA-27 Cavalier\Aryx.OA-27.Cavalier_1.0.4.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded superhind2082 0.5.5 from C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\SAH24_Wild_Vepr\SAH-24 Wild Vepr_0.5.5.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded thebloom 0.1.28 from C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BepInEx\plugins\The Bloom TEST BUILD 0.1.28\TheBloom.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded aryx_interceptor1 1.2.5 from resource:Aryx_NavalInterceptor1:Aryx_NavalInterceptor1.Aryx FS-41 Eclipse_1.2.5.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded aryx_expanded_weapons 1.1.4 from resource:AryxWeaponryExpansion:AryxWeaponryExpansion.Aryx Weapon Pack_1.1.4.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded p220primrose 1.1.2 from resource:P220Primrose:P220Primrose.P220 Primrose TEST BUILD_1.1.2.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded pb22trident 1.3.2 from resource:PB22Trident:PB22Trident.PB-22 Trident TEST BUILD_1.3.2.nobp
+[Info   :Blueprinter] [BundleRegistry] Loaded ul2airtrike 1.2.2 from resource:UL2Airtrike:UL2Airtrike.UL-2 Airtrike TEST BUILD_1.2.2.nobp
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset Matte_black type UnityEngine.Material, UnityEngine.CoreModule has 3 matches, using first
+[Warning:Blueprinter] [PatchRunner] (aryx_expanded_weapons) Could not set m_Mesh1 patch debris2|UnityEngine.Mesh, UnityEngine.CoreModule location Aryx_Explosion_3000kg/shrapnel/ParticleSystemRenderer#0
+[Warning:Blueprinter] [PatchRunner] (aryx_expanded_weapons) Could not set m_Mesh2 patch debris3|UnityEngine.Mesh, UnityEngine.CoreModule location Aryx_Explosion_3000kg/shrapnel/ParticleSystemRenderer#0
+[Warning:Blueprinter] [PatchRunner] (aryx_expanded_weapons) Could not set m_Mesh3 patch debris4|UnityEngine.Mesh, UnityEngine.CoreModule location Aryx_Explosion_3000kg/shrapnel/ParticleSystemRenderer#0
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset aircraft_structure type UnityEngine.Material, UnityEngine.CoreModule has 2 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset Lit type UnityEngine.Material, UnityEngine.CoreModule has 8 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset tacScreenDisplay type UnityEngine.Material, UnityEngine.CoreModule has 3 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset CockpitWarningLight type UnityEngine.Material, UnityEngine.CoreModule has 3 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset Brass Mono Regular Material type UnityEngine.Material, UnityEngine.CoreModule has 4 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset MeshLight type UnityEngine.Material, UnityEngine.CoreModule has 2 matches, using first
+[Warning:Blueprinter] [ResourcesAssetResolver] Game asset LOD type UnityEngine.Material, UnityEngine.CoreModule has 2 matches, using first
+[Info   :Blueprinter] [Plugin] Loading additional assets
+[Info   :     NOSMR] [NOSMR] Detected client-hosted - using lobby metadata
+[Info   :     NOSMR] [NOSMR] Published 7 mod(s) to lobby metadata
+[Info   :The Bloom Swarm] Building types (key tier, * = swarm ignores): pillbox 3*; controlTower1 1; enrichmentPlant1 1; factory_large 1; factory_tall 1; hangar_med 6; Helipad 3; radarStation1 1; refinery_main 1; storageTank 4; revetment1 3; shelter1 8*; VehicleDepot1 1; ammunitionBunker 8*; guardTower1 1; fuelTank1 1; Emplacement1_23mm 2; Emplacement1_MANPADS 2; Emplacement1_ATGM 2; ammoDump 1; gabionBunker1 2*; Emplacement1_MG 2; hangar_underground_med 8*; hangar_underground_small 8*; hangar_large1 6; Dam1 1; orbitalRocket1 1;
+[Info   :Blueprinter] Updated game version to 0.35.4_0d5d47f9c487
+[Info   : The Bloom] Menu picture set on 1 image(s)
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2_double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2_single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_ARM2_single_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_bombletdispenser_single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_clusterbomb1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ClusterBomb1_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_DropTank1200
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_droptank_1200_empty
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_DropTank2000
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_droptank_2000_empty
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_DropTank450
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_droptank_150_empty
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalFlareLauncher16
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalFlareLauncher32
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_Internal_x2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_Internal_x4
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_Internal_x6
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_x2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAGM1_x3
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1_double_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1_internal_4x
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FastAShM1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_double_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_double_internal_side
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_m
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_wep_glidebomb_3000_single_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_double_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_internal_8x
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition aryx_glidebomb400_single_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Gunpod_Swivel30mm
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Gunpod_Swivel30mm_TA30
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HASAM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HLT_HAIL
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x3
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1_x4
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HeavyRocket1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Nuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Nuke_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Nuke_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Hypersonic1_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HLT_HSM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_HLT_HSM_Nuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Triple
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_LRIRM1_Triple_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_External_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_Internal_Raised_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_RearSliding_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_MegatonNuke_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_NuclearSubmunition1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_NuclearSubmunition1_x1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SRIRM1_Single_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double_Line_Compact_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Double_Line_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Octo_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Quad
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Quad_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile1_Triple
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_SmallCruiseMissile1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallCruiseMissile_Rotary20x
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallJammingPod
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_SmallJammingPod_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Submunitions_Internal_x8
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalTargetingPod
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_ExternalTargetingPod_Trainer
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_TuskoN
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_TuskoN_Tactical_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Wep_TuskoN_Tactical
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_UCAV1_internal_EWAR
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_UCAV1_internal_Fighter
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_UCAV1_internal_Strike
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_FoldingGunpod1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_expanded_weapons) Loaded definition Aryx_Bomb_125_Internal_x120
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_LightCATOBAR1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Supercarrier1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Supercarrier1_SAM_R85
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45Nuke
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45Nuke_Double_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Missile_AAM45Nuke_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AAM2_Quad_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AAM2_Triple_Compact
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AAM2_Triple_Compact_Event
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_ALND_Single
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_ARM1_Internalx2
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_AShM2_Triple_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_JammingPod
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_Tailhook
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_bomb_250_internal_x6
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_Gun_20mm_1000rd_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_Gun_20mm_1000rd_Internal_LowRPM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_PulseRailgun_Turret_WM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_interceptor1) Loaded definition Aryx_Interceptor1_PulseRailgun_WM
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_14.5mm_internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_20mm_Internal
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_AGM1_2x_Compact
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_ATGM1_Hex
+[Info   :Blueprinter] [EncyclopediaLoader] (aryx_propattacker1) Loaded definition Aryx_PropAttacker1_SwivelGunpod
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220_GlobalEye
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220_capPack
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220_laser20
+[Info   :Blueprinter] [EncyclopediaLoader] (p220primrose) Loaded definition P220Primrose
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_AShM1_tandem
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_AShM2_triple
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_AShM3_double
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22_bomb_500_triple
+[Info   :Blueprinter] [EncyclopediaLoader] (pb22trident) Loaded definition PB22Trident
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AGM48_Drum
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AGM48_x4
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AT60
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_AT60_x6
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_CabinTank
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_AP
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_HE
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun20Twin_PICK
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_AP
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_HE
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun30_PICK
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_AP
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_HE
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Gun40CT_PICK
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_GunMagazine
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_IRMS1_Drum
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_JammerRoom
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_LaserTurret
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Recoilless105
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Recoilless105_LIGHT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Shell105HEAT
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_Troops8
+[Info   :Blueprinter] [EncyclopediaLoader] (superhind2082) Loaded definition SAH24_WildVepr
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidSac
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidWell
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_BrainCoral
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_BrineTyrant
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_CoralSpike
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_CoralSpire
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_EggNest
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_FlockCarrier
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_GreatSkate
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Hive
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_HiveBoulder
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Ironback
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Lobber
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Matron
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_MissileSkate
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Nest
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_PackCarrier
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Quillback
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Reef
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefHarvester
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefMaw
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefNursery
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefSpawner
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefSporeColony
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefWallA
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_ReefWallB
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_RockPile
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_RockSlab
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_RockTooth
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Rookery
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SeaFan
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Skitter
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SmallFan
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SmokerVents
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Snapjaw
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SpitterPolyp
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_SporePolyp
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_StagCoral
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_TableCoral
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_TubeSponge
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Warren
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Whips
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_WormTubes
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_AcidSacs
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Quillback_Quills
+[Info   :Blueprinter] [EncyclopediaLoader] (thebloom) Loaded definition Bloom_Quillback_Spit
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_AAM3_rail
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_AGM1_double
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_AGM1_rail
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_EYE_double
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_pm
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_ecm
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_gl
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_mg
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_spot
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_s3_xbomb
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_sidegun
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2_xbomb
+[Info   :Blueprinter] [EncyclopediaLoader] (ul2airtrike) Loaded definition UL2Airtrike
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft AH31_Kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft ah31_kukri not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft coinj not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft 1509_palafighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft P_Trisurface1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft solar_su30 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_expanded_weapons) Aircraft Aryx_CargoPlane1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_F16M_KingViper not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_F22E_StrikeRaptor not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightFighter1 not found
+[Warning:Blueprinter] [Ops] (aryx_interceptor1) Aircraft Aryx_LightHelicopter1 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Glaive2A_CruiseMissile1_internalx2 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Glaive2S_CruiseMissile1_internalx2 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_HawcX_BallisticMissile1_internalx2 not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_HawcX_BallisticMissile1_single not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Orca_AGM_heavy_single not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Orca_AGM_heavy_triple not found
+[Warning:Blueprinter] [Ops] (pb22trident) Weapon VG_Remora_ARM1_single not found
+[Info   :Blueprinter] [Plugin] Done in 7.12s
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft FS-41 Eclipse [Aryx_Interceptor1] (18500 kg empty, 18650 kg parts, fixed wing) matched to EW-25 Medusa [EW1] (19040 kg empty, 16580 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: EW1, by PartsMass: EW1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft OA-27 Cavalier [Aryx_PropAttacker1] (3210 kg empty, 3210 kg parts, fixed wing) matched to CI-22 Cricket [COIN] (3850 kg empty, 3100 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: COIN, by PartsMass: COIN
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft Bloom Flock [Bloom_FlockCarrier] (3850 kg empty, 3100 kg parts, fixed wing) matched to CI-22 Cricket [COIN] (3850 kg empty, 3100 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: COIN, by PartsMass: COIN
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft Bloom Great Skate [Bloom_GreatSkate] (70070 kg empty, 54311 kg parts, fixed wing) matched to SFB-81 Darkreach [Darkreach] (70070 kg empty, 54311 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: Darkreach, by PartsMass: Darkreach
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft Bloom Quillback [Bloom_Quillback] (7260 kg empty, 7550 kg parts, helicopter) matched to SAH-46 Chicane [AttackHelo1] (7260 kg empty, 7550 kg parts, helicopter) (by PartsMass). Nearest by EmptyWeight: UtilityHelo1, by PartsMass: AttackHelo1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft P220 Primrose [P220Primrose] (44700 kg empty, 44700 kg parts, fixed wing) matched to EW-25 Medusa [EW1] (19040 kg empty, 16580 kg parts, fixed wing) (manual override). Nearest by EmptyWeight: FastBomber1, by PartsMass: Darkreach
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft PB-22 Trident [PB22Trident] (56000 kg empty, 53600 kg parts, fixed wing) matched to SFB-81 Darkreach [Darkreach] (70070 kg empty, 54311 kg parts, fixed wing) (by PartsMass). Nearest by EmptyWeight: Darkreach, by PartsMass: Darkreach
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft SAH-24 Wild Vepr [SAH24_WildVepr] (8300 kg empty, 8300 kg parts, helicopter) matched to SAH-46 Chicane [AttackHelo1] (7260 kg empty, 7550 kg parts, helicopter) (by PartsMass). Nearest by EmptyWeight: UtilityHelo1, by PartsMass: AttackHelo1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Modded aircraft UL-2 Airtrike [UL2Airtrike] (680 kg empty, 651 kg parts, fixed wing) matched to CI-22 Cricket [COIN] (3850 kg empty, 3100 kg parts, fixed wing) (manual override). Nearest by EmptyWeight: COIN, by PartsMass: UCAV1
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Found 9 modded aircraft and 15 vanilla aircraft. Vanilla keys: COIN (3850 kg empty, 3100 kg parts), UCAV1 (10700 kg empty, 2474 kg parts), trainer (5200 kg empty, 6111 kg parts), VTOLTrainer1 (5200 kg empty, 5890 kg parts), UtilityHelo1 (7260 kg empty, 7300 kg parts, helicopter), AttackHelo1 (7260 kg empty, 7550 kg parts, helicopter), CAS1 (5200 kg empty, 10620 kg parts), Fighter1 (10700 kg empty, 8680 kg parts), SmallFighter1 (10700 kg empty, 9080 kg parts), QuadVTOL1 (7260 kg empty, 28900 kg parts), Multirole1 (10700 kg empty, 16040 kg parts), EW1 (19040 kg empty, 16580 kg parts), Darkreach (70070 kg empty, 54311 kg parts), CargoJet1 (70070 kg empty, 172645 kg parts), FastBomber1 (34000 kg empty, 34100 kg parts)
+[Info   :Escalation Quick Start TEST BUILD] mission [User,Terminal Control 8 AI] ready
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 4 to match COIN (was 0)
+[Info   : The Bloom] Primeva: Bloom_FlockCarrier supply set from 4 to the mission's 0
+[Info   : The Bloom] Primeva: Bloom_Quillback supply set from 4 to the mission's 0
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 4 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: SAH24_WildVepr starting count set to 4 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: UL2Airtrike starting count set to 4 to match COIN (was 0)
+[Info   : The Bloom] Boscali: Bloom_FlockCarrier supply set from 4 to the mission's 0
+[Info   : The Bloom] Boscali: Bloom_Quillback supply set from 4 to the mission's 0
+[Info   :Blueprinter] Updated game version to 0.35.4_0d5d47f9c487
+[Info   :The Bloom Swarm] ASSAULT waiting for mission
+[Info   :Escalation Quick Start TEST BUILD] Primeva: AI aircraft limit 8, AI skill x1
+[Info   :Escalation Quick Start TEST BUILD] Boscali: AI aircraft limit 8, AI skill x1
+[Info   :Escalation Quick Start TEST BUILD] spectating, mission running: True, time scale 1
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 pilot hands: pilot True stick True throttle True arms True/True exterior copies True/True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 gyro rotor: 6 blade surfaces, 6 lift transforms, area 48 m2
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 copilot controls: controller True stick True throttle True pedals 2 arms True/True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 blades stowed forward (89 / -91 deg), unfolding 2 s after spawn
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 inner rotor disc: own shader Universal Render Pipeline/Lit supported True | stock blur shader CloudAware/Lit supported True queue 3000
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 inner rotor disc on the live stock blur material, texture UL2_rotorinner
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 rotor blur segments 10, blade strike lines True/True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 rotor ready, 6 blade sections, 7 gauges, 2 pedals, engine True, soldier False
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 engine audio sources 26
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 pilot hands on stick and throttle, wrist miss R 0.000 L 0.000 m
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 copilot hands on the controller, wrist miss L 0.000 m
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 nose steering True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 inputs ControlInputs throttle True customAxis1 True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 rotor audio True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 prop watch on propHub, 1 strike detector(s)
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 gun housing livery UL2_skin_tan_b on 1
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 seat 3 spot ready, turret False, aircraft True
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 seat 3 capture on
+[Info   :UL-2 Airtrike TEST BUILD] UL-2 flight: 0 km/h climb 0.0 m/s alt 0.0 | rotor 0 rpm lift 0.00 incidence 3.0 body aoa 0.0 stick 0.00 thr 0.40 prop thrust -1 N jump 0.00 W rotor thrust 0.00 W brake 0.0 roll in 0.00 AI raw 0.00 path 0.0..0.0 obst -1 | pitch 0.0 roll -0.2 yaw rate 0 deg/s | mast p0.0 r0.0 rotorHead p0.0 r0.0 engine_core p0.0 r0.0 nacelle_L p0.0 r0.0 nacelle_R p0.0 r0.0 tailboom_R p0.0 r0.0
+[Info   :Escalation Quick Start TEST BUILD] command: run 320 TEST - Bloom Assault South Boscali Heavy
+[Info   :Escalation Quick Start TEST BUILD] mission [User,TEST - Bloom Assault South Boscali Heavy] ready
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   : The Bloom] Menu picture set on 1 image(s)
+[Info   : The Bloom] Loading picture Bloom_load1
+[Info   : The Bloom] The Bloom takes the place of Primeva
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   :Blueprinter] Updated game version to 0.35.4_0d5d47f9c487
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] ASSAULT destroyable bridges in scene: 0
+[Info   :The Bloom Swarm] ASSAULT start: 300 s, cap 4000, target Boscali
+[Info   :The Bloom Swarm] ASSAULT spawned 3 containers (MunitionsContainer1) on the deck
+[Info   :The Bloom Swarm] Flock 1 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 1: 40 Skates
+[Info   :The Bloom Swarm] Flock 2 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 2: 40 Skates
+[Info   :The Bloom Swarm] Flock 3 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 3: 40 Skates
+[Info   :The Bloom Swarm] Flock 4 carrier Bloom_FlockCarrier owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 4: 40 Skates
+[Info   :The Bloom Swarm] ASSAULT wave 1 at 0 s: 3200 spawned, 3200 alive, 32 packs, 4 carriers
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 0.0 s on pack 17 (100)
+[Info   :The Bloom Swarm] Swarm renderer using Universal Render Pipeline/Lit, Skitter 14+18 frames, 829 verts
+[Info   :The Bloom Swarm] Flock renderer ready: 24 Skate frames, 3 LODs, 549 verts
+[Info   :The Bloom Swarm] Pack carrier: Bloom_PackCarrier
+[Info   :The Bloom Swarm] Flock 4 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Flock 3 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Flock 2 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] Flock 1 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=0 byType: 
+[Info   :The Bloom Swarm] ASSAULT front 2322 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=100 at (-6826,249,-12284) speed=5.2 coh=0.00 wp=31 s=398/556 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=100 at (-8043,58,-8010) engaged=True target=Spearhead MBT wp=4 coh=1.00 s=367/367 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=100 at (-8015,66,-8065) engaged=False target=Spearhead MBT wp=4 coh=0.00 s=398/427 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=100 at (-8008,66,-8086) engaged=False target=Spearhead MBT wp=4 coh=0.00 s=398/447 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=2 fps=60 frame=16.7 ms sim=6.69 ms (packs 0.89 step 4.50) draw=0.92 ms alive=3200 pass=1600 bridge=1561 past=39 packs=32 merges=0 splits=0 flyers=160 airStrikes=0 bites=0 flyersKilled=0 carriers=36 defenders=34 aimingAtSwarm=0 kills bullet=0 blast=0 crush=0 fell=0 airborne=12 launched=12 creepCells=342 creepChunks=23 creepRebuilds=21 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] Recording to X:\Nuclear Option Mods\TheBloom\captures\frames\20261227_090016
+[Info   :Escalation Quick Start TEST BUILD] Primeva: AI aircraft limit 0, AI skill x1
+[Info   :Escalation Quick Start TEST BUILD] Boscali: AI aircraft limit 0, AI skill x1
+[Info   :Escalation Quick Start TEST BUILD] spectating, mission running: True, time scale 1
+[Info   :The Bloom Swarm] Game particle systems: TireSmoke DustLarge DustHuge ContactDust ContactSmoke 
+[Info   :The Bloom Swarm] Bloom effects use the game's particle material (CloudAware/Particles/Lit)
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT front 2256 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6838,251,-12213) speed=5.2 coh=0.00 wp=31 s=424/556 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=90 at (-8084,59,-7955) engaged=True target=Spearhead MBT wp=4 coh=1.00 s=367/367 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=98 at (-8041,66,-8024) engaged=False target=Spearhead MBT wp=4 coh=0.00 s=424/427 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=100 at (-8030,66,-8050) engaged=False target=Spearhead MBT wp=4 coh=0.00 s=424/447 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=7 fps=48 frame=20.7 ms sim=6.13 ms (packs 0.79 step 4.02) draw=0.89 ms alive=3188 pass=1600 bridge=1520 past=68 packs=23 merges=9 splits=0 flyers=160 airStrikes=0 bites=0 flyersKilled=0 carriers=27 defenders=34 aimingAtSwarm=9 kills bullet=0 blast=0 crush=0 fell=12 airborne=34 launched=46 creepCells=548 creepChunks=34 creepRebuilds=79 containersBlown=0 shot=BridgeEnd
+[Info   :Escalation Quick Start TEST BUILD] speed set x1.0, reached x0.84, 109 fps
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT wave 2 at 10 s: 600 spawned, 3714 alive, 29 packs, 27 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT front 2193 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6810,252,-12137) speed=5.2 coh=0.00 wp=31 s=450/556 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=68 at (-8088,61,-7947) engaged=True target=Spearhead MBT wp=4 coh=1.00 s=367/367 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=75 at (-8038,66,-8031) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=427/427 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=84 at (-8035,66,-8043) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=446/447 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=12 fps=41 frame=24.5 ms sim=7.41 ms (packs 0.93 step 5.05) draw=1.11 ms alive=3692 pass=1790 bridge=1863 past=39 packs=29 merges=9 splits=0 flyers=104 airStrikes=0 bites=0 flyersKilled=56 carriers=33 defenders=34 aimingAtSwarm=14 kills bullet=47 blast=11 crush=0 fell=50 airborne=36 launched=101 creepCells=691 creepChunks=43 creepRebuilds=155 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] Blast 8 killed 35
+[Info   :The Bloom Swarm] Blast 8 killed 54
+[Info   :The Bloom Swarm] Blast 8 killed 11
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] Blast 8 killed 42
+[Info   :The Bloom Swarm] Blast 8 killed 24
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT front 2132 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6786,250,-12064) speed=5.2 coh=0.00 wp=31 s=476/556 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=40 at (-8107,66,-7925) engaged=True target=Spearhead MBT wp=4 coh=1.00 s=367/367 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=42 at (-8056,65,-7999) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=427/427 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=49 at (-8056,67,-8004) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=446/447 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=17 fps=44 frame=22.5 ms sim=6.60 ms (packs 0.84 step 4.44) draw=1.06 ms alive=3422 pass=1735 bridge=1652 past=35 packs=26 merges=12 splits=0 flyers=70 airStrikes=1 bites=0 flyersKilled=90 carriers=30 defenders=34 aimingAtSwarm=14 kills bullet=84 blast=184 crush=0 fell=110 airborne=85 launched=338 creepCells=802 creepChunks=46 creepRebuilds=222 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] Blast 8 killed 1
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] ASSAULT wave 3 at 20 s: 400 spawned, 3783 alive, 30 packs, 30 carriers
+[Info   :The Bloom Swarm] ASSAULT shot BloomAir at 20.0 s on pack 32 (32)
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Flock 4 destroyed
+[Info   :The Bloom Swarm] Flock 1 chasing SAH-46 Chicane
+[Info   :The Bloom Swarm] ASSAULT front 2139 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 46 n=100 at (-6730,180,-11614) speed=0.0 coh=1.00 wp=27 s=0/0 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 32 n=32 at (-8114,68,-7914) engaged=True target=Spearhead MBT wp=4 coh=1.00 s=367/367 speed=0.0
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=42 at (-8070,67,-7982) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=446/447 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=31 at (-8067,67,-7981) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=427/427 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=22 fps=40 frame=25.2 ms sim=7.46 ms (packs 0.92 step 5.09) draw=1.14 ms alive=3776 pass=1736 bridge=2001 past=39 packs=36 merges=12 splits=2 flyers=36 airStrikes=4 bites=0 flyersKilled=124 carriers=34 defenders=34 aimingAtSwarm=14 kills bullet=87 blast=208 crush=0 fell=129 airborne=28 launched=396 creepCells=869 creepChunks=48 creepRebuilds=288 containersBlown=0 shot=BloomAir
+[Info   :The Bloom Swarm] Flock 3 destroyed
+[Info   :The Bloom Swarm] Blast 8 killed 18
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=1 byType: AAM3=1 
+[Info   :The Bloom Swarm] Blast 8 killed 8
+[Info   :The Bloom Swarm] Blast 8 killed 32
+[Info   :The Bloom Swarm] Blast 8 killed 52
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=2 byType: AAM3=2 
+[Info   :The Bloom Swarm] Blast 8 killed 38
+[Info   :The Bloom Swarm] Blast 8 killed 31
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 26.9 s on pack 24 (27)
+[Info   :The Bloom Swarm] ASSAULT front 2145 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6747,249,-11938) speed=5.2 coh=0.00 wp=31 s=528/556 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 24 n=27 at (-8097,67,-7939) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=446/447 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 28 n=17 at (-8079,67,-7962) engaged=True target=Spearhead MBT wp=4 coh=0.00 s=427/427 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 36 n=29 at (-8038,66,-8030) engaged=True target=Spearhead MBT wp=5 coh=0.00 s=469/469 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=27 fps=41 frame=24.1 ms sim=7.09 ms (packs 0.95 step 4.78) draw=1.12 ms alive=3537 pass=1710 bridge=1799 past=28 packs=34 merges=13 splits=2 flyers=15 airStrikes=12 bites=0 flyersKilled=145 carriers=36 defenders=34 aimingAtSwarm=14 kills bullet=108 blast=393 crush=0 fell=162 airborne=127 launched=611 creepCells=940 creepChunks=50 creepRebuilds=367 containersBlown=0 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=3 byType: AAM3=3 
+[Info   :The Bloom Swarm] ASSAULT shot DefenderView at 29.7 s on pack 36 (32)
+[Info   :The Bloom Swarm] ASSAULT wave 4 at 30 s: 400 spawned, 3861 alive, 36 packs, 34 carriers
+[Info   :The Bloom Swarm] Flock 1 destroyed
+[Info   :The Bloom Swarm] Flock 2 destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=3 byType: AAM3=3 
+[Info   :The Bloom Swarm] ASSAULT front 2140 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6733,243,-11887) speed=5.2 coh=0.00 wp=29 s=229/229 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 36 n=16 at (-8042,66,-8048) engaged=True target=Spearhead MBT wp=5 coh=0.00 s=469/469 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 52 n=89 at (-8003,66,-8098) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=398/449 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=26 at (-7972,67,-8235) engaged=False target=Spearhead MBT wp=6 coh=0.04 s=554/568 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=32 fps=40 frame=24.8 ms sim=7.81 ms (packs 1.01 step 5.36) draw=1.17 ms alive=3822 pass=1505 bridge=2313 past=4 packs=36 merges=13 splits=2 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=36 defenders=34 aimingAtSwarm=14 kills bullet=191 blast=409 crush=0 fell=178 airborne=48 launched=668 creepCells=986 creepChunks=51 creepRebuilds=434 containersBlown=0 shot=DefenderView
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 32.1 s on pack 52 (104)
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=5 byType: AAM3=5 
+[Info   :The Bloom Swarm] Blast 8 killed 13
+[Info   :The Bloom Swarm] ASSAULT front 2219 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6732,236,-11820) speed=5.2 coh=0.00 wp=28 s=362/362 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 52 n=60 at (-8013,66,-8090) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=424/449 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 27 n=21 at (-7958,66,-8232) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=555/598 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 23 n=30 at (-7949,66,-8242) engaged=False target=- wp=5 coh=0.00 s=169/221 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=37 fps=38 frame=26.0 ms sim=7.68 ms (packs 0.96 step 5.27) draw=1.20 ms alive=3700 pass=1335 bridge=2362 past=3 packs=35 merges=13 splits=2 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=35 defenders=34 aimingAtSwarm=14 kills bullet=233 blast=434 crush=0 fell=233 airborne=21 launched=724 creepCells=1059 creepChunks=53 creepRebuilds=502 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] Blast 8 killed 58
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=0 launchedTotal=5 byType: AAM3=5 
+[Info   :The Bloom Swarm] ASSAULT wave 5 at 40 s: 397 spawned, 4000 alive, 39 packs, 35 carriers
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=7 byType: AAM3=7 
+[Info   :The Bloom Swarm] ASSAULT front 2143 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6746,230,-11746) speed=5.2 coh=0.00 wp=28 s=311/311 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 52 n=42 at (-8038,67,-8053) engaged=False target=Spearhead MBT wp=5 coh=0.02 s=449/449 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 23 n=21 at (-7954,66,-8232) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=121/586 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=33 at (-7944,66,-8279) engaged=False target=- wp=5 coh=0.09 s=127/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=42 fps=39 frame=26.0 ms sim=8.52 ms (packs 1.05 step 5.89) draw=1.21 ms alive=3976 pass=1242 bridge=2728 past=6 packs=36 merges=15 splits=2 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=36 defenders=34 aimingAtSwarm=14 kills bullet=267 blast=510 crush=0 fell=244 airborne=74 launched=847 creepCells=1120 creepChunks=54 creepRebuilds=567 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] Blast 8 killed 43
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=8 byType: AAM3=8 
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=3 launchedTotal=10 byType: AAM3=10 
+[Info   :The Bloom Swarm] ASSAULT front 2140 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6766,224,-11674) speed=5.2 coh=0.00 wp=28 s=211/211 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 52 n=17 at (-7997,66,-8139) engaged=True target=Spearhead MBT wp=5 coh=0.02 s=449/449 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 23 n=18 at (-7961,65,-8217) engaged=False target=Spearhead MBT wp=5 coh=0.06 s=147/586 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=26 at (-7945,65,-8278) engaged=False target=- wp=5 coh=0.00 s=153/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=47 fps=38 frame=26.0 ms sim=8.15 ms (packs 0.99 step 5.63) draw=1.15 ms alive=3833 pass=1245 bridge=2587 past=1 packs=35 merges=16 splits=2 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=35 defenders=34 aimingAtSwarm=14 kills bullet=289 blast=565 crush=0 fell=310 airborne=58 launched=964 creepCells=1184 creepChunks=56 creepRebuilds=634 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] Blast 8 killed 13
+[Info   :The Bloom Swarm] Blast 8 killed 31
+[Info   :The Bloom Swarm] ASSAULT shot BloomAir at 48.0 s on pack 23 (21)
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 49.3 s on pack 17 (100)
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=11 byType: AAM3=11 
+[Info   :The Bloom Swarm] ASSAULT wave 6 at 50 s: 255 spawned, 4000 alive, 36 packs, 33 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2660 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6782,222,-11631) speed=5.2 coh=0.15 wp=28 s=175/175 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=21 at (-7929,65,-8309) engaged=False target=- wp=5 coh=0.00 s=179/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 59 n=54 at (-7905,67,-8365) engaged=False target=- wp=6 coh=0.00 s=223/248 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 51 n=48 at (-7901,67,-8369) engaged=False target=- wp=6 coh=0.00 s=224/237 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=52 fps=40 frame=25.3 ms sim=8.90 ms (packs 1.05 step 6.24) draw=1.23 ms alive=3957 pass=1309 bridge=2648 past=0 packs=37 merges=16 splits=3 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=13 kills bullet=325 blast=628 crush=0 fell=342 airborne=85 launched=1090 creepCells=1222 creepChunks=58 creepRebuilds=695 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=1 launchedTotal=12 byType: AAM3=12 
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=14 byType: AAM3=14 
+[Info   :The Bloom Swarm] ASSAULT front 2712 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6801,218,-11585) speed=5.2 coh=0.00 wp=27 s=354/354 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 31 n=16 at (-7926,67,-8332) engaged=False target=- wp=5 coh=0.00 s=205/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 51 n=37 at (-7902,67,-8369) engaged=False target=- wp=6 coh=0.00 s=196/238 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 35 n=25 at (-7900,66,-8376) engaged=False target=- wp=6 coh=0.32 s=118/278 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT diag t=57 fps=41 frame=24.3 ms sim=8.31 ms (packs 1.05 step 5.73) draw=1.17 ms alive=3810 pass=1174 bridge=2636 past=0 packs=40 merges=16 splits=4 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=40 defenders=32 aimingAtSwarm=13 kills bullet=346 blast=675 crush=0 fell=421 airborne=56 launched=1194 creepCells=1281 creepChunks=58 creepRebuilds=754 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] Blast 8 killed 42
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=6 missilesGuiding=2 launchedTotal=15 byType: AAM3=15 
+[Info   :The Bloom Swarm] ASSAULT wave 7 at 60 s: 309 spawned, 4000 alive, 43 packs, 39 carriers
+[Info   :The Bloom Swarm] LOCKS Bloom_GreatSkate Bloom Great Skate destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=15 byType: AAM3=15 
+[Info   :The Bloom Swarm] ASSAULT front 2764 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6819,206,-11522) speed=5.2 coh=0.00 wp=27 s=263/263 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 51 n=32 at (-7902,67,-8383) engaged=False target=- wp=6 coh=0.00 s=222/238 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 35 n=16 at (-7900,67,-8389) engaged=False target=- wp=6 coh=0.00 s=148/278 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 30 n=24 at (-7889,67,-8407) engaged=False target=- wp=6 coh=0.17 s=137/280 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=62 fps=39 frame=25.4 ms sim=8.70 ms (packs 1.06 step 6.06) draw=1.18 ms alive=3963 pass=964 bridge=2999 past=0 packs=42 merges=16 splits=4 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=42 defenders=32 aimingAtSwarm=14 kills bullet=384 blast=754 crush=0 fell=460 airborne=112 launched=1354 creepCells=1327 creepChunks=60 creepRebuilds=822 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] Blast 8 killed 44
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=15 byType: AAM3=15 
+[Info   :The Bloom Swarm] Blast 8 killed 22
+[Info   :The Bloom Swarm] ASSAULT front 2807 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6836,190,-11462) speed=5.2 coh=0.00 wp=27 s=224/224 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 51 n=25 at (-7885,67,-8423) engaged=False target=- wp=6 coh=0.32 s=77/301 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=33 at (-7867,68,-8468) engaged=False target=- wp=7 coh=0.00 s=169/223 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 22 n=29 at (-7859,66,-8472) engaged=False target=- wp=7 coh=0.00 s=190/218 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=67 fps=41 frame=24.2 ms sim=8.29 ms (packs 1.01 step 5.73) draw=1.20 ms alive=3734 pass=744 bridge=2990 past=0 packs=39 merges=16 splits=4 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=39 defenders=32 aimingAtSwarm=15 kills bullet=439 blast=846 crush=0 fell=542 airborne=97 launched=1512 creepCells=1394 creepChunks=61 creepRebuilds=881 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=15 byType: AAM3=15 
+[Info   :The Bloom Swarm] Blast 8 killed 47
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 69.4 s on pack 51 (14)
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 69.6 s on pack 17 (100)
+[Info   :The Bloom Swarm] ASSAULT wave 8 at 70 s: 428 spawned, 4000 alive, 43 packs, 38 carriers
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_GreatSkate Bloom Great Skate
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=2 launchedTotal=17 byType: AAM3=17 
+[Info   :The Bloom Swarm] ASSAULT front 2409 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6854,182,-11420) speed=5.2 coh=0.00 wp=26 s=329/329 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 71 n=100 at (-8005,66,-8094) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=398/456 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 70 n=82 at (-7896,67,-8392) engaged=False target=- wp=7 coh=0.04 s=165/165 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 42 n=16 at (-7852,66,-8488) engaged=False target=- wp=7 coh=0.00 s=195/223 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=72 fps=38 frame=26.2 ms sim=8.70 ms (packs 1.06 step 6.06) draw=1.25 ms alive=3926 pass=631 bridge=3293 past=2 packs=42 merges=16 splits=4 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=42 defenders=32 aimingAtSwarm=15 kills bullet=518 blast=952 crush=0 fell=593 airborne=157 launched=1727 creepCells=1437 creepChunks=62 creepRebuilds=944 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=5 missilesGuiding=0 launchedTotal=17 byType: AAM3=17 
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=4 missilesGuiding=0 launchedTotal=17 byType: AAM3=17 
+[Info   :The Bloom Swarm] ASSAULT front 2337 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6879,168,-11353) speed=5.2 coh=0.00 wp=26 s=284/284 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 71 n=73 at (-8020,66,-8079) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=424/456 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 70 n=61 at (-7903,67,-8371) engaged=False target=- wp=6 coh=0.03 s=250/273 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=40 at (-7857,68,-8483) engaged=False target=- wp=7 coh=0.10 s=195/239 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=77 fps=40 frame=24.9 ms sim=8.44 ms (packs 1.01 step 5.86) draw=1.20 ms alive=3752 pass=455 bridge=3296 past=1 packs=37 merges=19 splits=4 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=37 defenders=32 aimingAtSwarm=15 kills bullet=568 blast=970 crush=0 fell=699 airborne=40 launched=1797 creepCells=1494 creepChunks=63 creepRebuilds=1010 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=3 missilesGuiding=1 launchedTotal=18 byType: AAM3=18 
+[Info   :The Bloom Swarm] ASSAULT wave 9 at 80 s: 301 spawned, 4000 alive, 41 packs, 37 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2543 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=400 at (-6892,158,-11300) speed=5.2 coh=0.00 wp=26 s=205/205 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 71 n=22 at (-7994,65,-8135) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=449/456 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 70 n=59 at (-7919,67,-8331) engaged=False target=- wp=6 coh=0.32 s=273/273 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=39 at (-7859,68,-8477) engaged=False target=- wp=7 coh=0.08 s=221/239 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=82 fps=41 frame=24.4 ms sim=8.90 ms (packs 1.06 step 6.23) draw=1.33 ms alive=3965 pass=394 bridge=3571 past=0 packs=40 merges=19 splits=4 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=40 defenders=32 aimingAtSwarm=15 kills bullet=612 blast=981 crush=0 fell=732 airborne=102 launched=1911 creepCells=1539 creepChunks=64 creepRebuilds=1072 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=3 missilesGuiding=0 launchedTotal=18 byType: AAM3=18 
+[Info   :The Bloom Swarm] LOCKS Bloom_GreatSkate Bloom Great Skate destroyed
+[Info   :The Bloom Swarm] LOCKS AAM3 launched at Bloom_Quillback Bloom Quillback
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=2 missilesGuiding=1 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2646 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=57 at (-7596,68,-9213) speed=5.2 coh=0.05 wp=14 s=240/307 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 70 n=40 at (-7904,67,-8373) engaged=False target=- wp=6 coh=0.03 s=177/177 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=39 at (-7863,68,-8466) engaged=False target=- wp=7 coh=0.00 s=158/246 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 21 n=49 at (-7836,68,-8564) engaged=False target=- wp=8 coh=0.02 s=194/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=87 fps=40 frame=24.8 ms sim=8.65 ms (packs 1.03 step 6.05) draw=1.26 ms alive=3809 pass=365 bridge=3444 past=0 packs=41 merges=19 splits=6 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=41 defenders=31 aimingAtSwarm=14 kills bullet=642 blast=998 crush=0 fell=841 airborne=41 launched=1976 creepCells=1585 creepChunks=64 creepRebuilds=1138 containersBlown=0 shot=BridgeEnd
+[Info   :Escalation Quick Start TEST BUILD] speed set x1.0, reached x1.34, 40 fps
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=1 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot BloomAir at 89.6 s on pack 70 (32)
+[Info   :The Bloom Swarm] ASSAULT wave 10 at 90 s: 227 spawned, 4000 alive, 44 packs, 41 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=1 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2804 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=399 at (-6906,150,-11247) speed=5.2 coh=0.00 wp=25 s=309/309 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 81 n=25 at (-7894,67,-8391) engaged=False target=- wp=6 coh=0.04 s=115/274 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 70 n=26 at (-7886,67,-8423) engaged=False target=- wp=6 coh=0.00 s=149/277 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=33 at (-7858,68,-8478) engaged=False target=- wp=7 coh=0.00 s=184/246 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=92 fps=39 frame=25.9 ms sim=8.97 ms (packs 1.08 step 6.29) draw=1.26 ms alive=3968 pass=342 bridge=3626 past=0 packs=45 merges=19 splits=7 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=45 defenders=31 aimingAtSwarm=14 kills bullet=656 blast=1014 crush=0 fell=879 airborne=95 launched=2090 creepCells=1621 creepChunks=64 creepRebuilds=1201 containersBlown=0 shot=BloomAir
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=1 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2843 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=399 at (-6923,138,-11182) speed=5.2 coh=0.01 wp=25 s=225/225 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 70 n=29 at (-7890,67,-8411) engaged=False target=- wp=6 coh=0.00 s=175/277 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=27 at (-7851,68,-8498) engaged=False target=- wp=7 coh=0.00 s=210/246 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 21 n=42 at (-7844,68,-8548) engaged=False target=- wp=8 coh=0.00 s=246/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=97 fps=40 frame=25.0 ms sim=8.62 ms (packs 1.02 step 6.06) draw=1.14 ms alive=3810 pass=269 bridge=3541 past=0 packs=44 merges=19 splits=7 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=44 defenders=31 aimingAtSwarm=14 kills bullet=667 blast=1062 crush=0 fell=978 airborne=55 launched=2174 creepCells=1681 creepChunks=64 creepRebuilds=1264 containersBlown=0 shot=BloomAir
+[Info   :The Bloom Swarm] LOCKS Bloom_Quillback Bloom Quillback destroyed
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 3
+[Info   :The Bloom Swarm] ASSAULT wave 11 at 100 s: 269 spawned, 4000 alive, 47 packs, 44 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 101.0 s on pack 56 (35)
+[Info   :The Bloom Swarm] ASSAULT front 2864 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6871,152,-11326) speed=5.2 coh=0.01 wp=26 s=251/251 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=21 at (-7836,68,-8537) engaged=False target=- wp=7 coh=0.00 s=236/246 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 34 n=42 at (-7823,68,-8573) engaged=False target=- wp=8 coh=0.00 s=234/247 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 50 n=37 at (-7828,68,-8580) engaged=False target=- wp=8 coh=0.00 s=218/254 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=102 fps=39 frame=25.7 ms sim=9.03 ms (packs 1.05 step 6.40) draw=1.19 ms alive=3912 pass=227 bridge=3685 past=0 packs=46 merges=19 splits=7 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=46 defenders=31 aimingAtSwarm=14 kills bullet=729 blast=1132 crush=0 fell=1013 airborne=107 launched=2313 creepCells=1716 creepChunks=64 creepRebuilds=1325 containersBlown=0 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2887 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6881,151,-11300) speed=5.2 coh=0.12 wp=26 s=199/199 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 56 n=12 at (-7816,69,-8585) engaged=False target=- wp=7 coh=0.00 s=85/331 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 50 n=25 at (-7822,68,-8598) engaged=False target=- wp=8 coh=0.00 s=244/254 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 58 n=29 at (-7819,68,-8599) engaged=False target=- wp=8 coh=0.00 s=243/254 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=107 fps=40 frame=25.2 ms sim=8.37 ms (packs 0.98 step 5.89) draw=1.15 ms alive=3694 pass=217 bridge=3477 past=0 packs=45 merges=20 splits=7 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=45 defenders=31 aimingAtSwarm=14 kills bullet=820 blast=1178 crush=0 fell=1094 airborne=62 launched=2414 creepCells=1762 creepChunks=65 creepRebuilds=1395 containersBlown=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 107.0 s on pack 50 (25)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 12 at 110 s: 363 spawned, 4000 alive, 47 packs, 43 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2404 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=393 at (-6943,127,-11111) speed=5.2 coh=0.00 wp=24 s=308/308 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 89 n=63 at (-8006,66,-8092) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=254/454 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 88 n=85 at (-7903,67,-8371) engaged=False target=- wp=6 coh=0.00 s=270/270 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 58 n=22 at (-7827,68,-8577) engaged=False target=- wp=8 coh=0.18 s=118/270 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=112 fps=43 frame=23.1 ms sim=8.88 ms (packs 1.08 step 6.21) draw=1.26 ms alive=3885 pass=204 bridge=3680 past=1 packs=47 merges=21 splits=8 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=47 defenders=31 aimingAtSwarm=14 kills bullet=866 blast=1260 crush=0 fell=1138 airborne=120 launched=2589 creepCells=1804 creepChunks=65 creepRebuilds=1461 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 114.7 s on pack 17 (99)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2381 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=393 at (-6957,114,-11056) speed=5.2 coh=0.00 wp=24 s=269/269 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 89 n=55 at (-8034,66,-8053) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=280/454 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 88 n=57 at (-7949,66,-8245) engaged=False target=- wp=5 coh=0.00 s=221/228 speed=11.5
+[Info   :The Bloom Swarm] ASSAULT pack 58 n=15 at (-7822,68,-8597) engaged=False target=- wp=8 coh=0.00 s=143/270 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=117 fps=44 frame=22.8 ms sim=8.20 ms (packs 1.00 step 5.67) draw=1.21 ms alive=3661 pass=187 bridge=3474 past=0 packs=46 merges=21 splits=8 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=46 defenders=30 aimingAtSwarm=13 kills bullet=962 blast=1312 crush=0 fell=1214 airborne=66 launched=2691 creepCells=1853 creepChunks=65 creepRebuilds=1527 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 13 at 120 s: 400 spawned, 3985 alive, 50 packs, 45 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2466 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=41 at (-7633,70,-9110) speed=5.2 coh=0.10 wp=14 s=186/207 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 89 n=16 at (-8010,66,-8095) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=306/454 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 88 n=51 at (-7980,66,-8172) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=237/587 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=100 at (-7872,67,-8453) engaged=False target=- wp=7 coh=0.05 s=230/230 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=122 fps=44 frame=22.5 ms sim=9.06 ms (packs 1.09 step 6.33) draw=1.29 ms alive=3959 pass=176 bridge=3783 past=0 packs=49 merges=22 splits=9 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=30 aimingAtSwarm=13 kills bullet=1005 blast=1329 crush=0 fell=1256 airborne=80 launched=2788 creepCells=1893 creepChunks=66 creepRebuilds=1592 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2473 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6906,143,-11226) speed=5.2 coh=0.00 wp=25 s=270/270 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 88 n=6 at (-7985,66,-8171) engaged=False target=Spearhead MBT wp=5 coh=0.00 s=263/587 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=100 at (-7886,67,-8415) engaged=False target=- wp=7 coh=0.92 s=189/189 speed=11.5
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=33 at (-7823,68,-8587) engaged=False target=- wp=9 coh=0.12 s=171/219 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=127 fps=45 frame=22.2 ms sim=8.61 ms (packs 1.03 step 6.00) draw=1.21 ms alive=3797 pass=169 bridge=3628 past=0 packs=48 merges=22 splits=9 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=48 defenders=30 aimingAtSwarm=13 kills bullet=1058 blast=1338 crush=0 fell=1356 airborne=31 launched=2845 creepCells=1935 creepChunks=66 creepRebuilds=1659 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] ASSAULT wave 14 at 130 s: 247 spawned, 4000 alive, 51 packs, 48 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2738 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6921,137,-11179) speed=5.2 coh=0.00 wp=25 s=233/233 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 98 n=47 at (-7898,67,-8386) engaged=False target=- wp=6 coh=0.00 s=192/273 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=98 at (-7890,67,-8407) engaged=False target=- wp=7 coh=0.80 s=180/180 speed=11.5
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=31 at (-7830,68,-8574) engaged=False target=- wp=9 coh=0.10 s=197/219 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=132 fps=44 frame=22.6 ms sim=9.39 ms (packs 1.10 step 6.66) draw=1.34 ms alive=3985 pass=163 bridge=3822 past=0 packs=51 merges=22 splits=10 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=30 aimingAtSwarm=13 kills bullet=1061 blast=1363 crush=0 fell=1387 airborne=64 launched=2941 creepCells=1986 creepChunks=67 creepRebuilds=1725 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 134.7 s on pack 98 (38)
+[Info   :The Bloom Swarm] Blast 0.5 killed 5
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2782 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6927,133,-11158) speed=5.2 coh=0.17 wp=25 s=211/211 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 98 n=24 at (-7892,65,-8425) engaged=False target=- wp=6 coh=0.00 s=218/273 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=67 at (-7886,67,-8420) engaged=False target=- wp=7 coh=0.00 s=193/193 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=30 at (-7840,66,-8551) engaged=False target=- wp=8 coh=0.13 s=137/251 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=137 fps=44 frame=22.7 ms sim=9.10 ms (packs 1.06 step 6.42) draw=1.23 ms alive=3860 pass=155 bridge=3705 past=0 packs=51 merges=22 splits=10 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=30 aimingAtSwarm=13 kills bullet=1106 blast=1377 crush=0 fell=1453 airborne=54 launched=3020 creepCells=2039 creepChunks=69 creepRebuilds=1796 containersBlown=0 shot=Aerial
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 139.1 s on pack 17 (99)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 15 at 140 s: 215 spawned, 4000 alive, 52 packs, 49 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2839 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6931,132,-11149) speed=5.2 coh=0.23 wp=25 s=193/193 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=45 at (-7876,67,-8448) engaged=False target=- wp=7 coh=0.00 s=210/210 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=27 at (-7842,68,-8535) engaged=False target=- wp=8 coh=0.15 s=163/251 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=36 at (-7828,68,-8573) engaged=False target=- wp=9 coh=0.11 s=194/194 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=142 fps=44 frame=22.5 ms sim=9.20 ms (packs 1.09 step 6.49) draw=1.29 ms alive=3953 pass=151 bridge=3802 past=0 packs=49 merges=23 splits=10 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=30 aimingAtSwarm=13 kills bullet=1160 blast=1388 crush=0 fell=1510 airborne=75 launched=3116 creepCells=2080 creepChunks=70 creepRebuilds=1864 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] Blast 0.1 killed 2
+[Info   :The Bloom Swarm] ASSAULT front 2897 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=30 at (-7669,70,-9015) speed=5.2 coh=0.17 wp=13 s=221/291 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 95 n=16 at (-7864,68,-8471) engaged=False target=- wp=7 coh=0.00 s=150/237 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=21 at (-7841,68,-8538) engaged=False target=- wp=8 coh=0.00 s=189/251 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=29 at (-7832,68,-8565) engaged=False target=- wp=9 coh=0.14 s=162/163 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=147 fps=45 frame=22.5 ms sim=8.79 ms (packs 1.01 step 6.20) draw=1.18 ms alive=3767 pass=151 bridge=3616 past=0 packs=49 merges=23 splits=10 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1225 blast=1420 crush=0 fell=1599 airborne=33 launched=3188 creepCells=2120 creepChunks=70 creepRebuilds=1926 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 16 at 150 s: 253 spawned, 4000 alive, 52 packs, 49 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2724 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=30 at (-7676,70,-8994) speed=5.2 coh=0.17 wp=13 s=247/291 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 106 n=53 at (-7891,67,-8405) engaged=False target=- wp=7 coh=0.25 s=177/177 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=33 at (-7859,68,-8487) engaged=False target=- wp=8 coh=0.00 s=215/251 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=28 at (-7840,67,-8549) engaged=False target=- wp=8 coh=0.21 s=137/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=152 fps=44 frame=22.6 ms sim=9.52 ms (packs 1.09 step 6.81) draw=1.28 ms alive=3978 pass=148 bridge=3830 past=0 packs=51 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=29 aimingAtSwarm=12 kills bullet=1232 blast=1424 crush=0 fell=1630 airborne=58 launched=3263 creepCells=2157 creepChunks=72 creepRebuilds=1996 containersBlown=0 shot=BridgeEnd
+[Info   :Escalation Quick Start TEST BUILD] RUN END: one side has no aircraft left (Boscali remains) at t=161 s
+[Info   :Escalation Quick Start TEST BUILD] run ended at 161 s, recording X:\AISimRecordings\Tacview-20261227-090008-NuclearOption-Terminal Control 8 AI.zip.acmi
+[Info   :Escalation Quick Start TEST BUILD] commands done
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2697 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=30 at (-7681,70,-8979) speed=5.2 coh=0.07 wp=13 s=273/291 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 106 n=46 at (-7911,65,-8356) engaged=False target=- wp=6 coh=0.50 s=200/271 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=23 at (-7857,65,-8483) engaged=False target=- wp=8 coh=0.04 s=241/251 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=32 at (-7831,68,-8566) engaged=False target=- wp=8 coh=0.06 s=163/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=157 fps=43 frame=23.3 ms sim=9.06 ms (packs 1.02 step 6.46) draw=1.18 ms alive=3843 pass=143 bridge=3700 past=0 packs=49 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1270 blast=1452 crush=0 fell=1699 airborne=23 launched=3323 creepCells=2186 creepChunks=74 creepRebuilds=2057 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 159.2 s on pack 106 (31)
+[Info   :The Bloom Swarm] ASSAULT wave 17 at 160 s: 194 spawned, 4000 alive, 51 packs, 49 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2757 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=30 at (-7687,70,-8964) speed=5.2 coh=0.07 wp=13 s=122/173 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 106 n=22 at (-7882,67,-8435) engaged=False target=- wp=6 coh=0.00 s=228/271 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 69 n=22 at (-7863,68,-8473) engaged=False target=- wp=7 coh=0.27 s=100/254 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=32 at (-7839,68,-8546) engaged=False target=- wp=8 coh=0.06 s=189/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=162 fps=43 frame=23.5 ms sim=9.35 ms (packs 1.09 step 6.63) draw=1.21 ms alive=3989 pass=139 bridge=3850 past=0 packs=51 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=29 aimingAtSwarm=12 kills bullet=1281 blast=1464 crush=0 fell=1724 airborne=57 launched=3396 creepCells=2211 creepChunks=74 creepRebuilds=2121 containersBlown=0 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 166.6 s on pack 75 (56)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2684 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=29 at (-7691,70,-8954) speed=5.2 coh=0.07 wp=12 s=115/262 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=48 at (-7851,68,-8512) engaged=False target=- wp=8 coh=0.00 s=215/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=27 at (-7831,68,-8563) engaged=False target=- wp=8 coh=0.07 s=187/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=53 at (-7826,68,-8580) engaged=False target=- wp=9 coh=0.08 s=171/171 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=167 fps=44 frame=22.8 ms sim=9.18 ms (packs 1.07 step 6.49) draw=1.29 ms alive=3823 pass=138 bridge=3685 past=0 packs=49 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1318 blast=1522 crush=0 fell=1795 airborne=70 launched=3499 creepCells=2217 creepChunks=74 creepRebuilds=2177 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 18 at 170 s: 237 spawned, 4000 alive, 52 packs, 49 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2789 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=29 at (-7697,70,-8938) speed=5.2 coh=0.17 wp=12 s=141/262 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 111 n=30 at (-7892,67,-8400) engaged=False target=- wp=7 coh=0.00 s=154/162 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=37 at (-7845,66,-8524) engaged=False target=- wp=8 coh=0.00 s=241/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=26 at (-7842,68,-8541) engaged=False target=- wp=8 coh=0.04 s=213/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=172 fps=42 frame=23.7 ms sim=9.44 ms (packs 1.09 step 6.72) draw=1.25 ms alive=3977 pass=134 bridge=3843 past=0 packs=52 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=52 defenders=29 aimingAtSwarm=12 kills bullet=1344 blast=1545 crush=0 fell=1829 airborne=64 launched=3580 creepCells=2236 creepChunks=74 creepRebuilds=2233 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :Escalation Quick Start TEST BUILD] speed set x1.0, reached x1.42, 43 fps
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2764 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 13 n=100 at (-6796,139,-11402) speed=5.2 coh=0.00 wp=26 s=316/316 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=44 at (-7861,68,-8482) engaged=False target=- wp=8 coh=0.14 s=140/212 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=41 at (-7840,68,-8546) engaged=False target=- wp=8 coh=0.05 s=218/252 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 87 n=19 at (-7837,68,-8548) engaged=False target=- wp=8 coh=0.00 s=239/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=177 fps=45 frame=22.2 ms sim=9.10 ms (packs 1.06 step 6.45) draw=1.21 ms alive=3839 pass=114 bridge=3725 past=0 packs=51 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=29 aimingAtSwarm=12 kills bullet=1376 blast=1586 crush=0 fell=1894 airborne=47 launched=3679 creepCells=2253 creepChunks=74 creepRebuilds=2290 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 19 at 180 s: 224 spawned, 4000 alive, 52 packs, 49 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2841 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 13 n=100 at (-6805,136,-11380) speed=5.2 coh=0.00 wp=26 s=299/299 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=30 at (-7850,68,-8516) engaged=False target=- wp=8 coh=0.03 s=174/212 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=37 at (-7846,67,-8530) engaged=False target=- wp=8 coh=0.05 s=244/252 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 85 n=19 at (-7841,68,-8535) engaged=False target=- wp=8 coh=0.11 s=126/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=182 fps=45 frame=22.3 ms sim=9.44 ms (packs 1.11 step 6.70) draw=1.27 ms alive=3975 pass=97 bridge=3878 past=0 packs=52 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=52 defenders=29 aimingAtSwarm=12 kills bullet=1395 blast=1613 crush=0 fell=1936 airborne=72 launched=3779 creepCells=2275 creepChunks=74 creepRebuilds=2348 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 186.6 s on pack 17 (99)
+[Info   :The Bloom Swarm] ASSAULT front 2858 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 13 n=100 at (-6811,134,-11364) speed=5.2 coh=0.00 wp=26 s=276/276 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=56 at (-7844,68,-8528) engaged=False target=- wp=8 coh=0.00 s=224/224 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 94 n=33 at (-7841,68,-8538) engaged=False target=- wp=8 coh=0.03 s=209/233 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 75 n=16 at (-7843,64,-8560) engaged=False target=- wp=8 coh=0.00 s=200/212 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=187 fps=45 frame=22.3 ms sim=8.99 ms (packs 1.02 step 6.36) draw=1.27 ms alive=3791 pass=89 bridge=3702 past=0 packs=48 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=48 defenders=29 aimingAtSwarm=12 kills bullet=1414 blast=1692 crush=0 fell=2022 airborne=60 launched=3916 creepCells=2289 creepChunks=75 creepRebuilds=2409 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 20 at 190 s: 275 spawned, 4000 alive, 49 packs, 46 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2707 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 13 n=100 at (-6815,132,-11352) speed=5.2 coh=0.00 wp=26 s=266/266 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 117 n=67 at (-7888,67,-8415) engaged=False target=- wp=7 coh=0.15 s=180/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=46 at (-7849,67,-8517) engaged=False target=- wp=8 coh=0.00 s=189/205 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 94 n=36 at (-7833,68,-8562) engaged=False target=- wp=8 coh=0.00 s=233/233 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=192 fps=46 frame=21.6 ms sim=9.49 ms (packs 1.08 step 6.79) draw=1.32 ms alive=3977 pass=82 bridge=3895 past=0 packs=49 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1451 blast=1711 crush=0 fell=2055 airborne=51 launched=3984 creepCells=2304 creepChunks=74 creepRebuilds=2466 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2755 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 13 n=100 at (-6818,131,-11343) speed=5.2 coh=0.00 wp=26 s=254/254 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 117 n=37 at (-7890,67,-8417) engaged=False target=- wp=7 coh=0.08 s=146/189 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=30 at (-7843,68,-8527) engaged=False target=- wp=8 coh=0.03 s=125/222 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 94 n=30 at (-7836,68,-8557) engaged=False target=- wp=8 coh=0.10 s=169/246 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=197 fps=44 frame=22.7 ms sim=9.08 ms (packs 1.02 step 6.48) draw=1.33 ms alive=3844 pass=74 bridge=3770 past=0 packs=49 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1495 blast=1738 crush=0 fell=2117 airborne=46 launched=4074 creepCells=2316 creepChunks=75 creepRebuilds=2520 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 21 at 200 s: 198 spawned, 4000 alive, 51 packs, 49 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2830 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 13 n=100 at (-6821,130,-11335) speed=5.2 coh=0.01 wp=26 s=248/248 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 117 n=16 at (-7872,67,-8458) engaged=False target=- wp=7 coh=0.00 s=172/189 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=28 at (-7851,66,-8509) engaged=False target=- wp=8 coh=0.04 s=151/222 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=61 at (-7834,68,-8553) engaged=False target=- wp=8 coh=0.08 s=238/240 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=202 fps=46 frame=22.0 ms sim=9.36 ms (packs 1.08 step 6.66) draw=1.31 ms alive=3956 pass=68 bridge=3888 past=0 packs=51 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=29 aimingAtSwarm=12 kills bullet=1510 blast=1766 crush=0 fell=2160 airborne=89 launched=4178 creepCells=2345 creepChunks=75 creepRebuilds=2580 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 206.7 s on pack 97 (21)
+[Info   :The Bloom Swarm] ASSAULT front 2859 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=389 at (-6995,96,-10939) speed=5.2 coh=0.00 wp=22 s=239/239 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 97 n=21 at (-7850,68,-8507) engaged=False target=- wp=8 coh=0.05 s=177/222 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=56 at (-7829,68,-8564) engaged=False target=- wp=8 coh=0.00 s=219/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=47 at (-7830,68,-8567) engaged=False target=- wp=8 coh=0.00 s=199/252 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=207 fps=49 frame=20.5 ms sim=8.81 ms (packs 1.01 step 6.23) draw=1.29 ms alive=3806 pass=60 bridge=3746 past=0 packs=49 merges=24 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1531 blast=1817 crush=0 fell=2238 airborne=43 launched=4273 creepCells=2367 creepChunks=76 creepRebuilds=2643 containersBlown=0 shot=Aerial
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 208.4 s on pack 17 (99)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 22 at 210 s: 307 spawned, 4000 alive, 50 packs, 46 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2583 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6970,116,-11038) speed=5.2 coh=0.00 wp=24 s=232/232 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 123 n=7 at (-8004,65,-8098) engaged=False target=Spearhead MBT wp=5 coh=0.14 s=40/459 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 122 n=100 at (-7894,67,-8396) engaged=False target=- wp=7 coh=0.35 s=167/167 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=54 at (-7831,67,-8567) engaged=False target=- wp=8 coh=0.00 s=245/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=212 fps=46 frame=21.7 ms sim=9.44 ms (packs 1.09 step 6.71) draw=1.30 ms alive=3986 pass=64 bridge=3922 past=0 packs=50 merges=25 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=50 defenders=29 aimingAtSwarm=12 kills bullet=1553 blast=1890 crush=0 fell=2270 airborne=85 launched=4425 creepCells=2388 creepChunks=76 creepRebuilds=2699 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2530 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 8 n=400 at (-6976,110,-11015) speed=5.2 coh=0.17 wp=24 s=210/210 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 123 n=7 at (-8031,65,-8044) engaged=False target=Spearhead MBT wp=5 coh=0.43 s=77/459 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT pack 122 n=68 at (-7903,65,-8381) engaged=False target=- wp=6 coh=0.00 s=270/270 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=41 at (-7830,68,-8559) engaged=False target=- wp=8 coh=0.02 s=184/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=217 fps=46 frame=21.5 ms sim=9.04 ms (packs 1.03 step 6.38) draw=1.29 ms alive=3817 pass=71 bridge=3746 past=0 packs=49 merges=25 splits=11 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=49 defenders=29 aimingAtSwarm=12 kills bullet=1567 blast=1955 crush=0 fell=2360 airborne=78 launched=4591 creepCells=2429 creepChunks=77 creepRebuilds=2762 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 23 at 220 s: 251 spawned, 4000 alive, 52 packs, 49 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2671 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=26 at (-7761,69,-8756) speed=5.2 coh=0.23 wp=10 s=110/257 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 122 n=55 at (-7928,66,-8303) engaged=False target=- wp=6 coh=0.00 s=223/223 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=35 at (-7833,68,-8547) engaged=False target=- wp=8 coh=0.06 s=210/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=30 at (-7833,68,-8555) engaged=False target=- wp=8 coh=0.17 s=144/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=222 fps=46 frame=21.9 ms sim=9.34 ms (packs 1.10 step 6.62) draw=1.36 ms alive=3962 pass=59 bridge=3903 past=0 packs=52 merges=25 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=52 defenders=29 aimingAtSwarm=12 kills bullet=1578 blast=1982 crush=0 fell=2428 airborne=109 launched=4738 creepCells=2444 creepChunks=80 creepRebuilds=2833 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] Blast 0.1 killed 1
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2661 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 25 n=41 at (-7787,69,-8689) speed=5.2 coh=0.02 wp=9 s=167/288 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 122 n=29 at (-7941,66,-8271) engaged=False target=- wp=5 coh=0.00 s=208/258 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=26 at (-7839,68,-8541) engaged=False target=- wp=8 coh=0.15 s=170/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=28 at (-7833,68,-8544) engaged=False target=- wp=8 coh=0.00 s=236/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=227 fps=45 frame=22.5 ms sim=8.84 ms (packs 1.02 step 6.25) draw=1.34 ms alive=3776 pass=49 bridge=3727 past=0 packs=52 merges=25 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=52 defenders=29 aimingAtSwarm=12 kills bullet=1606 blast=2017 crush=0 fell=2551 airborne=61 launched=4854 creepCells=2467 creepChunks=79 creepRebuilds=2896 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 228.5 s on pack 122 (15)
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 228.8 s on pack 68 (39)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 24 at 230 s: 287 spawned, 4000 alive, 54 packs, 51 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2706 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=26 at (-7776,69,-8714) speed=5.2 coh=0.23 wp=10 s=170/257 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 130 n=72 at (-7880,67,-8434) engaged=False target=- wp=7 coh=0.10 s=185/185 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=32 at (-7851,67,-8505) engaged=False target=- wp=8 coh=0.13 s=202/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=28 at (-7840,68,-8527) engaged=False target=- wp=8 coh=0.00 s=262/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=232 fps=45 frame=22.3 ms sim=9.60 ms (packs 1.10 step 6.86) draw=1.41 ms alive=3969 pass=40 bridge=3929 past=0 packs=54 merges=25 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=54 defenders=29 aimingAtSwarm=12 kills bullet=1639 blast=2024 crush=0 fell=2605 airborne=69 launched=4953 creepCells=2483 creepChunks=79 creepRebuilds=2959 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2733 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=26 at (-7783,69,-8694) speed=5.2 coh=0.23 wp=10 s=196/257 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 130 n=57 at (-7890,66,-8420) engaged=False target=- wp=7 coh=0.30 s=192/192 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=27 at (-7855,68,-8500) engaged=False target=- wp=8 coh=0.04 s=228/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=25 at (-7843,68,-8516) engaged=False target=- wp=8 coh=0.16 s=128/216 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=237 fps=45 frame=22.2 ms sim=9.27 ms (packs 1.04 step 6.64) draw=1.36 ms alive=3819 pass=30 bridge=3789 past=0 packs=53 merges=25 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=53 defenders=29 aimingAtSwarm=12 kills bullet=1655 blast=2056 crush=0 fell=2707 airborne=47 launched=5073 creepCells=2510 creepChunks=79 creepRebuilds=3026 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 25 at 240 s: 247 spawned, 4000 alive, 56 packs, 53 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2828 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=25 at (-7786,69,-8684) speed=5.2 coh=0.20 wp=10 s=223/257 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 130 n=33 at (-7872,67,-8465) engaged=False target=- wp=7 coh=0.00 s=142/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=24 at (-7858,68,-8492) engaged=False target=- wp=8 coh=0.00 s=254/263 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 110 n=20 at (-7846,68,-8520) engaged=False target=- wp=8 coh=0.10 s=215/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=242 fps=43 frame=23.1 ms sim=9.66 ms (packs 1.09 step 6.94) draw=1.32 ms alive=3980 pass=9 bridge=3971 past=0 packs=56 merges=25 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=56 defenders=29 aimingAtSwarm=12 kills bullet=1677 blast=2080 crush=0 fell=2747 airborne=70 launched=5164 creepCells=2541 creepChunks=80 creepRebuilds=3097 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2844 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=25 at (-7793,69,-8663) speed=5.2 coh=0.04 wp=9 s=103/267 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 110 n=31 at (-7855,68,-8502) engaged=False target=- wp=8 coh=0.00 s=241/253 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 68 n=13 at (-7843,68,-8538) engaged=False target=- wp=8 coh=0.00 s=94/185 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=16 at (-7833,68,-8532) engaged=False target=- wp=8 coh=0.00 s=180/216 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=247 fps=44 frame=23.0 ms sim=9.34 ms (packs 1.05 step 6.67) draw=1.23 ms alive=3831 pass=0 bridge=3831 past=0 packs=55 merges=25 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=55 defenders=29 aimingAtSwarm=12 kills bullet=1710 blast=2125 crush=0 fell=2818 airborne=68 launched=5276 creepCells=2566 creepChunks=81 creepRebuilds=3161 containersBlown=0 shot=CreepView
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 247.1 s on pack 17 (99)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 26 at 250 s: 275 spawned, 4000 alive, 54 packs, 51 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2697 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=25 at (-7802,69,-8640) speed=5.2 coh=0.20 wp=9 s=128/267 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 136 n=74 at (-7894,67,-8396) engaged=False target=- wp=7 coh=0.26 s=168/168 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 110 n=21 at (-7865,68,-8479) engaged=False target=- wp=8 coh=0.05 s=100/164 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=24 at (-7839,68,-8528) engaged=False target=- wp=8 coh=0.00 s=205/216 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=252 fps=45 frame=22.3 ms sim=9.84 ms (packs 1.18 step 7.02) draw=1.36 ms alive=3979 pass=0 bridge=3979 past=0 packs=53 merges=26 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=53 defenders=29 aimingAtSwarm=12 kills bullet=1753 blast=2157 crush=0 fell=2870 airborne=85 launched=5406 creepCells=2589 creepChunks=81 creepRebuilds=3227 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2676 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=23 at (-7805,69,-8635) speed=5.2 coh=0.26 wp=9 s=154/267 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 136 n=51 at (-7904,66,-8377) engaged=False target=- wp=6 coh=0.16 s=203/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=33 at (-7851,68,-8501) engaged=False target=- wp=8 coh=0.09 s=156/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=42 at (-7839,67,-8548) engaged=False target=- wp=8 coh=0.07 s=177/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=257 fps=46 frame=21.9 ms sim=9.23 ms (packs 1.02 step 6.60) draw=1.26 ms alive=3829 pass=0 bridge=3829 past=0 packs=51 merges=27 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=51 defenders=29 aimingAtSwarm=12 kills bullet=1762 blast=2201 crush=0 fell=2967 airborne=63 launched=5528 creepCells=2618 creepChunks=82 creepRebuilds=3288 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 27 at 260 s: 226 spawned, 4000 alive, 54 packs, 51 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2681 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 25 n=41 at (-7787,69,-8689) speed=5.2 coh=0.00 wp=9 s=217/288 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 136 n=30 at (-7894,67,-8399) engaged=False target=- wp=6 coh=0.03 s=229/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=33 at (-7859,68,-8481) engaged=False target=- wp=8 coh=0.12 s=180/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=41 at (-7846,68,-8523) engaged=False target=- wp=8 coh=0.07 s=202/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=262 fps=45 frame=22.1 ms sim=9.67 ms (packs 1.09 step 6.93) draw=1.34 ms alive=3982 pass=0 bridge=3982 past=0 packs=54 merges=27 splits=12 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=54 defenders=29 aimingAtSwarm=12 kills bullet=1776 blast=2206 crush=0 fell=3021 airborne=76 launched=5615 creepCells=2640 creepChunks=84 creepRebuilds=3355 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :Escalation Quick Start TEST BUILD] speed set x1.0, reached x1.51, 45 fps
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2650 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=23 at (-7822,68,-8588) speed=5.2 coh=0.22 wp=9 s=216/267 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 136 n=16 at (-7900,67,-8381) engaged=False target=- wp=6 coh=0.13 s=255/266 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=37 at (-7848,68,-8518) engaged=False target=- wp=8 coh=0.00 s=228/242 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 105 n=21 at (-7838,68,-8531) engaged=False target=- wp=8 coh=0.05 s=153/162 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=267 fps=47 frame=21.5 ms sim=9.49 ms (packs 1.09 step 6.74) draw=1.34 ms alive=3830 pass=0 bridge=3830 past=0 packs=55 merges=27 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=55 defenders=29 aimingAtSwarm=12 kills bullet=1811 blast=2227 crush=0 fell=3117 airborne=34 launched=5693 creepCells=2659 creepChunks=84 creepRebuilds=3419 containersBlown=0 shot=BridgeSide
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 267.1 s on pack 136 (16)
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 268.5 s on pack 17 (99)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 28 at 270 s: 228 spawned, 4000 alive, 57 packs, 54 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2687 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=23 at (-7829,68,-8567) speed=5.2 coh=0.22 wp=9 s=242/267 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 143 n=23 at (-7887,67,-8413) engaged=False target=- wp=7 coh=0.04 s=119/175 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=44 at (-7865,68,-8470) engaged=False target=- wp=7 coh=0.00 s=207/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 121 n=47 at (-7843,67,-8538) engaged=False target=- wp=8 coh=0.02 s=186/224 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=272 fps=43 frame=23.2 ms sim=9.87 ms (packs 1.11 step 7.11) draw=1.31 ms alive=3980 pass=0 bridge=3980 past=0 packs=57 merges=27 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=57 defenders=29 aimingAtSwarm=12 kills bullet=1826 blast=2254 crush=0 fell=3153 airborne=85 launched=5809 creepCells=2681 creepChunks=83 creepRebuilds=3483 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2753 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=22 at (-7840,68,-8538) speed=5.2 coh=0.09 wp=8 s=110/250 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=55 at (-7875,67,-8446) engaged=False target=- wp=7 coh=0.02 s=233/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 121 n=44 at (-7849,67,-8521) engaged=False target=- wp=8 coh=0.05 s=212/224 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 20 n=22 at (-7840,68,-8538) engaged=False target=- wp=8 coh=0.09 s=110/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=277 fps=47 frame=21.3 ms sim=9.38 ms (packs 1.04 step 6.77) draw=1.20 ms alive=3866 pass=0 bridge=3866 past=0 packs=55 merges=27 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=55 defenders=29 aimingAtSwarm=12 kills bullet=1846 blast=2256 crush=0 fell=3245 airborne=28 launched=5862 creepCells=2703 creepChunks=85 creepRebuilds=3544 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 29 at 280 s: 189 spawned, 4000 alive, 57 packs, 55 carriers
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2761 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 20 n=20 at (-7842,68,-8533) speed=5.2 coh=0.25 wp=8 s=136/250 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=36 at (-7869,68,-8465) engaged=False target=- wp=7 coh=0.00 s=167/236 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 121 n=37 at (-7849,67,-8514) engaged=False target=- wp=8 coh=0.00 s=168/195 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 20 n=20 at (-7842,68,-8533) engaged=False target=- wp=8 coh=0.25 s=136/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=282 fps=46 frame=21.5 ms sim=9.67 ms (packs 1.08 step 6.96) draw=1.33 ms alive=3958 pass=0 bridge=3958 past=0 packs=56 merges=27 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=56 defenders=29 aimingAtSwarm=12 kills bullet=1885 blast=2278 crush=0 fell=3281 airborne=61 launched=5952 creepCells=2724 creepChunks=86 creepRebuilds=3608 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2781 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=369 at (-6990,83,-10908) speed=5.2 coh=0.11 wp=22 s=204/204 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=24 at (-7861,68,-8481) engaged=False target=- wp=7 coh=0.04 s=193/236 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 121 n=33 at (-7854,68,-8504) engaged=False target=- wp=8 coh=0.03 s=194/195 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 39 n=16 at (-7842,68,-8533) engaged=False target=- wp=8 coh=0.06 s=204/249 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=287 fps=45 frame=22.1 ms sim=9.20 ms (packs 1.03 step 6.57) draw=1.25 ms alive=3827 pass=0 bridge=3827 past=0 packs=55 merges=28 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=55 defenders=29 aimingAtSwarm=12 kills bullet=1912 blast=2302 crush=0 fell=3361 airborne=57 launched=6058 creepCells=2743 creepChunks=86 creepRebuilds=3670 containersBlown=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 288.5 s on pack 116 (24)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT wave 30 at 290 s: 213 spawned, 4000 alive, 58 packs, 55 carriers
+[Info   :The Bloom Swarm] ASSAULT front 2757 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 1 n=361 at (-6986,85,-10919) speed=5.2 coh=0.22 wp=22 s=213/213 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=35 at (-7876,67,-8443) engaged=False target=- wp=7 coh=0.03 s=219/236 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 121 n=31 at (-7859,68,-8490) engaged=False target=- wp=8 coh=0.03 s=149/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 20 n=16 at (-7851,68,-8508) engaged=False target=- wp=8 coh=0.19 s=196/250 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT diag t=292 fps=44 frame=22.9 ms sim=9.85 ms (packs 1.09 step 7.13) draw=1.27 ms alive=3968 pass=0 bridge=3968 past=0 packs=55 merges=28 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=55 defenders=29 aimingAtSwarm=12 kills bullet=1913 blast=2315 crush=0 fell=3419 airborne=61 launched=6157 creepCells=2762 creepChunks=85 creepRebuilds=3727 containersBlown=0 shot=LowChase
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] ASSAULT front 2752 m from the airport
+[Info   :The Bloom Swarm] ASSAULT slowest pack 25 n=41 at (-7787,69,-8689) speed=5.2 coh=0.00 wp=9 s=266/288 target=-
+[Info   :The Bloom Swarm] ASSAULT pack 116 n=16 at (-7863,68,-8476) engaged=False target=- wp=7 coh=0.00 s=92/219 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 121 n=24 at (-7861,68,-8486) engaged=False target=- wp=8 coh=0.00 s=175/180 speed=5.2
+[Info   :The Bloom Swarm] ASSAULT pack 101 n=16 at (-7848,68,-8523) engaged=False target=- wp=8 coh=0.31 s=160/250 speed=8.1
+[Info   :The Bloom Swarm] ASSAULT diag t=297 fps=45 frame=22.2 ms sim=9.26 ms (packs 1.01 step 6.68) draw=1.23 ms alive=3801 pass=0 bridge=3801 past=0 packs=54 merges=28 splits=13 flyers=0 airStrikes=14 bites=0 flyersKilled=160 carriers=54 defenders=29 aimingAtSwarm=12 kills bullet=1968 blast=2360 crush=0 fell=3486 airborne=67 launched=6259 creepCells=2801 creepChunks=85 creepRebuilds=3786 containersBlown=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot CreepView at 298.3 s on pack 121 (39)
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] Recording stopped: 8880 frames
+[Info   :The Bloom Swarm] ASSAULT DONE 8880 frames in X:\Nuclear Option Mods\TheBloom\captures\frames\20261227_090016; killed by bullets 2003, blasts 2367, crushed 0; alive 3727
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :The Bloom Swarm] LOCKS diag bloomAircraft=0 missilesGuiding=0 launchedTotal=19 byType: AAM3=19 
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: PB22Trident starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: SAH24_WildVepr starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Primeva: UL2Airtrike starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_Interceptor1 starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Aryx_PropAttacker1 starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_FlockCarrier starting count set to 0 to match COIN (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_GreatSkate starting count set to 0 to match Darkreach (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: Bloom_Quillback starting count set to 0 to match AttackHelo1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: P220Primrose starting count set to 0 to match EW1 (was 0)
+[Info   :Modded Aircraft Mission Integration TEST BUILD] Boscali: PB22Trident 

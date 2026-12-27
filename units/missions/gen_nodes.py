@@ -33,6 +33,7 @@ a=copy.deepcopy(w); mk=lambda t,name,x,z,h,o='': dict(copy.deepcopy(w['buildings
 a['buildings']=[mk('Bloom_Mortar','Mortar Reef',36000,-36250,270,'bloom:hold=0,first=10,every=25,shots=5,range=8'),mk('Bloom_AcidSprayer','Acid Sprayer 1',35740,-36100,270),mk('Bloom_AcidSprayer','Acid Sprayer 2',35740,-36400,270)]
 for v in a['vehicles']: v['holdPosition']=True   # 4 km away, out of reach of the tank guns; the hill further west would bury them
 for f in a['factions']: f['supplies']=[]
+a['aircraft']=[v for v in a['aircraft'] if v['UniqueName'] in ('BDF Brawler 3','BDF Fighter 2')]   # two jets, so that the reef lives long enough to fire several times
 goal=[b['UniqueName'] for b in a['buildings']]
 a['objectives']=[head,dict(Type='DestroyUnits',UniqueName='Break the reef',Faction='Boscali',DisplayName='Destroy the mortar reef and the sprayers',Hidden=False,Outcomes=['end win'],completeOrder='CompleteAll',completeSomePercent=.5,targetUnits=goal)]
 a['outcomes']=[begin('start',['Break the reef']),win]

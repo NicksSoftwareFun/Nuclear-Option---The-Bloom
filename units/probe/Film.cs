@@ -163,8 +163,12 @@ namespace BloomProbe
                     if (late != null && late.timeSinceSpawn < 4f) { Shoot("glob ride", late, new Vector3(0.35f * gs, 0.25f, -1f), 34f, 0f, 55f, 0f); ride = true; for (float t = 0f; t < 9f && late != null && !late.disabled; t += Time.deltaTime) yield return null; }
                     else if (late != null && late.timeSinceSpawn > 12f)
                     {
-                        UnitRegistry.TryGetUnit(late.targetID, out var struck);
-                        if (struck == null) struck = UnitRegistry.allUnits.Where(o => o is GroundVehicle && !o.disabled && !Bloom(o)).OrderBy(o => (o.transform.position - late.transform.position).sqrMagnitude).FirstOrDefault();
+                        // where the glob comes down by its speed, and the vehicle that stands there
+                        Vector3 gp = late.transform.position, gv = late.rb.linearVelocity;
+                        float drop = (gv.y + Mathf.Sqrt(Mathf.Max(0f, gv.y * gv.y + 19.62f * (gp.y - Datum.LocalSeaY - 20f)))) / 9.81f;
+                        Vector3 fallsAt = gp + new Vector3(gv.x, 0f, gv.z) * drop;
+                        fallsAt.y = Datum.LocalSeaY + 20f;
+                        var struck = UnitRegistry.allUnits.Where(o => o is GroundVehicle && !o.disabled && !Bloom(o)).OrderBy(o => (o.transform.position - fallsAt).sqrMagnitude).FirstOrDefault();
                         if (struck == null) { yield return null; continue; }
                         Shoot("glob impact " + struck.definition.jsonKey, struck, new Vector3(0.8f * gs, 0.28f, 0.7f), 75f, 6f, 55f, 2f * gs);
                         for (float t = 0f; t < 30f && All("Bloom_MortarGlob").Any(); t += Time.deltaTime) yield return null;
@@ -173,7 +177,7 @@ namespace BloomProbe
                     else if (spraying != null) { Shoot("sprayer", spraying, new Vector3(0.7f * gs, 0.12f, -1f), 95f, 14f, 60f, 3f * gs); for (float t = 0f; t < 7f && spraying != null && !spraying.disabled; t += Time.deltaTime) yield return null; }
                     else if (mortar != null)
                     {
-                        Shoot("mortar", mortar, new Vector3(0.45f * gs, 0.24f, 1f), turn++ % 2 == 0 ? 150f : 260f, 24f, 55f, 2f * gs);
+                        Shoot("mortar", mortar, new Vector3(0.45f * gs, 0.24f, 1f), turn++ % 4 == 3 ? 260f : 130f, 24f, 55f, 2f * gs);
                         for (float t = 0f; t < 10f && mortar != null && !mortar.disabled && !(t > 4f && All("Bloom_MortarGlob").OfType<Missile>().Any(m => m.timeSinceSpawn > 2.5f && m.timeSinceSpawn < 4f)); t += Time.deltaTime) yield return null;
                     }
                     else { Shoot("sprayer", sprayers[0], new Vector3(0.7f * gs, 0.2f, 1f), 110f, 14f, 60f, 3f * gs); yield return new WaitForSeconds(5f); }

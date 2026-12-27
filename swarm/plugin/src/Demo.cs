@@ -90,7 +90,8 @@ namespace TheBloom.Swarm
                 stage = 1;
                 stageStart = Time.time;
                 camOn = true;
-                Recorder.Start();
+                // -bloomnorec: load tests run without frame capture so the fps figure is honest.
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-bloomnorec") < 0) Recorder.Start();
                 SwarmPlugin.Log.LogInfo($"DEMO filming {duration:0} s around {sentry.definition.unitName}");
                 return;
             }

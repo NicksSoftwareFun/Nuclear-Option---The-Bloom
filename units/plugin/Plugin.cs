@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.26")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.27")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -22,7 +22,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch) })
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(EmergePatch) })
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }
@@ -80,9 +80,13 @@ namespace TheBloom
             anim.transform.Rotate(0f, 0f, (Mathf.SmoothStep(0f, 1f, roll) - before) * 165f, Space.Self);
         }
 
+        // speed of the legs while it runs out of a hive or digs itself out
+        internal float Pour;
+
         internal void Move(float speed)
         {
             if (anim == null) return;
+            if (Pour > Mathf.Abs(speed)) speed = Pour;
             shown = Mathf.Lerp(shown, Mathf.Abs(speed), 6f * Time.deltaTime);
             float natural = gait[0];
             if (gait[3] > 0f) natural = Mathf.Lerp(gait[0], gait[2], Mathf.InverseLerp(gait[1], gait[3], shown));
@@ -110,6 +114,7 @@ namespace TheBloom
             if (transform.up.y < 0.4f && !self.rb.isKinematic) self.rb.MoveRotation(Quaternion.RotateTowards(self.rb.rotation, Quaternion.FromToRotation(transform.up, Vector3.up) * self.rb.rotation, 90f * Time.fixedDeltaTime));
             if (Time.time >= nextLook) { nextLook = Time.time + 0.4f; Look(); }
             if (self.rb.isKinematic) return;
+            if (Pour > 0f) Holding = true; // it cannot march off before it is out
             if (push != Vector3.zero) self.rb.AddForce(push, ForceMode.Acceleration);
             // it brakes hard in the last few metres so that it stops beside a hull and not against it
             if (Holding) { Vector3 v = self.rb.linearVelocity; v.y = 0f; self.rb.AddForce(Vector3.ClampMagnitude(-v * 4f, 18f), ForceMode.Acceleration); }
@@ -364,8 +369,8 @@ namespace TheBloom
             bool sea = Plugin.Is(hive, HiveSettings.Brood);
             HiveSettings s = orders != null ? orders.Settings : HiveSettings.Read(hive.SavedUnit as SavedBuilding);
             if (s == null && sea) s = HiveSettings.Default(HiveSettings.Brood); // it has no depot to fall back on
-            if (s != null) { size = s["wave"]; first = orders != null ? 1.5f : s["first"]; every = s["every"]; limit = s["alive"]; mix = s["mix"]; }
-            else if (orders != null) { size = 13; first = 1.5f; every = 0f; limit = 30; mix = 1; }
+            if (s != null) { size = s["wave"]; first = orders != null ? 6f : s["first"]; every = s["every"]; limit = s["alive"]; mix = s["mix"]; }
+            else if (orders != null) { size = 13; first = 6f; every = 0f; limit = 30; mix = 1; }
             else yield break; // a hive from a mission without settings only uses its depot
             if (size <= 0) yield break;
             yield return new WaitForSeconds(Mathf.Max(first, 1f));
@@ -383,9 +388,10 @@ namespace TheBloom
             }
         }
 
+        // two in three come out of the mouth, the others dig themselves out beside the hive
         private void Hatch(Building hive, string[] mix, int i)
         {
-            float yaw = (i % 2 == 0 ? 1f : -1f) * (12f + i % 13 * 9f), reach = hive.definition.length * 0.5f + 12f + i % 3 * 11f;
+            float yaw = (i % 2 == 0 ? 1f : -1f) * (i % 3 == 2 ? 75f + i % 13 * 7f : 8f + i % 13 * 3.6f), reach = hive.definition.length * 0.5f + 12f + i % 3 * 11f;
             Quaternion way = Quaternion.Euler(0f, transform.eulerAngles.y + yaw, 0f);
             if (!Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab) || !Ground.Find(transform.position + way * Vector3.forward * reach, out var hit) || hit.point.y <= Datum.LocalSeaY) return;
             float up = prefab.GetComponent<Unit>().definition.spawnOffset.y;

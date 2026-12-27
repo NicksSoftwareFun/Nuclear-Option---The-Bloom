@@ -105,6 +105,50 @@ namespace TheBloom
             Emit(mist, at, carry + outward * 2f, UnityEngine.Random.Range(1.2f, 2.2f) * k, UnityEngine.Random.Range(0.4f, 0.8f), new Color32(255, 140, 40, 120));
         }
 
+        // acid that lands: a low splash and a little steam
+        internal static void Splat(Vector3 at, float size)
+        {
+            if (!Seen(at, 3000f) || !Ready()) return;
+            for (int i = 0; i < 16; i++)
+            {
+                Vector3 v = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(2f, 7f);
+                v.y = Mathf.Abs(v.y) + 2f;
+                Emit(drops, at, v * Mathf.Sqrt(size), UnityEngine.Random.Range(0.12f, 0.4f) * size, UnityEngine.Random.Range(0.5f, 1.2f), UnityEngine.Random.value < 0.7f ? Amber : AmberDark);
+            }
+            for (int i = 0; i < 3; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * 0.5f * size, Vector3.up * 2f, UnityEngine.Random.Range(1.5f, 2.6f) * size, UnityEngine.Random.Range(0.6f, 1.2f), new Color32(255, 150, 50, 110));
+        }
+
+        // a spore cluster that bursts in the air
+        internal static void Puff(Vector3 at, float size)
+        {
+            if (!Seen(at, 6000f) || !Ready()) return;
+            for (int i = 0; i < 7; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * size, UnityEngine.Random.insideUnitSphere * 5f, UnityEngine.Random.Range(2.5f, 4.5f) * size, UnityEngine.Random.Range(1f, 2.2f), (i & 1) == 1 ? new Color32(110, 40, 160, 170) : new Color32(150, 70, 190, 150));
+            for (int i = 0; i < 14; i++) Emit(drops, at, UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(5f, 14f), UnityEngine.Random.Range(0.15f, 0.35f) * size, UnityEngine.Random.Range(0.6f, 1.3f), UnityEngine.Random.value < 0.6f ? Purple : Amber);
+        }
+
+        // earth thrown up by something that digs its way out
+        internal static void Soil(Vector3 at, Vector3 outward, float size, float power)
+        {
+            if (!Seen(at, 2500f) || !Ready()) return;
+            for (int i = 0; i < 4; i++)
+                Emit(drops, at, (outward * UnityEngine.Random.Range(1f, 4f) + Vector3.up * UnityEngine.Random.Range(4f, 9f) + UnityEngine.Random.insideUnitSphere * 1.5f) * (0.5f + power), UnityEngine.Random.Range(0.15f, 0.5f) * size, UnityEngine.Random.Range(0.8f, 1.6f), i == 0 ? AmberDark : new Color32(46, 32, 22, 255));
+        }
+
+        // white water around something that comes up from the deep
+        internal static void Spray(Vector3 at, float size, float power)
+        {
+            if (!Seen(at, 5000f) || !Ready()) return;
+            for (int i = 0; i < 5; i++) Emit(drops, at, (Vector3.up * UnityEngine.Random.Range(5f, 13f) + UnityEngine.Random.insideUnitSphere * 4f) * (0.5f + power), UnityEngine.Random.Range(0.1f, 0.3f) * size, UnityEngine.Random.Range(0.8f, 1.8f), new Color32(150, 165, 170, 200));
+            Emit(mist, at, Vector3.up * 3f * power + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(1.2f, 2.4f) * size, UnityEngine.Random.Range(1f, 2f), new Color32(170, 185, 190, 110));
+        }
+
+        // what falls off a shot in flight
+        internal static void Drip(Vector3 at, Vector3 speed, float size, bool spore)
+        {
+            if (!Seen(at, 2500f) || !Ready()) return;
+            Emit(drops, at + UnityEngine.Random.insideUnitSphere * 0.3f * size, speed * 0.6f + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(0.12f, 0.28f) * size, UnityEngine.Random.Range(0.3f, 0.8f), spore ? Purple : Amber);
+        }
+
         internal static void Burst(Vector3 at, Vector3 carry, float big)
         {
             if (!Seen(at, 4000f) || !Ready()) return;

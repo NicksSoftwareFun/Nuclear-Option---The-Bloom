@@ -77,7 +77,7 @@ namespace TheBloom
             if (lying > 3f) unit.DisableUnit();
         }
         // The racks on both flanks turn on their own and throw a volley at whatever the animal is hunting on that side.
-        private const float QuillReach = 1500f, QuillSpeed = 620f;
+        private const float QuillReach = 1100f, QuillSpeed = 250f, QuillDrop = 0.4f;
         private readonly List<Weapon> racks = new List<Weapon>();
         private WeaponStation quills;
         private Unit prey;
@@ -112,7 +112,7 @@ namespace TheBloom
                 Vector3 to = prey.transform.position + Vector3.up - rack.position;
                 float time = to.magnitude / QuillSpeed;
                 Vector3 speed = (prey.rb != null ? prey.rb.linearVelocity : Vector3.zero) - unit.rb.linearVelocity;
-                to += speed * time + Vector3.up * (4.905f * time * time);
+                to += speed * time + Vector3.up * (4.905f * QuillDrop * time * time);
                 Vector3 local = transform.InverseTransformDirection(to.normalized);
                 if (Vector3.Angle(local, new Vector3(side, 0f, 0.9f)) > 70f || local.y > 0.35f) continue;
                 rack.rotation = Quaternion.LookRotation(to, transform.up);

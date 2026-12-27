@@ -99,7 +99,7 @@ public static class BloomBuild
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
             var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
+            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("/Skate_") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
             if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
             ti.textureType = type; ti.sRGBTexture = !(nrm || mask); ti.mipmapEnabled = true; ti.streamingMipmaps = true; ti.maxTextureSize = size; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4; ti.SaveAndReimport();
         }
@@ -192,7 +192,88 @@ public static class BloomBuild
         var gun = Need(g, "Gun"); var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/" + w.sound + ".wav");
         Edit(gun, "attachedUnit", unit, "info", Info(w), "ammo", 0, "tracerRatio", w.tracer, "tracerSize", w.size, "bulletSelfDestruct", w.life, "bulletSpread", w.spread, "fireRate", w.rate, "reloadTime", w.reload, "magazineCapacity", w.mag, "magazines", 9999, "startLoaded", true, "Rearmable", false, "velocityInherit", rb, "fireStart", clip, "fireSustained", null, "fireEnd", null, "volume", 1f, "pitch", 1f, "pitchVariation", .12f,
             "impactEffectGround", StockPrefab(w.hit + "_dirt"), "impactEffectConcrete", StockPrefab(w.hit + "_concrete"), "impactEffectArmor", StockPrefab(w.hit + "_armour"));
-        Arr(gun, "fireSounds", clip); Arr(gun, "muzzleParticles"); Arr(gun, "muzzles", muzzle); return gun;
+        Arr(gun, "fireSounds", clip); Arr(gun, "muzzleParticles"); Arr(gun, "muzzles", muzzle);
+        // the plugin draws spit, spines and spores and their splashes; tracers and sparks would look like gunfire
+        if (w.tracer < 1000) Edit(gun, "tracerRatio", 100000, "impactEffectGround", null, "impactEffectConcrete", null, "impactEffectArmor", null, "impactEffectWater", null, "selfDestructEffect", null);
+        return gun;
+    }
+
+    // the bodies of spit, spines and spores, one metre long, for the plugin to draw
+    static Mesh SaveMesh(Mesh m, string name)
+    {
+        var path = M + "Meshes/" + name + ".asset"; m.name = name; var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old == null) { AssetDatabase.CreateAsset(m, path); return m; }
+        EditorUtility.CopySerialized(m, old); EditorUtility.SetDirty(old); return old;
+    }
+    static Material Plain(string n, Color skin, Color glow, float smooth)
+    {
+        var path = M + "Materials/Bloom_" + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+        m.SetColor("_BaseColor", skin); m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", smooth); m.SetColor("_EmissionColor", glow); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+    }
+    // a lumpy ball, one metre across
+    static Mesh GlobMesh(string name, float lumps, int seed)
+    {
+        const int R = 10, S = 14; var v = new List<Vector3>(); var t = new List<int>();
+        for (int r = 0; r <= R; r++) for (int s = 0; s <= S; s++)
+        {
+            float a = Mathf.PI * r / R, b = 2 * Mathf.PI * (s % S) / S; var d = new Vector3(Mathf.Sin(a) * Mathf.Cos(b), Mathf.Sin(a) * Mathf.Sin(b), Mathf.Cos(a));
+            v.Add(d * .5f * (1f - lumps * (.5f + .5f * Mathf.Sin(d.x * 7f + seed) * Mathf.Sin(d.y * 6f + seed * 2) * Mathf.Cos(d.z * 5f + seed))));
+        }
+        for (int r = 0; r < R; r++) for (int s = 0; s < S; s++) { int i = r * (S + 1) + s, j = i + S + 1; t.AddRange(new[] { i, j, i + 1, i + 1, j, j + 1 }); }
+        var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.SetNormals(v.Select(x => x.normalized).ToList()); m.RecalculateBounds(); return SaveMesh(m, name);
+    }
+    // a barbed quill, one metre long, dark in front and glowing at the root
+    static Mesh SpineMesh(string name)
+    {
+        var ring = new[] { new Vector2(-.5f, .0f), new Vector2(-.46f, .05f), new Vector2(-.3f, .075f), new Vector2(-.12f, .06f), new Vector2(-.1f, .095f), new Vector2(.08f, .05f), new Vector2(.1f, .075f), new Vector2(.5f, .0f) }; const int S = 6;
+        var v = new List<Vector3>(); var hot = new List<int>(); var dark = new List<int>();
+        for (int r = 0; r + 1 < ring.Length; r++) for (int s = 0; s < S; s++)
+        {
+            Func<int, int, Vector3> P = (k, q) => { float b = 2 * Mathf.PI * q / S; return new Vector3(Mathf.Cos(b) * ring[k].y, Mathf.Sin(b) * ring[k].y, ring[k].x); };
+            int i = v.Count; v.AddRange(new[] { P(r, s), P(r, s + 1), P(r + 1, s), P(r + 1, s + 1) }); (r < 3 ? hot : dark).AddRange(new[] { i, i + 1, i + 2, i + 1, i + 3, i + 2 });
+        }
+        var m = new Mesh(); m.SetVertices(v); m.subMeshCount = 2; m.SetTriangles(dark, 0); m.SetTriangles(hot, 1); m.RecalculateNormals(); m.RecalculateBounds(); return SaveMesh(m, name);
+    }
+    static void ShotKit(GameObject g)
+    {
+        var amber = new Color(1f, .43f, .08f);
+        foreach (var x in new[] {
+            new { n = "shotAcid", mesh = GlobMesh("Bloom_shotAcid", .22f, 3), mats = new[] { Plain("ShotAcid", new Color(.85f, .42f, .08f), amber * 2.4f, .95f) } },
+            new { n = "shotSpine", mesh = SpineMesh("Bloom_shotSpine"), mats = new[] { Plain("ShotSpine", new Color(.16f, .08f, .2f), amber * .12f, .6f), Plain("ShotSpineRoot", new Color(.8f, .4f, .1f), amber * 2.6f, .8f) } },
+            new { n = "shotSpore", mesh = GlobMesh("Bloom_shotSpore", .4f, 8), mats = new[] { Plain("ShotSpore", new Color(.42f, .2f, .6f), new Color(.42f, .12f, .75f) * 1.8f, .7f) } } })
+        { var c = new GameObject(x.n); c.AddComponent<MeshFilter>().sharedMesh = x.mesh; c.AddComponent<MeshRenderer>().sharedMaterials = x.mats; c.transform.SetParent(g.transform, false); c.SetActive(false); }
+    }
+
+    // ---------- the missile Skate: a Skate thrown at aircraft. The plugin flies it
+    static ScriptableObject skateDef;
+    static ScriptableObject MissileSkate()
+    {
+        if (skateDef != null) return skateDef;
+        var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("SAM_IR1")); g.name = "Bloom_MissileSkate"; g.transform.position = Vector3.zero; g.transform.rotation = Quaternion.identity;
+        Strip(g, new[] { g.transform.Find("missileCam") }); Kill(g, "MeshRenderer", "MeshFilter", "IRSeeker", "LODGroup"); const float big = 1.25f;
+        var path = M + "Animation/Bloom_MissileSkate.controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path);
+        ac.AddParameter(new AnimatorControllerParameter { name = "pace", type = AnimatorControllerParameterType.Float, defaultFloat = 1f }); ac.AddParameter("dive", AnimatorControllerParameterType.Bool);
+        var sm = ac.layers[0].stateMachine; var fly = sm.AddState("Fly"); fly.motion = Clip("Skate", "Fly"); fly.speedParameterActive = true; fly.speedParameter = "pace"; var dive = sm.AddState("Dive"); dive.motion = Clip("Skate", "Dive"); sm.defaultState = fly;
+        var go = fly.AddTransition(dive); go.hasExitTime = false; go.duration = .25f; go.AddCondition(AnimatorConditionMode.If, 0, "dive"); var back = dive.AddTransition(fly); back.hasExitTime = false; back.duration = .3f; back.AddCondition(AnimatorConditionMode.IfNot, 0, "dive");
+        var m = Place(g.transform, "Skate", "Skate", 3.4f); m.transform.localScale *= big; NoLod(m); foreach (var r in m.GetComponentsInChildren<Renderer>(true).Where(r => r.name.EndsWith("_LOD2")).ToArray()) UnityEngine.Object.DestroyImmediate(r.gameObject);
+        var an = m.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullCompletely; Lods(g, m.GetComponentsInChildren<Renderer>(), .05f, .0008f); Glow(g.transform, new Vector3(0, -.3f, .5f), 14, 16);
+        var col = g.GetComponent<CapsuleCollider>(); col.direction = 2; col.radius = .9f; col.height = 5f; col.center = Vector3.zero;
+        var seek = AddLike(g, "MissileSeeker"); var mis = Need(g, "Missile"); Edit(seek, "missile", mis, "triggerMissileWarning", true, "proximityFuse", false); Size(mis, "motors", 0);
+        Edit(mis, "effectsTransform", g.transform, "mass", 180f, "finArea", .0001f, "torque", 0f, "RCS", .05f, "blastYield", 4f, "pierceDamage", 250f, "armorProperties.pierceArmor", 0f, "armorProperties.pierceTolerance", 4f, "armorProperties.blastArmor", 0f, "armorProperties.blastTolerance", .1f);
+        var info = CloneData("info_SAM_IR1", M + "Weapons/Bloom_MissileSkate_Info.asset", "weaponName", "Missile Skate", "shortName", "SKATE", "description", "A Skate that follows an aircraft before it strikes.", "maxSpeed", 320f, "costPerRound", 0f, "massPerRound", 0f);
+        var def = CloneData("SAM_IR1", M + "Definitions/Bloom_MissileSkate.asset", "jsonKey", "Bloom_MissileSkate", "unitName", "Bloom Missile Skate", "code", "SKATE", "description", "A Skate thrown at aircraft. It hangs behind its target for a while and then dives in. A hard turn shakes it off, flares distract it, and guns kill it.", "visibleRange", 6000f, "length", 6f, "width", 6f, "height", 2f, "mass", 180f);
+        Edit(mis, "definition", def, "info", info); var pre = Save(g, "Prefabs/Units/Bloom_MissileSkate.prefab"); Edit(def, "unitPrefab", pre); Edit(info, "weaponPrefab", pre); log.AppendLine("missile skate ok"); return skateDef = def;
+    }
+    // no muzzle speed: the turret then points straight at the target, and the plugin gives the Skate its first push
+    static Component SkateGun(Transform aim, Component unit, Vector3 muzzle, int mag, float reload)
+    {
+        var w = new Wpn { id = "Skate_Throw", name = "Missile Skate", range = 4800, minRange = 700, vel = 0, grav = 0, pierce = 0, blast = 1, rate = 20, mag = mag, reload = reload, surf = 0, air = 1, tier = 3, tracer = 100000, sound = "lob", muzzle = muzzle };
+        var gun = MakeGun(StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject, aim, unit, null, w); Edit(gun, "guidedProjectile", MissileSkate());
+        Edit((UnityEngine.Object)new SerializedObject(gun).FindProperty("info").objectReferenceValue, "maxSpeed", 280f, "pK", .5f, "targetRequirements.maxSpeed", 330f); return gun;
+    }
+    static void Stations(SerializedProperty ws, params Component[] guns)
+    {
+        guns = guns.Where(x => x != null).ToArray(); ws.arraySize = guns.Length;
+        for (int i = 0; i < guns.Length; i++) { var wp = ws.GetArrayElementAtIndex(i).FindPropertyRelative("Weapons"); wp.arraySize = 1; wp.GetArrayElementAtIndex(0).objectReferenceValue = guns[i]; }
     }
 
     // ---------- ground creatures
@@ -202,18 +283,18 @@ public static class BloomBuild
         new Beast { id = "Skitter", name = "Skitter", code = "SKIT", desc = "The common Bloom ground beast. It bites whatever it can reach and throws the spines on its back at anything it cannot.", pivot = 2.025f, mass = 6400, onroad = 45, offroad = 40, walkAt = 3f, runAt = 11f,
             boxC = new Vector3(0, 0.225f, -0.15f), boxS = new Vector3(1.95f, 1.65f, 5.1f), bellyC = new Vector3(0, -0.525f, -0.15f), bellyS = new Vector3(1.5f, 0.75f, 3.9f), mouth = new Vector3(0, 0.15f, 2.55f), pierceArmor = 0, pierceTol = 12, blastTol = .05f, fireTol = 3, over = 8, value = .4f, tier = 1, len = 9.9f, wid = 3.6f, hgt = 3.9f, visible = 2500, surf = .3f, air = .1f, obstacle = false, turn = 140,
             guns = new[] { new Wpn { id = "Skitter_Bite", name = "Bite", range = 19, vel = 60, grav = 0, pierce = 420, rate = 80, mag = 60, life = .35f, tracer = 100000, spread = 3, surf = .45f, tier = 8, sound = "bite", muzzle = new Vector3(0, -0.15f, 1.35f) },
-                           new Wpn { id = "Skitter_Spines", name = "Thrown spines", range = 650, minRange = 13, vel = 190, grav = 1, drag = .1f, pierce = 170, rate = 240, mag = 8, reload = 7, life = 5, tracer = 1, size = .8f, spread = 9, surf = .22f, air = .12f, tier = 3, sound = "spines", muzzle = new Vector3(0, 1.35f, -1.35f) } } },
+                           new Wpn { id = "Skitter_Spines", name = "Thrown spines", range = 450, minRange = 13, vel = 100, grav = .5f, drag = 0, pierce = 170, rate = 150, mag = 6, reload = 7, life = 6, tracer = 1, size = .8f, spread = 9, surf = .22f, air = .12f, tier = 3, sound = "spines", muzzle = new Vector3(0, 1.35f, -1.35f) } } },
         new Beast { id = "Lobber", name = "Lobber", code = "LOB", desc = "Throws balls of acid in a high arc from the glowing sac under its jaw.", pivot = 1.95f, mass = 10400, onroad = 16, offroad = 15, walkAt = 2.2f, runAt = 0,
             boxC = new Vector3(0, 0.15f, 0), boxS = new Vector3(2.25f, 1.8f, 6), bellyC = new Vector3(0, -0.6f, 0), bellyS = new Vector3(1.65f, 0.75f, 4.2f), mouth = new Vector3(0, 1.35f, 2.55f), pierceArmor = 0, pierceTol = 25, blastTol = .1f, fireTol = 4, over = 8, value = .9f, tier = 1, len = 10.5f, wid = 4.5f, hgt = 4.8f, visible = 3000, surf = .5f, air = 0, obstacle = false,
             guns = new[] { new Wpn { id = "Lobber_Acid", name = "Acid lob", range = 1100, minRange = 60, vel = 112, grav = 1, pierce = 380, blast = 1.2f, rate = 40, mag = 3, reload = 11, life = 40, tracer = 1, size = 5, spread = 6, surf = .5f, los = false, arc = true, tier = 5, sound = "lob", hit = "grenadeHit", muzzle = new Vector3(0, 0.15f, 1.5f) } } },
         new Beast { id = "Ironback", name = "Ironback", code = "IRON", desc = "A slow digger under overlapping shell plates. Small arms do little to it from the front or the top.", pivot = 2.55f, mass = 42000, onroad = 16, offroad = 15, walkAt = 1.8f, runAt = 0,
             boxC = new Vector3(0, 0.525f, 0), boxS = new Vector3(3.9f, 2.85f, 7.5f), bellyC = new Vector3(0, -0.9f, 0), bellyS = new Vector3(3, 1.05f, 5.4f), mouth = new Vector3(0, -0.3f, 4.5f), pierceArmor = 165, pierceTol = 40, blastArmor = 1100, blastTol = .25f, fireTol = 8, over = 14, value = 4f, tier = 4, len = 12.9f, wid = 5.4f, hgt = 6.3f, visible = 3500, surf = .5f, air = 0, obstacle = true, turn = 60,
             guns = new[] { new Wpn { id = "Ironback_Gore", name = "Gore", range = 24, vel = 60, grav = 0, pierce = 900, rate = 40, mag = 60, life = .42f, tracer = 100000, spread = 2, surf = .6f, tier = 10, sound = "bite", muzzle = new Vector3(0, 0, 1.2f) },
-                           new Wpn { id = "Ironback_Spit", name = "Heavy acid spit", range = 420, minRange = 19, vel = 120, grav = 1, pierce = 520, rate = 100, mag = 4, reload = 9, life = 6, tracer = 1, size = 3.5f, spread = 5, surf = .4f, tier = 6, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0.15f, 1.2f) } } },
+                           new Wpn { id = "Ironback_Spit", name = "Heavy acid spit", range = 420, minRange = 19, vel = 85, grav = .6f, pierce = 520, rate = 70, mag = 3, reload = 9, life = 8, tracer = 1, size = 3.5f, spread = 5, surf = .4f, tier = 6, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0.15f, 1.2f) } } },
         new Beast { id = "Matron", name = "Matron", code = "MATR", desc = "The largest Bloom animal that walks on land, half again as long as a Tyrannosaurus. It sprays acid up close and spits at range.", pivot = 5.4f, mass = 76000, onroad = 30, offroad = 28, walkAt = 3.2f, runAt = 0,
             boxC = new Vector3(0, 1.5f, 0), boxS = new Vector3(3.9f, 4.2f, 9), bellyC = new Vector3(0, -1.95f, 0), bellyS = new Vector3(3.6f, 2.4f, 4.2f), mouth = new Vector3(0, 1.5f, 6.75f), pierceArmor = 60, pierceTol = 120, blastArmor = 1100, blastTol = .3f, fireTol = 15, over = 25, value = 14f, tier = 5, len = 19.5f, wid = 6.75f, hgt = 12.45f, visible = 6000, surf = .8f, air = .3f, obstacle = true, turn = 70,
-            guns = new[] { new Wpn { id = "Matron_Spray", name = "Acid spray", range = 95, vel = 62, grav = .8f, pierce = 260, rate = 420, mag = 70, reload = 8, life = 2.2f, tracer = 1, size = 2.6f, spread = 45, surf = .7f, air = .1f, tier = 7, sound = "spray", muzzle = new Vector3(0, 0, 1.2f) },
-                           new Wpn { id = "Matron_Spit", name = "Acid bolt", range = 1700, minRange = 50, vel = 330, grav = 1, pierce = 720, blast = .15f, rate = 75, mag = 3, reload = 8, life = 8, tracer = 1, size = 5, spread = 4, surf = .6f, air = .3f, tier = 8, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1.2f) } } },
+            guns = new[] { new Wpn { id = "Matron_Spray", name = "Acid spray", range = 95, vel = 62, grav = .8f, pierce = 260, rate = 300, mag = 50, reload = 8, life = 2.2f, tracer = 1, size = 2.6f, spread = 45, surf = .7f, air = .1f, tier = 7, sound = "spray", muzzle = new Vector3(0, 0, 1.2f) },
+                           new Wpn { id = "Matron_Spit", name = "Acid bolt", range = 1300, minRange = 50, vel = 150, grav = .4f, pierce = 720, blast = .15f, rate = 50, mag = 3, reload = 8, life = 12, tracer = 1, size = 5, spread = 4, surf = .6f, air = .3f, tier = 8, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1.2f) } } },
     };
 
     // the plugin takes the gore materials from the Skitter prefab, because a material made at run time has no compiled shader variant to draw with
@@ -228,6 +309,7 @@ public static class BloomBuild
     static void GoreKit(GameObject g)
     {
         foreach (var x in new[] { new { n = "goreDrops", m = GoreMat("GoreDrops", false, 1.9f) }, new { n = "goreMist", m = GoreMat("GoreMist", true, 1.3f) } }) { var c = GameObject.CreatePrimitive(PrimitiveType.Quad); UnityEngine.Object.DestroyImmediate(c.GetComponent<Collider>()); c.name = x.n; c.GetComponent<MeshRenderer>().sharedMaterial = x.m; c.transform.SetParent(g.transform, false); c.SetActive(false); }
+        ShotKit(g);
         // the faction emblem travels the same way
         foreach (var x in new[] { new { n = "emblem", s = "Emblem" }, new { n = "emblemGray", s = "EmblemGray" } }) { var c = new GameObject(x.n); c.AddComponent<SpriteRenderer>().sprite = Icon(x.s); c.transform.SetParent(g.transform, false); c.SetActive(false); }
     }
@@ -280,10 +362,10 @@ public static class BloomBuild
     {
         new Swimmer { id = "Snapjaw", name = "Snapjaw", code = "SNAP", desc = "A long-jawed hunter the size of a patrol boat. It spits acid from a distance and bites hulls open up close.", speed = 95, thrust = 1.6f, standoff = 400, pierceArmor = 60, pierceTol = 500, blastTol = 130, value = 22, tier = 2, len = 34, wid = 9, hgt = 9, visible = 5000, surf = .8f, air = .1f, mouth = new Vector3(0, 1.3f, 14.7f), headSize = new Vector3(2.6f, 2.2f, 7f),
             guns = new[] { new Wpn { id = "Snapjaw_Bite", name = "Bite", range = 70, vel = 90, grav = 0, pierce = 2600, blast = .4f, rate = 40, mag = 60, life = .8f, tracer = 100000, spread = 2, surf = .8f, tier = 10, sound = "bite", muzzle = new Vector3(0, 0, 1.5f) },
-                           new Wpn { id = "Snapjaw_Spit", name = "Acid bolt", range = 3200, minRange = 60, vel = 430, grav = 1, pierce = 760, blast = .8f, rate = 150, mag = 6, reload = 8, life = 14, tracer = 1, size = 7, spread = 2, surf = .7f, air = .15f, tier = 8, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1.5f) } } },
+                           new Wpn { id = "Snapjaw_Spit", name = "Acid bolt", range = 2200, minRange = 60, vel = 190, grav = .35f, pierce = 760, blast = .8f, rate = 80, mag = 4, reload = 8, life = 16, tracer = 1, size = 7, spread = 2, surf = .7f, air = .15f, tier = 8, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1.5f) } } },
         new Swimmer { id = "BrineTyrant", name = "Brine Tyrant", code = "TYRT", desc = "A mosasaur fifty metres long. It shells ships and the shore with heavy acid and throws spines at aircraft that come too close.", scale = 1.6f, load = 4.1f, thrust = 5f, speed = 65, standoff = 1400, pierceArmor = 160, pierceTol = 1200, blastTol = 340, value = 140, tier = 4, len = 50, wid = 13, hgt = 16, visible = 9000, surf = .9f, air = .4f, mouth = new Vector3(0, 1.9f, 21f), headSize = new Vector3(2.8f, 2.4f, 6f),
-            guns = new[] { new Wpn { id = "Tyrant_Bile", name = "Heavy acid", range = 5200, minRange = 150, vel = 620, grav = 1, pierce = 1500, blast = 6f, rate = 110, mag = 6, reload = 11, life = 16, tracer = 1, size = 12, spread = 1.5f, surf = .9f, tier = 10, sound = "lob", hit = "grenadeHit", muzzle = new Vector3(0, 0, 2f) },
-                           new Wpn { id = "Tyrant_Spines", name = "Spine volley", range = 2600, vel = 850, grav = 1, pierce = 330, blast = .08f, rate = 480, mag = 40, reload = 8, life = 5, tracer = 2, size = 1.2f, spread = 7, surf = .3f, air = .6f, tier = 4, sound = "spines", muzzle = new Vector3(0, .5f, 1f) },
+            guns = new[] { new Wpn { id = "Tyrant_Bile", name = "Heavy acid", range = 3600, minRange = 150, vel = 240, grav = .35f, pierce = 1500, blast = 6f, rate = 60, mag = 4, reload = 11, life = 21, tracer = 1, size = 12, spread = 1.5f, surf = .9f, tier = 10, sound = "lob", hit = "grenadeHit", muzzle = new Vector3(0, 0, 2f) },
+                           new Wpn { id = "Tyrant_Spines", name = "Spine volley", range = 1700, vel = 280, grav = .4f, pierce = 330, blast = .08f, rate = 200, mag = 18, reload = 8, life = 8, tracer = 2, size = 1.2f, spread = 7, surf = .3f, air = .6f, tier = 4, sound = "spines", muzzle = new Vector3(0, .5f, 1f) },
                            new Wpn { id = "Tyrant_Bite", name = "Bite", range = 100, vel = 110, grav = 0, pierce = 5200, blast = 1.2f, rate = 30, mag = 60, life = 1f, tracer = 100000, spread = 2, surf = 1f, tier = 12, sound = "bite", muzzle = new Vector3(0, 0, 2f) } } },
     };
     static GameObject BuildSwimmer(Swimmer w)
@@ -356,9 +438,9 @@ public static class BloomBuild
     static readonly Struct[] structs =
     {
         new Struct { id = "SpitterPolyp", name = "Spitter Polyp", code = "SPIT", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "A rooted mouth that spits acid at anything on the ground.", value = .8f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 45, len = 7, wid = 7, hgt = 7, visible = 2500, minEl = -10, maxEl = 60, surf = .6f, air = .1f,
-            gun = new Wpn { id = "Spitter_Acid", name = "Acid stream", range = 1900, minRange = 8, vel = 430, grav = 1, pierce = 640, blast = .4f, rate = 130, mag = 6, reload = 6, life = 9, tracer = 1, size = 4.5f, spread = 1, surf = .6f, air = .1f, tier = 7, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, .1f, 4.3f) } },
-        new Struct { id = "SporePolyp", name = "Spore Polyp", code = "SPOR", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "Throws clusters of bursting spores at aircraft.", value = 1.2f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 30, len = 7, wid = 7, hgt = 9, visible = 3000, minEl = 5, maxEl = 85, surf = .05f, air = .9f,
-            gun = new Wpn { id = "Spore_Burst", name = "Spore burst", range = 3600, minRange = 40, vel = 480, grav = .4f, pierce = 60, blast = .45f, rate = 85, mag = 8, reload = 5, life = 8, tracer = 1, size = 3f, spread = 10, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 5.6f) } },
+            gun = new Wpn { id = "Spitter_Acid", name = "Acid stream", range = 1300, minRange = 8, vel = 160, grav = .4f, pierce = 640, blast = .4f, rate = 60, mag = 4, reload = 6, life = 11, tracer = 1, size = 4.5f, spread = 1, surf = .6f, air = .1f, tier = 7, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, .1f, 4.3f) } },
+        new Struct { id = "SporePolyp", name = "Spore Polyp", code = "SPOR", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "Throws clusters of bursting spores at aircraft, and now and then a Skate that follows its target before it strikes.", value = 1.2f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 30, len = 7, wid = 7, hgt = 9, visible = 3000, minEl = -3, maxEl = 85, surf = .05f, air = .9f,
+            gun = new Wpn { id = "Spore_Burst", name = "Spore burst", range = 2200, minRange = 40, vel = 210, grav = .1f, pierce = 60, blast = .45f, rate = 60, mag = 6, reload = 5, life = 13, tracer = 1, size = 3f, spread = 10, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 5.6f) } },
         new Struct { id = "ReefMaw", name = "Reef Maw", code = "MAW", sheet = "BloomReefD", ruin = "ReefMaw_Ruin", desc = "A cavern of living reef grown over a hangar.", value = 4, len = 28, wid = 33, hgt = 18 },
         new Struct { id = "CoralSpire", name = "Coral Spire", code = "SPIRE", sheet = "BloomReefA", ruin = "CoralSpire_Ruin", desc = "A tall growth that watches the ground around it.", value = 2, len = 14, wid = 14, hgt = 25 },
         new Struct { id = "ReefNursery", name = "Reef Nursery", code = "NURS", sheet = "BloomReefA", ruin = "ReefNursery_Ruin", desc = "Warm pools where young Bloom grow.", value = 5, len = 19, wid = 26, hgt = 13 },
@@ -399,14 +481,15 @@ public static class BloomBuild
             var all = m.GetComponentsInChildren<Transform>(); Transform head = all.First(t => t.name == "turret"), barrel = all.First(t => t.name == "barrel"), top = all.First(t => t.name == "scanner"); float hinge = barrel.position.y; float topY = top.position.y;
             var aim = new GameObject("aim").transform; aim.gameObject.layer = g.layer; aim.SetParent(tr, false); aim.localPosition = new Vector3(0, hinge, 0); head.SetParent(tr, true); barrel.SetParent(aim, true);
             var gun = MakeGun(StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject, aim, unit, null, b.gun); var tubes = barrel.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("muzzle_")).ToArray();
+            Component skates = b.id == "SporePolyp" ? SkateGun(aim, unit, b.gun.muzzle, 1, 28f) : null;
             if (tubes.Length > 0)
             {
                 var mz = new List<UnityEngine.Object>(); foreach (var t in tubes) { var e = new GameObject("muzzle").transform; e.SetParent(gun.transform, false); e.position = t.position; e.localRotation = Quaternion.identity; mz.Add(e); }
                 UnityEngine.Object.DestroyImmediate(gun.transform.Find("muzzle").gameObject); Arr(gun, "muzzles", mz.ToArray()); Edit(gun, "proximityTimer", true);
             }
-            var turret = Need(tr.gameObject, "Turret"); Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); ws.arraySize = 1; var wp = ws.GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); wp.arraySize = 1; wp.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
+            var turret = Need(tr.gameObject, "Turret"); Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); Stations(ws, gun, skates); ts.ApplyModifiedPropertiesWithoutUndo();
             Edit(turret, "elevationTransform", aim, "traverseRate", 60f, "elevationRate", 50f, "minElevation", b.minEl, "maxElevation", b.maxEl, "traverseRange", 10000f, "targetAssessmentInterval", 1.5f, "lockTime", .3f, "aimSolver.rakeAmount", .15f);
-            var scan = g.transform.Find("scanner"); scan.localPosition = new Vector3(0, topY + .3f, 0); Edit(Need(scan.gameObject, "TargetDetector"), "checkInterval", 2f, "visualRange", b.gun.range * 1.4f, "maxSpeed", 900f);
+            var scan = g.transform.Find("scanner"); scan.localPosition = new Vector3(0, topY + .3f, 0); Edit(Need(scan.gameObject, "TargetDetector"), "checkInterval", 2f, "visualRange", skates != null ? 5900f : b.gun.range * 1.4f, "maxSpeed", 900f);
             var box = g.GetComponent<BoxCollider>(); box.center = new Vector3(0, hinge, .4f); box.size = new Vector3(2.8f, 3.2f, 3.2f); box.enabled = true; Glow(aim, new Vector3(0, -.4f, 2f), 14, 12);
         }
         Lods(g, g.GetComponentsInChildren<Renderer>().Where(r => r is MeshRenderer || r is SkinnedMeshRenderer).ToArray(), tur ? .06f : .08f, .006f);
@@ -504,12 +587,12 @@ public static class BloomBuild
         var part = Need(g, "UnitPart"); Edit(part, "armorProperties.pierceArmor", 420f, "armorProperties.blastArmor", 200f, "armorProperties.pierceTolerance", pierceTol, "armorProperties.blastTolerance", 8f); Size(part, "damageEffects", 0);
         if (tur)
         {
-            var w = new Wpn { id = "Reef_Spores", name = "Spore cloud", range = 4200, minRange = 60, vel = 520, grav = .4f, pierce = 60, blast = .45f, rate = 150, mag = 14, reload = 6, life = 8.5f, tracer = 1, size = 3.4f, spread = 12, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 3.5f) };
+            var w = new Wpn { id = "Reef_Spores", name = "Spore cloud", range = 2600, minRange = 60, vel = 230, grav = .1f, pierce = 60, blast = .45f, rate = 100, mag = 10, reload = 6, life = 14, tracer = 1, size = 3.4f, spread = 12, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 3.5f) };
             var tr = g.transform.Find("traverse"); Strip(tr.gameObject, new Transform[0]); Kill(tr.gameObject, "MeshRenderer", "MeshFilter"); tr.localPosition = Vector3.zero; tr.localRotation = Quaternion.identity;
             // the spores leave from above the glowing stalks, which stand up to 13 m over the water
-            var aim = new GameObject("aim").transform; aim.gameObject.layer = g.layer; aim.SetParent(tr, false); aim.localPosition = new Vector3(0, 14.5f, 0); var gun = MakeGun(StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject, aim, unit, null, w); Edit(gun, "proximityTimer", true);
-            var turret = Need(tr.gameObject, "Turret"); Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); ws.arraySize = 1; var wp = ws.GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); wp.arraySize = 1; wp.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
-            Edit(turret, "elevationTransform", aim, "traverseRate", 60f, "elevationRate", 50f, "minElevation", 5f, "maxElevation", 85f, "traverseRange", 10000f, "targetAssessmentInterval", 1.5f, "lockTime", .3f, "aimSolver.rakeAmount", .15f);
+            var aim = new GameObject("aim").transform; aim.gameObject.layer = g.layer; aim.SetParent(tr, false); aim.localPosition = new Vector3(0, 14.5f, 0); var gun = MakeGun(StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject, aim, unit, null, w); Edit(gun, "proximityTimer", true); var skates = SkateGun(aim, unit, w.muzzle, 3, 35f);
+            var turret = Need(tr.gameObject, "Turret"); Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); Stations(ws, gun, skates); ts.ApplyModifiedPropertiesWithoutUndo();
+            Edit(turret, "elevationTransform", aim, "traverseRate", 60f, "elevationRate", 50f, "minElevation", -3f, "maxElevation", 85f, "traverseRange", 10000f, "targetAssessmentInterval", 1.5f, "lockTime", .3f, "aimSolver.rakeAmount", .15f);
             var scan = g.transform.Find("scanner"); scan.localPosition = new Vector3(0, 15f, 0); Edit(Need(scan.gameObject, "TargetDetector"), "checkInterval", 2f, "visualRange", 5900f, "maxSpeed", 900f); Kill(g, "BoxCollider");
         }
         var def = CloneData(data, M + "Definitions/Bloom_" + id + ".asset", "jsonKey", "Bloom_" + id, "unitName", "Bloom " + name, "code", code, "description", desc, "visibleRange", visible, "height", hgt, "length", 36f, "width", 36f, "value", value, "minEditorHeight", -1000f, "manpower", 0f, "armorTier", 4f);
@@ -521,7 +604,7 @@ public static class BloomBuild
     {
         log.Clear();
         FloatingReef("ReefSpawner", "Reef Brood", "BROD", "A floating reef full of eggs. Snapjaws hatch from it and swim at the nearest ships.", "VehicleDepot1", "VehicleDepot1", 9f, 25f, 1100f, 15000f, new Vector3(0, 11, 3));
-        FloatingReef("ReefSporeColony", "Reef Spore Colony", "SPRC", "A floating reef that throws clouds of bursting spores at aircraft.", "Emplacement1_23mm", "Emplacement1_23mm", 14f, 15f, 900f, 15000f, new Vector3(0, 13, 3));
+        FloatingReef("ReefSporeColony", "Reef Spore Colony", "SPRC", "A floating reef that throws clouds of bursting spores and hunting Skates at aircraft.", "Emplacement1_23mm", "Emplacement1_23mm", 14f, 15f, 900f, 15000f, new Vector3(0, 13, 3));
         FloatingReef("ReefHarvester", "Reef Harvester", "HARV", "A floating reef that strains food out of the sea for the hives. It cannot defend itself.", "VehicleDepot1", "VehicleDepot1", 12f, 30f, 700f, 15000f, new Vector3(0, 15, 3));
         AssetDatabase.SaveAssets(); return log.ToString();
     }
@@ -658,10 +741,10 @@ public static class BloomBuild
         Edit(Need(Deep(g, "rotorhub").gameObject, "RotorShaft"), "exteriorSound", Silence, "interiorSound", Silence, "rotorStrikeSound", Silence, "volume", 0f);
         // the chin turret is the mouth
         var tu = Deep(g, "turret").gameObject; tu.transform.position = new Vector3(0, -.1f, 5.4f); var old = Deep(g, "gun").gameObject;
-        var spit = new Wpn { id = "Quillback_Spit", name = "Acid spit", range = 1300, minRange = 0, vel = 420, grav = 1, pierce = 420, blast = .5f, rate = 150, mag = 8, reload = 4, life = 8, tracer = 1, size = 4, spread = 3, surf = .55f, air = .25f, tier = 5, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1f) };
+        var spit = new Wpn { id = "Quillback_Spit", name = "Acid spit", range = 1000, minRange = 0, vel = 180, grav = .4f, pierce = 420, blast = .5f, rate = 80, mag = 5, reload = 4, life = 8, tracer = 1, size = 4, spread = 3, surf = .55f, air = .25f, tier = 5, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1f) };
         var gun = MakeGun(lcv, tu.transform, unit, rb, spit); UnityEngine.Object.DestroyImmediate(old); var turret = Need(tu, "Turret"); var ts = new SerializedObject(turret); ts.FindProperty("aimSafetyWeapon").objectReferenceValue = gun; var w = ts.FindProperty("weaponStations").GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); w.arraySize = 1; w.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
         // quill racks on both flanks shoot straight ahead
-        var quill = new Wpn { id = "Quillback_Quills", name = "Quill volley", range = 2200, minRange = 150, vel = 620, grav = 1, pierce = 560, blast = .12f, rate = 700, mag = 14, reload = 9, life = 6, tracer = 1, size = 1.4f, spread = 7, surf = .25f, air = .4f, tier = 6, sound = "spines", muzzle = Vector3.zero };
+        var quill = new Wpn { id = "Quillback_Quills", name = "Quill volley", range = 1300, minRange = 150, vel = 250, grav = .4f, pierce = 560, blast = .12f, rate = 320, mag = 10, reload = 9, life = 8, tracer = 1, size = 1.4f, spread = 7, surf = .25f, air = .4f, tier = 6, sound = "spines", muzzle = Vector3.zero };
         var racks = new List<UnityEngine.Object>(); var parts = new List<UnityEngine.Object>(); var at = new List<UnityEngine.Object>();
         foreach (var side in new[] { -1, 1 }) { var bay = Deep(g, side < 0 ? "weaponbay_L" : "weaponbay_R"); var h = new GameObject("rack" + (side < 0 ? "_L" : "_R")).transform; h.SetParent(bay, false); h.position = new Vector3(1.95f * side, 0, 4.6f); h.rotation = Quaternion.identity; racks.Add(MakeGun(lcv, h, unit, rb, quill)); parts.Add(Need(bay.gameObject, "AeroPart")); at.Add(h); }
         var empty = StockPrefab("gun_30mmHE_750_turret"); var mSpit = Mount("gun_30mmHE_750_turret", "Quillback_Spit", "Acid spit", Load("Quillback_Spit"), 5000, empty); var mQuill = Mount("gun_30mmHE_750_turret", "Quillback_Quills", "Quill volley", Load("Quillback_Quills"), 5000, empty);

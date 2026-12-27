@@ -12,8 +12,8 @@ namespace TheBloom.Swarm
         private static ParticleSystem drops, mist;
         private static bool tried;
 
-        private static readonly Color32 Amber = new Color32(255, 165, 30, 255);
-        private static readonly Color32 AmberDark = new Color32(240, 125, 15, 255);
+        private static readonly Color32 Amber = new Color32(255, 176, 64, 255); // creep glow amber #FFB040
+        private static readonly Color32 AmberDark = new Color32(235, 150, 45, 255);
         private static readonly Color32 Purple = new Color32(120, 40, 170, 255);
         private static readonly Color32 PurpleDark = new Color32(70, 20, 110, 255);
 
@@ -31,14 +31,15 @@ namespace TheBloom.Swarm
 
                 var dropMat = new Material(sh) { name = "BloomGooDrops" };
                 dropMat.SetTexture("_BaseMap", dot);
-                dropMat.SetColor("_BaseColor", Color.white);
+                // HDR tint so the goo glows like the creep under the game's bloom.
+                dropMat.SetColor("_BaseColor", new Color(2.2f, 2.2f, 2.2f, 1f));
                 dropMat.SetFloat("_AlphaClip", 1f);
                 dropMat.SetFloat("_Cutoff", 0.5f);
                 dropMat.EnableKeyword("_ALPHATEST_ON");
 
                 var mistMat = new Material(sh) { name = "BloomGooMist" };
                 mistMat.SetTexture("_BaseMap", soft);
-                mistMat.SetColor("_BaseColor", Color.white);
+                mistMat.SetColor("_BaseColor", new Color(1.4f, 1.4f, 1.4f, 1f));
                 mistMat.SetFloat("_Surface", 1f);
                 mistMat.SetFloat("_Blend", 0f);
                 mistMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -153,7 +154,7 @@ namespace TheBloom.Swarm
                 Emit(drops, localPos, v, Random.Range(0.12f, 0.32f) * scale, Random.Range(0.5f, 1.1f), c);
             }
             for (int k = 0; k < 2; k++)
-                Emit(mist, localPos, flyerVel * 0.8f + bodyNormal * 2f + Random.insideUnitSphere, Random.Range(1.2f, 2f) * scale, Random.Range(0.4f, 0.7f), new Color32(255, 160, 40, 150));
+                Emit(mist, localPos, flyerVel * 0.8f + bodyNormal * 2f + Random.insideUnitSphere, Random.Range(1.2f, 2f) * scale, Random.Range(0.4f, 0.7f), new Color32(255, 176, 64, 150));
         }
 
         /// <summary>A Skate dies: it bursts into amber and purple goo.</summary>
@@ -172,7 +173,7 @@ namespace TheBloom.Swarm
             for (int k = 0; k < 8; k++)
             {
                 bool purple = (k & 1) == 1;
-                Color32 c = purple ? new Color32(110, 40, 160, 170) : new Color32(255, 140, 30, 170);
+                Color32 c = purple ? new Color32(110, 40, 160, 170) : new Color32(255, 176, 64, 170);
                 Emit(mist, localPos + Random.insideUnitSphere * 1.5f, flyerVel * 0.5f + Random.insideUnitSphere * 3f, Random.Range(3f, 5.5f), Random.Range(0.8f, 1.6f), c);
             }
         }
@@ -199,7 +200,7 @@ namespace TheBloom.Swarm
                 Vector3 v = push * 0.5f + new Vector3(Random.Range(-4f, 4f), Random.Range(2f, 8f), Random.Range(-4f, 4f)) * Mathf.Sqrt(scale);
                 Emit(drops, localPos + Vector3.up * (0.6f * scale) + Random.insideUnitSphere * (0.5f * scale), v, Random.Range(0.15f, 0.45f) * scale, Random.Range(0.8f, 1.6f), c);
             }
-            Emit(mist, localPos + Vector3.up * (0.8f * scale), Vector3.up * 1.5f, Random.Range(1.8f, 2.8f) * scale, Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 140, 30, 150));
+            Emit(mist, localPos + Vector3.up * (0.8f * scale), Vector3.up * 1.5f, Random.Range(1.8f, 2.8f) * scale, Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 176, 64, 150));
         }
 
         // Dust kicked up by the crowd, from the game's own pooled ground dust.

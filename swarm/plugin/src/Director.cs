@@ -482,7 +482,10 @@ namespace TheBloom.Swarm
                     float j1 = ((h >> 8) & 1023) / 1023f - 0.5f;
                     float j2 = ((h >> 18) & 1023) / 1023f - 0.5f;
                     float sway = Mathf.Sin(Time.time * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
-                    float lateral = (col - (cols - 1) * 0.5f + ((row & 1) == 1 ? 0.5f : 0f) + j1 * 1.6f + sway * 0.35f) * ColSpacing;
+                    // Each creature keeps its own spot across the lane (hashed from its id), so there are
+                    // no columns; separation spaces them out. Nick 12-27: no straight rows.
+                    float j3 = ((((uint)i * 2246822519u + 374761393u) >> 20) & 1023) / 1023f - 0.5f;
+                    float lateral = j3 * width * 0.95f + (j1 * 0.6f + sway * 0.35f) * ColSpacing;
                     float maxLat = width * 0.5f;
                     lateral = Mathf.Clamp(lateral, -maxLat, maxLat);
                     Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 2.6f);

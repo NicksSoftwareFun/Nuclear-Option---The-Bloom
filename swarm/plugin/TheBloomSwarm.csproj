@@ -22,6 +22,7 @@
     <EmbeddedResource Include="res\skitter_flail.bin.gz" LogicalName="skitter_flail.bin.gz" />
     <EmbeddedResource Include="res\skitter_emerge.bin.gz" LogicalName="skitter_emerge.bin.gz" />
     <EmbeddedResource Include="res\skitter_strafe.bin.gz" LogicalName="skitter_strafe.bin.gz" />
+    <EmbeddedResource Include="res\skitter_idle.bin.gz" LogicalName="skitter_idle.bin.gz" />
     <EmbeddedResource Include="res\Skitter_albedo.png" LogicalName="Skitter_albedo.png" />
     <EmbeddedResource Include="res\Skitter_glow.png" LogicalName="Skitter_glow.png" />
     <EmbeddedResource Include="res\Skate_albedo.png" LogicalName="Skate_albedo.png" />

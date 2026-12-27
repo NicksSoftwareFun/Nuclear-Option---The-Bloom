@@ -24,7 +24,7 @@ namespace TheBloom.Swarm
         public static string ShaderName = "none";
 
         // Baked Skitter clips (LOD1 mesh): run while moving, attack while clawing.
-        private static Mesh[] run, attack, flail, emerge, strafe;
+        private static Mesh[] run, attack, flail, emerge, strafe, idle;
         public static bool HasEmergeClip => emerge != null;
         private static Material skin;
         private static bool baked;
@@ -48,7 +48,7 @@ namespace TheBloom.Swarm
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
             float maxDistSq = 6000f * 6000f;
             float now = Time.time;
-            int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0, nem = emerge != null ? emerge.Length : 0, nst = strafe != null ? strafe.Length : 0;
+            int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0, nem = emerge != null ? emerge.Length : 0, nst = strafe != null ? strafe.Length : 0, nid = idle != null ? idle.Length : 0;
             for (int b = 0; b < bucketCount.Length; b++) bucketCount[b] = 0;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
             Vector3 scale = Vector3.one * ModelScale;
@@ -60,7 +60,9 @@ namespace TheBloom.Swarm
                 Vector3 p = Swarm.Pos[i] + origin;
                 if (cam != null && (p - camPos).sqrMagnitude > maxDistSq) continue;
                 // A fixed per-creature twist so a halted crowd doesn't all face exactly the same way.
-                float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 1f ? 40f : 8f);
+                float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 2.25f ? 140f : 8f);
+                uint hz = (uint)i * 2654435761u;
+                float sz = 0.9f + ((hz >> 9) & 255) / 255f * 0.22f; // each creature a slightly different size
                 float ph = Swarm.Phase[i];
                 int bk;
                 Quaternion rot;
@@ -99,6 +101,8 @@ namespace TheBloom.Swarm
                         int f = spd > 1.5f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
                         if (f < 0) f += nr;
                         bk = f;
+                        // Standing still: the idle clip, each creature at its own point in it.
+                        if (spd <= 1.5f && nid > 0) bk = nr + na + nfl + nem + nst + (Mathf.FloorToInt(now * 15f * (0.85f + ((hz >> 17) & 63) / 210f) + (hz >> 3) % 977) % nid);
                         if (Swarm.TunnelStart[i] >= 0f)
                         {
                             float t01 = Swarm.Tunnel01(i);
@@ -125,7 +129,7 @@ namespace TheBloom.Swarm
                         break;
                     }
                 }
-                buckets[bk][bucketCount[bk]++] = Matrix4x4.TRS(p, rot, scale);
+                buckets[bk][bucketCount[bk]++] = Matrix4x4.TRS(p, rot, scale * sz);
                 mn = Vector3.Min(mn, p);
                 mx = Vector3.Max(mx, p);
             }
@@ -136,7 +140,7 @@ namespace TheBloom.Swarm
             {
                 int c = bucketCount[b];
                 if (c == 0) continue;
-                Mesh mesh = b < nr ? run[b] : b < nr + na ? attack[b - nr] : b < nr + na + nfl ? flail[b - nr - na] : b < nr + na + nfl + nem ? emerge[b - nr - na - nfl] : strafe[b - nr - na - nfl - nem];
+                Mesh mesh = b < nr ? run[b] : b < nr + na ? attack[b - nr] : b < nr + na + nfl ? flail[b - nr - na] : b < nr + na + nfl + nem ? emerge[b - nr - na - nfl] : b < nr + na + nfl + nem + nst ? strafe[b - nr - na - nfl - nem] : idle[b - nr - na - nfl - nem - nst];
                 for (int st = 0; st < c; st += Batch)
                 {
                     int n = Mathf.Min(Batch, c - st);
@@ -204,6 +208,7 @@ namespace TheBloom.Swarm
                 strafe = FlockRenderer.LoadFrames("skitter_strafe.bin.gz");
                 if (flail == null) emerge = null; // bucket layout assumes flail frames come first
                 if (flail == null || emerge == null) strafe = null;
+                idle = strafe != null ? FlockRenderer.LoadFrames("skitter_idle.bin.gz") : null;
                 if (run != null && attack != null)
                 {
                     skin = new Material(shader) { enableInstancing = true, name = "BloomSkitter" };
@@ -220,7 +225,7 @@ namespace TheBloom.Swarm
                         skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
                         skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                     }
-                    int nb = run.Length + attack.Length + (flail != null ? flail.Length : 0) + (emerge != null ? emerge.Length : 0) + (strafe != null ? strafe.Length : 0);
+                    int nb = run.Length + attack.Length + (flail != null ? flail.Length : 0) + (emerge != null ? emerge.Length : 0) + (strafe != null ? strafe.Length : 0) + (idle != null ? idle.Length : 0);
                     buckets = new Matrix4x4[nb][];
                     for (int b = 0; b < nb; b++) buckets[b] = new Matrix4x4[Swarm.Capacity];
                     bucketCount = new int[nb];

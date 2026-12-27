@@ -162,13 +162,17 @@ namespace TheBloom.Swarm
                 int n = Mathf.Min(size, toSpawn);
                 // Packs burst out of the ground at the hive and at two points along the way to the defenders,
                 // so the bulk of a wave is on the move within a minute instead of trickling out of one spot.
-                Vector3 c = SpawnSpot(released++);
+                Vector3 c = SpawnSpot(released);
+                if (released < 3) BloomLog.Add($"WAVES spawn spot {released % 3} at ({c.x:0},{c.z:0})");
+                released++;
                 Director.LastSpawned.Clear();
                 int made = Director.SpawnPacks(c, 1, n, false, Vector3.zero, Settings.RunSpeed.Value);
                 wavePacks.AddRange(Director.LastSpawned);
                 toSpawn -= Mathf.Max(made, n); // don't stall if the cap trims a pack
                 nextRelease = now + 0.45f;
             }
+
+            if (now >= nextReport) { nextReport = now + 10f; Report(); }
 
             if (Wave >= plan.Sizes.Length)
             {
@@ -214,6 +218,28 @@ namespace TheBloom.Swarm
             }
             finally { Settings.BurrowSpawn.Value = burrow; }
             BloomLog.Add($"WAVES {made} creatures out at the start within {plan.Spread:0} m, holding {plan.Hold:0} s");
+        }
+
+        private static float nextReport;
+
+        /// <summary>Log line every 10 s: where the swarm is and what its packs are doing.</summary>
+        private static void Report()
+        {
+            int ti = Targets.Nearest(sourcePos, 1e7f, null);
+            Vector3 home = ti >= 0 ? Targets.Entries[ti].Pos : sourcePos;
+            int engaged = 0, moving = 0, idle = 0, noRoute = 0;
+            float nearest = float.MaxValue, sumD = 0f; int nd = 0;
+            foreach (Pack p in Director.Packs)
+            {
+                if (p.Dead || p.Members.Count == 0) continue;
+                if (p.Engaged) engaged++;
+                else if (p.Route == null) noRoute++;
+                else if (p.S >= p.Route.Length - 1f) idle++;
+                else moving++;
+                Vector3 d = p.Centroid - home; d.y = 0f;
+                float m = d.magnitude; nearest = Mathf.Min(nearest, m); sumD += m * p.Members.Count; nd += p.Members.Count;
+            }
+            SwarmPlugin.Log.LogInfo($"WAVES report wave={Wave} alive={Swarm.AliveCount} toSpawn={toSpawn} packs engaged={engaged} moving={moving} routeEnd={idle} noRoute={noRoute} nearestPack={(nearest < 1e8f ? nearest : -1f):0} m meanDist={(nd > 0 ? sumD / nd : -1f):0} m from ({home.x:0},{home.z:0}) flood={Swarm.KilledByFlood}");
         }
 
         private static int AliveInWave()
@@ -295,13 +321,13 @@ namespace TheBloom.Swarm
             if (banner == null || Time.time > bannerUntil) return;
             if (style == null)
             {
-                style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 34f), alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 44f), alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 style.normal.textColor = new Color(1f, 0.72f, 0.3f);
             }
             float a = Mathf.Clamp01(bannerUntil - Time.time);
             Color c = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.6f * a);
-            Rect r = new Rect(0f, Screen.height * 0.16f, Screen.width, Screen.height / 18f);
+            Rect r = new Rect(0f, Screen.height * 0.70f, Screen.width, Screen.height / 18f); // lower third, clear of the HUD heading tape and gunsight
             GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), banner, style);
             GUI.color = new Color(1f, 1f, 1f, a);
             GUI.Label(r, banner, style);

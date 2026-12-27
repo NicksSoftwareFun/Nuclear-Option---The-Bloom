@@ -34,6 +34,7 @@ namespace TheBloom
         private enum Mood { None, Circle, Close, Strike, Away, Turn, Charge, Toss, Through }
 
         private static readonly AccessTools.FieldRef<GroundVehicle, bool> wake = AccessTools.FieldRefAccess<GroundVehicle, bool>("resetStationary");
+        private static readonly AccessTools.FieldRef<GroundVehicle, bool> anchor = AccessTools.FieldRefAccess<GroundVehicle, bool>("anchored");
         private GroundVehicle self;
         private Beast beast;
         private Kind kind;
@@ -313,7 +314,8 @@ namespace TheBloom
         // a parked vehicle is frozen by the game and needs a moment to come loose
         private static IEnumerator Throw(GroundVehicle v, Vector3 speed, Vector3 spin, bool report)
         {
-            for (int i = 0; i < 12 && v != null && v.rb.isKinematic; i++) yield return new WaitForFixedUpdate();
+            // and one that was told to hold its position is anchored to the ground until it gets an order
+            for (int i = 0; i < 12 && v != null && v.rb.isKinematic; i++) { anchor(v) = false; wake(v) = true; yield return new WaitForFixedUpdate(); }
             if (v == null || v.rb.isKinematic) yield break;
             v.rb.AddForce(speed, ForceMode.VelocityChange);
             v.rb.AddTorque(spin, ForceMode.VelocityChange);

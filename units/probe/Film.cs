@@ -30,7 +30,7 @@ namespace BloomProbe
 
         private void Awake()
         {
-            if (!Environment.GetCommandLineArgs().Contains("-bloomfilm")) { enabled = false; return; }
+            if (!Environment.GetCommandLineArgs().Contains("-bloomfilm") || Environment.GetCommandLineArgs().Contains("-bloomflood")) { enabled = false; return; }
             Application.runInBackground = true;
             canvas = Type.GetType("UnityEngine.Canvas, UnityEngine.UIModule");
             StartCoroutine(Script());

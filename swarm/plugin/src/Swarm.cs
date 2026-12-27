@@ -19,8 +19,8 @@ namespace TheBloom.Swarm
     internal static class Swarm
     {
         public const int Capacity = 8192;
-        /// <summary>Overall size of the land swarm creatures (Nick 12-27: 50% larger so they read in combat).</summary>
-        public const float SizeScale = 1.5f;
+        /// <summary>Overall size of the land swarm creatures. Nick 12-27: crowd Skitters match the full-unit Skitter at 9.9 m long (model is 7.0 m at scale 0.42).</summary>
+        public const float SizeScale = 9.9f / (7.0f * 0.42f);
         public const float BodyHeight = 0.6f * SizeScale;
         public const float HitRadius = 0.75f * SizeScale;
         public static float Radius => Settings.CreatureRadius.Value * SizeScale;
@@ -246,7 +246,7 @@ namespace TheBloom.Swarm
                     float targetYaw = Mathf.Atan2(nv.x, nv.z) * Mathf.Rad2Deg;
                     Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * dt);
                 }
-                Phase[i] += (s == CreatureState.Clinging ? 9f : speed * 1.9f) * dt;
+                Phase[i] += (s == CreatureState.Clinging ? 9f : speed * 1.9f / SizeScale) * dt;
 
                 if (np.x < mn.x) mn.x = np.x;
                 if (np.y < mn.y) mn.y = np.y;

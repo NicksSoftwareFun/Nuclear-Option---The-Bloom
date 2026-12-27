@@ -126,7 +126,7 @@ namespace TheBloom.Swarm
             LiveCap = cfg.Bind("Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");
             StressCap = cfg.Bind("Swarm", "StressCap", 800, "Most swarm creatures alive at once when StressMode is on.");
             StressMode = cfg.Bind("Swarm", "StressMode", false, "Use StressCap instead of LiveCap.");
-            PackSize = cfg.Bind("Swarm", "PackSize", 25, "Creatures per pack (10 to 40).");
+            PackSize = cfg.Bind("Swarm", "CreaturesPerPack", 100, "Creatures per pack (10 to 200). One hidden carrier unit per pack is what radar, lock-on and the AI see.");
             PacksPerWave = cfg.Bind("Swarm", "PacksPerWave", 4, "Packs spawned by one wave.");
             TargetFaction = cfg.Bind("Swarm", "TargetFaction", "", "Faction the Bloom attacks. Empty means the local player's faction, or the faction with the most units when spectating.");
 

@@ -149,13 +149,16 @@ namespace TheBloom.Swarm
             return Deck[Deck.Length - 1];
         }
 
+        /// <summary>Pack count for the same number of creatures as n packs of 30.</summary>
+        private static int P(int n, int size) => Mathf.Max(1, Mathf.RoundToInt(n * 30f / size));
+
         private static int SpawnOnDeck(float from, float to, int packs, int size, float speed)
         {
             int made = 0;
             for (int p = 0; p < packs; p++)
             {
                 float f = packs == 1 ? (from + to) * 0.5f : Mathf.Lerp(from, to, p / (float)(packs - 1));
-                made += Director.SpawnColumn(DeckPoint(f - 0.006f), DeckPoint(f + 0.006f), 1, size, 2f, true, Airport, speed);
+                made += Director.SpawnColumn(DeckPoint(f - 0.006f), DeckPoint(f + 0.006f), 1, size, 4f, true, Airport, speed);
             }
             return made;
         }
@@ -163,7 +166,7 @@ namespace TheBloom.Swarm
         private static void SpawnWave(float t)
         {
             float speed = Settings.RunSpeed.Value * 1.6f;
-            int size = 30;
+            int size = Mathf.Clamp(Settings.PackSize.Value, 10, 200);
             // Bigger caps get proportionally bigger waves.
             int k = Mathf.Max(1, Mathf.RoundToInt(Settings.Cap / 800f));
             int made = 0;
@@ -171,20 +174,20 @@ namespace TheBloom.Swarm
             if (wave == 0)
             {
                 // Opening: the column already stretches from the pass to the middle of the bridge.
-                made += Director.SpawnPacks(PassTop, 5 * k, size, true, Airport, speed);
-                made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
+                made += Director.SpawnPacks(PassTop, P(5 * k, size), size, true, Airport, speed);
+                made += Director.SpawnPacks(PassExit, P(5 * k, size), size, true, Airport, speed);
                 // Bridge packs go down the deck centre line in narrow strips so none land in the water.
                 // Most of them bunched on the northern half, so they hit the bridge guard together.
-                made += SpawnOnDeck(0.05f, 0.5f, 3 * k, size, speed);
+                made += SpawnOnDeck(0.05f, 0.5f, P(3 * k, size), size, speed);
                 // A dense mass on the last stretch of deck, several packs abreast at each spot.
-                for (int r = 0; r < 3; r++) made += SpawnOnDeck(0.72f + r * 0.01f, 0.93f + r * 0.01f, 3 * k, size, speed);
+                for (int r = 0; r < 3; r++) made += SpawnOnDeck(0.72f + r * 0.01f, 0.93f + r * 0.01f, P(3 * k, size), size, speed);
             }
             else
             {
                 // Refills keep the deck busy; only a trickle goes into the pass so the road there doesn't jam.
                 // Refills land on the northern half so the guard sees wave after wave.
-                made += SpawnOnDeck((wave & 1) == 0 ? 0.5f : 0.62f, (wave & 1) == 0 ? 0.8f : 0.92f, 3 * k, size, speed);
-                if ((wave % 3) == 1) made += Director.SpawnPacks(PassExit, k, size, true, Airport, speed);
+                made += SpawnOnDeck((wave & 1) == 0 ? 0.5f : 0.62f, (wave & 1) == 0 ? 0.8f : 0.92f, P(3 * k, size), size, speed);
+                if ((wave % 3) == 1) made += Director.SpawnPacks(PassExit, P(k, size), size, true, Airport, speed);
             }
             // Waypoints along the bridge so the packs follow the deck to its north end, then the road to the airport.
             Vector3 bridgeExit = BridgeNorth + (BridgeNorth - BridgeSouth).normalized * 150f;

@@ -214,13 +214,13 @@ namespace TheBloom.Swarm
             int n = pack.Members.Count;
 
             // Worn-down packs join a neighbour.
-            if (n < 8 && n < Settings.PackSize.Value / 3)
+            if (n < 8 || n < Settings.PackSize.Value / 6)
             {
                 Pack other = null;
                 float best = 250f * 250f;
                 foreach (Pack q in Packs)
                 {
-                    if (q == pack || q.Dead || q.Members.Count + n > 40) continue;
+                    if (q == pack || q.Dead || q.Members.Count + n > Settings.PackSize.Value * 5 / 4) continue;
                     float d = (q.Centroid - pack.Centroid).sqrMagnitude;
                     if (d < best) { best = d; other = q; }
                 }
@@ -379,8 +379,9 @@ namespace TheBloom.Swarm
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
-            float wide = Settings.RibbonWidth.Value * Swarm.SizeScale;
-            float narrow = Mathf.Min(11f, (Assault.Active ? Mathf.Max(8f, Settings.BridgeRibbonWidth.Value) : Settings.BridgeRibbonWidth.Value) * Swarm.SizeScale);
+            // Big packs spread into a field off the road instead of a long thin column.
+            float wide = Mathf.Clamp(Mathf.Sqrt(m.Count) * ColSpacing * 1.3f, Mathf.Min(40f, Settings.RibbonWidth.Value * Swarm.SizeScale), 90f);
+            float narrow = Mathf.Min(14f, (Assault.Active ? Mathf.Max(8f, Settings.BridgeRibbonWidth.Value) : Settings.BridgeRibbonWidth.Value) * Swarm.SizeScale);
             int placed = 0, row = 0, close = 0;
             while (placed < m.Count)
             {
@@ -530,7 +531,7 @@ namespace TheBloom.Swarm
                 int count = Mathf.Min(size, budget);
                 var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
                 Vector3 pc = Vector3.Lerp(a, b, packs == 1 ? 0.5f : p / (float)(packs - 1));
-                float halfLen = Mathf.Max(6f, count * 1.6f / (halfWidth * 2f) * 1.6f * Swarm.SizeScale * Swarm.SizeScale);
+                float halfLen = Mathf.Clamp(count * 1.6f / (halfWidth * 2f) * 1.6f * Swarm.SizeScale * Swarm.SizeScale, 6f, 220f);
                 for (int k = 0; k < count; k++)
                 {
                     Vector3 pos = pc + dir * Random.Range(-halfLen, halfLen) + right * Random.Range(-halfWidth, halfWidth);
@@ -557,7 +558,7 @@ namespace TheBloom.Swarm
             }
             WaveIndex++;
             int packs = Settings.PacksPerWave.Value + (auto ? (WaveIndex - 1) / 3 : 0);
-            int size = Mathf.Clamp(Settings.PackSize.Value, 4, 40);
+            int size = Mathf.Clamp(Settings.PackSize.Value, 4, 200);
             int spawned = 0, made = 0;
             float now = Time.time;
             for (int p = 0; p < packs && budget > 0; p++)

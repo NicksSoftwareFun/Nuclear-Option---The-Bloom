@@ -884,7 +884,7 @@
   {
    "Type": "WaitSeconds",
    "UniqueName": "Done",
-   "Faction": "",
+   "Faction": "Boscali",
    "DisplayName": "Done",
    "Hidden": true,
    "Outcomes": [
@@ -901,8 +901,7 @@
     "Calm",
     "Second wave",
     "First wave gone",
-    "Twelve kills",
-    "Done"
+    "Twelve kills"
    ]
   },
   {

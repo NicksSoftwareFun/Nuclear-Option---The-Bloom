@@ -25,7 +25,7 @@ save(n,'TEST - The Bloom Nodes Spectator','Mission nodes start, change and stop 
 s=copy.deepcopy(n); s['buildings']=[]; s['scenery']=[]
 for o in s['outcomes']:
     if o['Type']=='ModifyFactory': o['UnitsToModify']=[]
-s['objectives'].append(wait('Done',40,['end win'])); s['outcomes'][0]['objectivesToStart'].append('Done')
+s['objectives'].append(dict(wait('Done',40,['end win']),Faction='Boscali'))   # the game ends a mission only for a side; s['outcomes'][0]['objectivesToStart'].append('Done')
 save(s,'TEST - Bloom Nodes Without The Mod','Nodes of the mod in a game without it: the mission has to load and end in victory after 40 seconds.')
 
 # 3. the mortar reef and two acid sprayers against a parked battery, a column, jets and cruise missiles

@@ -31,6 +31,7 @@ namespace TheBloom.Swarm
         public Vector3 Heading;
         // Set by the assault demo: where the pack goes when nothing is in reach.
         public bool HasGoal;
+        public float SpeedScale = 1f;
         public Vector3 Goal;
     }
 
@@ -370,7 +371,7 @@ namespace TheBloom.Swarm
             }
 
             float run = Settings.RunSpeed.Value;
-            pack.AnchorSpeed = run * 0.8f * (pack.Cohesion > 0.6f ? 1f : 0.35f);
+            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.6f ? 1f : 0.35f);
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
@@ -391,8 +392,15 @@ namespace TheBloom.Swarm
                 for (int col = 0; col < cols && placed < m.Count; col++, placed++)
                 {
                     int i = m[placed];
-                    float lateral = (col - (cols - 1) * 0.5f) * ColSpacing;
-                    Vector3 slot = c + right * lateral;
+                    // Loose crowd rather than a parade block: fixed per-creature scatter plus a slow sway.
+                    uint h = (uint)i * 2654435761u;
+                    float j1 = ((h >> 8) & 1023) / 1023f - 0.5f;
+                    float j2 = ((h >> 18) & 1023) / 1023f - 0.5f;
+                    float sway = Mathf.Sin(Time.time * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
+                    float lateral = (col - (cols - 1) * 0.5f + ((row & 1) == 1 ? 0.5f : 0f) + j1 * 0.9f + sway * 0.25f) * ColSpacing;
+                    float maxLat = width * 0.5f;
+                    lateral = Mathf.Clamp(lateral, -maxLat, maxLat);
+                    Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 1.8f);
                     Swarm.Desired[i] = Steer(i, slot, follow, Swarm.MaxSpeed[i] * 1.15f);
                     float dx = slot.x - Swarm.Pos[i].x, dz = slot.z - Swarm.Pos[i].z;
                     if (dx * dx + dz * dz < 20f * 20f) close++;
@@ -480,7 +488,7 @@ namespace TheBloom.Swarm
                 int budget = Settings.Cap - Swarm.AliveCount;
                 if (budget <= 0) break;
                 int count = Mathf.Min(size, budget);
-                var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f };
+                var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
                 float ang = p * 2.39996f + Random.value;
                 Vector3 pc = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * (p == 0 ? 0f : 12f + 6f * Mathf.Sqrt(p) * 4f);
                 float discR = Mathf.Sqrt(count) * 1.3f;
@@ -488,6 +496,38 @@ namespace TheBloom.Swarm
                 {
                     Vector2 off = Random.insideUnitCircle * discR;
                     int i = Swarm.Spawn(pc + new Vector3(off.x, 0f, off.y), pack.Id, speed);
+                    if (i < 0) break;
+                    pack.Members.Add(i);
+                    spawned++;
+                }
+                if (pack.Members.Count == 0) break;
+                pack.Centroid = pc;
+                Packs.Add(pack);
+            }
+            return spawned;
+        }
+
+        /// <summary>Spawns packs spaced along a line, each a narrow strip on it (for bridge decks).</summary>
+        public static int SpawnColumn(Vector3 a, Vector3 b, int packs, int size, float halfWidth, bool hasGoal, Vector3 goal, float speed)
+        {
+            int spawned = 0;
+            float now = Time.time;
+            Vector3 along = b - a; along.y = 0f;
+            float len = along.magnitude;
+            Vector3 dir = len > 1f ? along / len : Vector3.forward;
+            Vector3 right = new Vector3(dir.z, 0f, -dir.x);
+            for (int p = 0; p < packs; p++)
+            {
+                int budget = Settings.Cap - Swarm.AliveCount;
+                if (budget <= 0) break;
+                int count = Mathf.Min(size, budget);
+                var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
+                Vector3 pc = Vector3.Lerp(a, b, packs == 1 ? 0.5f : p / (float)(packs - 1));
+                float halfLen = Mathf.Max(6f, count * 1.6f / (halfWidth * 2f) * 1.6f);
+                for (int k = 0; k < count; k++)
+                {
+                    Vector3 pos = pc + dir * Random.Range(-halfLen, halfLen) + right * Random.Range(-halfWidth, halfWidth);
+                    int i = Swarm.Spawn(pos, pack.Id, speed);
                     if (i < 0) break;
                     pack.Members.Add(i);
                     spawned++;

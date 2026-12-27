@@ -116,14 +116,15 @@ namespace TheBloom.Swarm
                 // Opening: the column already stretches from the pass to the middle of the bridge.
                 made += Director.SpawnPacks(PassTop, 5 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
-                made += Director.SpawnPacks(BridgeSouth, 4 * k, size, true, Airport, speed);
-                made += Director.SpawnPacks(Vector3.Lerp(BridgeSouth, BridgeMid, 0.6f), 2, size, true, Airport, speed);
-                made += Director.SpawnPacks(BridgeMid, 2, size, true, Airport, speed);
+                // Bridge packs go down the deck centre line in narrow strips so none land in the water.
+                made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.05f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.85f), 8 * k, size, 2f, true, Airport, speed);
             }
             else
             {
-                Vector3 at = (wave % 3) == 0 ? BridgeSouth : ((wave % 3) == 1 ? PassExit : PassTop);
-                made += Director.SpawnPacks(at, 3 * k, size, true, Airport, speed);
+                if ((wave % 3) == 0)
+                    made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.03f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.3f), 3 * k, size, 2f, true, Airport, speed);
+                else
+                    made += Director.SpawnPacks((wave % 3) == 1 ? PassExit : PassTop, 3 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);
             }
             wave++;
@@ -188,7 +189,7 @@ namespace TheBloom.Swarm
             {
                 case Shot.PassLedge:
                     // Up on the pass wall, beside the column, tracking it.
-                    e = c + side * 75f - fwd * 30f + Vector3.up * 45f;
+                    e = c + side * 45f - fwd * 25f + Vector3.up * 22f;
                     target = c + fwd * 15f + Vector3.up * 2f;
                     fov = 50f;
                     break;
@@ -202,8 +203,8 @@ namespace TheBloom.Swarm
                     Vector3 along = (BridgeNorth - BridgeSouth); along.y = 0f; along.Normalize();
                     Vector3 perp = Vector3.Cross(Vector3.up, along);
                     Vector3 onDeck = BridgeSouth + along * Vector3.Dot(c - BridgeSouth, along);
-                    e = onDeck + perp * 140f - along * 60f + Vector3.up * 25f;
-                    e.y = Mathf.Max(e.y, 40f);
+                    e = onDeck + perp * 110f - along * 50f + Vector3.up * 30f;
+                    e.y = Mathf.Max(e.y, c.y + 25f);
                     target = c + Vector3.up * 2f;
                     fov = 40f;
                     break;
@@ -226,14 +227,16 @@ namespace TheBloom.Swarm
                     break;
                 case Shot.BridgeEnd:
                 {
-                    Vector3 along = (BridgeSouth - BridgeNorth); along.y = 0f; along.Normalize();
-                    e = BridgeNorth - along * 80f + Vector3.up * 18f + Vector3.Cross(Vector3.up, along) * 10f;
-                    target = c + Vector3.up * 2f;
-                    fov = 35f;
+                    // On the deck ahead of the pack, looking back at it as it comes on.
+                    Vector3 north = (BridgeNorth - BridgeSouth); north.y = 0f; north.Normalize();
+                    e = c + north * 70f + Vector3.Cross(Vector3.up, north) * 3f + Vector3.up * 9f;
+                    e.y = Mathf.Max(e.y, c.y + 8f);
+                    target = c + Vector3.up * 1.5f;
+                    fov = 40f;
                     break;
                 }
                 default: // Aerial
-                    e = c - fwd * 90f + side * 60f + Vector3.up * 55f;
+                    e = c - fwd * 60f + side * 40f + Vector3.up * 35f;
                     target = c + fwd * 30f;
                     fov = 50f;
                     break;

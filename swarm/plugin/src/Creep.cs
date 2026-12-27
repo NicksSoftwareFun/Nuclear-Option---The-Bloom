@@ -9,6 +9,7 @@ namespace TheBloom.Swarm
         public float LastFed;    // Time.time when a creature or corpse last fed it
         public float Y;          // ground height last seen there (global), for the flood check
         public bool HasY;
+        public float Since;      // Time.time the cell was first creeped (for the scatter that grows on old creep)
     }
 
     /// <summary>
@@ -43,7 +44,7 @@ namespace TheBloom.Swarm
         public static void Feed(Vector3 g, float amount)
         {
             long k = Key(g);
-            Cells.TryGetValue(k, out CreepCell c);
+            if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = Time.time;
             c.Strength = Mathf.Min(1f, c.Strength + amount);
             c.LastFed = Time.time;
             c.Y = g.y; c.HasY = true;
@@ -103,7 +104,7 @@ namespace TheBloom.Swarm
                     float edge = radius * (0.75f + 0.5f * Mathf.PerlinNoise((cx + dx) * 0.37f + 3.1f, (cz + dz) * 0.37f));
                     if (d > edge) continue;
                     long k = Key(cx + dx, cz + dz);
-                    Cells.TryGetValue(k, out CreepCell c);
+                    if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = Time.time;
                     c.Strength = Mathf.Min(1f, c.Strength + amount * (1f - 0.6f * d / edge));
                     c.LastFed = Time.time;
                     if (!c.HasY) { c.Y = g.y; c.HasY = true; }
@@ -197,6 +198,6 @@ namespace TheBloom.Swarm
             }
         }
 
-        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); }
+        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); Scatter.Clear(); }
     }
 }

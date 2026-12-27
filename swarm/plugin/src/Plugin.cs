@@ -80,6 +80,7 @@ namespace TheBloom.Swarm
             Flood.Tick(Time.deltaTime);
             Creep.Tick();
             CreepRenderer.Tick();
+            Scatter.Tick();
             LockWatch.Tick();
         }
 
@@ -90,6 +91,7 @@ namespace TheBloom.Swarm
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             SwarmRenderer.Draw();
             FlockRenderer.Draw();
+            Scatter.Draw();
             float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
             Director.DrawMs = Mathf.Lerp(Director.DrawMs, ms, 0.05f);
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
@@ -111,6 +113,9 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> CreepEnabled;
         public static ConfigEntry<bool> BurrowSpawn;
         public static ConfigEntry<bool> MeleeStrafe;
+        public static ConfigEntry<bool> ScatterEnabled;
+        public static ConfigEntry<int> ScatterPerCell;
+        public static ConfigEntry<float> ScatterRange;
         public static ConfigEntry<float> LethalFall;
         public static ConfigEntry<float> BlastKnockback;
         public static ConfigEntry<bool> ContainersExplode;
@@ -188,6 +193,9 @@ namespace TheBloom.Swarm
             BlastKnockback = cfg.Bind(prefix + "Physics", "BlastKnockback", 1f, "How hard blasts throw creatures and bodies around (0 = off).");
             MeleeStrafe = cfg.Bind(prefix + "Swarm", "MeleeStrafe", true, "Creatures in a fight break off, strafe sideways and lunge back in, and the ones waiting for room circle the target.");
             BurrowSpawn = cfg.Bind(prefix + "Swarm", "BurrowSpawn", true, "New creatures dig up out of the ground and Skates burst up from it, instead of appearing.");
+            ScatterEnabled = cfg.Bind(prefix + "Creep", "Scatter", true, "Coral and Bloom rock grow on creep that has been there a while, denser the older it is. Decoration only, no collision.");
+            ScatterPerCell = cfg.Bind(prefix + "Creep", "ScatterPerCell", 8, "Most coral and rock pieces on each 20 m creep cell once it is old.");
+            ScatterRange = cfg.Bind(prefix + "Creep", "ScatterRange", 2500f, "Coral and rock pieces are drawn out to this distance from the camera, in metres.");
             CreepEnabled = cfg.Bind(prefix + "Creep", "Enabled", true, "Grow and draw Bloom creep on the ground.");
             CreepHiveGrowth = cfg.Bind(prefix + "Creep", "HiveGrowthMetresPerSecond", 1.0f, "How fast creep spreads outward from a hive.");
             CreepHiveMaxRadius = cfg.Bind(prefix + "Creep", "HiveMaxRadius", 600f, "Furthest creep reaches from a hive, in metres.");

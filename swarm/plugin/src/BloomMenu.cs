@@ -10,7 +10,7 @@ namespace TheBloom.Swarm
     internal static class BloomMenu
     {
         private static Rect win = new Rect(40f, 120f, 360f, 10f);
-        private static bool settingsPage;
+        internal static bool settingsPage;
         private static Vector2 scroll;
         private static GUIStyle title, label, small, button;
         private const int WinId = 0xB100;

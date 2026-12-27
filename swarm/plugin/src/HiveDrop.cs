@@ -38,6 +38,27 @@ namespace TheBloom.Swarm
             if (rockGoneAt > 0f && Time.time > rockGoneAt + 4f) { HideRing(); rockGoneAt = -1f; launchTime = 0f; }
         }
 
+        // Test tool hooks (HudTest).
+        internal static Vector3 TestTarget()
+        {
+            Unit src = BloomOwner();
+            Vector3 a = src != null ? src.transform.position - Datum.originPosition : Vector3.zero;
+            Vector3 b = a;
+            if (Targets.ForcedHQ != null)
+            {
+                int ti = Targets.Nearest(a, 1e7f, null);
+                if (ti >= 0) b = Targets.Entries[ti].Pos;
+            }
+            Vector3 d = b - a; d.y = 0f;
+            Vector3 g = a + (d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(1500f, d.magnitude * 0.5f) : new Vector3(1200f, 0f, 0f));
+            Vector3 o = Datum.originPosition;
+            if (Physics.Raycast(new Vector3(g.x + o.x, 4000f + o.y, g.z + o.z), Vector3.down, out RaycastHit h, 8000f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)) g.y = h.point.y - o.y;
+            return g;
+        }
+        internal static void TestPlace(Vector3 g) { targetG = g; aimG = g; ShowRing(g); }
+        internal static void TestDrop() { Drop(aimG); }
+        internal static string TestState() => rock == null ? $"gone (ring {(ring != null && ring.activeSelf ? "up" : "down")})" : $"at ({(rock.transform.position - Datum.originPosition).x:0},{(rock.transform.position - Datum.originPosition).y:0},{(rock.transform.position - Datum.originPosition).z:0}) target ({targetG.x:0},{targetG.y:0},{targetG.z:0})";
+
         private static bool Aim(out Vector3 g)
         {
             g = Vector3.zero;

@@ -77,6 +77,7 @@ namespace TheBloom.Swarm
             Assault.Tick();
             Nests.Tick(Time.time);
             Waves.Tick();
+            HudTest.Tick();
             Flood.Tick(Time.deltaTime);
             Creep.Tick();
             CreepRenderer.Tick();

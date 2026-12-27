@@ -97,8 +97,11 @@ namespace TheBloom.Swarm
             watch.Start();
             dt = Mathf.Min(dt, 0.1f);
 
+            long tq = Prof.Now;
             Terrain.Complete();
+            Parts[0] += Prof.Now - tq; tq = Prof.Now;
             Targets.Tick(dt);
+            Parts[1] += Prof.Now - tq; tq = Prof.Now;
 
             float now = Time.time;
             for (int p = Packs.Count - 1; p >= 0; p--)
@@ -115,6 +118,7 @@ namespace TheBloom.Swarm
             }
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
 
+            Parts[2] += Prof.Now - tq; tq = Prof.Now;
             double tPacks = watch.Elapsed.TotalMilliseconds;
             int ncam = CameraPoints(camPts);
             float farSq = Settings.FarSimDistance.Value * Settings.FarSimDistance.Value;
@@ -174,15 +178,21 @@ namespace TheBloom.Swarm
             }
 
             double tStep = watch.Elapsed.TotalMilliseconds;
+            Parts[3] += Prof.Now - tq; tq = Prof.Now;
             Swarm.Step(dt);
+            Parts[4] += Prof.Now - tq; tq = Prof.Now;
             Swarm.StepAirborne(dt);
+            Parts[5] += Prof.Now - tq; tq = Prof.Now;
             double tAfter = watch.Elapsed.TotalMilliseconds;
             PacksMs = Mathf.Lerp(PacksMs, (float)(tStep - tPacks), 0.05f);
             StepMs = Mathf.Lerp(StepMs, (float)(tAfter - tStep), 0.05f);
             Flocks.Tick(dt);
+            Parts[6] += Prof.Now - tq; tq = Prof.Now;
             Targets.CountClingers();
             Swarm.UpdateCorpses();
+            Parts[7] += Prof.Now - tq; tq = Prof.Now;
             Terrain.Schedule();
+            Parts[8] += Prof.Now - tq;
 
             if (AutoWaves && HasSpawnPoint && Settings.WaveInterval.Value > 0f && now >= nextAutoWave)
             {
@@ -197,6 +207,8 @@ namespace TheBloom.Swarm
         }
 
         public static float PacksMs, StepMs;
+        /// <summary>Timer ticks: ground read, targets, prune+think, pack moves, step, airborne, flocks, clingers+corpses, ground rays.</summary>
+        public static readonly long[] Parts = new long[9];
         private static readonly Vector3[] camPts = new Vector3[4];
         private static readonly float[] camZoomD = new float[4];
 

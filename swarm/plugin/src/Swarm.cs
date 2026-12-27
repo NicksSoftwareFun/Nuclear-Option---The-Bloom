@@ -398,6 +398,7 @@ namespace TheBloom.Swarm
             float now = Time.time;
             int hw = HighWater;
             Roads.Prepare(); // deck lookups below run on worker threads
+            long t0 = Prof.Now;
 
             // Steer. Far creatures only take every FarStride-th frame, with a longer step.
             Par.For(hw, 2048, (a, b) =>
@@ -435,11 +436,15 @@ namespace TheBloom.Swarm
                 }
             });
 
+            StepParts[0] += Prof.Now - t0; t0 = Prof.Now;
             SpatialHash.Build(Pred, minDist);
+            StepParts[1] += Prof.Now - t0; t0 = Prof.Now;
             int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
             for (int p = 0; p < passes; p++) SpatialHash.Separate(Pred, minDist);
             // Vehicle and building footprints once, last, so nothing ends inside a hull.
+            StepParts[2] += Prof.Now - t0; t0 = Prof.Now;
             Targets.PushOutOfFootprints(Pred, r);
+            StepParts[3] += Prof.Now - t0; t0 = Prof.Now;
 
             bool emergeClip = SwarmRenderer.HasEmergeClip;
             Par.For(hw, 2048, (a, b) =>
@@ -544,6 +549,7 @@ namespace TheBloom.Swarm
                 }
             });
 
+            StepParts[4] += Prof.Now - t0; t0 = Prof.Now;
             // Main-thread follow-ups (effects, falls) and the swarm bounds.
             bool any = false;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
@@ -576,9 +582,14 @@ namespace TheBloom.Swarm
                 BoundsMax = mx + new Vector3(2f, 3f, 2f);
             }
 
+            StepParts[5] += Prof.Now - t0; t0 = Prof.Now;
             // Final positions go into the hash used by bullets and blasts.
             SpatialHash.Build(Pos, minDist);
+            StepParts[6] += Prof.Now - t0;
         }
+
+        /// <summary>Timer ticks per part of Step: steer, hash, separate, footprints, move, follow-ups, hash again.</summary>
+        public static readonly long[] StepParts = new long[7];
 
         /// <summary>
         /// First living creature hit by a segment (global coordinates), or -1.

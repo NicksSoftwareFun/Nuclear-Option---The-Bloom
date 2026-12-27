@@ -66,6 +66,15 @@ namespace TheBloom.Swarm
             int gcs = System.GC.CollectionCount(0);
             sb.Append($" | engine: mainThread={sumMain / 1e6 / frames:0.0}ms (max {maxMain / 1e6:0}) gcAlloc/frame={sumGc / 1024.0 / frames:0}KB gcUsed={Last(recGcUsed) / 1048576.0:0}MB collections/10s={(gcAtLog < 0 ? 0 : gcs - gcAtLog)} draws={sumDraws / frames} batches={sumBatches / frames} setpass={sumSetPass / frames} tris={sumTris / frames / 1000}k");
             sb.Append($" fx particles={BloomFx.LiveParticles()} creepChunks full/mid/far={CreepRenderer.ChunksFull}/{CreepRenderer.ChunksMid}/{CreepRenderer.ChunksFar} cells={(global::TheBloom.Swarm.Creep.CellCount)} scatter={(global::TheBloom.Swarm.Scatter.Pieces)}");
+            {
+                string[] sn = { "steer", "hash", "separate", "footprints", "move", "followups", "hash2" };
+                sb.Append(" | step parts:");
+                for (int q = 0; q < sn.Length; q++) { sb.Append($" {sn[q]}={Swarm.StepParts[q] * 1000.0 / Stopwatch.Frequency / frames:0.00}"); Swarm.StepParts[q] = 0; }
+                sb.Append($" airborne={Swarm.AirborneCount}");
+                string[] dn = { "groundRead", "targets", "think", "packMoves", "step", "airborne", "flocks", "corpses", "groundRays" };
+                sb.Append(" | director parts:");
+                for (int q = 0; q < dn.Length; q++) { sb.Append($" {dn[q]}={TheBloom.Swarm.Director.Parts[q] * 1000.0 / Stopwatch.Frequency / frames:0.00}"); TheBloom.Swarm.Director.Parts[q] = 0; }
+            }
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

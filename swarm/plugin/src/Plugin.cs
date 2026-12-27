@@ -118,6 +118,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> MeleeStrafe;
         public static ConfigEntry<bool> ScatterEnabled;
         public static ConfigEntry<bool> MenuVisible;
+        public static ConfigEntry<float> WaiterDamageShare;
         public static ConfigEntry<float> FxDensity;
         public static ConfigEntry<float> CrowdDrawDistance;
         public static ConfigEntry<int> ScatterPerCell;
@@ -200,6 +201,7 @@ namespace TheBloom.Swarm
             BlastKnockback = cfg.Bind(prefix + "Physics", "BlastKnockback", 1f, "How hard blasts throw creatures and bodies around (0 = off).");
             MeleeStrafe = cfg.Bind(prefix + "Swarm", "MeleeStrafe", true, "Creatures in a fight break off, strafe sideways and lunge back in, and the ones waiting for room circle the target.");
             BurrowSpawn = cfg.Bind(prefix + "Swarm", "BurrowSpawn", true, "New creatures dig up out of the ground and Skates burst up from it, instead of appearing.");
+            WaiterDamageShare = cfg.Bind(prefix + "Combat", "SecondRingDamageShare", 0.35f, "Creatures crowding round a target in the second ring claw at this fraction of a clinging creature's rate.");
             MenuVisible = cfg.Bind(prefix + "Menu", "ShowBloomMenu", false, "Show the Bloom menu (also switched in the game's gameplay settings).");
             FxDensity = cfg.Bind(prefix + "Effects", "GooAndDustAmount", 1f, "Amount of goo, blood and dust particles (0 to 1). Lower it to protect the frame rate.");
             CrowdDrawDistance = cfg.Bind(prefix + "Swarm", "CrowdDrawDistance", 6000f, "Crowd creatures are drawn out to this distance from the camera, in metres.");
@@ -224,7 +226,8 @@ namespace TheBloom.Swarm
 
             AggroRange = cfg.Bind(prefix + "Combat", "AggroRange", 600f, "Packs break off their route to attack targets inside this range, m.");
             ChaseGiveUpSeconds = cfg.Bind(prefix + "Combat", "ChaseGiveUpSeconds", 60f, "A pack that has not reached its target after this long gives up on it.");
-            ClawDamagePerSecond = cfg.Bind(prefix + "Combat", "ClawDamagePerSecond", 1.25f, "Damage per second from one clinging creature on an armour tier 0 target.");
+            ClawDamagePerSecond = cfg.Bind(prefix + "Combat", "ClawDamagePerSecond", 2.5f, "Damage per second from one clinging creature on an armour tier 0 target.");
+            if (Mathf.Approximately(ClawDamagePerSecond.Value, 1.25f)) ClawDamagePerSecond.Value = 2.5f; // old default: tanks barely took damage
             ClawArmorScale = cfg.Bind(prefix + "Combat", "ClawArmorScale", 1f, "Claw damage is divided by (1 + armorTier x this).");
             MaxClawArmorTier = cfg.Bind(prefix + "Combat", "MaxClawArmorTier", 4f, "Buildings above this armour tier are ignored by small creatures.");
             SlowPerClinger = cfg.Bind(prefix + "Combat", "SlowPerClinger", 0.1f, "Vehicle speed lost per clinging creature.");

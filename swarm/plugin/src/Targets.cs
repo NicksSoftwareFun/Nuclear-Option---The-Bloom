@@ -36,6 +36,7 @@ namespace TheBloom.Swarm
         public int Clingers;
         public float DamageAccum;
         public float DamageDealt;
+        public int Waiters;        // creatures in the second ring this frame (counted by Director)
         public bool Seen;
     }
 
@@ -192,9 +193,11 @@ namespace TheBloom.Swarm
                 e.Right = new Vector3(e.Fwd.z, 0f, -e.Fwd.x);
                 e.Speed = new Vector3(e.Vel.x, 0f, e.Vel.z).magnitude;
 
-                if (e.Clingers > 0)
+                int waiters = Mathf.Min(e.Waiters, e.SlotCount * 3);
+                e.Waiters = 0;
+                if (e.Clingers > 0 || waiters > 0)
                 {
-                    e.DamageAccum += e.Clingers * dps * e.ClawFactor * dt;
+                    e.DamageAccum += (e.Clingers + waiters * Settings.WaiterDamageShare.Value) * dps * e.ClawFactor * dt;
                     if (e.Vehicle != null)
                         SlowFactor[e.Vehicle] = Mathf.Max(slowFloor, 1f - slowPer * e.Clingers);
                 }
@@ -280,7 +283,7 @@ namespace TheBloom.Swarm
             e.DamageDealt = 0f;
 
             float r = Swarm.Radius;
-            float a = e.HalfWidth + r, b = e.HalfLength + r;
+            float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
             float perimeter = 4f * (a + b);
             e.SlotCount = Mathf.Clamp(Mathf.FloorToInt(perimeter / (2.04f * r)), 3, 64);
             if (e.SlotOwner.Length < e.SlotCount) e.SlotOwner = new int[e.SlotCount];
@@ -347,10 +350,14 @@ namespace TheBloom.Swarm
             }
         }
 
+        // Creatures are long and face inward, so their heads reach over the hull at r: stand them a little further out
+        // (Nick's rule: around vehicles on the ground, never on top).
+        private const float ClingGap = 1.5f;
+
         public static Vector3 SlotPosition(TargetEntry e, int slot, float y)
         {
             float r = Swarm.Radius;
-            float a = e.HalfWidth + r, b = e.HalfLength + r;
+            float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
             float perimeter = 4f * (a + b);
             float u = (slot + 0.5f) / e.SlotCount * perimeter;
             float x, z;
@@ -423,7 +430,7 @@ namespace TheBloom.Swarm
                 if (SpatialHash.CellsFor(reach) > 4000) continue;
 
                 bool crushing = e.Vehicle != null && e.Speed > crush;
-                float a = e.HalfWidth + r, b = e.HalfLength + r;
+                float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
                 int n = SpatialHash.Query(e.Pos, reach);
                 int[] buf = SpatialHash.QueryBuffer;
                 for (int q = 0; q < n; q++)

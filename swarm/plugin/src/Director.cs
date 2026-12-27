@@ -600,6 +600,8 @@ namespace TheBloom.Swarm
                     // Every slot is taken: crowd round in a second ring and wait for a gap.
                     Vector3 away = pos - e.Pos;
                     away.y = 0f;
+                    // The second ring lunges in through gaps and claws too, at a fraction of a clinger's rate.
+                    if (away.sqrMagnitude < (waitRadius + 3f * Swarm.SizeScale) * (waitRadius + 3f * Swarm.SizeScale)) e.Waiters++;
                     if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
                     // Circle the fight while waiting, each creature at its own pace and distance, feinting in and out.
                     away.Normalize();

@@ -52,7 +52,7 @@ namespace TheBloom.Swarm
         public static readonly bool[] AirDead = new bool[Capacity];
         /// <summary>Time a creature started digging itself out of the ground (spawn), or -1.</summary>
         public static readonly float[] EmergeStart = new float[Capacity];
-        public const float EmergeSeconds = 1.4f;
+        public const float EmergeSeconds = 40f / 30f; // the Emerge clip's length
 
         /// <summary>0 while still under ground, 1 once fully out (or not emerging).</summary>
         public static float Emerge01(int i)
@@ -383,7 +383,7 @@ namespace TheBloom.Swarm
                     if (e01 < 1f)
                     {
                         float gy0 = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
-                        Pos[i] = new Vector3(Pos[i].x, gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
+                        Pos[i] = new Vector3(Pos[i].x, SwarmRenderer.HasEmergeClip ? gy0 : gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
                         Pred[i] = Pos[i];
                         Vel[i] = Vector3.zero;
                         Phase[i] += 6f * dt;

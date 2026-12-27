@@ -95,7 +95,7 @@ namespace TheBloom.Swarm
                     {
                         Vector3 v = Swarm.Vel[i];
                         float spd = v.x * v.x + v.z * v.z;
-                        int f = spd > 0.3f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
+                        int f = spd > 1.5f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
                         if (f < 0) f += nr;
                         bk = f;
                         float e01 = Swarm.Emerge01(i);

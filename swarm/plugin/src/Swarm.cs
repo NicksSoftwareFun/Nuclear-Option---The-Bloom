@@ -360,6 +360,16 @@ namespace TheBloom.Swarm
                 if (s != CreatureState.Moving && s != CreatureState.Clinging) continue;
 
                 Vector3 np = Pred[i];
+                // Smooth the solver's push-back so creatures packed into a jam settle instead of
+                // shaking back and forth every frame.
+                if (s == CreatureState.Moving)
+                {
+                    Vector3 step = np - Pos[i];
+                    Vector3 prevStep = Vel[i] * dt;
+                    Vector3 smooth = Vector3.Lerp(prevStep, step, 0.35f);
+                    if (Vector3.Dot(step, prevStep) < 0f) smooth *= 0.5f; // direction flip = jitter
+                    np = new Vector3(Pos[i].x + smooth.x, np.y, Pos[i].z + smooth.z);
+                }
                 Vector3 nv = (np - Pos[i]) * invDt;
                 nv.y = 0f;
                 float cap = MaxSpeed[i] * 1.6f;
@@ -402,12 +412,12 @@ namespace TheBloom.Swarm
                 Pos[i] = np;
 
                 float speed = Mathf.Sqrt(nv.x * nv.x + nv.z * nv.z);
-                if (s == CreatureState.Moving && speed > 0.4f)
+                if (s == CreatureState.Moving && speed > 1.5f)
                 {
                     float targetYaw = Mathf.Atan2(nv.x, nv.z) * Mathf.Rad2Deg;
                     Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * dt);
                 }
-                Phase[i] += (s == CreatureState.Clinging ? 9f : speed * 1.9f / SizeScale) * dt;
+                Phase[i] += (s == CreatureState.Clinging ? 9f : (speed > 1f ? speed : 0f) * 1.9f / SizeScale) * dt;
 
                 if (np.x < mn.x) mn.x = np.x;
                 if (np.y < mn.y) mn.y = np.y;

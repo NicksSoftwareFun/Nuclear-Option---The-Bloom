@@ -353,7 +353,10 @@ namespace TheBloom.Swarm
                 Vector3 cg = pack.Waypoints != null && pack.Waypoints.Count > 0 ? pack.Waypoints[0] : pack.Goal;
                 if (pack.HasGoal && Flat(cg - pack.Centroid) > 150f)
                 {
-                    if (pack.Route == null || (cg - pack.RouteGoal).sqrMagnitude > 50f * 50f || now - pack.LastRouteTime > 45f)
+                    // Also replan as soon as the anchor has run off the end of a route that stopped short of the goal,
+                    // instead of leaving the pack collapsed onto that end point.
+                    bool ranOut = pack.Route != null && pack.S >= pack.Route.Length - 1f && now - pack.LastRouteTime > 3f;
+                    if (pack.Route == null || ranOut || (cg - pack.RouteGoal).sqrMagnitude > 50f * 50f || now - pack.LastRouteTime > 45f)
                         Replan(pack, cg, now);
                     pack.IdleSince = now;
                 }

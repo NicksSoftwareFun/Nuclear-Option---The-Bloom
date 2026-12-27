@@ -24,7 +24,7 @@ namespace TheBloom.Swarm
             Log = Logger;
             Settings.Bind(Config);
             harmony = new Harmony(Guid);
-            foreach (System.Type t in new[] { typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch), typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch) })
+            foreach (System.Type t in new[] { typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch), typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch), typeof(CarrierFirePatch) })
             {
                 try { harmony.CreateClassProcessor(t).Patch(); }
                 catch (System.Exception ex) { Log.LogError($"Patch {t.Name} failed: {ex}"); }

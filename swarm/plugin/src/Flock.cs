@@ -167,6 +167,10 @@ namespace TheBloom.Swarm
             foreach (ParticleSystem ps in a.GetComponentsInChildren<ParticleSystem>(true)) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             foreach (Light l in a.GetComponentsInChildren<Light>(true)) l.enabled = false;
             foreach (TrailRenderer t in a.GetComponentsInChildren<TrailRenderer>(true)) t.enabled = false;
+            // No AI pilot: the flock steers the carrier.
+            if (a.pilots != null)
+                foreach (Pilot p in a.pilots)
+                    if (p != null && p.currentState != null) p.SwitchState(null);
         }
 
         public static void Clear()

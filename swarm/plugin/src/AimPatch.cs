@@ -145,3 +145,13 @@ namespace TheBloom.Swarm
         private static bool Prefix(Unit __instance) => !(__instance is Aircraft a && Flocks.ByCarrier.ContainsKey(a));
     }
 }
+
+namespace TheBloom.Swarm
+{
+    /// <summary>The carrier's AI pilot still flies its stock missions; carriers never fire anything.</summary>
+    [HarmonyLib.HarmonyPatch(typeof(WeaponStation), nameof(WeaponStation.Fire))]
+    internal static class CarrierFirePatch
+    {
+        private static bool Prefix(Unit owner) => !(owner is Aircraft a && Flocks.ByCarrier.ContainsKey(a));
+    }
+}

@@ -1,0 +1,42 @@
+[Info   :The Bloom Swarm] ASSAULT waiting for mission
+[Info   :The Bloom Swarm] ASSAULT start: 90 s, cap 4000, target Boscali
+[Info   :The Bloom Swarm] ASSAULT wave 1 at 0 s: 2220 spawned, 2220 alive, 74 packs, 0 carriers
+[Info   :The Bloom Swarm] ASSAULT shot PassLedge at 0.0 s on pack 1 (30)
+[Info   :The Bloom Swarm] ASSAULT diag t=2 fps=117 frame=8.6 ms sim=2.42 ms draw=0.50 ms alive=2220 pass=1500 bridge=720 past=0 packs=74 carriers=34 defenders=16 aimingAtSwarm=0 kills bullet=0 blast=0 crush=0 shot=PassLedge
+[Info   :The Bloom Swarm] ASSAULT diag t=7 fps=110 frame=9.1 ms sim=2.55 ms draw=0.52 ms alive=2220 pass=1500 bridge=720 past=0 packs=74 carriers=74 defenders=16 aimingAtSwarm=3 kills bullet=0 blast=0 crush=0 shot=PassLedge
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 8.0 s on pack 73 (33)
+[Info   :The Bloom Swarm] ASSAULT wave 2 at 10 s: 750 spawned, 2943 alive, 98 packs, 73 carriers
+[Info   :The Bloom Swarm] ASSAULT diag t=12 fps=90 frame=11.1 ms sim=3.30 ms draw=0.68 ms alive=2922 pass=2250 bridge=672 past=0 packs=98 carriers=94 defenders=16 aimingAtSwarm=4 kills bullet=1 blast=47 crush=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 16.0 s on pack 53 (30)
+[Info   :The Bloom Swarm] ASSAULT diag t=17 fps=90 frame=11.1 ms sim=3.37 ms draw=0.71 ms alive=2913 pass=2250 bridge=663 past=0 packs=97 carriers=97 defenders=16 aimingAtSwarm=4 kills bullet=1 blast=56 crush=0 shot=BridgeSide
+[Info   :The Bloom Swarm] ASSAULT wave 3 at 20 s: 750 spawned, 3663 alive, 122 packs, 97 carriers
+[Info   :The Bloom Swarm] ASSAULT diag t=22 fps=81 frame=12.4 ms sim=4.34 ms draw=0.85 ms alive=3633 pass=3000 bridge=633 past=0 packs=121 carriers=117 defenders=16 aimingAtSwarm=4 kills bullet=1 blast=86 crush=0 shot=BridgeSide
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 24.0 s on pack 73 (33)
+[Info   :The Bloom Swarm] ASSAULT diag t=27 fps=79 frame=12.7 ms sim=4.26 ms draw=0.85 ms alive=3633 pass=3000 bridge=633 past=0 packs=121 carriers=121 defenders=16 aimingAtSwarm=4 kills bullet=1 blast=86 crush=0 shot=Aerial
+[Info   :The Bloom Swarm] ASSAULT wave 4 at 30 s: 374 spawned, 4000 alive, 134 packs, 121 carriers
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 32.0 s on pack 51 (30)
+[Info   :The Bloom Swarm] ASSAULT diag t=32 fps=76 frame=13.1 ms sim=4.74 ms draw=0.94 ms alive=4000 pass=3000 bridge=1000 past=0 packs=134 carriers=132 defenders=16 aimingAtSwarm=4 kills bullet=1 blast=93 crush=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT diag t=37 fps=87 frame=11.5 ms sim=4.50 ms draw=0.94 ms alive=3827 pass=2941 bridge=886 past=0 packs=131 carriers=131 defenders=16 aimingAtSwarm=4 kills bullet=3 blast=264 crush=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT wave 5 at 40 s: 194 spawned, 4000 alive, 137 packs, 130 carriers
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 40.0 s on pack 73 (33)
+[Info   :The Bloom Swarm] ASSAULT diag t=42 fps=75 frame=13.4 ms sim=4.67 ms draw=0.95 ms alive=4000 pass=3106 bridge=894 past=0 packs=137 carriers=137 defenders=16 aimingAtSwarm=4 kills bullet=4 blast=284 crush=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT diag t=47 fps=77 frame=12.9 ms sim=4.70 ms draw=0.95 ms alive=3968 pass=3081 bridge=887 past=0 packs=137 carriers=137 defenders=16 aimingAtSwarm=4 kills bullet=7 blast=313 crush=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot PassLedge at 48.0 s on pack 112 (30)
+[Info   :The Bloom Swarm] ASSAULT wave 6 at 50 s: 388 spawned, 4000 alive, 138 packs, 125 carriers
+[Info   :The Bloom Swarm] ASSAULT diag t=52 fps=75 frame=13.4 ms sim=4.84 ms draw=1.11 ms alive=3994 pass=3493 bridge=501 past=0 packs=138 carriers=136 defenders=16 aimingAtSwarm=5 kills bullet=11 blast=671 crush=0 shot=PassLedge
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 56.0 s on pack 73 (33)
+[Info   :The Bloom Swarm] ASSAULT diag t=57 fps=71 frame=14.0 ms sim=4.69 ms draw=1.09 ms alive=3980 pass=3517 bridge=463 past=0 packs=137 carriers=137 defenders=16 aimingAtSwarm=5 kills bullet=13 blast=683 crush=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT wave 7 at 60 s: 35 spawned, 4000 alive, 138 packs, 136 carriers
+[Info   :The Bloom Swarm] ASSAULT diag t=62 fps=69 frame=14.5 ms sim=4.94 ms draw=1.15 ms alive=4000 pass=3523 bridge=477 past=0 packs=137 carriers=137 defenders=16 aimingAtSwarm=5 kills bullet=15 blast=696 crush=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT shot BridgeSide at 64.1 s on pack 132 (18)
+[Info   :The Bloom Swarm] ASSAULT diag t=67 fps=55 frame=18.3 ms sim=6.57 ms draw=1.48 ms alive=3948 pass=3523 bridge=425 past=0 packs=136 carriers=136 defenders=16 aimingAtSwarm=6 kills bullet=15 blast=748 crush=0 shot=BridgeSide
+[Info   :The Bloom Swarm] ASSAULT shot Aerial at 68.9 s on pack 73 (33)
+[Info   :The Bloom Swarm] ASSAULT wave 8 at 70 s: 209 spawned, 4000 alive, 137 packs, 130 carriers
+[Info   :The Bloom Swarm] ASSAULT diag t=72 fps=48 frame=20.7 ms sim=7.17 ms draw=1.55 ms alive=3996 pass=3706 bridge=290 past=0 packs=137 carriers=137 defenders=16 aimingAtSwarm=7 kills bullet=16 blast=908 crush=0 shot=Aerial
+[Info   :The Bloom Swarm] ASSAULT shot BridgeEnd at 77.0 s on pack 136 (19)
+[Info   :The Bloom Swarm] ASSAULT diag t=77 fps=75 frame=13.4 ms sim=4.92 ms draw=1.06 ms alive=3865 pass=3706 bridge=159 past=0 packs=132 carriers=132 defenders=16 aimingAtSwarm=7 kills bullet=17 blast=1038 crush=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT wave 9 at 80 s: 369 spawned, 4000 alive, 140 packs, 127 carriers
+[Info   :The Bloom Swarm] ASSAULT diag t=82 fps=77 frame=12.9 ms sim=5.15 ms draw=1.03 ms alive=3999 pass=3845 bridge=154 past=0 packs=140 carriers=138 defenders=16 aimingAtSwarm=7 kills bullet=18 blast=1272 crush=0 shot=BridgeEnd
+[Info   :The Bloom Swarm] ASSAULT shot LowChase at 85.0 s on pack 73 (33)
+[Info   :The Bloom Swarm] ASSAULT diag t=87 fps=71 frame=14.1 ms sim=4.90 ms draw=1.10 ms alive=3987 pass=3845 bridge=142 past=0 packs=139 carriers=139 defenders=16 aimingAtSwarm=7 kills bullet=18 blast=1284 crush=0 shot=LowChase
+[Info   :The Bloom Swarm] ASSAULT DONE 0 frames in ; killed by bullets 19, blasts 1357, crushed 0; alive 3913

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.39")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.40")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -339,6 +339,7 @@ namespace TheBloom
         {
             if (!Plugin.InGame) return;
             if (Plugin.Is(__instance, "Bloom_Hive")) __instance.gameObject.AddComponent<HiveGrowth>();
+            if (__instance.definition != null && __instance.definition.jsonKey.StartsWith("Bloom_")) __instance.StartCoroutine(Crumble.Prepare(__instance.transform));
             if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest") || Plugin.Is(__instance, HiveSettings.Brood) || Plugin.Is(__instance, HiveSettings.Warren) || Plugin.Is(__instance, HiveSettings.Rookery))) __instance.gameObject.AddComponent<HiveWaves>();
             if (Plugin.Is(__instance, "Bloom_Reef")) __instance.gameObject.AddComponent<ReefHurler>();
             if (Plugin.Is(__instance, Mortar.Key)) __instance.gameObject.AddComponent<Mortar>();

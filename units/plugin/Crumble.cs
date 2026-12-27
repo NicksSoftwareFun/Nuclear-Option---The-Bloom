@@ -38,25 +38,45 @@ namespace TheBloom
             pile.reach = Mathf.Max(reach, 4f);
             foreach (var r in use)
             {
-                Shape shape;
                 Vector3 scale = r.transform.lossyScale;
-                if (r is SkinnedMeshRenderer s)
-                {
-                    var pose = new Mesh();
-                    s.BakeMesh(pose, true);
-                    shape = CutUp(pose);
-                    Object.Destroy(pose);
-                }
-                else
-                {
-                    var mesh = r.GetComponent<MeshFilter>().sharedMesh;
-                    if (!shapes.TryGetValue(mesh, out shape)) shapes[mesh] = shape = CutUp(mesh);
-                }
+                var shape = ShapeOf(r);
                 foreach (var c in shape.stones) pile.Stone(c, r, scale);
                 foreach (var c in shape.plants) pile.Plant(c, r, scale);
             }
             pile.Go(ruin, ruinAfter);
             return true;
+        }
+
+        // every model is cut once. A skinned one is cut in the pose it has at that moment
+        private static Shape ShapeOf(Renderer r)
+        {
+            var skin = r as SkinnedMeshRenderer;
+            var mesh = skin != null ? skin.sharedMesh : r.GetComponent<MeshFilter>().sharedMesh;
+            if (shapes.TryGetValue(mesh, out var shape)) return shape;
+            if (skin == null) return shapes[mesh] = CutUp(mesh);
+            var pose = new Mesh();
+            skin.BakeMesh(pose, true);
+            shape = CutUp(pose);
+            Object.Destroy(pose);
+            return shapes[mesh] = shape;
+        }
+
+        // Cuts the models of a new building ahead of time, one per frame, so that its fall does not cost a long frame
+        internal static IEnumerator Prepare(Transform building)
+        {
+            if (GameManager.IsHeadless) yield break;
+            yield return new WaitForSeconds(Random.Range(1f, 4f));
+            if (building == null) yield break;
+            foreach (var r in building.GetComponentsInChildren<Renderer>())
+            {
+                if (r == null || r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2")) continue;
+                var mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r is MeshRenderer && r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
+                if (mesh == null || !mesh.isReadable || shapes.ContainsKey(mesh)) continue;
+                var props = building.Find("props");
+                if (props != null && r.transform.IsChildOf(props)) continue;
+                try { ShapeOf(r); } catch (System.Exception e) { Plugin.Log.LogError("Crumble: " + e); yield break; }
+                yield return null;
+            }
         }
 
         // one mesh into stones and the plants on it: whatever hangs together with the largest piece is stone, loose pieces are growth
@@ -288,10 +308,8 @@ namespace TheBloom
         {
             var g = new GameObject("stone") { layer = from.gameObject.layer };
             g.transform.SetParent(transform, false);
-            // a baked skin already has its size
-            Matrix4x4 m = from is SkinnedMeshRenderer ? Matrix4x4.TRS(from.transform.position, from.transform.rotation, Vector3.one) : from.transform.localToWorldMatrix;
-            g.transform.SetPositionAndRotation(m.MultiplyPoint3x4(c.mid), from.transform.rotation);
-            g.transform.localScale = from is SkinnedMeshRenderer ? Vector3.one : scale;
+            g.transform.SetPositionAndRotation(from.transform.TransformPoint(c.mid), from.transform.rotation);
+            g.transform.localScale = scale;
             g.AddComponent<MeshFilter>().sharedMesh = c.mesh;
             g.AddComponent<MeshRenderer>().sharedMaterial = from.sharedMaterial;
             return g.transform;

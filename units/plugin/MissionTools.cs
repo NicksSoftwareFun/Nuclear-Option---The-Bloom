@@ -229,6 +229,8 @@ namespace TheBloom
 
         private static bool Ours(string type) => type != null && type.StartsWith("Bloom_");
 
+        internal static bool Holds(Mission m) => m != null && m.factions != null && m.factions.Exists(f => Count(m, f.factionName) > 0);
+
         private static int Count(Mission m, string side)
         {
             int n = 0;

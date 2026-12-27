@@ -3,7 +3,7 @@
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>TheBloom</AssemblyName>
     <RootNamespace>TheBloom</RootNamespace>
-    <Version>0.1.24</Version>
+    <Version>0.1.25</Version>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
     <Lib Condition="'$(Lib)' == ''">lib</Lib>
@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(NobpFile)" Condition="Exists('$(NobpFile)')"><LogicalName>TheBloom.TheBloom.nobp</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="art\*.jpg"><LogicalName>TheBloom.art.%(Filename).jpg</LogicalName></EmbeddedResource>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="$(Lib)\*.dll" Private="false" />
   </ItemGroup>

@@ -58,7 +58,15 @@ namespace BloomProbe
             reefs = all.OrderBy(u => (u.transform.position - dam.transform.position).sqrMagnitude).ToList();
             place.Clear(); path.Clear(); blocks.Clear(); brokeAt = -1f;
             path.Add(dam.transform.position.ToGlobalPosition());
-            foreach (var u in reefs) { place[u] = u.GlobalPosition(); path.Add(u.GlobalPosition()); }
+            foreach (var u in reefs) place[u] = u.GlobalPosition();
+            // the way down the valley: the middle of every group of four reefs
+            for (int i = 0; i < reefs.Count; i += 4)
+            {
+                var part = reefs.Skip(i).Take(4).ToList();
+                Vector3 m = Vector3.zero;
+                foreach (var u in part) m += u.GlobalPosition().AsVector3() / part.Count;
+                path.Add(new GlobalPosition(m));
+            }
             foreach (var name in new[] { "animatedTransforms", "floodAnimators" })
                 foreach (var a in (Array)typeof(Dam).GetField(name, Any).GetValue(dam))
                     if (a.GetType().GetField("floodBlock", Any).GetValue(a) is WaterBlock w && w != null) blocks.Add(w);
@@ -250,7 +258,7 @@ namespace BloomProbe
                 else if (kind == 1)
                 {
                     var beast = UnitRegistry.allUnits.Where(u => u is GroundVehicle && !u.disabled && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_")).OrderByDescending(u => u.definition.length - (u.transform.position - r).magnitude * 0.02f).FirstOrDefault();
-                    if (beast == null) continue;
+                    if (beast == null) { yield return null; continue; }
                     float len = Mathf.Max(beast.definition.length, 8f);
                     Vector3 off = beast.transform.rotation * new Vector3(0.7f * sign, 0.14f, 1f).normalized * (len * 2.1f + 6f);
                     Shoot("beast " + beast.definition.jsonKey, 42f, 0.9f, t => beast == null ? new[] { eye.ToLocalPosition(), aim.ToLocalPosition() } : new[] { beast.transform.position + Quaternion.Euler(0f, t * 2.5f * sign, 0f) * off, beast.transform.position + Vector3.up * len * 0.22f });

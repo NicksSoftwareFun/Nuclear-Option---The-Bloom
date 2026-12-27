@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.40")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.41")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -23,7 +23,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(GlobPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch), typeof(RightingPatch) }.Concat(NodePatches.All).Concat(new[] { typeof(VoiceStartPatch), typeof(VoiceDeathPatch), typeof(VoicePainPatch), typeof(VoiceTargetPatch), typeof(VoiceMoodPatch), typeof(VoiceBitePatch), typeof(VoiceStompPatch), typeof(VoiceEmergePatch), typeof(CrumbleSoundPatch), typeof(RubbleSoundPatch), typeof(PoofSoundPatch), typeof(SplatSoundPatch) }))
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(GlobPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch), typeof(RightingPatch), typeof(HangarMenuPatch), typeof(DonateMenuPatch) }.Concat(NodePatches.All).Concat(new[] { typeof(VoiceStartPatch), typeof(VoiceDeathPatch), typeof(VoicePainPatch), typeof(VoiceTargetPatch), typeof(VoiceMoodPatch), typeof(VoiceBitePatch), typeof(VoiceStompPatch), typeof(VoiceEmergePatch), typeof(CrumbleSoundPatch), typeof(RubbleSoundPatch), typeof(PoofSoundPatch), typeof(SplatSoundPatch) }))
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }

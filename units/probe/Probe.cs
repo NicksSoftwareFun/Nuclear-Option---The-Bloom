@@ -35,7 +35,7 @@ namespace BloomProbe
             h.Patch(AccessTools.Method(typeof(UnitPart), "TakeDamage"), prefix: new HarmonyMethod(typeof(Probe), nameof(Hit)));
             h.Patch(AccessTools.Method(typeof(Gun), "SpawnBullet"), postfix: new HarmonyMethod(typeof(Probe), nameof(Shot)));
             StartCoroutine(Watch());
-            StartCoroutine(Pictures());
+            if (!Environment.GetCommandLineArgs().Contains("-bloomfilm")) StartCoroutine(Pictures()); // the film camera and the picture camera must not fight over the view
         }
 
         private static bool Ready => MissionManager.IsRunning && UnitRegistry.allUnits.Any(u => u != null && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_"));

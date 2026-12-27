@@ -501,7 +501,7 @@ public static class BloomBuild
         var all = m.GetComponentsInChildren<Transform>(true); int n = 0;
         foreach (var from in all.Where(t => t.name.EndsWith("_spawn")).ToArray())
         {
-            var stem = from.name.Substring(0, from.name.Length - 6); var to = all.First(t => t.name == stem + "_exit"); Vector3 a = from.position, b = to.position, d = b - a; var up = Mathf.Abs(d.normalized.y) > .95f ? Vector3.forward : Vector3.up; if (d.y * d.y < d.sqrMagnitude * .1f) d.y = 0;
+            var stem = from.name.Substring(0, from.name.Length - 6); var to = all.First(t => t != null && t.name == stem + "_exit"); Vector3 a = from.position, b = to.position, d = b - a; var up = Mathf.Abs(d.normalized.y) > .95f ? Vector3.forward : Vector3.up; if (d.y * d.y < d.sqrMagnitude * .1f) d.y = 0;
             foreach (var x in new[] { new { t = from, p = a }, new { t = to, p = b } }) { var e = new GameObject(x.t.name).transform; e.gameObject.layer = g.layer; e.SetParent(g.transform, false); e.position = x.p; e.rotation = Quaternion.LookRotation(d, up); UnityEngine.Object.DestroyImmediate(x.t.gameObject); }
             Glow(g.transform, Vector3.Lerp(a, b, .45f), stem == "Main" || stem == "GreatSkate" ? 26 : 12, stem == "Main" || stem == "GreatSkate" ? 40 : 10); n++; log.AppendLine("  " + stem + " " + a + " to " + b);
         }

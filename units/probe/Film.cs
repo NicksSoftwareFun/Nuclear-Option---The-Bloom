@@ -255,6 +255,19 @@ namespace BloomProbe
                 string[] order = { "hive", "Bloom_Skitter", "fight", "Bloom_Matron", "MBT1", "Bloom_Ironback", "fight", "Bloom_Skitter", "Bloom_Lobber", "MBT1", "fight", "hive wide" };
                 string key = order[turn++ % order.Length];
                 float side = rnd.Next(2) * 2 - 1, hold = 7f;
+                if (hive == null && key.StartsWith("hive")) key = "melee";
+                if (key == "melee" || key == "fight" && turn % 2 == 1)
+                {
+                    // the vehicle in the middle and the animals around it
+                    var victim = UnitRegistry.allUnits.Where(o => o is GroundVehicle && !o.disabled && o.definition != null && !Bloom(o) && UnitRegistry.allUnits.Any(b => Bloom(b) && (b.transform.position - o.transform.position).magnitude < 30f)).OrderBy(o => rnd.Next()).FirstOrDefault();
+                    if (victim != null)
+                    {
+                        Shoot("melee " + victim.definition.jsonKey, victim, new Vector3(side, 0.32f, 0.5f), 27f, 1f, 55f, side * 3f);
+                        for (float t = 0f; t < 11f && victim != null && !(victim.disabled && t > 5f); t += Time.deltaTime) yield return null;
+                        continue;
+                    }
+                    if (key == "melee") { yield return null; continue; }
+                }
                 if (key == "hive") { Shoot(key, hive, new Vector3((float)rnd.NextDouble() * 1.8f - 0.9f, 0.1f + 0.25f * (float)rnd.NextDouble(), 0.8f), 50f + 35f * (float)rnd.NextDouble(), 5f, 50f, -2.5f * side); hold = 8f; }
                 else if (key == "hive wide") Shoot(key, hive, new Vector3(0.3f, 0.3f, 1f), 170f, 0f, 45f, 2f);
                 else

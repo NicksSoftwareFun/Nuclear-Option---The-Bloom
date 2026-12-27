@@ -76,6 +76,7 @@ namespace TheBloom.Swarm
             Demo.Tick();
             Assault.Tick();
             Nests.Tick(Time.time);
+            Waves.Tick();
             Creep.Tick();
             CreepRenderer.Tick();
             LockWatch.Tick();
@@ -93,7 +94,7 @@ namespace TheBloom.Swarm
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
         }
 
-        private void OnGUI() => BloomLog.Draw();
+        private void OnGUI() { BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); }
 
         private void OnDestroy() => Swarm.Shutdown();
     }

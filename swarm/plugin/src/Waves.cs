@@ -395,6 +395,7 @@ namespace TheBloom.Swarm
             Vector3 home = ti >= 0 ? Targets.Entries[ti].Pos : sourcePos;
             int engaged = 0, moving = 0, idle = 0, noRoute = 0;
             float nearest = float.MaxValue, sumD = 0f; int nd = 0;
+            Pack lead = null;
             foreach (Pack p in Director.Packs)
             {
                 if (p.Dead || p.Members.Count == 0) continue;
@@ -403,9 +404,19 @@ namespace TheBloom.Swarm
                 else if (p.S >= p.Route.Length - 1f) idle++;
                 else moving++;
                 Vector3 d = p.Centroid - home; d.y = 0f;
-                float m = d.magnitude; nearest = Mathf.Min(nearest, m); sumD += m * p.Members.Count; nd += p.Members.Count;
+                float m = d.magnitude; if (m < nearest) { nearest = m; lead = p; } sumD += m * p.Members.Count; nd += p.Members.Count;
             }
             SwarmPlugin.Log.LogInfo($"WAVES report wave={Wave} alive={Swarm.AliveCount} toSpawn={toSpawn} packs engaged={engaged} moving={moving} routeEnd={idle} noRoute={noRoute} nearestPack={(nearest < 1e8f ? nearest : -1f):0} m meanDist={(nd > 0 ? sumD / nd : -1f):0} m from ({home.x:0},{home.z:0}) flood={Swarm.KilledByFlood} creepCells={Creep.Cells.Count} scatter={Scatter.Pieces}");
+            if (lead != null)
+            {
+                // Why the front pack is where it is: its route, anchor speed, how spread out it is, and what it is after.
+                Vector3 c = lead.Centroid, anchor = lead.Route != null && lead.Route.Points.Count > 0 ? lead.Route.PointAt(lead.S, out _, out _) : c;
+                Vector3 end = lead.Route != null && lead.Route.Points.Count > 0 ? lead.Route.Points[lead.Route.Points.Count - 1] : c;
+                float spd = 0f; int ns = 0;
+                foreach (int i in lead.Members) if (Swarm.IsAlive(i)) { spd += Swarm.Vel[i].magnitude; ns++; }
+                string tgt = lead.Target >= 0 && lead.Target < Targets.Entries.Count ? $"{Targets.Entries[lead.Target].Pos.x:0},{Targets.Entries[lead.Target].Pos.z:0}" : "none";
+                SwarmPlugin.Log.LogInfo($"WAVES lead pack {lead.Id} n={lead.Members.Count} at ({c.x:0},{c.y:0},{c.z:0}) S={lead.S:0}/{(lead.Route != null ? lead.Route.Length : 0f):0} anchorSpeed={lead.AnchorSpeed:0.0} cohesion={lead.Cohesion:0.00} memberSpeed={(ns > 0 ? spd / ns : 0f):0.0} anchorGap={(anchor - c).magnitude:0} routeEnd=({end.x:0},{end.z:0}) target={tgt} goal={(lead.HasGoal ? $"{lead.Goal.x:0},{lead.Goal.z:0}" : "-")}");
+            }
         }
 
         /// <summary>A starting spot: evenly along the swarmline (or in the circle), skipping slopes over 30 degrees.</summary>

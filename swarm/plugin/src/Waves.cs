@@ -107,6 +107,11 @@ namespace TheBloom.Swarm
                 }
                 if (Time.timeSinceLevelLoad > 30f || plan != null) scanned = true;
                 if (plan == null) return;
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bloomwavesfast") >= 0)
+                {
+                    // Test runs: waves every 45 s whatever happens, so all six fire in a short run.
+                    plan.First = 10f; plan.Rest = 10f; plan.Max = 45f;
+                }
                 sourcePos = G(plan.Source);
                 int peak = 0; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
                 Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));

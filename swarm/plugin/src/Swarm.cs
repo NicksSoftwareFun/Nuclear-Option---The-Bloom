@@ -53,6 +53,8 @@ namespace TheBloom.Swarm
         /// <summary>Carried off by flood water until this time, then removed (0 = not washed away).</summary>
         public static readonly float[] WashUntil = new float[Capacity];
         public static int KilledByFlood;
+        /// <summary>Creatures killed (by anything) since Waves last reset it at mission start.</summary>
+        public static int TotalKilled;
 
         /// <summary>Flood water picks a creature (or corpse) up and carries it off; it disappears at 'until'.</summary>
         public static void WashAway(int i, Vector3 vel, float until)
@@ -61,7 +63,7 @@ namespace TheBloom.Swarm
             bool alive = s == CreatureState.Moving || s == CreatureState.Clinging;
             Launch(i, vel);
             if (State[i] != CreatureState.Airborne) return;
-            if (alive) { AliveCount--; KilledByFlood++; }
+            if (alive) { AliveCount--; KilledByFlood++; TotalKilled++; }
             AirDead[i] = true;
             WashUntil[i] = until;
             Spin[i] *= 0.5f;
@@ -285,6 +287,7 @@ namespace TheBloom.Swarm
             ClingTarget[i] = -1;
             ClingSlot[i] = -1;
             AliveCount--;
+            TotalKilled++;
             if (State[i] == CreatureState.Airborne)
             {
                 if (leaveCorpse) { AirDead[i] = true; Creep.OnCorpse(Pos[i]); }

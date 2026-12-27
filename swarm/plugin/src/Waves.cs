@@ -1,3 +1,4 @@
+using NuclearOption.Networking;
 using System.Collections.Generic;
 using System.Globalization;
 using NuclearOption.SavedMission;
@@ -32,6 +33,8 @@ namespace TheBloom.Swarm
             public readonly Dictionary<int, string[]> Reinforce = new Dictionary<int, string[]>();
             public bool HasReinforceAt;
             public Vector2 ReinforceAt;
+            public bool Held;               // hold=1: waits for a start order from a mission editor node
+            public bool Stopped;            // a stop order ended it
         }
 
         private static Plan plan;
@@ -64,10 +67,138 @@ namespace TheBloom.Swarm
         private static string banner;
         private static float bannerUntil;
         public static bool Running => plan != null;
+        private static int beatenUpTo;
+
+        // ---- Mission editor nodes (The Bloom's "Bloom Waves" outcome and "Bloom Status" objective) ----
+
+        /// <summary>Living crowd creatures.</summary>
+        public static int Alive => Swarm.AliveCount;
+
+        /// <summary>Crowd creatures killed since the mission started.</summary>
+        public static int Killed => Swarm.TotalKilled;
+
+        /// <summary>True once wave 'wave' (1-based) has been brought down to its last tenth.</summary>
+        public static bool IsBeaten(int wave) => wave >= 1 && wave <= beatenUpTo;
+
+        /// <summary>True when every planned wave has been sent and beaten and nothing is still to come.</summary>
+        public static bool AllBeaten()
+        {
+            if (plan == null || plan.Held || toSpawn > 0 || Wave == 0) return false;
+            if (!plan.Stopped && Wave < plan.Sizes.Length) return false;
+            return beatenUpTo >= Wave;
+        }
+
+        /// <summary>
+        /// An order from a mission editor node, server only. order is "do=start|stop|now|set" plus any plan keys the
+        /// author changed: wave (number of waves), every (longest gap between waves, s), swarm (creatures per wave from
+        /// now on), swarmrest (pause after a wave is beaten), and the hive settings keys. source null means every hive.
+        /// </summary>
+        public static void Order(Unit source, string order)
+        {
+            try
+            {
+                if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
+                if (string.IsNullOrEmpty(order)) return;
+                var kv = new Dictionary<string, string>();
+                foreach (string part in order.Split(','))
+                {
+                    int eq = part.IndexOf('=');
+                    if (eq > 0) kv[part.Substring(0, eq).Trim().ToLowerInvariant()] = part.Substring(eq + 1).Trim();
+                }
+                kv.TryGetValue("do", out string act);
+                act = (act ?? "set").ToLowerInvariant();
+                bool hasSwarm = kv.ContainsKey("swarm");
+                float now = Time.time;
+
+                if (plan != null && source != null && plan.Source != source && !((act == "now" || act == "start") && hasSwarm)) return;
+                if (plan == null)
+                {
+                    if (source == null && !(act == "now" || act == "start")) return;
+                    if (source == null && act == "start" && !hasSwarm) return;
+                    Unit src = source ?? AnyBloomSource();
+                    if (src == null) { SwarmPlugin.Log.LogWarning("WAVES order " + order + ": no Bloom unit to send waves from"); return; }
+                    plan = new Plan { Source = src, Held = true, First = 3f };
+                    scanned = true;
+                }
+                else if (source != null && plan.Source != source) plan.Source = source;
+
+                if (!setUp && plan.Source != null) { bool held = plan.Held; plan.Held = true; SetUp(now); plan.Held = held; }
+
+                // Values first.
+                int left = Mathf.Max(0, plan.Sizes.Length - Wave);
+                int count = kv.TryGetValue("wave", out string ws) ? Mathf.Clamp((int)F(ws, 0f), 0, 999) : -1;
+                foreach (var p in kv)
+                {
+                    switch (p.Key)
+                    {
+                        case "do": case "wave": case "swarm": break;
+                        case "every": plan.Max = Mathf.Max(5f, F(p.Value, plan.Max)); break;
+                        default: Apply(plan, p.Key, p.Value); break;
+                    }
+                }
+                if (hasSwarm || count >= 0)
+                {
+                    int[] given = hasSwarm ? Ints(kv["swarm"]) : new int[0];
+                    int per = given.Length > 0 ? given[given.Length - 1] : (plan.Sizes.Length > 0 ? plan.Sizes[plan.Sizes.Length - 1] : 200);
+                    int total = count >= 0 ? count : Mathf.Max(Wave + Mathf.Max(left, given.Length), act == "now" ? Wave + 1 : 0);
+                    var sizes = new List<int>(plan.Sizes);
+                    while (sizes.Count > total && sizes.Count > Wave) sizes.RemoveAt(sizes.Count - 1);
+                    while (sizes.Count < total) sizes.Add(per);
+                    if (hasSwarm)
+                        for (int w = Wave; w < sizes.Count; w++) sizes[w] = given.Length > 1 && w - Wave < given.Length ? given[w - Wave] : per;
+                    plan.Sizes = sizes.ToArray();
+                    int peak = 0; foreach (int z in plan.Sizes) peak = Mathf.Max(peak, z);
+                    Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
+                }
+
+                switch (act)
+                {
+                    case "start":
+                        plan.Stopped = false;
+                        if (plan.Held) { plan.Held = false; Begin(now); if (!kv.ContainsKey("swarmfirst")) nextWaveAt = Mathf.Min(nextWaveAt, now + 3f); }
+                        else if (Wave < plan.Sizes.Length && toSpawn == 0) nextWaveAt = Mathf.Min(nextWaveAt, now + (kv.ContainsKey("swarmfirst") ? plan.First : 3f));
+                        break;
+                    case "stop":
+                        plan.Stopped = true;
+                        toSpawn = 0;
+                        Banner("The hive has gone quiet", 6f);
+                        break;
+                    case "now":
+                        plan.Stopped = false; plan.Held = false;
+                        if (Wave >= plan.Sizes.Length)
+                        {
+                            var l = new List<int>(plan.Sizes);
+                            l.Add(plan.Sizes.Length > 0 ? plan.Sizes[plan.Sizes.Length - 1] : 200);
+                            plan.Sizes = l.ToArray();
+                        }
+                        int carry = toSpawn;
+                        StartWave(now);
+                        toSpawn += carry; // the rest of a wave still coming out keeps coming
+                        break;
+                }
+                BloomLog.Add($"WAVES order {order}: wave {Wave} of {plan.Sizes.Length}{(plan.Held ? ", held" : "")}{(plan.Stopped ? ", stopped" : "")}");
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogError("WAVES order failed: " + ex); }
+        }
+
+        private static Unit AnyBloomSource()
+        {
+            Unit best = null;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.definition == null || u.definition.jsonKey == null) continue;
+                string k = u.definition.jsonKey;
+                if (!k.StartsWith("Bloom_") || k == "Bloom_HiveBoulder") continue;
+                if (k.StartsWith("Bloom_Hive") || k.StartsWith("Bloom_Warren")) return u;
+                if (best == null && u is Building) best = u;
+            }
+            return best;
+        }
 
         public static void Reset()
         {
             plan = null; defenders = null; scanned = false; Wave = 0; toSpawn = 0; wavePacks.Clear(); banner = null; clearedAt = -1f;
+            beatenUpTo = 0; Swarm.TotalKilled = 0; setUp = false;
         }
 
         private static Plan Parse(Unit u, string text)
@@ -79,9 +210,16 @@ namespace TheBloom.Swarm
             {
                 int eq = part.IndexOf('=');
                 if (eq < 1) continue;
-                string k = part.Substring(0, eq).Trim(), v = part.Substring(eq + 1).Trim();
+                Apply(p, part.Substring(0, eq).Trim(), part.Substring(eq + 1).Trim());
+            }
+            return p.Sizes.Length > 0 || p.Start > 0 ? p : null;
+        }
+
+        private static void Apply(Plan p, string k, string v)
+        {
                 switch (k)
                 {
+                    case "hold": p.Held = F(v, 0f) > 0.5f; break;
                     case "swarm": p.Sizes = Ints(v); break;
                     case "swarmflocks": p.Flocks = Ints(v); break;
                     case "swarmfirst": p.First = F(v, p.First); break;
@@ -106,8 +244,6 @@ namespace TheBloom.Swarm
                         if (k.StartsWith("reinforce") && int.TryParse(k.Substring(9), out int w)) p.Reinforce[w] = v.Split('+');
                         break;
                 }
-            }
-            return p.Sizes.Length > 0 || p.Start > 0 ? p : null;
         }
 
         private static int[] Ints(string v)
@@ -130,7 +266,7 @@ namespace TheBloom.Swarm
             {
                 if (Time.timeSinceLevelLoad < 5f || now < scanAt) return;
                 scanAt = now + 5f;
-                foreach (Unit u in UnitRegistry.allUnits)
+                if (plan == null) foreach (Unit u in UnitRegistry.allUnits)
                 {
                     if (u == null || u.disabled || u.definition == null || u.definition.jsonKey == null || !u.definition.jsonKey.StartsWith("Bloom_")) continue;
                     string text = (u.SavedUnit as SavedBuilding)?.factoryOptions?.productionType;
@@ -139,6 +275,18 @@ namespace TheBloom.Swarm
                 }
                 if (Time.timeSinceLevelLoad > 30f || plan != null) scanned = true;
                 if (plan == null) return;
+                if (!setUp) SetUp(now);
+                return;
+            }
+            if (plan == null) return;
+            TickPlan(now);
+        }
+
+        private static bool setUp;
+
+        private static void SetUp(float now)
+        {
+                setUp = true;
                 if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bloomwavesfast") >= 0)
                 {
                     // Test runs: waves every 45 s whatever happens, so all six fire in a short run.
@@ -152,13 +300,21 @@ namespace TheBloom.Swarm
                 if (defenders != null) { Targets.ForcedHQ = defenders; Targets.Refresh(); }
                 int peak = plan.Start; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
                 Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
+                if (plan.Held) { BloomLog.Add($"WAVES from {plan.Source.definition.jsonKey} held until a start order"); return; }
+                Begin(now);
+        }
+
+        private static void Begin(float now)
+        {
                 nextWaveAt = now + plan.First;
                 if (plan.Start > 0) PreSpawn(now);
                 BloomLog.Add($"WAVES planned from {plan.Source.definition.jsonKey}: {string.Join(", ", System.Array.ConvertAll(plan.Sizes, x => x.ToString()))}; first in {plan.First:0} s");
                 if (plan.Sizes.Length > 0) Banner($"The hive is stirring. First wave in {plan.First:0} seconds", 8f);
-                return;
-            }
-            if (plan == null) return;
+        }
+
+        private static void TickPlan(float now)
+        {
+            if (plan.Held) return;
             // Waves keep coming out of the ground where the hive stood even if the player destroys it.
             if (plan.Source != null && !plan.Source.disabled) sourcePos = G(plan.Source);
 
@@ -181,8 +337,10 @@ namespace TheBloom.Swarm
 
             if (now >= nextReport) { nextReport = now + 10f; Report(); }
 
-            if (Wave >= plan.Sizes.Length)
+            if (plan.Stopped || Wave >= plan.Sizes.Length)
             {
+                if (Wave > 0 && Wave <= plan.Sizes.Length && toSpawn == 0 && clearedAt < 0f && AliveInWave() <= Mathf.Max(10, plan.Sizes[Wave - 1] / 10)) { clearedAt = now; beatenUpTo = Wave; }
+                if (plan.Stopped) return;
                 if (Wave > 0 && toSpawn == 0 && AliveInWave() == 0 && banner != "Every wave beaten")
                     Banner("Every wave beaten", 12f);
                 return;
@@ -196,6 +354,7 @@ namespace TheBloom.Swarm
                 if (clearedAt < 0f && alive <= Mathf.Max(10, size / 10))
                 {
                     clearedAt = now;
+                    beatenUpTo = Wave;
                     nextWaveAt = Mathf.Min(nextWaveAt, now + plan.Rest);
                     Banner($"Wave {Wave} beaten. Wave {Wave + 1} in {plan.Rest:0} seconds", 6f);
                 }

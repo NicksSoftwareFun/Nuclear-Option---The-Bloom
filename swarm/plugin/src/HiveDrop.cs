@@ -103,6 +103,13 @@ namespace TheBloom.Swarm
             if (rock == null || launchTime <= 0f) return;
             if (rock.disabled) { rock = null; return; }
             float t = Time.time - launchTime;
+            if (t > FlightTime + 15f)
+            {
+                // Never hit anything we know of (fell in water, stuck): forget it so expansion carries on.
+                SwarmPlugin.Log.LogInfo($"Hive rock still about {t:0} s after launch at ({(rock.transform.position - Datum.originPosition).x:0},{(rock.transform.position - Datum.originPosition).y:0},{(rock.transform.position - Datum.originPosition).z:0}); letting it go");
+                rock = null;
+                return;
+            }
             Vector3 g = Physics.gravity;
             Vector3 want = p0G + v0 * t + 0.5f * g * t * t;
             Vector3 vel = v0 + g * t;

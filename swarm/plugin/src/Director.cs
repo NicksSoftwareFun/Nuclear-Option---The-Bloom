@@ -463,7 +463,9 @@ namespace TheBloom.Swarm
             }
 
             float run = Settings.RunSpeed.Value;
-            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.6f ? 1f : (pack.Cohesion > 0.3f ? 0.7f : 0.45f));
+            // Spread-out packs ease off so stragglers can catch up, but never crawl: big merged packs measured
+            // cohesion near 0 for minutes and marched at 3 m/s (escal1).
+            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.5f ? 1f : (pack.Cohesion > 0.2f ? 0.85f : 0.7f));
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
@@ -516,7 +518,7 @@ namespace TheBloom.Swarm
                     Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 2.6f);
                     Swarm.Desired[i] = Steer(i, slot, follow, Swarm.MaxSpeed[i] * 1.15f);
                     float dx = slot.x - Swarm.Pos[i].x, dz = slot.z - Swarm.Pos[i].z;
-                    if (dx * dx + dz * dz < 20f * 20f) close++;
+                    if (dx * dx + dz * dz < 35f * 35f) close++;
                 }
                 row++;
             }

@@ -79,7 +79,7 @@ namespace TheBloom.Swarm
             Vector3 dir = len > 1f ? d / len : Vector3.forward;
             Vector3 right = new Vector3(dir.z, 0f, -dir.x);
             // Never closer than 1.8 km to the defenders.
-            float f = (k % 3) == 0 ? 0f : (k % 3) == 1 ? 0.3f : 0.5f;
+            float f = (k % 3) == 0 ? 0f : (k % 3) == 1 ? 0.35f : 0.6f;
             float along = Mathf.Min(len * f, Mathf.Max(0f, len - 1800f));
             float ang = Random.value * Mathf.PI * 2f;
             Vector3 p = src + dir * along + right * Random.Range(-250f, 250f) * (f > 0f ? 1f : 0.3f);
@@ -215,7 +215,11 @@ namespace TheBloom.Swarm
             if (nextExpand <= 0f) nextExpand = now + plan.Expand;
             if (now < nextExpand) return;
             nextExpand = now + plan.Expand;
-            if (hives.Count == 0 || hives.Count >= plan.ExpandMax || HiveDrop.RockInFlight) return;
+            if (hives.Count == 0 || hives.Count >= plan.ExpandMax || HiveDrop.RockInFlight)
+            {
+                SwarmPlugin.Log.LogInfo($"WAVES expand skipped: hives={hives.Count}/{plan.ExpandMax} rockInFlight={HiveDrop.RockInFlight}");
+                return;
+            }
             Unit front = null; float best = float.MaxValue; Vector3 toward = Vector3.zero;
             foreach (Unit h in hives)
             {
@@ -226,8 +230,10 @@ namespace TheBloom.Swarm
                 Vector3 d = Targets.Entries[ti].Pos - hg; d.y = 0f;
                 if (d.magnitude < best) { best = d.magnitude; front = h; toward = d; }
             }
-            if (front == null || best < 2200f) return; // already at the defenders' door: no closer
+            if (front == null) return;
             Vector3 dir = toward.normalized, right = new Vector3(dir.z, 0f, -dir.x);
+            // Defenders already close to the front hive: spread sideways instead of stopping (escal1 stopped at minute 22).
+            if (best < 2400f) { float a = Random.value < 0.5f ? 90f : -90f; dir = Quaternion.Euler(0f, a + Random.Range(-35f, 35f), 0f) * dir; right = new Vector3(dir.z, 0f, -dir.x); best = 4400f; }
             Vector3 o = Datum.originPosition;
             for (int tryN = 0; tryN < 10; tryN++)
             {
@@ -237,8 +243,10 @@ namespace TheBloom.Swarm
                 if (h.normal.y < 0.9f || h.point.y - o.y < 2f || h.collider.GetComponentInParent<Unit>() != null) continue;
                 g.y = h.point.y - o.y;
                 if (HiveDrop.AutoDrop(g, front)) BloomLog.Add($"WAVES expand: {front.definition.jsonKey} flings a hive rock to ({g.x:0},{g.z:0}), {hives.Count} hives standing");
+                else SwarmPlugin.Log.LogInfo("WAVES expand: drop refused");
                 return;
             }
+            SwarmPlugin.Log.LogInfo("WAVES expand: no flat open ground found ahead of the front hive");
         }
 
         private static Unit AnyBloomSource()

@@ -36,7 +36,7 @@ namespace TheBloom.Swarm
             if (Array.IndexOf(args, "-bloomnvg") >= 0) nightVision = true;
             int fa = Array.IndexOf(args, "-bloomairflocks");
             if (fa >= 0 && fa + 1 < args.Length && int.TryParse(args[fa + 1], out int nf)) airFlocks = Mathf.Clamp(nf, 0, 20);
-            if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.LowChase };
+            if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.CreepView, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.LowChase };
             int i = Array.IndexOf(args, "-bloomassault");
             if (i >= 0)
             {
@@ -278,7 +278,7 @@ namespace TheBloom.Swarm
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
-            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} shot={shotName}");
+            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} creepCells={Creep.CellCount} creepChunks={CreepRenderer.ChunkCount} creepRebuilds={CreepRenderer.Rebuilds} shot={shotName}");
         }
 
         // ---- Camera ----
@@ -292,8 +292,8 @@ namespace TheBloom.Swarm
         private static Pack focus;
         private static Unit defender;
 
-        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView }
-        private static Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.BridgeEnd, Shot.Aerial, Shot.LowChase, Shot.DefenderView };
+        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView, CreepView }
+        private static Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.CreepView, Shot.BridgeEnd, Shot.Aerial, Shot.CreepView, Shot.LowChase, Shot.DefenderView };
         private const float ShotLength = 8f;
         private static readonly Shot[] GroundOrder = { Shot.GroundRush, Shot.GroundRush, Shot.DefenderView, Shot.GroundRush, Shot.GroundRush, Shot.BridgeEnd };
         private static bool groundCam, nightVision;
@@ -453,6 +453,12 @@ namespace TheBloom.Swarm
                     fov = 40f;
                     break;
                 }
+                case Shot.CreepView:
+                    // Ahead of and above the pack, looking back down the trail of creep it has left.
+                    e = c + fwd * 35f + SunSide(side) * 30f + Vector3.up * 50f;
+                    target = c - fwd * Mathf.Lerp(60f, 110f, st / ShotLength);
+                    fov = 50f;
+                    break;
                 default: // Aerial
                     e = c - fwd * 35f + SunSide(side) * 20f + Vector3.up * 65f;
                     target = c + fwd * 20f;
@@ -503,6 +509,7 @@ namespace TheBloom.Swarm
                     case Shot.LowChase: p = Lead(); break;
                     case Shot.GroundRush: p = DeckLead(); break;
                     case Shot.FlockView: p = FlockClose() ? Lead() : null; break;
+                    case Shot.CreepView: p = CreepRenderer.ChunkCount >= 3 ? Lead() : null; break;
                     default: p = Lead(); break;
                 }
                 if (p == null) continue;

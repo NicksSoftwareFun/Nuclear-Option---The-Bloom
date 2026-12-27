@@ -12,7 +12,8 @@ namespace TheBloom.Swarm
         private static Rect win = new Rect(40f, 120f, 360f, 10f);
         internal static bool settingsPage;
         private static Vector2 scroll;
-        private static GUIStyle title, label, small, button;
+        private static GUIStyle title, label, small, button, toggle, window;
+        private static Texture2D bg, btnBg, btnHover;
         private const int WinId = 0xB100;
 
         public static bool MouseOverWindow()
@@ -32,20 +33,38 @@ namespace TheBloom.Swarm
             if (Input.GetKey(KeyCode.LeftAlt)) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             Styles();
             win.height = settingsPage ? 560f : 300f;
-            win = GUILayout.Window(WinId, win, Window, "", GUI.skin.window);
+            win = GUILayout.Window(WinId, win, Window, "", window);
             win.x = Mathf.Clamp(win.x, 0f, Screen.width - 60f);
             win.y = Mathf.Clamp(win.y, 0f, Screen.height - 30f);
         }
 
         private static void Styles()
         {
-            if (title != null) return;
-            title = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
+            if (title != null && bg != null) return;
+            // Solid dark panel with white text: the default skin's grey on grey was hard to read over terrain and sky.
+            bg = Solid(new Color(0.07f, 0.06f, 0.09f, 0.95f));
+            btnBg = Solid(new Color(0.22f, 0.17f, 0.27f, 1f));
+            btnHover = Solid(new Color(0.36f, 0.24f, 0.45f, 1f));
+            window = new GUIStyle(GUI.skin.window) { padding = new RectOffset(10, 10, 8, 10) };
+            window.normal.background = bg; window.onNormal.background = bg;
+            title = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold };
             title.normal.textColor = new Color(1f, 0.69f, 0.25f);
-            label = new GUIStyle(GUI.skin.label) { fontSize = 13 };
-            small = new GUIStyle(GUI.skin.label) { fontSize = 11 };
-            small.normal.textColor = new Color(0.8f, 0.8f, 0.85f);
-            button = new GUIStyle(GUI.skin.button) { fontSize = 13 };
+            label = new GUIStyle(GUI.skin.label) { fontSize = 14 };
+            label.normal.textColor = Color.white;
+            small = new GUIStyle(GUI.skin.label) { fontSize = 12 };
+            small.normal.textColor = new Color(0.85f, 0.85f, 0.9f);
+            button = new GUIStyle(GUI.skin.button) { fontSize = 14, fixedHeight = 26f };
+            button.normal.background = btnBg; button.hover.background = btnHover; button.active.background = btnHover;
+            button.normal.textColor = button.hover.textColor = button.active.textColor = Color.white;
+            toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 14 };
+            toggle.normal.textColor = toggle.onNormal.textColor = toggle.hover.textColor = toggle.onHover.textColor = Color.white;
+        }
+
+        private static Texture2D Solid(Color c)
+        {
+            var t = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
+            t.SetPixel(0, 0, c); t.Apply();
+            return t;
         }
 
         private static void Window(int id)
@@ -139,7 +158,7 @@ namespace TheBloom.Swarm
         private static void Toggle(string name, BepInEx.Configuration.ConfigEntry<bool> e)
         {
             if (e == null) return;
-            bool v = GUILayout.Toggle(e.Value, " " + name);
+            bool v = GUILayout.Toggle(e.Value, " " + name, toggle);
             if (v != e.Value) e.Value = v;
         }
     }

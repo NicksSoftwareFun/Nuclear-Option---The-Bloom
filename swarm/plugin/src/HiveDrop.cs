@@ -56,6 +56,7 @@ namespace TheBloom.Swarm
             return g;
         }
         internal static void TestPlace(Vector3 g) { targetG = g; aimG = g; ShowRing(g); }
+        internal static Vector3 TestRingCentre() => targetG;
         internal static void TestDrop() { Drop(aimG); }
         internal static string TestState() => rock == null ? $"gone (ring {(ring != null && ring.activeSelf ? "up" : "down")})" : $"at ({(rock.transform.position - Datum.originPosition).x:0},{(rock.transform.position - Datum.originPosition).y:0},{(rock.transform.position - Datum.originPosition).z:0}) target ({targetG.x:0},{targetG.y:0},{targetG.z:0})";
 
@@ -135,8 +136,9 @@ namespace TheBloom.Swarm
                 var m = new Material(sh) { name = "BloomWarning" };
                 Color purple = new Color(0.7f, 0.25f, 1f, 1f);
                 m.SetColor("_BaseColor", purple); m.color = purple;
-                outer = MakeLine(ring, m, 6f);
-                inner = MakeLine(ring, m, 3f);
+                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", purple * 3f);
+                outer = MakeLine(ring, m, 12f);
+                inner = MakeLine(ring, m, 6f);
             }
             ring.SetActive(true);
             ring.transform.position = centre + Datum.originPosition;

@@ -461,10 +461,10 @@
    "waypoints": []
   },
   {
-   "type": "Truck2-L",
+   "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32080.0,
+    "x": 32150.0,
     "y": 21.5,
     "z": -36330.0
    },
@@ -482,18 +482,18 @@
     "IsOverride": false,
     "Value": 0.0
    },
-   "UniqueName": "BDF Truck2-L 1",
+   "UniqueName": "BDF APC 1",
    "holdPosition": true,
    "skill": 0.7,
    "waypoints": []
   },
   {
-   "type": "Truck2-L",
+   "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32070.0,
+    "x": 32140.0,
     "y": 21.5,
-    "z": -36290.0
+    "z": -36280.0
    },
    "rotation": {
     "x": 0.0,
@@ -509,18 +509,18 @@
     "IsOverride": false,
     "Value": 0.0
    },
-   "UniqueName": "BDF Truck2-L 2",
+   "UniqueName": "BDF APC 2",
    "holdPosition": true,
    "skill": 0.7,
    "waypoints": []
   },
   {
-   "type": "MBT1",
+   "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32060.0,
+    "x": 32125.0,
     "y": 21.5,
-    "z": -36245.0
+    "z": -36235.0
    },
    "rotation": {
     "x": 0.0,
@@ -536,97 +536,16 @@
     "IsOverride": false,
     "Value": 0.0
    },
-   "UniqueName": "BDF MBT1 3",
+   "UniqueName": "BDF APC 3",
    "holdPosition": true,
    "skill": 0.7,
    "waypoints": []
   },
   {
-   "type": "Truck2-L",
+   "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32085.0,
-    "y": 21.5,
-    "z": -36200.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "BDF Truck2-L 4",
-   "holdPosition": true,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Truck2-L",
-   "faction": "Boscali",
-   "globalPosition": {
-    "x": 32070.0,
-    "y": 21.5,
-    "z": -36160.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "BDF Truck2-L 5",
-   "holdPosition": true,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "MBT1",
-   "faction": "Boscali",
-   "globalPosition": {
-    "x": 32000.0,
-    "y": 21.5,
-    "z": -36290.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "BDF MBT1 6",
-   "holdPosition": true,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Truck2-L",
-   "faction": "Boscali",
-   "globalPosition": {
-    "x": 32010.0,
+    "x": 32150.0,
     "y": 21.5,
     "z": -36190.0
    },
@@ -644,7 +563,61 @@
     "IsOverride": false,
     "Value": 0.0
    },
-   "UniqueName": "BDF Truck2-L 7",
+   "UniqueName": "BDF APC 4",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_APC",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 32100.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF APC 5",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_APC",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 32095.0,
+    "y": 21.5,
+    "z": -36210.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF APC 6",
    "holdPosition": true,
    "skill": 0.7,
    "waypoints": []
@@ -2012,13 +1985,12 @@
    "completeOrder": "CompleteAll",
    "completeSomePercent": 0.5,
    "targetUnits": [
-    "BDF Truck2-L 1",
-    "BDF Truck2-L 2",
-    "BDF MBT1 3",
-    "BDF Truck2-L 4",
-    "BDF Truck2-L 5",
-    "BDF MBT1 6",
-    "BDF Truck2-L 7"
+    "BDF APC 1",
+    "BDF APC 2",
+    "BDF APC 3",
+    "BDF APC 4",
+    "BDF APC 5",
+    "BDF APC 6"
    ]
   }
  ],

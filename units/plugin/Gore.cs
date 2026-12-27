@@ -150,6 +150,12 @@ namespace TheBloom
                 Emit(drops, at, (outward * UnityEngine.Random.Range(1f, 4f) + Vector3.up * UnityEngine.Random.Range(4f, 9f) + UnityEngine.Random.insideUnitSphere * 1.5f) * (0.5f + power), UnityEngine.Random.Range(0.15f, 0.5f) * size, UnityEngine.Random.Range(0.8f, 1.6f), i == 0 ? AmberDark : new Color32(46, 32, 22, 255));
         }
 
+        internal static void Dust(Vector3 at, float size)
+        {
+            if (!Seen(at, 3000f) || !Ready()) return;
+            Emit(mist, at + Vector3.up * 0.3f * size, UnityEngine.Random.insideUnitSphere * 1.5f + Vector3.up * 1.2f, size * UnityEngine.Random.Range(0.6f, 1f), UnityEngine.Random.Range(1f, 2f), new Color32(92, 74, 56, 130));
+        }
+
         // white water around something that comes up from the deep
         internal static void Spray(Vector3 at, float size, float power)
         {

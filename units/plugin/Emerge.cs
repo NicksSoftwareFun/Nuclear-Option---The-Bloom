@@ -21,7 +21,6 @@ namespace TheBloom
         private Transform hive;
         private Vector3 mouth;
         private float began, takes, deep, nextPuff, seed;
-        private static int dust = -2;
         private const float Ripe = 11f, Unfold = 1.1f, HuskStays = 15f;
         private GameObject egg;
         private Animator eggAnim;
@@ -62,6 +61,7 @@ namespace TheBloom
                 else if (unit is Aircraft)
                 {
                     hive = Opening(out mouth);
+                    if (hive != null) Plugin.Log.LogInfo(unit.unitName + " leaves the rookery by " + hive.name);
                     way = hive != null ? Way.Launch : Way.Fly;
                     takes = hive == null ? 1.4f : Plugin.Is(unit, "Bloom_GreatSkate") ? 2.4f : 3.2f;
                 }
@@ -105,6 +105,7 @@ namespace TheBloom
             takes = HoleFirst + clip.length / ClimbRate;
             hole.AddComponent<Burrow>().Open = takes + 3f;
             Bare(false);
+            Plugin.Log.LogInfo(unit.unitName + " digs itself out");
             return true;
         }
 
@@ -163,6 +164,7 @@ namespace TheBloom
             if (burst) return;
             burst = true;
             Bare(true);
+            Plugin.Log.LogInfo("Egg of " + unit.unitName + (unit.disabled ? " was shot open" : " burst"));
             Gore.EggBurst(transform.position + Vector3.up * (unit.definition.height * 0.35f), 6f * eggSize);
             if (egg == null) return;
             egg.transform.localScale = Vector3.one * eggSize;
@@ -309,16 +311,8 @@ namespace TheBloom
                 Vector2 c = Random.insideUnitCircle.normalized * wide * Random.Range(0.6f, 1.1f);
                 Vector3 p = hit.point + new Vector3(c.x, 0.2f, c.y);
                 Gore.Soil(p, new Vector3(c.x, 0f, c.y).normalized, Mathf.Clamp(wide * 0.3f, 0.8f, 4f), power);
-                Dust(p, Mathf.Clamp(wide * 0.7f, 2f, 9f));
+                Gore.Dust(p, Mathf.Clamp(wide * 0.7f, 2f, 9f));
             }
-        }
-
-        private static void Dust(Vector3 at, float size)
-        {
-            var fx = SceneSingleton<ParticleEffectManager>.i;
-            if (fx == null || dust == -1) return;
-            if (dust == -2) dust = fx.GetSystemID("ContactDust");
-            fx.EmitParticles(dust, 1, at.ToGlobalPosition(), Vector3.up * 2f, size * 0.3f, 2.2f, 0.8f, size, 0.8f, 2f, 0.35f, 0.3f);
         }
 
         private void OnDestroy() { if (egg != null) Destroy(egg); }

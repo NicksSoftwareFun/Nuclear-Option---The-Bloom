@@ -17,6 +17,7 @@ namespace BloomProbe
         private bool rolling, fixedEye, fresh, ride;
         private readonly HashSet<Unit> seen = new HashSet<Unit>();
         private float nextBirth;
+        private float nextHole, nextLaunch;
         private int skateTurn;
         private Unit toward;
         private Vector3 offset;
@@ -130,6 +131,21 @@ namespace BloomProbe
                     yield return hunter1 == null || hunter1.disabled || prey1 == null || prey1.disabled ? new WaitForSeconds(2.5f) : null;
                     continue;
                 }
+                // the hole of an animal that digs itself out, and the nearest moment of a launch from the rookery
+                var hole = GameObject.Find("burrow(Clone)");
+                if (hole != null && Time.time > nextHole)
+                {
+                    nextHole = Time.time + 40f;
+                    var digger = UnitRegistry.allUnits.Where(Bloom).OrderBy(o => (o.transform.position - hole.transform.position).sqrMagnitude).FirstOrDefault();
+                    if (digger != null) { Shoot("burrow " + digger.definition.jsonKey, digger, new Vector3(0.5f * (rnd.Next(2) * 2 - 1), 0.45f, 1f), 11f + digger.definition.length * 1.1f, 0.5f, 52f, 0f); yield return new WaitForSeconds(7f); continue; }
+                }
+                var nestling = UnitRegistry.allUnits.FirstOrDefault(o => o is Aircraft && !o.disabled && o.GetComponent("Emerge") is Behaviour em && em.enabled);
+                if (nestling != null && Time.time > nextLaunch)
+                {
+                    nextLaunch = Time.time + 25f;
+                    var roost = All("Bloom_Rookery").FirstOrDefault();
+                    if (roost != null) { Shoot("launch " + nestling.definition.jsonKey, roost, new Vector3(1f, 0.3f, 0.5f), 115f, 22f, 55f, 2f); yield return new WaitForSeconds(7f); continue; }
+                }
                 // something new comes out of the ground, the hive or the sea
                 Unit birth = null;
                 foreach (var u in UnitRegistry.allUnits) if (u != null && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_") && !(u is Missile) && !(u is Scenery) && !u.definition.jsonKey.EndsWith("Carrier") && seen.Add(u) && !u.disabled) birth = u;
@@ -137,7 +153,7 @@ namespace BloomProbe
                 {
                     nextBirth = Time.time + 28f;
                     float bl = Mathf.Max(birth.definition.length, 8f);
-                    Shoot("birth " + birth.definition.jsonKey, birth, new Vector3(0.55f * (rnd.Next(2) * 2 - 1), 0.28f, 1f), 12f + bl * 1.5f, 1.5f, 55f, 0f);
+                    Shoot("birth " + birth.definition.jsonKey, birth, new Vector3(0.55f * (rnd.Next(2) * 2 - 1), 0.5f, 1f), 12f + bl * 1.5f, 1.5f, 55f, 0f);
                     yield return new WaitForSeconds(birth is Building ? 8f : 5.5f);
                     continue;
                 }

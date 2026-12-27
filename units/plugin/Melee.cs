@@ -250,13 +250,14 @@ namespace TheBloom
             Gore.Soil(new Vector3(on.x, prey.transform.position.y - prey.definition.spawnOffset.y, on.z), way, kind.stomp > 0f || kind.rams ? 2f : 0.8f, 0.6f);
             if (!self.IsServer) return;
             if (part != null) for (int i = 0; i < kind.bites && !prey.disabled; i++) part.TakeDamage(kind.bite, 0f, 1f, 0f, i == 0 ? kind.impact : 0f, self.persistentID);
-            if (kind.rams) Plugin.Log.LogInfo("Plower hit " + prey.unitName + " at " + self.rb.linearVelocity.magnitude.ToString("0") + " m/s");
+            if (kind.shove > 2f) Plugin.Log.LogInfo(self.unitName + " rammed " + prey.unitName + " at " + self.rb.linearVelocity.magnitude.ToString("0") + " m/s");
             if (kind.shove > 0f) Shove(prey, way, on, 1f);
         }
 
         private void Stomp()
         {
             Vector3 at = transform.position + transform.forward * half;
+            int hurt = 0;
             if (Ground.Find(at, out var hit)) at = hit.point;
             for (int i = 0; i < 26; i++)
             {
@@ -270,11 +271,13 @@ namespace TheBloom
                 Vector3 to = Flat(g.transform.position - at);
                 float reach = kind.stomp + g.maxRadius * 0.5f;
                 if (to.magnitude > reach) continue;
+                hurt++;
                 float near = 1f - 0.6f * to.magnitude / reach;
                 var part = Nearest(g, at, out var on);
                 if (part != null) for (int i = 0; i < 2 && !g.disabled; i++) part.TakeDamage(kind.bite * 0.8f, 0f, 1f, 0f, kind.impact * near, self.persistentID);
                 Shove(g, to.sqrMagnitude > 0.1f ? to.normalized : transform.forward, on, near * 0.6f);
             }
+            Plugin.Log.LogInfo(self.unitName + " stomped, " + hurt + " vehicles in reach");
         }
 
         private static UnitPart Nearest(Unit u, Vector3 from, out Vector3 on)
@@ -303,7 +306,7 @@ namespace TheBloom
             if (v.disabled || v.rb == null) return;
             float share = kind.mass / (kind.mass + v.rb.mass), push = kind.shove * share * 1.5f * power, lift = kind.lift * share * 1.5f * power;
             wake(v) = true;
-            Plugin.Self.StartCoroutine(Throw(v, way * push + Vector3.up * lift, Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.75f, 3.6f), kind.rams));
+            Plugin.Self.StartCoroutine(Throw(v, way * push + Vector3.up * lift, Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.75f, 3.6f), power > 0.3f && push > 1.5f));
         }
 
         // a parked vehicle is frozen by the game and needs a moment to come loose

@@ -24,6 +24,7 @@ namespace TheBloom.Swarm
             // The game's proximity fuse reads owner.GlobalPosition(); once the shooter is destroyed
             // that throws on every step for its remaining rounds. Fuse those rounds off instead.
             if (__instance.proximityFuse && owner == null) __instance.proximityFuse = false;
+            long t0 = Prof.Now;
             try { return Run(__instance, info, visualOnly, deltaTime, ref targetPos); }
             catch (System.Exception ex)
             {
@@ -31,6 +32,7 @@ namespace TheBloom.Swarm
                 if (errors++ < 3) SwarmPlugin.Log.LogWarning("Bullet trace skipped: " + ex);
                 return true;
             }
+            finally { Prof.Add(Prof.Bullets, t0); }
         }
 
         private static bool Run(BulletSim.Bullet __instance, WeaponInfo info, bool visualOnly, float deltaTime, ref GlobalPosition targetPos)
@@ -101,7 +103,9 @@ namespace TheBloom.Swarm
         {
             if (!Swarm.HasBounds && Flocks.AliveCount == 0) return;
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
+            long t0 = Prof.Now;
             SwarmBlast.Apply(blastYield, blastPosition - Datum.originPosition, true);
+            Prof.Add(Prof.Blasts, t0);
         }
     }
 

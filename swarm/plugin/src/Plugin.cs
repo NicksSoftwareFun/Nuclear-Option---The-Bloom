@@ -72,20 +72,30 @@ namespace TheBloom.Swarm
         private void Update()
         {
             Par.Frame++;
+            long t = Prof.Now;
             BloomLog.CheckKeys();
             Director.Tick(Time.deltaTime);
+            Prof.Add(Prof.Director, t); t = Prof.Now;
             Demo.Tick();
             Assault.Tick();
             Nests.Tick(Time.time);
+            Prof.Add(Prof.Other, t); t = Prof.Now;
             Waves.Tick();
+            Prof.Add(Prof.Waves, t); t = Prof.Now;
             HudTest.Tick();
             Flood.Tick(Time.deltaTime);
+            Prof.Add(Prof.Other, t); t = Prof.Now;
             Creep.Tick();
+            Prof.Add(Prof.Creep, t); t = Prof.Now;
             CreepRenderer.Tick();
+            Prof.Add(Prof.CreepDraw, t); t = Prof.Now;
             Scatter.Tick();
             Scatter.TickPuffs();
+            Prof.Add(Prof.Scatter, t); t = Prof.Now;
             try { HiveDrop.Tick(); } catch (System.Exception ex) { SwarmPlugin.Log.LogError("HiveDrop: " + ex.Message); HiveDrop.Cancel(); }
             LockWatch.Tick();
+            Prof.Add(Prof.Misc, t);
+            Prof.Frame(Time.unscaledDeltaTime, Time.unscaledTime);
         }
 
         private void LateUpdate()
@@ -93,9 +103,13 @@ namespace TheBloom.Swarm
             Demo.LateTick();
             Assault.LateTick();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            long tp = Prof.Now;
             SwarmRenderer.Draw();
+            Prof.Add(Prof.CrowdDraw, tp); tp = Prof.Now;
             FlockRenderer.Draw();
+            Prof.Add(Prof.FlockDraw, tp); tp = Prof.Now;
             Scatter.Draw();
+            Prof.Add(Prof.ScatterDraw, tp);
             float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
             Director.DrawMs = Mathf.Lerp(Director.DrawMs, ms, 0.05f);
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);

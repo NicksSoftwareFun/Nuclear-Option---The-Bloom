@@ -371,7 +371,7 @@ namespace TheBloom
         {
             if (until.Count == 0 || !until.TryGetValue(__instance, out float end) || Time.time > end) return;
             var rb = __instance.rb;
-            if (!__instance.enabled || rb.isKinematic || __instance.networkStationary || Mathf.Abs(__instance.speed) >= 1f || __instance.disabled || Vector3.Dot(__instance.transform.up, Vector3.up) >= 0.8f) return;
+            if (!__instance.enabled || rb.isKinematic || Mathf.Abs(__instance.speed) >= 1f || __instance.disabled || Vector3.Dot(__instance.transform.up, Vector3.up) >= 0.8f) return;
             Vector3 axis = Vector3.Dot(__instance.transform.right, Vector3.up) > 0f ? -__instance.transform.forward : __instance.transform.forward;
             rb.AddTorque(-axis * (0.3f - __instance.transform.InverseTransformDirection(rb.angularVelocity).z), ForceMode.VelocityChange);
         }

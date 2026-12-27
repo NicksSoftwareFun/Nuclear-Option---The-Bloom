@@ -29,6 +29,10 @@ namespace TheBloom.Swarm
         private static bool record = true;
         private static int capArg = 800;
         private static int containers;
+        private static readonly System.Collections.Generic.List<Container> testContainers = new System.Collections.Generic.List<Container>();
+        private static Container shotContainer;
+        private static Vector3 shotContainerPos;
+        private static bool hasShotContainer;
 
         /// <summary>Test setup: supply containers along the north half of the deck, to check that they blow up under the swarm.</summary>
         private static void SpawnContainers(FactionHQ hq)
@@ -46,7 +50,7 @@ namespace TheBloom.Swarm
                 Vector3 p = DeckPoint(f);
                 Vector3 dir = DeckPoint(Mathf.Min(1f, f + 0.01f)) - DeckPoint(Mathf.Max(0f, f - 0.01f)); dir.y = 0f; dir.Normalize();
                 p += new Vector3(dir.z, 0f, -dir.x) * ((k & 1) == 0 ? -4f : 4f) + Vector3.up * 1.5f;
-                try { if (sp.SpawnContainer(def.unitPrefab, new GlobalPosition(p), Quaternion.LookRotation(dir), hq, "Bloom Test Container " + k) != null) made++; }
+                try { Container ct = sp.SpawnContainer(def.unitPrefab, new GlobalPosition(p), Quaternion.LookRotation(dir), hq, "Bloom Test Container " + k); if (ct != null) { made++; testContainers.Add(ct); } }
                 catch (Exception ex) { SwarmPlugin.Log.LogWarning("Container spawn failed: " + ex.Message); break; }
             }
             SwarmPlugin.Log.LogInfo($"ASSAULT spawned {made} containers ({def.jsonKey}) on the deck");
@@ -61,7 +65,8 @@ namespace TheBloom.Swarm
             if (fc >= 0 && fc + 1 < args.Length && int.TryParse(args[fc + 1], out int nc)) containers = Mathf.Clamp(nc, 0, 40);
             int fa = Array.IndexOf(args, "-bloomairflocks");
             if (fa >= 0 && fa + 1 < args.Length && int.TryParse(args[fa + 1], out int nf)) airFlocks = Mathf.Clamp(nf, 0, 20);
-            if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.CreepView, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.LowChase };
+            if (containers > 0) Order = new[] { Shot.ContainerView, Shot.BridgeEnd, Shot.ContainerView, Shot.CreepView, Shot.ContainerView, Shot.DefenderView };
+            else if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.CreepView, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.LowChase };
             int i = Array.IndexOf(args, "-bloomassault");
             if (i >= 0)
             {
@@ -318,7 +323,7 @@ namespace TheBloom.Swarm
         private static Pack focus;
         private static Unit defender;
 
-        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView, CreepView }
+        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView, CreepView, ContainerView }
         private static Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.CreepView, Shot.BridgeEnd, Shot.Aerial, Shot.CreepView, Shot.LowChase, Shot.DefenderView };
         private const float ShotLength = 8f;
         private static readonly Shot[] GroundOrder = { Shot.GroundRush, Shot.GroundRush, Shot.DefenderView, Shot.GroundRush, Shot.GroundRush, Shot.BridgeEnd };
@@ -479,6 +484,20 @@ namespace TheBloom.Swarm
                     fov = 40f;
                     break;
                 }
+                case Shot.ContainerView:
+                    if (shotContainer != null && !shotContainer.disabled) shotContainerPos = shotContainer.transform.position - origin;
+                    if (hasShotContainer)
+                    {
+                        // Beside the container, a little ahead of it, looking back at it and the pack arriving.
+                        Vector3 cp = shotContainerPos;
+                        Vector3 toPack = c - cp; toPack.y = 0f;
+                        Vector3 dirP = toPack.sqrMagnitude > 1f ? toPack.normalized : -fwd;
+                        e = cp - dirP * 30f + Vector3.Cross(Vector3.up, dirP) * 14f + Vector3.up * 9f;
+                        target = cp + dirP * 6f;
+                    }
+                    else { e = c - fwd * 40f + Vector3.up * 20f; target = c; }
+                    fov = 50f;
+                    break;
                 case Shot.CreepView:
                     // Ahead of and above the pack, looking back down the trail of creep it has left.
                     e = c + fwd * 35f + SunSide(side) * 30f + Vector3.up * 50f;
@@ -519,6 +538,28 @@ namespace TheBloom.Swarm
             csm.mainCamera.fieldOfView = fov;
         }
 
+        /// <summary>A pack within 70 m of a test container that is still standing.</summary>
+        private static Pack PackNearContainer()
+        {
+            shotContainer = null;
+            hasShotContainer = false;
+            Pack best = null;
+            float bd = 70f * 70f;
+            Vector3 origin = Datum.originPosition;
+            foreach (Container ct in testContainers)
+            {
+                if (ct == null || ct.disabled) continue;
+                Vector3 cp = ct.transform.position - origin;
+                foreach (Pack p in Director.Packs)
+                {
+                    if (p.Members.Count == 0) continue;
+                    float d = (p.Centroid - cp).sqrMagnitude;
+                    if (d < bd) { bd = d; best = p; shotContainer = ct; shotContainerPos = cp; hasShotContainer = true; }
+                }
+            }
+            return best;
+        }
+
         private static void NextShot(float now)
         {
             for (int tries = 0; tries < Order.Length; tries++)
@@ -536,6 +577,7 @@ namespace TheBloom.Swarm
                     case Shot.GroundRush: p = DeckLead(); break;
                     case Shot.FlockView: p = FlockClose() ? Lead() : null; break;
                     case Shot.CreepView: p = CreepRenderer.ChunkCount >= 3 ? Lead() : null; break;
+                    case Shot.ContainerView: p = PackNearContainer(); break;
                     default: p = Lead(); break;
                 }
                 if (p == null) continue;

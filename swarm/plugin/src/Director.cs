@@ -108,6 +108,7 @@ namespace TheBloom.Swarm
             }
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
 
+            double tPacks = watch.Elapsed.TotalMilliseconds;
             foreach (Pack pack in Packs)
             {
                 UpdatePack(pack, dt);
@@ -125,8 +126,12 @@ namespace TheBloom.Swarm
                 }
             }
 
+            double tStep = watch.Elapsed.TotalMilliseconds;
             Swarm.Step(dt);
             Swarm.StepAirborne(dt);
+            double tAfter = watch.Elapsed.TotalMilliseconds;
+            PacksMs = Mathf.Lerp(PacksMs, (float)(tStep - tPacks), 0.05f);
+            StepMs = Mathf.Lerp(StepMs, (float)(tAfter - tStep), 0.05f);
             Flocks.Tick(dt);
             Targets.CountClingers();
             Swarm.UpdateCorpses();
@@ -143,6 +148,8 @@ namespace TheBloom.Swarm
             SimMs = Mathf.Lerp(SimMs, ms, 0.05f);
             SimMsPeak = Mathf.Max(SimMsPeak * 0.999f, ms);
         }
+
+        public static float PacksMs, StepMs;
 
         public static void ResetAll()
         {

@@ -176,12 +176,21 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>A ground creature dies: a smaller splash of amber and purple goo.</summary>
+        private static int gooFrame, gooThisFrame;
+
         public static void GroundGoo(Vector3 localPos, Vector3 push)
         {
             if (!Ready()) return;
             if (!drops.isPlaying) drops.Play();
             if (!mist.isPlaying) mist.Play();
-            for (int k = 0; k < 22; k++)
+            // A bomb can kill a hundred at once: past a dozen bursts in one frame, later ones get a token splash.
+            if (gooFrame != Time.frameCount) { gooFrame = Time.frameCount; gooThisFrame = 0; }
+            gooThisFrame++;
+            Camera cam = Camera.main;
+            if (cam != null && (cam.transform.position - localPos).sqrMagnitude > 1500f * 1500f) return;
+            int n = gooThisFrame <= 12 ? 22 : (gooThisFrame <= 40 ? 5 : 0);
+            if (n == 0) return;
+            for (int k = 0; k < n; k++)
             {
                 bool purple = k % 5 >= 3;
                 Color32 c = purple ? (Random.value < 0.5f ? Purple : PurpleDark) : (Random.value < 0.6f ? Amber : AmberDark);

@@ -218,8 +218,8 @@ namespace TheBloom.Swarm
             for (int k = 0; k < 3; k++)
             {
                 bool purple = k == 1;
-                Color32 c = purple ? new Color32(90, 30, 130, 110) : new Color32(220, 150, 55, 110);
-                Emit(mist, localPos + Random.insideUnitSphere * 1f, flyerVel * 0.5f + Random.insideUnitSphere * 3f, Random.Range(2f, 3.5f), Random.Range(0.4f, 0.8f), c);
+                Color32 c = purple ? new Color32(60, 20, 90, 70) : new Color32(150, 95, 35, 70);
+                Emit(mist, localPos + Random.insideUnitSphere * 1f, flyerVel * 0.5f + Random.insideUnitSphere * 3f, Random.Range(1.2f, 2f), Random.Range(0.3f, 0.6f), c);
             }
         }
 

@@ -322,6 +322,15 @@ namespace TheBloom.Swarm
             return bestF;
         }
 
+        /// <summary>True when a flock is within striking range of the aircraft it is chasing.</summary>
+        private static bool FlockClose()
+        {
+            foreach (Flock f in Flocks.All)
+                if (f.AirTarget != null && !f.AirTarget.disabled &&
+                    ((f.AirTarget.transform.position - Datum.originPosition) - f.Center).sqrMagnitude < 1200f * 1200f) return true;
+            return false;
+        }
+
         /// <summary>The deck pack furthest north that still has open deck ahead of it.</summary>
         private static Pack DeckLead()
         {
@@ -393,7 +402,14 @@ namespace TheBloom.Swarm
                 {
                     // Behind the helicopter the flock is after, looking past it at the flock; or alongside the flock.
                     Flock fl = null;
-                    foreach (Flock q in Flocks.All) if (fl == null || (q.AirTarget != null && fl.AirTarget == null)) fl = q;
+                    float fd = float.MaxValue;
+                    foreach (Flock q in Flocks.All)
+                    {
+                        if (q.AirTarget == null || q.AirTarget.disabled) continue;
+                        float d = ((q.AirTarget.transform.position - origin) - q.Center).sqrMagnitude;
+                        if (d < fd) { fd = d; fl = q; }
+                    }
+                    if (fl == null && Flocks.All.Count > 0) fl = Flocks.All[0];
                     if (fl == null) { e = c + Vector3.up * 60f; target = c; break; }
                     if (fl.AirTarget != null && !fl.AirTarget.disabled)
                     {
@@ -486,11 +502,12 @@ namespace TheBloom.Swarm
                     case Shot.DefenderView: p = PackNearDefender(out defender); break;
                     case Shot.LowChase: p = Lead(); break;
                     case Shot.GroundRush: p = DeckLead(); break;
-                    case Shot.FlockView: p = Flocks.All.Count > 0 ? Lead() : null; break;
+                    case Shot.FlockView: p = FlockClose() ? Lead() : null; break;
                     default: p = Lead(); break;
                 }
                 if (p == null) continue;
                 shotLen = ShotLength;
+                if (s == Shot.FlockView) shotLen = 14f;
                 if (s == Shot.GroundRush)
                 {
                     // A fixed spot low on the deck, 150-220 m ahead of the pack, at the lane edge.

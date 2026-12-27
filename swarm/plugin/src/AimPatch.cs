@@ -125,3 +125,23 @@ namespace TheBloom.Swarm
         private static bool Prefix(Aircraft __instance) => !Flocks.ByCarrier.ContainsKey(__instance);
     }
 }
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// The carrier is moved by setting its transform, so the pilot's G meter sees a spike
+    /// on the first physics step and kills the crew. Carriers take no damage of any kind
+    /// and are never disabled by the game; the flock's own hit points decide its fate.
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(Unit), nameof(Unit.Damage))]
+    internal static class CarrierDamagePatch
+    {
+        private static bool Prefix(Unit __instance) => !(__instance is Aircraft a && Flocks.ByCarrier.ContainsKey(a));
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(Unit), "ServerDisableUnit")]
+    internal static class CarrierDisablePatch
+    {
+        private static bool Prefix(Unit __instance) => !(__instance is Aircraft a && Flocks.ByCarrier.ContainsKey(a));
+    }
+}

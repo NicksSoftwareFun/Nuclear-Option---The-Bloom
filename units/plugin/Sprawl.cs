@@ -1,3 +1,4 @@
+using NuclearOption.Effects;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -139,7 +140,18 @@ namespace TheBloom
             var ruin = rock.Find("ruin");
             var lod = rock.GetComponent<LODGroup>();
             if (lod != null) Destroy(lod);
-            if (living != null) Destroy(living.gameObject);
+            if (living != null)
+            {
+                // the game keeps a list of what stands on the ground for its grass, and stumbles over a piece that is gone
+                var map = SceneSingleton<TerrainHeightMap>.i;
+                var blocker = rock.GetComponentInParent<TerrainHeightMapBlocker>();
+                foreach (var r in living.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (map != null) map.UnregisterObject(r);
+                    if (blocker != null) blocker.Renderers.RemoveAll(f => f.Renderer == r);
+                }
+                Destroy(living.gameObject);
+            }
             if (ruin != null) ruin.gameObject.SetActive(true);
         }
 

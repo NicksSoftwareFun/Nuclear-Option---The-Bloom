@@ -55,9 +55,11 @@ namespace BloomProbe
             dam = FindObjectsByType<Dam>(FindObjectsSortMode.None).OrderBy(d => (d.transform.position - mid).sqrMagnitude).FirstOrDefault();
             if (dam == null) return false;
             damUnit = (Unit)typeof(Dam).GetField("unit", Any).GetValue(dam);
-            reefs = all.OrderBy(u => (u.transform.position - dam.transform.position).sqrMagnitude).ToList();
+            // the Dam component itself sits at the centre of the map, only its unit stands in the dam
+            Vector3 wall = damUnit != null ? damUnit.transform.position : dam.transform.position;
+            reefs = all.OrderBy(u => (u.transform.position - wall).sqrMagnitude).ToList();
             place.Clear(); path.Clear(); blocks.Clear(); brokeAt = -1f;
-            path.Add(dam.transform.position.ToGlobalPosition());
+            path.Add(wall.ToGlobalPosition());
             foreach (var u in reefs) place[u] = u.GlobalPosition();
             // the way down the valley: the middle of every group of four reefs
             for (int i = 0; i < reefs.Count; i += 4)
@@ -70,7 +72,7 @@ namespace BloomProbe
             foreach (var name in new[] { "animatedTransforms", "floodAnimators" })
                 foreach (var a in (Array)typeof(Dam).GetField(name, Any).GetValue(dam))
                     if (a.GetType().GetField("floodBlock", Any).GetValue(a) is WaterBlock w && w != null) blocks.Add(w);
-            Logger.LogInfo($"FLOOD dam {(damUnit != null && damUnit.definition != null ? damUnit.definition.jsonKey + " / " + damUnit.UniqueName : "?")} at {dam.transform.position.ToGlobalPosition().AsVector3():F0} turned {dam.transform.eulerAngles.y:0}, {blocks.Count} flood blocks, floodTime {typeof(Dam).GetField("floodTime", Any).GetValue(dam)}");
+            Logger.LogInfo($"FLOOD dam {(damUnit != null && damUnit.definition != null ? damUnit.definition.jsonKey + " / " + damUnit.UniqueName : "?")} at {wall.ToGlobalPosition().AsVector3():F0}, {blocks.Count} flood blocks, floodTime {typeof(Dam).GetField("floodTime", Any).GetValue(dam)}");
             return true;
         }
 

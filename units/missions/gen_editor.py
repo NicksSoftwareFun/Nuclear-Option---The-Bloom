@@ -104,11 +104,13 @@ json.dump(w,open(B+'TEST - The Bloom Warren Spectator.json','w'),indent=1); prin
 # 8. close combat: animals start beside lightly armed vehicles
 q=json.load(open(B+'TEST - The Bloom Warren Spectator.json')); base=copy.deepcopy(q['vehicles'][0]); q['vehicles']=[]; q['buildings']=[]; q['aircraft']=[]
 def beast(t,n,x,z,side='Primeva',h=270): v=copy.deepcopy(base); v.update(type=t,faction=side,UniqueName=n,globalPosition=P(x,21.5,z),rotation=rot(h),holdPosition=side=='Boscali'); q['vehicles'].append(v)
-for i in range(12): beast('Bloom_Skitter',f'Skitter {i+1}',32230+(i%4)*14,-36340+i*16)
-for i in range(2): beast('Bloom_Ironback',f'Ironback {i+1}',32190,-36290+i*90)
-beast('Bloom_Matron','Matron 1',32240,-36245)
-for i in range(3): beast('Bloom_Plower',f'Plower {i+1}',32270,-36310+i*60)
-for i,(x,z) in enumerate([(32150,-36330),(32140,-36280),(32125,-36235),(32150,-36190),(32100,-36300),(32095,-36210)]): beast('AFV8_APC',f'BDF APC {i+1}',x,z,'Boscali',90)
+# three separate fights, far enough apart that nobody changes over: a pack around a tank, Plowers against APCs, the big ones against a tank
+for i in range(6): beast('Bloom_Skitter',f'Skitter {i+1}',32230+(i%3)*14,-36620+(i//3)*22)
+beast('MBT1','BDF Tank 1',32170,-36610,'Boscali',90)
+for i in range(3): beast('Bloom_Plower',f'Plower {i+1}',32290,-36270+i*45)
+for i,(x,z) in enumerate([(32170,-36280),(32150,-36235),(32165,-36185),(32120,-36260),(32110,-36205)]): beast('AFV8_APC',f'BDF APC {i+1}',x,z,'Boscali',90)
+beast('Bloom_Matron','Matron 1',32235,-35880); beast('Bloom_Ironback','Ironback 1',32230,-35840)
+beast('MBT1','BDF Tank 2',32170,-35870,'Boscali',90); beast('MBT1','BDF Tank 3',32150,-35835,'Boscali',90)
 q['objectives']=[x for x in q['objectives'] if x['UniqueName']=='Mission Start']+[E('Kill the animals','Boscali','Kill the animals',[v['UniqueName'] for v in q['vehicles'] if v['faction']=='Primeva'],'end win'),E('Wreck the convoy','Primeva','Wreck the convoy',[v['UniqueName'] for v in q['vehicles'] if v['faction']=='Boscali'],'end lost')]
 q['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Kill the animals','Wreck the convoy'])]+END; q['missionSettings']['description']='Land animals attack a parked convoy at close range.'
 json.dump(q,open(B+'TEST - The Bloom Melee Spectator.json','w'),indent=1); print('melee mission',len(q['vehicles']))

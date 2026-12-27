@@ -248,9 +248,11 @@ namespace TheBloom
             var part = Nearest(prey, at, out var on);
             Gore.Soil(new Vector3(on.x, prey.transform.position.y - prey.definition.spawnOffset.y, on.z), way, kind.shove > 2f ? 2f : 0.8f, 0.6f);
             if (!self.IsServer) return;
-            if (part != null) for (int i = 0; i < kind.bites && !prey.disabled; i++) part.TakeDamage(kind.bite, 0f, 1f, 0f, i == 0 ? kind.impact : 0f, self.persistentID);
-            if (kind.shove > 2f) Plugin.Log.LogInfo(self.unitName + " rammed " + prey.unitName + " at " + self.rb.linearVelocity.magnitude.ToString("0") + " m/s");
+            // the push comes first: a vehicle that dies from the blow still goes over
             if (kind.shove > 0f) Shove(prey, way, on, 1f);
+            if (kind.shove > 2f) Plugin.Log.LogInfo(self.unitName + " rammed " + prey.unitName + " at " + self.rb.linearVelocity.magnitude.ToString("0") + " m/s");
+            if (kind.rams) StartCoroutine(Pass(prey));
+            if (part != null) for (int i = 0; i < kind.bites && !prey.disabled; i++) part.TakeDamage(kind.bite, 0f, 1f, 0f, i == 0 ? kind.impact : 0f, self.persistentID);
         }
 
         private void Stomp()
@@ -273,8 +275,8 @@ namespace TheBloom
                 hurt++;
                 float near = 1f - 0.6f * to.magnitude / reach;
                 var part = Nearest(g, at, out var on);
+                Shove(g, to.sqrMagnitude > 0.1f ? to.normalized : transform.forward, on, near * 0.8f);
                 if (part != null) for (int i = 0; i < 2 && !g.disabled; i++) part.TakeDamage(kind.bite * 0.8f, 0f, 1f, 0f, kind.impact * near, self.persistentID);
-                Shove(g, to.sqrMagnitude > 0.1f ? to.normalized : transform.forward, on, near * 0.6f);
             }
             Plugin.Log.LogInfo(self.unitName + " stomped, " + hurt + " vehicles in reach");
         }
@@ -302,10 +304,10 @@ namespace TheBloom
         // Pushes a vehicle away and tips it over the side that was hit. A light one flies, a tank only slides and rocks.
         private void Shove(GroundVehicle v, Vector3 way, Vector3 on, float power)
         {
-            if (v.disabled || v.rb == null) return;
+            if (v.rb == null) return;
             float share = kind.mass / (kind.mass + v.rb.mass), push = kind.shove * share * 1.5f * power, lift = kind.lift * share * 1.5f * power;
             wake(v) = true;
-            Plugin.Self.StartCoroutine(Throw(v, way * push + Vector3.up * lift, Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.75f, 3.6f), power > 0.3f && push > 1.5f));
+            Plugin.Self.StartCoroutine(Throw(v, way * push + Vector3.up * lift, Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.7f, 4.2f), power > 0.3f && push > 1.5f));
         }
 
         // a parked vehicle is frozen by the game and needs a moment to come loose
@@ -319,6 +321,31 @@ namespace TheBloom
             float lowest = 1f;
             for (float t = 0f; t < 4f && v != null; t += Time.fixedDeltaTime) { lowest = Mathf.Min(lowest, v.transform.up.y); yield return new WaitForFixedUpdate(); }
             if (v != null) Plugin.Log.LogInfo(v.unitName + (lowest < -0.3f ? " was flipped over" : lowest < 0.5f ? " was thrown on its side" : " stayed upright") + (v.disabled ? " and died" : ""));
+        }
+
+        private Collider[] hide;
+
+        private void Ignore(Collider other, bool on)
+        {
+            if (hide == null) hide = GetComponentsInChildren<Collider>();
+            foreach (var c in hide) if (c != null && other != null && c != other) Physics.IgnoreCollision(c, other, on);
+        }
+
+        // it runs on under the vehicle it has just thrown, and does not climb it
+        private IEnumerator Pass(GroundVehicle v)
+        {
+            var cols = v.GetComponentsInChildren<Collider>();
+            foreach (var c in cols) Ignore(c, true);
+            for (float t = 0f; v != null && !v.disabled && (t < 2f || Gap(v).magnitude < half + v.maxRadius + 3f) && t < 12f; t += 0.25f) yield return new WaitForSeconds(0.25f);
+            if (v != null && !v.disabled) foreach (var c in cols) Ignore(c, false);
+        }
+
+        // The big ones step over dead vehicles and burnt out wrecks. They used to climb on top of them and get stuck there.
+        private void OnCollisionEnter(Collision c)
+        {
+            if (kind == null || kind.mass < 20000f || c.collider == null || c.collider.sharedMaterial == GameAssets.i.terrainMaterial) return;
+            var u = c.collider.GetComponentInParent<Unit>();
+            if (u != null ? u is GroundVehicle && u.disabled : c.collider.attachedRigidbody == null && c.collider.bounds.size.magnitude < 16f && c.collider.transform.IsChildOf(Datum.origin)) Ignore(c.collider, true);
         }
     }
 }

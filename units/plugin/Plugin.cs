@@ -260,7 +260,7 @@ namespace TheBloom
     [HarmonyPatch(typeof(GroundVehicle), nameof(GroundVehicle.ContactDustParticles))]
     internal static class DustPatch
     {
-        private static bool Prefix(GroundVehicle __instance) => Beast.Of(__instance) == null || UnityEngine.Random.value < 0.12f;
+        private static bool Prefix(GroundVehicle __instance) => Beast.Of(__instance) == null || UnityEngine.Random.value < 0.05f;
     }
 
     [HarmonyPatch(typeof(Gun), "SpawnBullet")]

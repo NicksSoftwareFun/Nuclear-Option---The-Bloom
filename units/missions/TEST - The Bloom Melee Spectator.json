@@ -61,7 +61,7 @@
    "globalPosition": {
     "x": 32230.0,
     "y": 21.5,
-    "z": -36340.0
+    "z": -36620.0
    },
    "rotation": {
     "x": 0.0,
@@ -88,7 +88,7 @@
    "globalPosition": {
     "x": 32244.0,
     "y": 21.5,
-    "z": -36324.0
+    "z": -36620.0
    },
    "rotation": {
     "x": 0.0,
@@ -115,7 +115,7 @@
    "globalPosition": {
     "x": 32258.0,
     "y": 21.5,
-    "z": -36308.0
+    "z": -36620.0
    },
    "rotation": {
     "x": 0.0,
@@ -140,9 +140,9 @@
    "type": "Bloom_Skitter",
    "faction": "Primeva",
    "globalPosition": {
-    "x": 32272.0,
+    "x": 32230.0,
     "y": 21.5,
-    "z": -36292.0
+    "z": -36598.0
    },
    "rotation": {
     "x": 0.0,
@@ -167,9 +167,9 @@
    "type": "Bloom_Skitter",
    "faction": "Primeva",
    "globalPosition": {
-    "x": 32230.0,
+    "x": 32244.0,
     "y": 21.5,
-    "z": -36276.0
+    "z": -36598.0
    },
    "rotation": {
     "x": 0.0,
@@ -194,9 +194,9 @@
    "type": "Bloom_Skitter",
    "faction": "Primeva",
    "globalPosition": {
-    "x": 32244.0,
+    "x": 32258.0,
     "y": 21.5,
-    "z": -36260.0
+    "z": -36598.0
    },
    "rotation": {
     "x": 0.0,
@@ -218,18 +218,18 @@
    "waypoints": []
   },
   {
-   "type": "Bloom_Skitter",
-   "faction": "Primeva",
+   "type": "MBT1",
+   "faction": "Boscali",
    "globalPosition": {
-    "x": 32258.0,
+    "x": 32170.0,
     "y": 21.5,
-    "z": -36244.0
+    "z": -36610.0
    },
    "rotation": {
     "x": 0.0,
-    "y": 0.7071067811865476,
+    "y": 0.7071067811865475,
     "z": 0.0,
-    "w": -0.7071067811865475
+    "w": 0.7071067811865476
    },
    "CaptureStrength": {
     "IsOverride": false,
@@ -239,224 +239,8 @@
     "IsOverride": false,
     "Value": 0.0
    },
-   "UniqueName": "Skitter 7",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Skitter",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32272.0,
-    "y": 21.5,
-    "z": -36228.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Skitter 8",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Skitter",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32230.0,
-    "y": 21.5,
-    "z": -36212.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Skitter 9",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Skitter",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32244.0,
-    "y": 21.5,
-    "z": -36196.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Skitter 10",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Skitter",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32258.0,
-    "y": 21.5,
-    "z": -36180.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Skitter 11",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Skitter",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32272.0,
-    "y": 21.5,
-    "z": -36164.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Skitter 12",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Ironback",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32190.0,
-    "y": 21.5,
-    "z": -36290.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Ironback 1",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Ironback",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32190.0,
-    "y": 21.5,
-    "z": -36200.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Ironback 2",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "Bloom_Matron",
-   "faction": "Primeva",
-   "globalPosition": {
-    "x": 32240.0,
-    "y": 21.5,
-    "z": -36245.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "Matron 1",
-   "holdPosition": false,
+   "UniqueName": "BDF Tank 1",
+   "holdPosition": true,
    "skill": 0.7,
    "waypoints": []
   },
@@ -464,9 +248,9 @@
    "type": "Bloom_Plower",
    "faction": "Primeva",
    "globalPosition": {
-    "x": 32270.0,
+    "x": 32290.0,
     "y": 21.5,
-    "z": -36310.0
+    "z": -36270.0
    },
    "rotation": {
     "x": 0.0,
@@ -491,9 +275,9 @@
    "type": "Bloom_Plower",
    "faction": "Primeva",
    "globalPosition": {
-    "x": 32270.0,
+    "x": 32290.0,
     "y": 21.5,
-    "z": -36250.0
+    "z": -36225.0
    },
    "rotation": {
     "x": 0.0,
@@ -518,9 +302,9 @@
    "type": "Bloom_Plower",
    "faction": "Primeva",
    "globalPosition": {
-    "x": 32270.0,
+    "x": 32290.0,
     "y": 21.5,
-    "z": -36190.0
+    "z": -36180.0
    },
    "rotation": {
     "x": 0.0,
@@ -545,9 +329,9 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32150.0,
+    "x": 32170.0,
     "y": 21.5,
-    "z": -36330.0
+    "z": -36280.0
    },
    "rotation": {
     "x": 0.0,
@@ -572,9 +356,9 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32140.0,
+    "x": 32150.0,
     "y": 21.5,
-    "z": -36280.0
+    "z": -36235.0
    },
    "rotation": {
     "x": 0.0,
@@ -599,9 +383,9 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32125.0,
+    "x": 32165.0,
     "y": 21.5,
-    "z": -36235.0
+    "z": -36185.0
    },
    "rotation": {
     "x": 0.0,
@@ -626,9 +410,9 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32150.0,
+    "x": 32120.0,
     "y": 21.5,
-    "z": -36190.0
+    "z": -36260.0
    },
    "rotation": {
     "x": 0.0,
@@ -653,9 +437,9 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32100.0,
+    "x": 32110.0,
     "y": 21.5,
-    "z": -36300.0
+    "z": -36205.0
    },
    "rotation": {
     "x": 0.0,
@@ -677,12 +461,66 @@
    "waypoints": []
   },
   {
-   "type": "AFV8_APC",
+   "type": "Bloom_Matron",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32235.0,
+    "y": 21.5,
+    "z": -35880.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Matron 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Ironback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32230.0,
+    "y": 21.5,
+    "z": -35840.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Ironback 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 32095.0,
+    "x": 32170.0,
     "y": 21.5,
-    "z": -36210.0
+    "z": -35870.0
    },
    "rotation": {
     "x": 0.0,
@@ -698,7 +536,34 @@
     "IsOverride": false,
     "Value": 0.0
    },
-   "UniqueName": "BDF APC 6",
+   "UniqueName": "BDF Tank 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 32150.0,
+    "y": 21.5,
+    "z": -35835.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank 3",
    "holdPosition": true,
    "skill": 0.7,
    "waypoints": []
@@ -2043,18 +1908,11 @@
     "Skitter 4",
     "Skitter 5",
     "Skitter 6",
-    "Skitter 7",
-    "Skitter 8",
-    "Skitter 9",
-    "Skitter 10",
-    "Skitter 11",
-    "Skitter 12",
-    "Ironback 1",
-    "Ironback 2",
-    "Matron 1",
     "Plower 1",
     "Plower 2",
-    "Plower 3"
+    "Plower 3",
+    "Matron 1",
+    "Ironback 1"
    ]
   },
   {
@@ -2069,12 +1927,14 @@
    "completeOrder": "CompleteAll",
    "completeSomePercent": 0.5,
    "targetUnits": [
+    "BDF Tank 1",
     "BDF APC 1",
     "BDF APC 2",
     "BDF APC 3",
     "BDF APC 4",
     "BDF APC 5",
-    "BDF APC 6"
+    "BDF Tank 2",
+    "BDF Tank 3"
    ]
   }
  ],

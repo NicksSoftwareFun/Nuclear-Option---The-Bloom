@@ -24,7 +24,7 @@ namespace TheBloom.Swarm
         public static string ShaderName = "none";
 
         // Baked Skitter clips (LOD1 mesh): run while moving, attack while clawing.
-        private static Mesh[] run, attack;
+        private static Mesh[] run, attack, flail;
         private static Material skin;
         private static bool baked;
         public const float ModelScale = 0.42f * Swarm.SizeScale;
@@ -47,7 +47,7 @@ namespace TheBloom.Swarm
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
             float maxDistSq = 6000f * 6000f;
             float now = Time.time;
-            int nr = run.Length, na = attack.Length;
+            int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0;
             for (int b = 0; b < bucketCount.Length; b++) bucketCount[b] = 0;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
             Vector3 scale = Vector3.one * ModelScale;
@@ -76,6 +76,7 @@ namespace TheBloom.Swarm
                         // Thrown or falling: tumble, and flail with the attack cycle played fast while alive.
                         Vector3 tb = Swarm.Tumble[i];
                         if (Swarm.AirDead[i]) bk = nr + na / 2;
+                        else if (nfl > 0) { int f = Mathf.FloorToInt(ph * 2.2f) % nfl; if (f < 0) f += nfl; bk = nr + na + f; }
                         else { int f = Mathf.FloorToInt(ph * 4f) % na; if (f < 0) f += na; bk = nr + f; }
                         rot = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(tb.x, tb.y, tb.z);
                         break;
@@ -111,7 +112,7 @@ namespace TheBloom.Swarm
             {
                 int c = bucketCount[b];
                 if (c == 0) continue;
-                Mesh mesh = b < nr ? run[b] : attack[b - nr];
+                Mesh mesh = b < nr ? run[b] : b < nr + na ? attack[b - nr] : flail[b - nr - na];
                 for (int st = 0; st < c; st += Batch)
                 {
                     int n = Mathf.Min(Batch, c - st);
@@ -174,6 +175,7 @@ namespace TheBloom.Swarm
             {
                 run = FlockRenderer.LoadFrames("skitter_run.bin.gz");
                 attack = FlockRenderer.LoadFrames("skitter_attack.bin.gz");
+                flail = FlockRenderer.LoadFrames("skitter_flail.bin.gz");
                 if (run != null && attack != null)
                 {
                     skin = new Material(shader) { enableInstancing = true, name = "BloomSkitter" };
@@ -190,7 +192,7 @@ namespace TheBloom.Swarm
                         skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
                         skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                     }
-                    int nb = run.Length + attack.Length;
+                    int nb = run.Length + attack.Length + (flail != null ? flail.Length : 0);
                     buckets = new Matrix4x4[nb][];
                     for (int b = 0; b < nb; b++) buckets[b] = new Matrix4x4[Swarm.Capacity];
                     bucketCount = new int[nb];

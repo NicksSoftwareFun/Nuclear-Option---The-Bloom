@@ -55,6 +55,13 @@ for k in range(2):
     A.append(g)
 m['aircraft'] = A
 
+# Spore Polyps on the hive side (they get the missile Skate in a later Bloom build).
+bt = m['buildings'][0]
+for k, (x, z) in enumerate([(-5600, -15500), (-5900, -15300), (-6100, -14900)]):
+    b = copy.deepcopy(bt)
+    b.update({"type": "Bloom_SporePolyp", "UniqueName": f"Bloom Spore Polyp {k+1}", "globalPosition": {"x": float(x), "y": 100.0, "z": float(z)}})
+    m['buildings'].append(b)
+
 os.makedirs(name, exist_ok=True)
 json.dump(m, open(f'{name}/{name}.json', 'w'), indent=1)
 meta2 = copy.deepcopy(meta)

@@ -1517,6 +1517,93 @@
     "productionType": "",
     "productionTime": 0.0
    }
+  },
+  {
+   "type": "Bloom_SporePolyp",
+   "faction": "Primeva",
+   "UniqueName": "Bloom Spore Polyp 1",
+   "globalPosition": {
+    "x": -5600.0,
+    "y": 100.0,
+    "z": -15500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_SporePolyp",
+   "faction": "Primeva",
+   "UniqueName": "Bloom Spore Polyp 2",
+   "globalPosition": {
+    "x": -5900.0,
+    "y": 100.0,
+    "z": -15300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_SporePolyp",
+   "faction": "Primeva",
+   "UniqueName": "Bloom Spore Polyp 3",
+   "globalPosition": {
+    "x": -6100.0,
+    "y": 100.0,
+    "z": -14900.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
   }
  ],
  "scenery": [],

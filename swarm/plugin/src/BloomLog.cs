@@ -31,7 +31,7 @@ namespace TheBloom.Swarm
             if (lines.Count > MaxLines) lines.RemoveAt(0);
             scroll.y = float.MaxValue;
             SwarmPlugin.Log?.LogInfo(text);
-            if (popup)
+            if (popup && visible) // debug popups only while the Bloom Log (F10) is open; players see the wave banner only
             {
                 banner = text;
                 bannerUntil = Time.time + 4f;

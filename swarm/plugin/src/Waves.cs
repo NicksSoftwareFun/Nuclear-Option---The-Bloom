@@ -122,7 +122,7 @@ namespace TheBloom.Swarm
                 int peak = 0; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
                 Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
                 nextWaveAt = now + plan.First;
-                BloomLog.Add($"WAVES planned from {plan.Source.definition.jsonKey}: {string.Join(", ", System.Array.ConvertAll(plan.Sizes, x => x.ToString()))}; first in {plan.First:0} s", true);
+                BloomLog.Add($"WAVES planned from {plan.Source.definition.jsonKey}: {string.Join(", ", System.Array.ConvertAll(plan.Sizes, x => x.ToString()))}; first in {plan.First:0} s");
                 Banner($"The hive is stirring. First wave in {plan.First:0} seconds", 8f);
                 return;
             }
@@ -188,7 +188,7 @@ namespace TheBloom.Swarm
             for (int k = 0; k < flocks; k++) Flocks.Spawn(c + new Vector3(Random.Range(-200f, 200f), 150f + 40f * k, Random.Range(-200f, 200f)), 40);
             string extra = flocks > 0 ? $" and {flocks * 40} Skates" : "";
             Banner($"Wave {Wave} of {plan.Sizes.Length}: {size} Bloom{extra}", 8f);
-            BloomLog.Add($"WAVE {Wave}: {size} creatures, {flocks} flocks", true);
+            BloomLog.Add($"WAVE {Wave}: {size} creatures, {flocks} flocks");
             if (plan.Reinforce.TryGetValue(Wave, out string[] keys)) Reinforce(keys);
         }
 
@@ -211,7 +211,7 @@ namespace TheBloom.Swarm
             for (int k = 0; k < keys.Length; k++)
             {
                 UnitDefinition def = Carriers.FindByKey(keys[k].Trim());
-                if (def == null || def.unitPrefab == null) { BloomLog.Add("Reinforcement type not found: " + keys[k], true); continue; }
+                if (def == null || def.unitPrefab == null) { BloomLog.Add("Reinforcement type not found: " + keys[k]); continue; }
                 Vector3 p = at + right * ((k - (keys.Length - 1) * 0.5f) * 30f) - away * ((k % 2) * 25f);
                 p.y = GroundY(p) + 1.5f;
                 try
@@ -221,7 +221,7 @@ namespace TheBloom.Swarm
                 catch (System.Exception ex) { SwarmPlugin.Log.LogError("Reinforcement spawn failed: " + ex.Message); }
             }
             if (made > 0) Banner($"Wave {Wave} of {plan.Sizes.Length}: reinforcements have arrived ({made} vehicles)", 8f);
-            BloomLog.Add($"WAVE {Wave}: {made} reinforcements at ({at.x:0},{at.z:0})", true);
+            BloomLog.Add($"WAVE {Wave}: {made} reinforcements at ({at.x:0},{at.z:0})");
         }
 
         private static float GroundY(Vector3 g)

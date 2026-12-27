@@ -174,7 +174,7 @@ namespace TheBloom
         {
             if (!Seen(at, 12000f) || !Ready()) return;
             for (int i = 0; i < 2; i++)
-                Emit(mist, at + UnityEngine.Random.insideUnitSphere * size * 0.5f, away * size * UnityEngine.Random.Range(0.3f, 0.7f) + Vector3.up * UnityEngine.Random.Range(0.08f, 0.3f) * size, size * UnityEngine.Random.Range(1.5f, 2.6f), UnityEngine.Random.Range(5f, 9f), i == 0 ? new Color32(120, 106, 100, 190) : new Color32(92, 78, 88, 185));
+                Emit(mist, at + UnityEngine.Random.insideUnitSphere * size * 0.5f, away * size * UnityEngine.Random.Range(0.3f, 0.7f) + Vector3.up * UnityEngine.Random.Range(0.08f, 0.3f) * size, size * UnityEngine.Random.Range(1.5f, 2.6f), UnityEngine.Random.Range(5f, 9f), i == 0 ? new Color32(186, 168, 150, 225) : new Color32(150, 134, 130, 220));
         }
 
         // stone dust that rolls away from a falling boulder

@@ -358,11 +358,13 @@ namespace TheBloom
             // a skirt of dust rolls outward from the foot while the stones come down
             if (age > 0.8f && age < 3.8f && age > nextCloud && stones.Count > 0)
             {
-                nextCloud = age + 0.07f;
+                nextCloud = age + 0.05f;
                 var s = stones[Random.Range(0, stones.Count)];
                 Vector3 away = s.home - centre;
                 away.y = 0f;
-                Gore.Cloud(transform.TransformPoint(new Vector3(s.home.x, centre.y + s.big * 0.3f, s.home.z)), away.normalized, Mathf.Clamp(reach * 0.22f, 2.5f, 26f));
+                // outside the rock and above its foot, or the stones hide it
+                Vector3 out_ = s.home + away.normalized * s.big;
+                Gore.Cloud(transform.TransformPoint(new Vector3(out_.x, Mathf.Lerp(centre.y, s.t.localPosition.y, 0.6f) + s.big * 0.5f, out_.z)), away.normalized, Mathf.Clamp(reach * 0.24f, 2.5f, 26f));
             }
             foreach (var s in stones)
             {

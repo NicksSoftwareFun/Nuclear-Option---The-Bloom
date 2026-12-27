@@ -89,6 +89,8 @@ namespace TheBloom.Swarm
         // Bridge deck segments (global), for keeping creatures on decks where the deck collider has gaps.
         private static readonly List<Vector3> deckA = new List<Vector3>(), deckB = new List<Vector3>();
         private static RoadNetwork deckNet;
+        private static readonly Dictionary<long, List<int>> deckCells = new Dictionary<long, List<int>>();
+        private static long Cell(float x, float z) => ((long)Mathf.FloorToInt(x / 50f) << 32) ^ (uint)Mathf.FloorToInt(z / 50f);
 
         public static bool DeckHeight(Vector3 g, out float deckY)
         {
@@ -105,10 +107,29 @@ namespace TheBloom.Swarm
                     if (r == null || r.points == null || !r.IsBridge()) continue;
                     for (int k = 0; k + 1 < r.points.Count; k++) { deckA.Add(r.points[k].AsVector3()); deckB.Add(r.points[k + 1].AsVector3()); }
                 }
+                deckCells.Clear();
+                for (int k = 0; k < deckA.Count; k++)
+                {
+                    float len = Vector3.Distance(deckA[k], deckB[k]);
+                    int steps = Mathf.Max(1, Mathf.CeilToInt(len / 25f));
+                    for (int q = 0; q <= steps; q++)
+                    {
+                        Vector3 p = Vector3.Lerp(deckA[k], deckB[k], q / (float)steps);
+                        for (int dx = -1; dx <= 1; dx++)
+                            for (int dz = -1; dz <= 1; dz++)
+                            {
+                                long ck = Cell(p.x + dx * 50f, p.z + dz * 50f);
+                                if (!deckCells.TryGetValue(ck, out List<int> l)) deckCells[ck] = l = new List<int>();
+                                if (l.Count == 0 || l[l.Count - 1] != k) if (!l.Contains(k)) l.Add(k);
+                            }
+                    }
+                }
             }
-            float best = 7f * 7f;
+            long key = Cell(g.x, g.z);
+            if (!deckCells.TryGetValue(key, out List<int> segs)) return false;
+            float best = 8f * 8f;
             bool found = false;
-            for (int k = 0; k < deckA.Count; k++)
+            foreach (int k in segs)
             {
                 Vector3 a = deckA[k], b = deckB[k];
                 float abx = b.x - a.x, abz = b.z - a.z;
@@ -180,8 +201,9 @@ namespace TheBloom.Swarm
             float direct = Vector3.Distance(new Vector3(start.x, 0f, start.z), new Vector3(goal.x, 0f, goal.z));
             if (direct < 350f || !Ready())
             {
-                route.Add(start, false);
-                route.Add(goal, false);
+                bool deck = DeckHeight(start, out _) && DeckHeight(goal, out _);
+                route.Add(start, deck);
+                route.Add(goal, deck);
                 return route;
             }
 
@@ -189,15 +211,17 @@ namespace TheBloom.Swarm
             int b = NearestNode(goal, out float db);
             if (a < 0 || b < 0 || a == b || da > MaxRoadJoinDistance || db > MaxRoadJoinDistance || da + db > direct)
             {
-                route.Add(start, false);
-                route.Add(goal, false);
+                bool deck = DeckHeight(start, out _) && DeckHeight(goal, out _);
+                route.Add(start, deck);
+                route.Add(goal, deck);
                 return route;
             }
 
             if (!Dijkstra(a, b))
             {
-                route.Add(start, false);
-                route.Add(goal, false);
+                bool deck = DeckHeight(start, out _) && DeckHeight(goal, out _);
+                route.Add(start, deck);
+                route.Add(goal, deck);
                 return route;
             }
 

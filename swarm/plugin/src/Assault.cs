@@ -104,6 +104,44 @@ namespace TheBloom.Swarm
             }
         }
 
+        // Bridge road centre line, south to north (roads 60 and 674).
+        private static readonly Vector3[] Deck = {
+            new Vector3(-7009f, 78f, -10819f), new Vector3(-7051f, 73f, -10713f), new Vector3(-7115f, 70f, -10536f),
+            new Vector3(-7209f, 70f, -10275f), new Vector3(-7296f, 70f, -10036f), new Vector3(-7402f, 70f, -9743f),
+            new Vector3(-7484f, 70f, -9517f), new Vector3(-7571f, 70f, -9281f), new Vector3(-7639f, 70f, -9096f),
+            new Vector3(-7699f, 70f, -8929f), new Vector3(-7744f, 70f, -8805f), new Vector3(-7779f, 69f, -8709f),
+            new Vector3(-7812f, 68f, -8615f), new Vector3(-7847f, 68f, -8519f), new Vector3(-7886f, 67f, -8418f),
+            new Vector3(-7917f, 67f, -8329f), new Vector3(-7951f, 66f, -8239f), new Vector3(-7989f, 65f, -8131f),
+            new Vector3(-8029f, 65f, -8031f), new Vector3(-8066f, 66f, -7968f), new Vector3(-8097f, 67f, -7924f),
+            new Vector3(-8125f, 68f, -7887f) };
+
+        private static float deckLen = -1f;
+
+        /// <summary>Point on the deck centre line at fraction f of its length.</summary>
+        private static Vector3 DeckPoint(float f)
+        {
+            if (deckLen < 0f) { deckLen = 0f; for (int k = 1; k < Deck.Length; k++) deckLen += Vector3.Distance(Deck[k - 1], Deck[k]); }
+            float d = Mathf.Clamp01(f) * deckLen;
+            for (int k = 1; k < Deck.Length; k++)
+            {
+                float seg = Vector3.Distance(Deck[k - 1], Deck[k]);
+                if (d <= seg) return Vector3.Lerp(Deck[k - 1], Deck[k], d / Mathf.Max(seg, 0.01f));
+                d -= seg;
+            }
+            return Deck[Deck.Length - 1];
+        }
+
+        private static int SpawnOnDeck(float from, float to, int packs, int size, float speed)
+        {
+            int made = 0;
+            for (int p = 0; p < packs; p++)
+            {
+                float f = packs == 1 ? (from + to) * 0.5f : Mathf.Lerp(from, to, p / (float)(packs - 1));
+                made += Director.SpawnColumn(DeckPoint(f - 0.006f), DeckPoint(f + 0.006f), 1, size, 2f, true, Airport, speed);
+            }
+            return made;
+        }
+
         private static void SpawnWave(float t)
         {
             float speed = Settings.RunSpeed.Value * 1.3f;
@@ -118,12 +156,12 @@ namespace TheBloom.Swarm
                 made += Director.SpawnPacks(PassTop, 5 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
                 // Bridge packs go down the deck centre line in narrow strips so none land in the water.
-                made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.05f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.92f), 10 * k, size, 2f, true, Airport, speed);
+                made += SpawnOnDeck(0.05f, 0.92f, 10 * k, size, speed);
             }
             else
             {
                 if ((wave % 3) == 0)
-                    made += Director.SpawnColumn(Vector3.Lerp(BridgeSouth, BridgeNorth, 0.03f), Vector3.Lerp(BridgeSouth, BridgeNorth, 0.6f), 3 * k, size, 2f, true, Airport, speed);
+                    made += SpawnOnDeck(0.03f, 0.6f, 3 * k, size, speed);
                 else
                     made += Director.SpawnPacks((wave % 3) == 1 ? PassExit : PassTop, 3 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);
@@ -135,9 +173,11 @@ namespace TheBloom.Swarm
                 var wps = new List<Vector3>();
                 float along = Vector3.Dot(p.Centroid - BridgeSouth, (BridgeNorth - BridgeSouth).normalized);
                 if (p.Centroid.z < BridgeSouth.z + 400f && along < 0f) wps.Add(BridgeSouth);
-                float len = Vector3.Distance(BridgeSouth, BridgeNorth);
-                for (float f = 0.25f; f < 1f; f += 0.25f)
-                    if (along < f * len - 100f) wps.Add(Vector3.Lerp(BridgeSouth, BridgeNorth, f));
+                // Every deck point still ahead of the pack, so the straight legs between them stay on the road.
+                int nearest = 0; float nd = float.MaxValue;
+                for (int q = 0; q < Deck.Length; q++) { float dd = (Deck[q] - p.Centroid).sqrMagnitude; if (dd < nd) { nd = dd; nearest = q; } }
+                int first = along < 0f ? 0 : nearest + 1;
+                for (int q = first; q < Deck.Length - 1; q++) wps.Add(Deck[q]);
                 wps.Add(BridgeNorth);
                 wps.Add(bridgeExit);
                 p.Waypoints = wps;

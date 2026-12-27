@@ -268,7 +268,7 @@ namespace TheBloom.Swarm
             {
                 pack.Target = -1;
                 int objective = Targets.Nearest(pack.Centroid, 1e7f, pack.Skip);
-                while (pack.Waypoints != null && pack.Waypoints.Count > 0 && Flat(pack.Waypoints[0] - pack.Centroid) < 120f)
+                while (pack.Waypoints != null && pack.Waypoints.Count > 0 && Flat(pack.Waypoints[0] - pack.Centroid) < 160f)
                     pack.Waypoints.RemoveAt(0);
                 Vector3 cg = pack.Waypoints != null && pack.Waypoints.Count > 0 ? pack.Waypoints[0] : pack.Goal;
                 if (pack.HasGoal && Flat(cg - pack.Centroid) > 150f)

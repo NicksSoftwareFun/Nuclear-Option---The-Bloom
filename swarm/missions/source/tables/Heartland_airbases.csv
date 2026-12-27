@@ -1,0 +1,9 @@
+UniqueName,DisplayName,CaptureRange,x,y,z,runway_lengths_m,Tower
+Agrapol Airbase,Agrapol Airbase,1463,-1178.0,140.0,-26941.0,2308,<MAP_UNIT>++controlTower1_2
+Dustbowl Highway Strip,Dustbowl Highway Strip,746,13326.0,146.1,-7450.0,889,
+K92 Highway Strip,K92 Highway Strip,746,18756.0,136.2,12406.0,834,
+Maris Airport,Maris Airport,1473,13042.0,135.4,19565.0,2006 1445,<MAP_UNIT>++controlTower1_1
+North Boscali Airbase,North Boscali Airbase,1561,-18632.0,138.8,32049.0,2416,<MAP_UNIT>++controlTower1
+Sandrift Airbase,Sandrift Airbase,975,27807.9,135.4,-18907.2,1306,<MAP_UNIT>++controlTower1_3
+South Boscali General Aviation,South Boscali General Aviation,900,-9895.2,136.6,-6309.6,1199,
+Vigil Cay Naval Airbase,Vigil Cay Naval Airbase,1332,-33994.5,18.4,-12111.0,1907,<MAP_UNIT>++controlTower1_4

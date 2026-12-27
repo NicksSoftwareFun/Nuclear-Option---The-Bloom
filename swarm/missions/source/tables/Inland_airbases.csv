@@ -1,0 +1,17 @@
+UniqueName,DisplayName,CaptureRange,x,y,z,runway_lengths_m,Tower
+Airbase1,Baftan Airbase,1500,-11267.0,583.5,-30358.0,1368,
+Airbase10,Turowicz Spaceport,2500,-52089.0,697.9,-64254.0,3069,<MAP_UNIT>++controlTower1_6
+Airbase11,Lahar Airbase,2000,57441.0,512.0,63596.0,2479 1743,
+Airbase12,Larix Airbase,1300,-36117.0,112.0,62250.0,2378,<MAP_UNIT>++controlTower1_7
+Airbase13,Olis Airbase,800,49574.0,385.2,2830.0,1045,
+Airbase2,Karst Airbase,1250,-37870.8,337.7,17986.0,1699,
+Airbase3,Red Belt Airstrip,1000,-29634.0,1355.0,-27806.0,966,
+Airbase4,Kuria Airbase,2000,66087.0,548.2,-22457.0,1897,<MAP_UNIT>++controlTower1_4
+Airbase5,Durgha Mountain Complex,1500,40392.0,1085.0,-66836.0,1344,
+Airbase6,Murani Airbase,1500,-48724.0,1683.0,5622.0,1252,
+Airbase7,Badlands Airbase,1200,15374.0,849.7,-15775.0,1166,
+Airbase8,Tyrzo Airbase,1500,-3029.0,1251.1,6879.0,1066,
+Airbase9,Bayer Airbase,1000,23083.0,341.8,11047.0,1201,
+Airport1,Pathara Airport,1500,50994.0,601.5,-51544.0,1883 1557,<MAP_UNIT>++controlTower1
+Airport2,Borealis International Airport,2500,-15673.0,99.0,50629.0,2783 3229,
+Airport3,Kramenka Airport,2000,2853.0,634.8,-50393.0,2963 1551,<MAP_UNIT>++controlTower1_5

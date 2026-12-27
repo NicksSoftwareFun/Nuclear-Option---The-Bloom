@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
@@ -317,6 +318,7 @@ namespace TheBloom
             // and one that was told to hold its position is anchored to the ground until it gets an order
             for (int i = 0; i < 12 && v != null && v.rb.isKinematic; i++) { anchor(v) = false; wake(v) = true; yield return new WaitForFixedUpdate(); }
             if (v == null || v.rb.isKinematic) yield break;
+            if (report) RightingPatch.Tumble(v, 7f);
             v.rb.AddForce(speed, ForceMode.VelocityChange);
             v.rb.AddTorque(spin, ForceMode.VelocityChange);
             if (!report) yield break;
@@ -348,6 +350,30 @@ namespace TheBloom
             if (kind == null || kind.mass < 20000f || c.collider == null || c.collider.sharedMaterial == GameAssets.i.terrainMaterial) return;
             var u = c.collider.GetComponentInParent<Unit>();
             if (u != null ? u is GroundVehicle && u.disabled : c.collider.attachedRigidbody == null && c.collider.bounds.size.magnitude < 16f && c.collider.transform.IsChildOf(Datum.origin)) Ignore(c.collider, true);
+        }
+    }
+
+    // The game turns a tilted vehicle that stands still back onto its wheels, which also stopped every throw half way.
+    // One that was just thrown is left alone for a few seconds and rights itself after that.
+    [HarmonyPatch(typeof(GroundVehicle), "ApplyJobFields")]
+    internal static class RightingPatch
+    {
+        private static readonly Dictionary<GroundVehicle, float> until = new Dictionary<GroundVehicle, float>();
+
+        internal static void Tumble(GroundVehicle v, float seconds)
+        {
+            foreach (var gone in until.Where(p => p.Key == null || p.Value < Time.time).Select(p => p.Key).ToList()) until.Remove(gone);
+            until[v] = Time.time + seconds;
+        }
+
+        // takes back exactly the turn the game has just added
+        private static void Postfix(GroundVehicle __instance)
+        {
+            if (until.Count == 0 || !until.TryGetValue(__instance, out float end) || Time.time > end) return;
+            var rb = __instance.rb;
+            if (!__instance.enabled || rb.isKinematic || __instance.networkStationary || Mathf.Abs(__instance.speed) >= 1f || __instance.disabled || Vector3.Dot(__instance.transform.up, Vector3.up) >= 0.8f) return;
+            Vector3 axis = Vector3.Dot(__instance.transform.right, Vector3.up) > 0f ? -__instance.transform.forward : __instance.transform.forward;
+            rb.AddTorque(-axis * (0.3f - __instance.transform.InverseTransformDirection(rb.angularVelocity).z), ForceMode.VelocityChange);
         }
     }
 }

@@ -444,6 +444,293 @@
    "skill": 0.8,
    "bravery": 0.5,
    "startingSpeed": 230.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 15000.0,
+    "y": 1500.0,
+    "z": -36900.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 11500.0,
+    "y": 1700.0,
+    "z": -36550.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 8000.0,
+    "y": 1900.0,
+    "z": -36200.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 4500.0,
+    "y": 2100.0,
+    "z": -35850.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 4",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 1000.0,
+    "y": 2300.0,
+    "z": -35500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 5",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
   }
  ],
  "vehicles": [
@@ -666,209 +953,6 @@
  ],
  "ships": [],
  "buildings": [
-  {
-   "type": "Bloom_Nest",
-   "faction": "Primeva",
-   "UniqueName": "Nest 1",
-   "globalPosition": {
-    "x": 40030.0,
-    "y": 19.9,
-    "z": -36780.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "bloom:wave=4,first=40,every=80,alive=8,mix=0",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_ReefMaw",
-   "faction": "Primeva",
-   "UniqueName": "ReefMaw 2",
-   "globalPosition": {
-    "x": 40030.0,
-    "y": 19.9,
-    "z": -36300.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_CoralSpire",
-   "faction": "Primeva",
-   "UniqueName": "CoralSpire 3",
-   "globalPosition": {
-    "x": 40030.0,
-    "y": 19.9,
-    "z": -35820.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_ReefNursery",
-   "faction": "Primeva",
-   "UniqueName": "ReefNursery 4",
-   "globalPosition": {
-    "x": 40510.0,
-    "y": 19.9,
-    "z": -36780.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_AcidWell",
-   "faction": "Primeva",
-   "UniqueName": "AcidWell 5",
-   "globalPosition": {
-    "x": 40510.0,
-    "y": 19.9,
-    "z": -36300.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SmokerVents",
-   "faction": "Primeva",
-   "UniqueName": "SmokerVents 6",
-   "globalPosition": {
-    "x": 40510.0,
-    "y": 19.9,
-    "z": -35820.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SeaFan",
-   "faction": "Primeva",
-   "UniqueName": "SeaFan 7",
-   "globalPosition": {
-    "x": 40990.0,
-    "y": 19.9,
-    "z": -36780.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865476,
-    "z": 0.0,
-    "w": -0.7071067811865475
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
   {
    "type": "Bloom_SpitterPolyp",
    "faction": "Primeva",
@@ -1272,35 +1356,6 @@
    "capturable": false,
    "factoryOptions": {
     "productionType": "bloom:wave=9,first=12,every=70,alive=24,mix=1",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_ReefSporeColony",
-   "faction": "Primeva",
-   "UniqueName": "Reef Spore Colony",
-   "globalPosition": {
-    "x": 39700.0,
-    "y": 0.0,
-    "z": -36600.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
     "productionTime": 0.0
    }
   },

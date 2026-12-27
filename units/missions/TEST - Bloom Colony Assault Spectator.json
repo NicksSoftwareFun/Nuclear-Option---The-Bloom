@@ -590,7 +590,7 @@
    "faction": "Primeva",
    "UniqueName": "Nest 1",
    "globalPosition": {
-    "x": 40430.0,
+    "x": 34230.0,
     "y": 19.9,
     "z": -36780.0
    },
@@ -619,7 +619,7 @@
    "faction": "Primeva",
    "UniqueName": "ReefMaw 2",
    "globalPosition": {
-    "x": 40430.0,
+    "x": 34230.0,
     "y": 19.9,
     "z": -36300.0
    },
@@ -648,7 +648,7 @@
    "faction": "Primeva",
    "UniqueName": "CoralSpire 3",
    "globalPosition": {
-    "x": 40430.0,
+    "x": 34230.0,
     "y": 19.9,
     "z": -35820.0
    },
@@ -677,7 +677,7 @@
    "faction": "Primeva",
    "UniqueName": "ReefNursery 4",
    "globalPosition": {
-    "x": 40910.0,
+    "x": 34710.0,
     "y": 19.9,
     "z": -36780.0
    },
@@ -706,7 +706,7 @@
    "faction": "Primeva",
    "UniqueName": "AcidWell 5",
    "globalPosition": {
-    "x": 40910.0,
+    "x": 34710.0,
     "y": 19.9,
     "z": -36300.0
    },
@@ -735,7 +735,7 @@
    "faction": "Primeva",
    "UniqueName": "SmokerVents 6",
    "globalPosition": {
-    "x": 40910.0,
+    "x": 34710.0,
     "y": 19.9,
     "z": -35820.0
    },
@@ -764,7 +764,7 @@
    "faction": "Primeva",
    "UniqueName": "SeaFan 7",
    "globalPosition": {
-    "x": 41390.0,
+    "x": 35190.0,
     "y": 19.9,
     "z": -36780.0
    },

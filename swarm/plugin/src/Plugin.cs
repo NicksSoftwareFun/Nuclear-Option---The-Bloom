@@ -109,6 +109,10 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> FlockSpacing;
         public static ConfigEntry<float> FlockSpeed;
         public static ConfigEntry<float> FlockAltitude;
+        public static ConfigEntry<float> FlockAirRange;
+        public static ConfigEntry<float> FlockDiveInterval;
+        public static ConfigEntry<float> FlockStrikeDamage;
+        public static ConfigEntry<float> FlockBiteDamage;
         public static ConfigEntry<float> FlockOrbitRadius;
         public static ConfigEntry<float> FlyerHitPoints;
         public static ConfigEntry<bool> PackCarriers;
@@ -168,6 +172,10 @@ namespace TheBloom.Swarm
             FlockSpacing = cfg.Bind("Flock", "Spacing", 14f, "Typical distance between Skates in a flock, m.");
             FlockSpeed = cfg.Bind("Flock", "Speed", 42f, "Flock cruise speed, m/s.");
             FlockAltitude = cfg.Bind("Flock", "Altitude", 220f, "Flock height above ground on the way in, m.");
+            FlockAirRange = cfg.Bind("Flock", "AirTargetRange", 5000f, "Flocks go after enemy aircraft and helicopters within this range, m.");
+            FlockDiveInterval = cfg.Bind("Flock", "DiveInterval", 0.5f, "Average seconds between attack dives from one flock.");
+            FlockStrikeDamage = cfg.Bind("Flock", "StrikeDamage", 25f, "Impact damage when a Skate slams into an aircraft (it dies doing it).");
+            FlockBiteDamage = cfg.Bind("Flock", "BiteDamage", 4f, "Impact damage per diving bite on a ground unit.");
             FlockOrbitRadius = cfg.Bind("Flock", "OrbitRadius", 550f, "Flocks circle their target at this radius, m.");
             FlyerHitPoints = cfg.Bind("Flock", "HitPoints", 30f, "Skate hit points. One 30 mm hit is about 260.");
             PackCarriers = cfg.Bind("Pack", "Carriers", true, "Give each ground pack a hidden stand-in vehicle so defenders, artillery and aircraft can target it.");

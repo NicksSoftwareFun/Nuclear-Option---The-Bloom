@@ -34,6 +34,9 @@ namespace TheBloom.Swarm
             string[] args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, "-bloomgroundcam") >= 0) { groundCam = true; Order = GroundOrder; }
             if (Array.IndexOf(args, "-bloomnvg") >= 0) nightVision = true;
+            int fa = Array.IndexOf(args, "-bloomairflocks");
+            if (fa >= 0 && fa + 1 < args.Length && int.TryParse(args[fa + 1], out int nf)) airFlocks = Mathf.Clamp(nf, 0, 20);
+            if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.LowChase };
             int i = Array.IndexOf(args, "-bloomassault");
             if (i >= 0)
             {
@@ -194,6 +197,9 @@ namespace TheBloom.Swarm
             Director.LastSpawned.Clear();
             if (wave == 0)
             {
+                // Skate flocks over the bridge; they go for the defenders' helicopters.
+                for (int q = 0; q < airFlocks; q++)
+                    Flocks.Spawn(Vector3.Lerp(BridgeMid, BridgeNorth, 0.3f + 0.15f * q) + new Vector3(q * 60f, 220f, 0f), Mathf.Clamp(Settings.FlockSize.Value, 4, 200));
                 // Opening: the column already stretches from the pass to the middle of the bridge.
                 made += Director.SpawnPacks(PassTop, P(5 * k, size), size, true, Airport, speed);
                 made += Director.SpawnPacks(PassExit, P(5 * k, size), size, true, Airport, speed);
@@ -270,7 +276,7 @@ namespace TheBloom.Swarm
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
-            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} shot={shotName}");
+            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} shot={shotName}");
         }
 
         // ---- Camera ----
@@ -284,11 +290,12 @@ namespace TheBloom.Swarm
         private static Pack focus;
         private static Unit defender;
 
-        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush }
+        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush, FlockView }
         private static Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.BridgeEnd, Shot.Aerial, Shot.LowChase, Shot.DefenderView };
         private const float ShotLength = 8f;
         private static readonly Shot[] GroundOrder = { Shot.GroundRush, Shot.GroundRush, Shot.DefenderView, Shot.GroundRush, Shot.GroundRush, Shot.BridgeEnd };
         private static bool groundCam, nightVision;
+        private static int airFlocks;
         private static float shotLen = ShotLength;
         private static Vector3 groundEye;
         private static float groundF;
@@ -380,6 +387,29 @@ namespace TheBloom.Swarm
                         target = c;
                     }
                     break;
+                case Shot.FlockView:
+                {
+                    // Behind the helicopter the flock is after, looking past it at the flock; or alongside the flock.
+                    Flock fl = null;
+                    foreach (Flock q in Flocks.All) if (fl == null || (q.AirTarget != null && fl.AirTarget == null)) fl = q;
+                    if (fl == null) { e = c + Vector3.up * 60f; target = c; break; }
+                    if (fl.AirTarget != null && !fl.AirTarget.disabled)
+                    {
+                        Vector3 hp = fl.AirTarget.transform.position - origin;
+                        Vector3 away = hp - fl.Center; away.y = 0f;
+                        away = away.sqrMagnitude > 1f ? away.normalized : Vector3.forward;
+                        e = hp + away * 45f + Vector3.up * 8f + Vector3.Cross(Vector3.up, away) * 12f;
+                        target = Vector3.Lerp(hp, fl.Center, 0.6f);
+                    }
+                    else
+                    {
+                        Vector3 fv = fl.AnchorVel.sqrMagnitude > 1f ? fl.AnchorVel.normalized : Vector3.forward;
+                        e = fl.Center - fv * 70f + Vector3.up * 15f + Vector3.Cross(Vector3.up, fv) * 25f;
+                        target = fl.Center + fv * 30f;
+                    }
+                    fov = 55f;
+                    break;
+                }
                 case Shot.GroundRush:
                     e = groundEye;
                     target = c + Vector3.up * 2.5f;
@@ -453,6 +483,7 @@ namespace TheBloom.Swarm
                     case Shot.DefenderView: p = PackNearDefender(out defender); break;
                     case Shot.LowChase: p = Lead(); break;
                     case Shot.GroundRush: p = DeckLead(); break;
+                    case Shot.FlockView: p = Flocks.All.Count > 0 ? Lead() : null; break;
                     default: p = Lead(); break;
                 }
                 if (p == null) continue;

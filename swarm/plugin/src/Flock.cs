@@ -19,6 +19,8 @@ namespace TheBloom.Swarm
         public float Radius;
         public List<Rigidbody> Bodies;
         public float NextHide;
+        public Unit AirTarget;
+        public float NextAirScan, NextDive;
     }
 
     /// <summary>
@@ -40,6 +42,13 @@ namespace TheBloom.Swarm
         public static readonly float[] Bank = new float[Capacity];
         public static readonly int[] FlockId = new int[Capacity];
         public static readonly bool[] Alive = new bool[Capacity];
+        // Attack runs: a member leaves the flock, dives at a unit, then splats on it (aircraft)
+        // or bites and climbs back (ground).
+        public static readonly bool[] Diving = new bool[Capacity];
+        public static readonly Unit[] DiveUnit = new Unit[Capacity];
+        public static readonly float[] DiveUntil = new float[Capacity];
+        public static readonly bool[] Climbing = new bool[Capacity];
+        public static int AirStrikes, GroundBites;
         public static int HighWater;
         public static int AliveCount;
         public static int Killed;
@@ -228,7 +237,9 @@ namespace TheBloom.Swarm
                     BloomLog.Add($"Flock {f.Id} destroyed");
                     continue;
                 }
+                ScanAir(f, now);
                 FlyAnchor(f, dt, now);
+                LaunchDives(f, now);
                 FlyMembers(f, dt, now);
                 MoveCarrier(f, now);
             }
@@ -246,6 +257,20 @@ namespace TheBloom.Swarm
         private static void FlyAnchor(Flock f, float dt, float now)
         {
             float speed = Settings.FlockSpeed.Value;
+            if (f.AirTarget != null)
+            {
+                // Chase the aircraft: head for it and match its height.
+                Vector3 tp = f.AirTarget.transform.position - Datum.originPosition;
+                Vector3 to = tp - f.Anchor;
+                Vector3 flat = new Vector3(to.x, 0f, to.z);
+                f.Heading = Mathf.MoveTowardsAngle(f.Heading, Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, 30f * dt);
+                Vector3 fw = Quaternion.Euler(0f, f.Heading, 0f) * Vector3.forward;
+                float floor = GroundY(f.Anchor) + 25f;
+                float vyc = Mathf.Clamp((Mathf.Max(tp.y, floor) - f.Anchor.y) * 0.5f, -20f, 20f);
+                f.AnchorVel = fw * speed * 1.4f + Vector3.up * vyc;
+                f.Anchor += f.AnchorVel * dt;
+                return;
+            }
             int ti = Targets.Nearest(f.Anchor, 1e7f, null);
             float desiredHeading = f.Heading;
             float agl = Settings.FlockAltitude.Value;
@@ -284,6 +309,7 @@ namespace TheBloom.Swarm
             for (int k = 0; k < m.Count; k++)
             {
                 int i = m[k];
+                if (Diving[i]) { DiveStep(f, i, dt, now); sum += Pos[i]; continue; }
                 float s = i * 0.37f;
                 Vector3 wander = new Vector3(Mathf.Sin(now * 0.31f + s), Mathf.Sin(now * 0.43f + s * 2f) * 0.5f, Mathf.Sin(now * 0.27f + s * 3f)) * 6f;
                 Vector3 goal = f.Anchor + rot * Offset[i] + wander;
@@ -312,6 +338,122 @@ namespace TheBloom.Swarm
             float r2 = 0f;
             for (int k = 0; k < m.Count; k++) r2 = Mathf.Max(r2, (Pos[m[k]] - f.Center).sqrMagnitude);
             f.Radius = Mathf.Sqrt(r2) + HitRadius;
+        }
+
+        /// <summary>Enemy aircraft and helicopters in the air, below the breathable ceiling, near the flock.</summary>
+        private static void ScanAir(Flock f, float now)
+        {
+            if (now < f.NextAirScan) return;
+            f.NextAirScan = now + 1.5f;
+            if (f.AirTarget != null && (f.AirTarget.disabled || !Airborne(f.AirTarget))) f.AirTarget = null;
+            float range = Settings.FlockAirRange.Value;
+            float best = range * range;
+            Unit pick = f.AirTarget;
+            if (pick != null) best = Mathf.Min(best, ((pick.transform.position - Datum.originPosition) - f.Center).sqrMagnitude * 0.7f);
+            FactionHQ bloom = BloomHQ();
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (!(u is Aircraft a) || u.disabled || Carriers.Is(u) || !Airborne(u)) continue;
+                if (u.NetworkHQ == null || u.NetworkHQ == bloom) continue;
+                if (Targets.TargetHQ != null && u.NetworkHQ != Targets.TargetHQ) continue;
+                float d2 = ((u.transform.position - Datum.originPosition) - f.Center).sqrMagnitude;
+                if (d2 < best) { best = d2; pick = u; }
+            }
+            if (pick != f.AirTarget && pick != null) BloomLog.Add($"Flock {f.Id} chasing {pick.unitName}");
+            f.AirTarget = pick;
+        }
+
+        private static bool Airborne(Unit u) => u.radarAlt > 8f && (u.transform.position.y - Datum.originPosition.y) < 6000f;
+
+        private static void LaunchDives(Flock f, float now)
+        {
+            if (now < f.NextDive) return;
+            f.NextDive = now + Settings.FlockDiveInterval.Value * Random.Range(0.6f, 1.4f);
+            Unit target = f.AirTarget;
+            float reach = 900f;
+            if (target == null)
+            {
+                int ti = Targets.Nearest(f.Center, Settings.FlockOrbitRadius.Value * 1.3f, null);
+                if (ti < 0) return;
+                target = Targets.Entries[ti].Unit;
+                reach = Settings.FlockOrbitRadius.Value * 1.3f;
+            }
+            if (target == null || target.disabled) return;
+            Vector3 tp = target.transform.position - Datum.originPosition;
+            if ((tp - f.Center).sqrMagnitude > reach * reach) return;
+            int diving = 0;
+            foreach (int i in f.Members) if (Diving[i]) diving++;
+            if (diving >= Mathf.Max(1, f.Members.Count * 2 / 5)) return;
+            // The member closest to the target goes first.
+            int pickI = -1; float pd = float.MaxValue;
+            foreach (int i in f.Members)
+            {
+                if (Diving[i]) continue;
+                float d = (Pos[i] - tp).sqrMagnitude;
+                if (d < pd) { pd = d; pickI = i; }
+            }
+            if (pickI < 0) return;
+            Diving[pickI] = true;
+            Climbing[pickI] = false;
+            DiveUnit[pickI] = target;
+            DiveUntil[pickI] = now + 14f;
+        }
+
+        private static void DiveStep(Flock f, int i, float dt, float now)
+        {
+            Unit u = DiveUnit[i];
+            Vector3 v = Vel[i];
+            if (u == null || u.disabled || now > DiveUntil[i] || Climbing[i])
+            {
+                // Climb back to the flock.
+                Vector3 back = f.Anchor + Quaternion.Euler(0f, f.Heading, 0f) * Offset[i] - Pos[i];
+                v = Vector3.MoveTowards(v, back.normalized * Settings.FlockSpeed.Value * 1.6f, 40f * dt);
+                if (back.sqrMagnitude < 30f * 30f || now > DiveUntil[i] + 12f) { Diving[i] = false; Climbing[i] = false; DiveUnit[i] = null; }
+            }
+            else
+            {
+                Vector3 tp = u.transform.position - Datum.originPosition;
+                Vector3 tv = u.rb != null ? u.rb.velocity : Vector3.zero;
+                float dive = Settings.FlockSpeed.Value * 2.6f;
+                float dist = (tp - Pos[i]).magnitude;
+                Vector3 aim = tp + tv * Mathf.Min(4f, dist / Mathf.Max(30f, dive));
+                bool air = u is Aircraft && Airborne(u);
+                if (!air) aim.y = Mathf.Max(aim.y, tp.y + 1.5f);
+                Vector3 want = (aim - Pos[i]).normalized * dive;
+                v = Vector3.MoveTowards(v, want, 90f * dt);
+                float contact = Mathf.Max(3f, u.maxRadius * 0.8f) + 2f;
+                if (dist < contact)
+                {
+                    if (air)
+                    {
+                        // Slams into the aircraft and bursts: a hard hit on one part, plus goo over the canopy.
+                        HitUnit(u, Settings.FlockStrikeDamage.Value);
+                        AirStrikes++;
+                        Vel[i] = v;
+                        Splat(i, tv - v);
+                        return;
+                    }
+                    HitUnit(u, Settings.FlockBiteDamage.Value);
+                    GroundBites++;
+                    Climbing[i] = true;
+                    v = Vector3.Reflect(v, Vector3.up) * 0.6f + Vector3.up * 25f;
+                }
+            }
+            float ground = 0f;
+            if (Pos[i].y < 400f) ground = GroundY(Pos[i]) + 2f;
+            Vel[i] = v;
+            Pos[i] += v * dt;
+            if (Pos[i].y < ground) { Pos[i].y = ground; Vel[i].y = Mathf.Abs(Vel[i].y) * 0.3f; Climbing[i] = true; }
+            Bank[i] = Mathf.Lerp(Bank[i], 0f, Mathf.Clamp01(3f * dt));
+            Phase[i] += dt * 30f * 1.6f;
+        }
+
+        private static void HitUnit(Unit u, float damage)
+        {
+            List<UnitPart> parts = u.partLookup;
+            if (parts == null || parts.Count == 0) return;
+            UnitPart part = parts[Random.Range(0, parts.Count)];
+            if (part != null) part.TakeDamage(0f, 0f, 1f, 0f, damage, PersistentID.None);
         }
 
         private static void MoveCarrier(Flock f, float now)

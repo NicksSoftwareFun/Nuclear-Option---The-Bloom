@@ -124,11 +124,14 @@ namespace BloomProbe
                 if (reef) Shoot("fall " + id, u, new Vector3(0.6f * sg, close ? 0.16f : 0.3f, 1f), close ? 190f : 360f, close ? 28f : 18f, 55f, 1.6f * sg);
                 else Shoot("fall " + id, u, new Vector3(0.6f * sg, 0.25f, 1f), 12f + len * 1.7f, u.definition.height * 0.35f, 52f, 2f * sg);
                 yield return new WaitForSeconds(3.5f);
+                if (u == null) continue;
                 var parts = u.GetComponentsInChildren<UnitPart>();
                 if (id.Contains("piecewise"))
                     // rocks shot off one after another while the heart still stands
                     foreach (var p in parts.Where(p => p.name.StartsWith("rock_") && !p.name.StartsWith("rock_0") && !p.name.Contains("Outcrop")).Take(3)) { Hurt(p); yield return new WaitForSeconds(3.5f); }
-                Hurt(parts.FirstOrDefault(p => p.name.StartsWith("rock_0_")) ?? u.GetComponent<UnitPart>());
+                // the camera stays where it is, also when the building sinks away
+                subject = null;
+                Hurt(parts.FirstOrDefault(p => p != null && p.name.StartsWith("rock_0_")) ?? (u != null ? u.GetComponent<UnitPart>() : null));
                 yield return null;
                 Logger.LogInfo($"FELL {id} by damage: {u == null || u.disabled}");
                 if (u != null && !u.disabled) u.Networkdisabled = true;
@@ -153,7 +156,7 @@ namespace BloomProbe
             while (true)
             {
                 if (!MissionManager.IsRunning || CameraStateManager.i == null || !UnitRegistry.allUnits.Any(u => u != null && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_"))) { rolling = false; landed = false; turn = 0; yield return new WaitForSecondsRealtime(0.5f); continue; }
-                if (MissionManager.CurrentMission.Name.Contains("Crumble")) { yield return Demolish(); while (MissionManager.IsRunning) yield return null; continue; }
+                if (UnitRegistry.allUnits.Any(u => u is Building && u.UniqueName == "02 Warren piecewise")) { yield return Demolish(); while (MissionManager.IsRunning) yield return null; continue; }
                 var fallen = NewDead();
                 if (fallen != null)
                 {

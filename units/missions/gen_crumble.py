@@ -7,8 +7,8 @@ def put(t,name,x,z,h=270,y=19.9):
     global n; n+=1; b=copy.deepcopy(base); b.update(type='Bloom_'+t,UniqueName=f'{n:02d} {name}',globalPosition=dict(x=float(x),y=y,z=float(z)),rotation=rot(h)); b['factoryOptions']=dict(productionType='bloom:hold=1',productionTime=0.0); m['buildings'].append(b)
 big='Nest|Warren piecewise|CoralSpire|ReefMaw close|Rookery|Mortar close|AcidWell|ReefNursery close|SmokerVents|SeaFan|Warren close|Nest close'.split('|')
 for i,s in enumerate(big): put(s.split()[0],s,32480+(i%4)*560,-36880+(i//4)*560)
-X,Z=32200,-37450
-put('Hive','Hive',X,Z); put('SpitterPolyp','SpitterPolyp',X+260,Z); put('SporePolyp','SporePolyp',X+360,Z); put('AcidSprayer','AcidSprayer',X+460,Z); put('ReefWallA','ReefWallA',X+580,Z); put('ReefWallB','ReefWallB',X+700,Z)
+X,Z=31700,-36500
+put('Hive','Hive',X,Z); put('SpitterPolyp','SpitterPolyp',X,Z+220); put('SporePolyp','SporePolyp',X,Z+420); put('AcidSprayer','AcidSprayer',X,Z+620); put('ReefWallA','ReefWallA',X,Z+860); put('ReefWallB','ReefWallB',X,Z+1100)
 for i,s in enumerate(['Reef','ReefSpawner','ReefSporeColony','ReefHarvester']): put(s,s,39700,-36900+i*400,270,0.0)
 sc=json.load(open('TEST - Bloom Colony Assault Spectator.json'))['scenery']; k=0
 for s in sc:                                                                          # corals around the hive

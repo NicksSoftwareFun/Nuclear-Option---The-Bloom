@@ -32,7 +32,7 @@ namespace TheBloom
                     mistMat = kit.transform.Find("goreMist").GetComponent<MeshRenderer>().sharedMaterial;
                 }
                 drops = Make("BloomDrops", dropMat, 5000, 1.6f);
-                mist = Make("BloomMist", mistMat, 2000, 0.12f);
+                mist = Make("BloomMist", mistMat, 4000, 0.12f);
                 return true;
             }
             catch (Exception e)
@@ -79,7 +79,7 @@ namespace TheBloom
                 var grow = ps.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.45f, 1f, 1f));
             }
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.maxParticleSize = name == "BloomDrops" ? 0.05f : 0.35f;
+            r.maxParticleSize = name == "BloomDrops" ? 0.05f : 0.6f;
             ps.Play();
             return ps;
         }
@@ -164,9 +164,17 @@ namespace TheBloom
         {
             if (!Seen(at, 9000f) || !Ready()) return;
             hue = Mathf.Abs(hue) % 5;
-            Color32 a = hue < 3 ? new Color32(140, 55, 190, 175) : hue == 3 ? new Color32(255, 160, 50, 160) : new Color32(40, 150, 150, 165), b = hue < 3 ? new Color32(95, 35, 150, 160) : hue == 3 ? new Color32(200, 90, 40, 150) : new Color32(70, 60, 160, 150);
-            for (int i = 0; i < 5; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * size * 0.5f, UnityEngine.Random.insideUnitSphere * size * 0.45f + Vector3.up * (1f + size * 0.25f), size * UnityEngine.Random.Range(1f, 1.9f), UnityEngine.Random.Range(1.8f, 3.6f), (i & 1) == 0 ? a : b);
+            Color32 a = hue < 3 ? new Color32(150, 55, 205, 225) : hue == 3 ? new Color32(255, 160, 50, 215) : new Color32(40, 165, 165, 220), b = hue < 3 ? new Color32(100, 35, 165, 215) : hue == 3 ? new Color32(205, 95, 40, 205) : new Color32(75, 60, 175, 210);
+            for (int i = 0; i < 9; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * size * 0.7f, UnityEngine.Random.insideUnitSphere * size * 0.5f + Vector3.up * (1f + size * 0.3f), size * UnityEngine.Random.Range(1.3f, 2.4f), UnityEngine.Random.Range(2.5f, 5.5f), (i & 1) == 0 ? a : b);
             for (int i = 0; i < 6; i++) Emit(drops, at, UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(2f, 6f) + Vector3.up * 3f, UnityEngine.Random.Range(0.06f, 0.14f) * size, UnityEngine.Random.Range(0.6f, 1.4f), hue < 3 ? Purple : Amber);
+        }
+
+        // the big slow dust around a rock that comes down
+        internal static void Cloud(Vector3 at, Vector3 away, float size)
+        {
+            if (!Seen(at, 12000f) || !Ready()) return;
+            for (int i = 0; i < 2; i++)
+                Emit(mist, at + UnityEngine.Random.insideUnitSphere * size * 0.5f, away * size * UnityEngine.Random.Range(0.3f, 0.7f) + Vector3.up * UnityEngine.Random.Range(0.08f, 0.3f) * size, size * UnityEngine.Random.Range(1.5f, 2.6f), UnityEngine.Random.Range(5f, 9f), i == 0 ? new Color32(120, 106, 100, 190) : new Color32(92, 78, 88, 185));
         }
 
         // stone dust that rolls away from a falling boulder

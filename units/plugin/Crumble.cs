@@ -143,7 +143,7 @@ namespace TheBloom
             var ns = new List<Vector3>();
             var us = new List<Vector2>();
             var ix = new List<int>();
-            var rim = new Dictionary<long, Vector2Int>();
+            var rim = new Dictionary<long, Vector3Int>();
             Vector3 face = Vector3.zero;
             foreach (int i in tris)
             {
@@ -154,7 +154,7 @@ namespace TheBloom
                     ix.Add(j);
                     // an edge that only one triangle of this stone uses lies on the crack
                     long back = ((long)weld[b] << 32) | (uint)weld[a], ahead = ((long)weld[a] << 32) | (uint)weld[b];
-                    if (!rim.Remove(back)) rim[ahead] = new Vector2Int(a, b);
+                    if (!rim.Remove(back)) rim[ahead] = new Vector3Int(a, b, t[i + (k + 2) % 3]);
                 }
                 face += Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
             }
@@ -162,19 +162,35 @@ namespace TheBloom
             foreach (var p in vs) box.Encapsulate(p);
             if (close)
             {
-                // the broken side runs together in a point inside the rock, which gives a wedge
-                Vector3 inside = box.center - face.normalized * box.extents.magnitude * 0.55f;
+                // the broken side bulges in two steps, so a stone is a lump and has no long thin points. Its colour comes from the rock beside the crack
+                Vector3 inward = -face.normalized, core = Vector3.zero;
+                foreach (var e in rim.Values) core += v[e.x] / rim.Count;
+                float deep = Mathf.Min(box.extents.magnitude * 0.5f, box.size.x + box.size.y + box.size.z);
+                Vector3 inside = core + inward * deep;
+                Vector3 Step(int i)
+                {
+                    float rough = Mathf.Abs(Mathf.Sin(weld[i] * 12.9898f) * 43758.547f) % 1f;
+                    return Vector3.Lerp(v[i], core, 0.22f + 0.2f * rough) + inward * deep * (0.55f + 0.3f * rough);
+                }
+                void Side(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+                {
+                    Vector3 flat = Vector3.Cross(b - a, c - a).normalized;
+                    if (flat.sqrMagnitude < 0.5f) return;
+                    int j = vs.Count;
+                    vs.Add(a); vs.Add(b); vs.Add(c);
+                    ns.Add(flat); ns.Add(flat); ns.Add(flat);
+                    us.Add(ua); us.Add(ub); us.Add(uc);
+                    ix.Add(j); ix.Add(j + 1); ix.Add(j + 2);
+                    box.Encapsulate(a); box.Encapsulate(b); box.Encapsulate(c);
+                }
                 foreach (var e in rim.Values)
                 {
-                    Vector3 a = v[e.x], b = v[e.y], flat = Vector3.Cross(a - b, inside - b).normalized;
-                    Vector2 ua = uv[e.x], ub = uv[e.y], d = ub - ua;
-                    int j = vs.Count;
-                    vs.Add(b); vs.Add(a); vs.Add(inside);
-                    ns.Add(flat); ns.Add(flat); ns.Add(flat);
-                    us.Add(ub); us.Add(ua); us.Add((ua + ub) * 0.5f + new Vector2(-d.y, d.x));
-                    ix.Add(j); ix.Add(j + 1); ix.Add(j + 2);
+                    Vector3 a = v[e.x], b = v[e.y], a2 = Step(e.x), b2 = Step(e.y);
+                    Vector2 ua = uv[e.x], ub = uv[e.y], uc = uv[e.z];
+                    Side(b, a, b2, ub, ua, uc);
+                    Side(a, a2, b2, ua, (ua + uc) * 0.5f, uc);
+                    Side(b2, a2, inside, ub, ua, uc);
                 }
-                box.Encapsulate(inside);
             }
             Vector3 mid = box.center;
             for (int i = 0; i < vs.Count; i++) vs[i] -= mid;
@@ -265,7 +281,7 @@ namespace TheBloom
         private readonly List<Stone_> stones = new List<Stone_>();
         private readonly List<Plant_> plants = new List<Plant_>();
         private GameObject ruin;
-        private float age, ruinAt, nextJet, nextDust;
+        private float age, ruinAt, nextJet, nextDust, nextCloud;
         private int moving;
 
         private Transform Show(Crumble.Cut c, Renderer from, Vector3 scale)
@@ -308,7 +324,7 @@ namespace TheBloom
         internal void Plant(Crumble.Cut c, Renderer from, Vector3 scale)
         {
             var t = Show(c, from, scale);
-            plants.Add(new Plant_ { g = t.gameObject, at = t.localPosition, due = Random.Range(0.05f, 1.7f), size = Mathf.Clamp(t.GetComponent<MeshRenderer>().bounds.extents.magnitude * 0.55f, 1.2f, 14f), hue = plants.Count });
+            plants.Add(new Plant_ { g = t.gameObject, at = t.localPosition, due = Random.Range(0.05f, 1.7f), size = Mathf.Clamp(t.GetComponent<MeshRenderer>().bounds.extents.magnitude * 0.9f, 1.5f, 22f), hue = plants.Count });
         }
 
         internal void Go(GameObject ruin, float after)
@@ -338,6 +354,15 @@ namespace TheBloom
                 nextJet = age + 0.09f;
                 var s = stones[Random.Range(0, stones.Count)];
                 Gore.Rockdust(s.t.position, Mathf.Clamp(s.big, 2f, 16f), 1f);
+            }
+            // a skirt of dust rolls outward from the foot while the stones come down
+            if (age > 0.8f && age < 3.8f && age > nextCloud && stones.Count > 0)
+            {
+                nextCloud = age + 0.07f;
+                var s = stones[Random.Range(0, stones.Count)];
+                Vector3 away = s.home - centre;
+                away.y = 0f;
+                Gore.Cloud(transform.TransformPoint(new Vector3(s.home.x, centre.y + s.big * 0.3f, s.home.z)), away.normalized, Mathf.Clamp(reach * 0.22f, 2.5f, 26f));
             }
             foreach (var s in stones)
             {

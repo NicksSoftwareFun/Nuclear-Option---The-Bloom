@@ -107,6 +107,13 @@ namespace TheBloom.Swarm
                 Offset[i] = o;
                 Pos[i] = center + Quaternion.Euler(0f, f.Heading, 0f) * o;
                 Vel[i] = Quaternion.Euler(0f, f.Heading, 0f) * Vector3.forward * Settings.FlockSpeed.Value;
+                if (Settings.BurrowSpawn.Value && GroundBelow(Pos[i], out float gy) && Pos[i].y - gy < 400f)
+                {
+                    // Skates burst up out of the ground and climb to the flock instead of popping in mid-air.
+                    Pos[i] = new Vector3(Pos[i].x + Random.Range(-15f, 15f), gy - 1f, Pos[i].z + Random.Range(-15f, 15f));
+                    Vel[i] = Vel[i] * 0.3f + Vector3.up * Random.Range(22f, 34f);
+                    if ((k & 1) == 0) BloomFx.Dust(Pos[i], Vector3.up * 10f);
+                }
                 Hp[i] = Settings.FlyerHitPoints.Value;
                 Phase[i] = Random.value * 24f;
                 Bank[i] = 0f;
@@ -119,6 +126,15 @@ namespace TheBloom.Swarm
             All.Add(f);
             BloomLog.Add($"Flock {f.Id}: {f.Members.Count} Skates" + (f.Carrier != null ? "" : " (no carrier: air defence cannot lock it)"), true);
             return f;
+        }
+
+        private static bool GroundBelow(Vector3 g, out float y)
+        {
+            Vector3 o = Datum.originPosition;
+            if (Physics.Raycast(new Vector3(g.x + o.x, g.y + o.y + 50f, g.z + o.z), Vector3.down, out RaycastHit h, 2000f, (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer), QueryTriggerInteraction.Ignore))
+            { y = Mathf.Max(0f, h.point.y - o.y); return true; }
+            y = 0f;
+            return false;
         }
 
         private static Aircraft SpawnCarrier(Flock f)

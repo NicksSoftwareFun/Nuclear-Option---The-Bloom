@@ -50,6 +50,19 @@ namespace TheBloom.Swarm
         public static readonly Vector3[] Tumble = new Vector3[Capacity];
         public static readonly float[] AirPeakY = new float[Capacity];
         public static readonly bool[] AirDead = new bool[Capacity];
+        /// <summary>Time a creature started digging itself out of the ground (spawn), or -1.</summary>
+        public static readonly float[] EmergeStart = new float[Capacity];
+        public const float EmergeSeconds = 1.4f;
+
+        /// <summary>0 while still under ground, 1 once fully out (or not emerging).</summary>
+        public static float Emerge01(int i)
+        {
+            float st = EmergeStart[i];
+            if (st < 0f) return 1f;
+            float t = (Time.time - st) / EmergeSeconds;
+            if (t >= 1f) { EmergeStart[i] = -1f; return 1f; }
+            return Mathf.Max(0f, t);
+        }
         public static int AirborneCount;
         public static int Launched;
 
@@ -103,6 +116,9 @@ namespace TheBloom.Swarm
             State[i] = CreatureState.Moving;
             AliveCount++;
             Terrain.MarkFresh(i);
+            // Creatures dig their way up out of the ground instead of popping in.
+            EmergeStart[i] = Settings.BurrowSpawn.Value ? Time.time + Random.Range(0f, 0.6f) : -1f;
+            if (EmergeStart[i] >= 0f && (i & 1) == 0) BloomFx.Dust(globalPos, Vector3.up * 6f);
             return i;
         }
 
@@ -346,6 +362,25 @@ namespace TheBloom.Swarm
                 float cap = MaxSpeed[i] * 1.6f;
                 if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
                 if (s == CreatureState.Moving) Vel[i] = nv;
+
+                // Still digging out: hold position and rise out of the ground.
+                if (s == CreatureState.Moving && EmergeStart[i] >= 0f)
+                {
+                    float e01 = Emerge01(i);
+                    if (e01 < 1f)
+                    {
+                        float gy0 = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                        Pos[i] = new Vector3(Pos[i].x, gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
+                        Pred[i] = Pos[i];
+                        Vel[i] = Vector3.zero;
+                        Phase[i] += 6f * dt;
+                        if (((i + Time.frameCount) & 15) == 0) BloomFx.Dust(Pos[i] + Vector3.up * BodyHeight, Vector3.up * 3f);
+                        if (Pos[i].x < mn.x) mn.x = Pos[i].x; if (Pos[i].y < mn.y) mn.y = Pos[i].y; if (Pos[i].z < mn.z) mn.z = Pos[i].z;
+                        if (Pos[i].x > mx.x) mx.x = Pos[i].x; if (Pos[i].y > mx.y) mx.y = Pos[i].y; if (Pos[i].z > mx.z) mx.z = Pos[i].z;
+                        any = true;
+                        continue;
+                    }
+                }
 
                 // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
                 if (s == CreatureState.Moving && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;

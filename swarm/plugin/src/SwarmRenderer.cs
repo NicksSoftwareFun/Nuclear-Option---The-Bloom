@@ -97,7 +97,10 @@ namespace TheBloom.Swarm
                         int f = spd > 0.3f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
                         if (f < 0) f += nr;
                         bk = f;
-                        rot = Quaternion.Euler(0f, yaw, 0f);
+                        float e01 = Swarm.Emerge01(i);
+                        // Digging out: nose up, clawing (attack cycle), levelling off as it climbs out.
+                        if (e01 < 1f) { int fa = Mathf.FloorToInt(ph * 3f) % na; if (fa < 0) fa += na; bk = nr + fa; rot = Quaternion.Euler(-55f * (1f - e01), yaw, 0f); }
+                        else rot = Quaternion.Euler(0f, yaw, 0f);
                         break;
                     }
                 }

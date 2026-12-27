@@ -1,0 +1,181 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NuclearOption.Networking;
+using NuclearOption.SavedMission;
+using UnityEngine;
+
+namespace TheBloom
+{
+    // The Bloom's artillery. A reef with several throats that coughs up big glowing globs of acid. They climb in a high arc, take half a minute
+    // to arrive, can be seen all the way and can be shot down. Where one lands the ground stays covered in acid for a while.
+    internal class Mortar : MonoBehaviour
+    {
+        internal const string Key = "Bloom_Mortar", Glob = "Bloom_MortarGlob";
+        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.5f;
+        private Building unit;
+        private Animator anim;
+        private readonly List<Transform> mouths = new List<Transform>();
+        private readonly List<Vector3> aimed = new List<Vector3>();
+
+        private IEnumerator Start()
+        {
+            unit = GetComponent<Building>();
+            anim = GetComponentInChildren<Animator>();
+            foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("muzzle_")) mouths.Add(t);
+            if (mouths.Count == 0) { Plugin.Log.LogError(Key + " has no muzzles"); yield break; }
+            if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) yield break;
+            var s = HiveSettings.Read(unit.SavedUnit as SavedBuilding) ?? HiveSettings.Default(Key);
+            yield return new WaitForSeconds(s["first"] + Random.Range(0f, 4f));
+            while (unit != null && !unit.disabled)
+            {
+                var prey = Pick(s["range"] * 1000f);
+                if (prey == null) { yield return new WaitForSeconds(5f); continue; }
+                yield return Salvo(prey, s["shots"]);
+                yield return new WaitForSeconds(s["every"] * Random.Range(0.9f, 1.15f));
+            }
+        }
+
+        // The densest group of slow ground targets that its side knows about. Targets hit by the last salvos come later, so the fire moves around.
+        private Unit Pick(float range)
+        {
+            range = Mathf.Min(range, MostRange);
+            var hq = unit.NetworkHQ;
+            if (hq == null) return null;
+            var seen = new List<Unit>();
+            foreach (var u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.NetworkHQ == null || u.NetworkHQ == hq || !(u is GroundVehicle || u is Building || u is Ship) || u.speed > 22f) continue;
+                float d = Flat(u.transform.position - transform.position).magnitude;
+                if (d < LeastRange || d > range || !hq.IsTargetBeingTracked(u)) continue;
+                seen.Add(u);
+            }
+            Unit best = null;
+            float top = 0f;
+            foreach (var u in seen)
+            {
+                float score = u is Building ? 0.6f : 1f;
+                foreach (var o in seen) if (o != u && (o.transform.position - u.transform.position).sqrMagnitude < 70f * 70f) score += 0.5f;
+                foreach (var a in aimed) if ((a - u.GlobalPosition().AsVector3()).sqrMagnitude < 150f * 150f) score *= 0.45f;
+                score *= Random.Range(0.8f, 1.2f);
+                if (score > top) { top = score; best = u; }
+            }
+            return best;
+        }
+
+        private IEnumerator Salvo(Unit prey, int count)
+        {
+            if (!Encyclopedia.i.TryGetPrefab(Glob, out var prefab)) { Plugin.Log.LogError(Glob + " is not registered"); yield break; }
+            aimed.Add(prey.GlobalPosition().AsVector3());
+            if (aimed.Count > 3) aimed.RemoveAt(0);
+            var spot = prey.GlobalPosition();
+            float far = Flat(spot.ToLocalPosition() - transform.position).magnitude, scatter = Mathf.Lerp(14f, 55f, far / MostRange);
+            for (int i = 0; i < count && unit != null && !unit.disabled; i++)
+            {
+                var mouth = mouths[i % mouths.Count];
+                if (mouth == null) continue;
+                if (anim != null) anim.SetTrigger("cough");
+                Gore.Puff(mouth.position, 1.5f);
+                yield return new WaitForSeconds(i == 0 ? Swell : 0.7f);
+                if (unit == null || unit.disabled || mouth == null) yield break;
+                if (prey != null && !prey.disabled) spot = prey.GlobalPosition();
+                Vector2 off = Random.insideUnitCircle * scatter;
+                Vector3 p = mouth.position, goal = spot.ToLocalPosition() + new Vector3(off.x, 0f, off.y);
+                if (!Arc(p, goal, out var speed, out float time)) continue;
+                // half the way it would need to lead a moving target, so that a driver who changes direction gets away
+                if (prey != null && !prey.disabled && prey.rb != null) Arc(p, goal + Flat(prey.rb.linearVelocity) * time * 0.5f, out speed, out time);
+                var m = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, p, Quaternion.LookRotation(speed), speed, null, unit);
+                m.gameObject.AddComponent<BoulderFlight>().Begin(m, speed, null);
+                Gore.Splat(p, 5f);
+                Gore.Puff(p + speed.normalized * 4f, 2.2f);
+                if (i == 0) Plugin.Log.LogInfo($"{unit.unitName} fires {count} globs at {prey.unitName}, {far:0} m, {speed.magnitude:0} m/s, {time:0} s of flight");
+            }
+        }
+
+        // the speed that carries a glob to a place at the steep angle
+        private static bool Arc(Vector3 from, Vector3 to, out Vector3 speed, out float time)
+        {
+            Vector3 flat = Flat(to - from);
+            float x = flat.magnitude, a = Steep * Mathf.Deg2Rad, g = -Physics.gravity.y, below = 2f * Mathf.Cos(a) * Mathf.Cos(a) * (x * Mathf.Tan(a) + from.y - to.y);
+            speed = Vector3.zero;
+            time = 0f;
+            if (x < 1f || below <= 0f) return false;
+            float v = Mathf.Sqrt(g * x * x / below);
+            speed = flat / x * (v * Mathf.Cos(a)) + Vector3.up * (v * Mathf.Sin(a));
+            time = x / (v * Mathf.Cos(a));
+            return true;
+        }
+
+        private static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+    }
+
+    // The look of a glob in flight, on every machine: it wobbles, drips and leaves a smear in the air.
+    internal class GlobLook : MonoBehaviour
+    {
+        private Transform mesh;
+        private Vector3 size;
+        private float next, seed;
+        private Missile m;
+
+        private void Start()
+        {
+            m = GetComponent<Missile>();
+            mesh = transform.Find("rock");
+            if (mesh != null) size = mesh.localScale;
+            seed = Random.value * 50f;
+        }
+
+        private void Update()
+        {
+            if (m == null || m.disabled) { if (mesh != null) mesh.gameObject.SetActive(false); enabled = false; return; }
+            float w = 0.13f * Mathf.Sin(Time.time * 7f + seed);
+            if (mesh != null) mesh.localScale = new Vector3(size.x * (1f - w), size.y * (1f + w), size.z * (1f - 0.5f * w));
+            if (Time.time < next) return;
+            next = Time.time + 0.06f;
+            Gore.Trail(transform.position, m.rb != null ? m.rb.linearVelocity : Vector3.zero, 3.2f);
+        }
+    }
+
+    // Acid on the ground after a glob has landed. It burns vehicles that stay in it, so a parked battery has to move.
+    internal class AcidPool : MonoBehaviour
+    {
+        private const float Radius = 13f, Lasts = 14f, Bite = 520f;
+        private float end, nextLook, nextBite;
+        private PersistentID owner;
+        private FactionHQ side;
+
+        internal static void Make(Vector3 at, Missile from)
+        {
+            if (!Ground.Find(at, out var hit) || Mathf.Abs(hit.point.y - at.y) > 12f || WaterManager.IsUnderWater(hit.point, out _)) return;
+            var g = new GameObject("Bloom acid pool");
+            g.transform.SetParent(Datum.origin, false);
+            g.transform.position = hit.point;
+            var p = g.AddComponent<AcidPool>();
+            p.end = Time.time + Lasts;
+            p.owner = from.ownerID;
+            p.side = from.NetworkHQ;
+        }
+
+        private void Update()
+        {
+            if (Time.time > end) { Destroy(gameObject); return; }
+            float left = Mathf.Clamp01((end - Time.time) / Lasts);
+            if (Time.time > nextLook)
+            {
+                nextLook = Time.time + 0.12f;
+                Vector2 o = Random.insideUnitCircle * Radius * Mathf.Lerp(0.5f, 1f, left);
+                Vector3 at = transform.position + new Vector3(o.x, 0f, o.y);
+                if (Ground.Find(at, out var hit)) Gore.Fizz(hit.point, 2.6f);
+            }
+            if (Time.time < nextBite) return;
+            nextBite = Time.time + 1f;
+            if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
+            foreach (var u in UnitRegistry.allUnits.ToArray())
+            {
+                if (!(u is GroundVehicle v) || v.disabled || v.NetworkHQ == side || (v.transform.position - transform.position).sqrMagnitude > (Radius + 2f) * (Radius + 2f)) continue;
+                var part = v.partLookup.FirstOrDefault(q => q != null && !q.IsDetached());
+                if (part != null) part.TakeDamage(Bite, 0f, 1f, 0f, 0f, owner);
+            }
+        }
+    }
+}

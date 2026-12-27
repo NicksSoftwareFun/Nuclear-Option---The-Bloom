@@ -73,11 +73,18 @@ namespace TheBloom
             new Row { key = "alive", label = "Most alive", min = 1, max = 16, step = 1, start = 6 },
             new Row { key = "mix", label = "Animals", min = 0, max = 1, step = 1, start = 1 },
         };
+        private static readonly Row[] MortarRows =
+        {
+            new Row { key = "first", label = "First salvo (s)", min = 0, max = 900, step = 5, start = 15 },
+            new Row { key = "every", label = "Next salvos (s)", min = 10, max = 900, step = 5, start = 40 },
+            new Row { key = "shots", label = "Globs per salvo", min = 1, max = 12, step = 1, start = 5 },
+            new Row { key = "range", label = "Range (km)", min = 1, max = 8, step = 1, start = 8 },
+        };
         internal static readonly List<string> AirMixes = new List<string> { "Quillbacks only", "With Great Skates" };
         internal static readonly List<string> SeaMixes = new List<string> { "Snapjaws only", "With Brine Tyrants" };
         internal static readonly List<string> Mixes = new List<string> { "Skitters only", "Mixed", "Heavy" };
 
-        internal static Row[] Rows(string type) => type == Hive ? HiveRows : type == Nest ? NestRows : type == Reef ? ReefRows : type == Brood ? BroodRows : type == Warren ? WarrenRows : type == Rookery ? RookeryRows : null;
+        internal static Row[] Rows(string type) => type == Hive ? HiveRows : type == Nest ? NestRows : type == Reef ? ReefRows : type == Brood ? BroodRows : type == Warren ? WarrenRows : type == Rookery ? RookeryRows : type == Mortar.Key ? MortarRows : null;
 
         private readonly Row[] rows;
         private readonly List<string> others = new List<string>();
@@ -167,7 +174,7 @@ namespace TheBloom
             var panel = UnityEngine.Object.Instantiate(model, options.transform);
             panel.name = "BloomPanel";
             for (int i = panel.transform.childCount - 1; i > 0; i--) UnityEngine.Object.DestroyImmediate(panel.transform.GetChild(i).gameObject);
-            panel.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = type == HiveSettings.Reef ? "Reef: thrown hives" : type == HiveSettings.Brood ? "Reef: swimmers" : type == HiveSettings.Rookery ? "Rookery: flyers" : "Bloom waves";
+            panel.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = type == HiveSettings.Reef ? "Reef: thrown hives" : type == HiveSettings.Brood ? "Reef: swimmers" : type == HiveSettings.Rookery ? "Rookery: flyers" : type == Mortar.Key ? "Artillery" : "Bloom waves";
             panel.SetActive(true);
 
             var now = HiveSettings.Read(picked[0]) ?? HiveSettings.Default(type);

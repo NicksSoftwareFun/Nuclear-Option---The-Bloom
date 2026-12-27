@@ -172,6 +172,22 @@ namespace TheBloom
             if (UnityEngine.Random.value < 0.4f) Emit(drops, at, Vector3.up * UnityEngine.Random.Range(9f, 16f) + UnityEngine.Random.insideUnitSphere * 3f, UnityEngine.Random.Range(0.3f, 0.7f), UnityEngine.Random.Range(1.5f, 2.5f), Amber);
         }
 
+        // the smear behind an artillery glob, seen from far away
+        internal static void Trail(Vector3 at, Vector3 speed, float size)
+        {
+            if (!Seen(at, 9000f) || !Ready()) return;
+            Emit(mist, at, speed * 0.04f + UnityEngine.Random.insideUnitSphere, size * UnityEngine.Random.Range(0.8f, 1.3f), UnityEngine.Random.Range(1f, 1.9f), new Color32(255, 150, 45, 120));
+            Emit(drops, at + UnityEngine.Random.insideUnitSphere * size * 0.4f, speed * 0.25f + UnityEngine.Random.insideUnitSphere * 2f, size * UnityEngine.Random.Range(0.12f, 0.28f), UnityEngine.Random.Range(0.9f, 1.8f), Amber);
+        }
+
+        // acid that eats into the ground
+        internal static void Fizz(Vector3 at, float size)
+        {
+            if (!Seen(at, 3500f) || !Ready()) return;
+            Emit(mist, at + Vector3.up * 0.3f, Vector3.up * UnityEngine.Random.Range(1f, 2.5f), size * UnityEngine.Random.Range(0.8f, 1.5f), UnityEngine.Random.Range(0.8f, 1.6f), new Color32(255, 160, 50, 110));
+            for (int i = 0; i < 3; i++) Emit(drops, at, Vector3.up * UnityEngine.Random.Range(2f, 5f) + UnityEngine.Random.insideUnitSphere * 1.5f, size * UnityEngine.Random.Range(0.08f, 0.2f), UnityEngine.Random.Range(0.4f, 0.8f), Amber);
+        }
+
         // what falls off a shot in flight
         internal static void Drip(Vector3 at, Vector3 speed, float size, bool spore)
         {
@@ -231,7 +247,7 @@ namespace TheBloom
         {
             if (!nowDisabled || !Plugin.InGame || __instance.definition == null) return;
             string key = __instance.definition.jsonKey;
-            if (key == null || !key.StartsWith("Bloom_") || key == "Bloom_HiveBoulder" || key.EndsWith("Carrier") || key.StartsWith("Bloom_ReefWall")) return;
+            if (key == null || !key.StartsWith("Bloom_") || key == "Bloom_HiveBoulder" || key == Mortar.Glob || key.EndsWith("Carrier") || key.StartsWith("Bloom_ReefWall")) return;
             bool building = __instance is Building;
             Gore.Burst(__instance.transform.position + Vector3.up * (building ? __instance.definition.height * 0.35f : 0.5f), __instance.rb != null && !building ? __instance.rb.linearVelocity : Vector3.zero, __instance.definition.length);
         }

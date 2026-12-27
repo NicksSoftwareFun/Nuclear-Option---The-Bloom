@@ -8,7 +8,7 @@ namespace TheBloom
     // so these weapons fire without tracers and their acid, spines and spores are drawn here as solid tumbling bodies.
     internal class Shots : MonoBehaviour
     {
-        internal enum Kind { Acid, Spine, Spore }
+        internal enum Kind { Acid, Spine, Spore, Stream }
         private struct Look { public Kind kind; public float size; public Look(Kind k, float s) { kind = k; size = s; } }
         private class Shot { public BulletSim.Bullet bullet; public float born, seed; public Vector3 speed; public bool live; }
 
@@ -24,6 +24,7 @@ namespace TheBloom
             { "Tyrant_Bile", new Look(Kind.Acid, 5.4f) },
             { "Tyrant_Spines", new Look(Kind.Spine, 6.9f) },
             { "Spitter_Acid", new Look(Kind.Acid, 2.2f) },
+            { "Sprayer_Acid", new Look(Kind.Stream, 1.15f) },
             { "Spore_Burst", new Look(Kind.Spore, 2.7f) },
             { "Reef_Spores", new Look(Kind.Spore, 3.7f) },
             { "Quillback_Spit", new Look(Kind.Acid, 2.4f) },
@@ -92,7 +93,7 @@ namespace TheBloom
                 }
                 at += s.speed * ahead;
                 Draw(s, at, cam);
-                if (drop && look.kind != Kind.Spine) Gore.Drip(at, s.speed, look.size, look.kind == Kind.Spore);
+                if (drop && look.kind != Kind.Spine && (look.kind != Kind.Stream || Random.value < 0.12f)) Gore.Drip(at, s.speed, look.size, look.kind == Kind.Spore);
             }
         }
 
@@ -116,6 +117,12 @@ namespace TheBloom
                     Vector3 off = Quaternion.Euler(t * 90f + k * 60f, t * 130f + k * 117f, 0f) * Vector3.forward * size * (0.45f + 0.1f * Mathf.Sin(t * 5f + k));
                     Put(2, at + off, Quaternion.Euler(t * 70f + k * 40f, k * 90f, 0f), Vector3.one * size * (0.38f + 0.05f * (k % 3)));
                 }
+                return;
+            }
+            if (look.kind == Kind.Stream)
+            {
+                // a jet: long drops close behind each other, one mesh each, because hundreds of them are in the air
+                Put(0, at, fly * Quaternion.Euler(0f, 0f, t * 60f), new Vector3(size, size, size * 3.4f));
                 return;
             }
             float wobble = 0.12f * Mathf.Sin(t * 14f);

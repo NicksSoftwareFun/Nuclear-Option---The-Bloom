@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.31")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.32")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -22,7 +22,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch) })
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(GlobPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch) })
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }
@@ -287,8 +287,15 @@ namespace TheBloom
             __state = !__instance.disabled && hitTerrain && Plugin.Is(__instance, "Bloom_HiveBoulder");
         }
 
-        private static void Postfix(Missile __instance, bool __state)
+        private static void Postfix(Missile __instance, bool hitTerrain, bool __state)
         {
+            if (Plugin.Is(__instance, Mortar.Glob))
+            {
+                Gore.Splat(__instance.transform.position, 7f);
+                Gore.Puff(__instance.transform.position + Vector3.up * 2f, 3f);
+                if (hitTerrain) AcidPool.Make(__instance.transform.position, __instance);
+                return;
+            }
             if (!Plugin.Is(__instance, "Bloom_HiveBoulder")) return;
             if (!__state) { Plugin.Log.LogInfo("Hive boulder broken up in flight at " + __instance.GlobalPosition().AsVector3()); return; }
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
@@ -315,6 +322,15 @@ namespace TheBloom
         }
     }
 
+    [HarmonyPatch(typeof(Missile), "OnStartClient")]
+    internal static class GlobPatch
+    {
+        private static void Postfix(Missile __instance)
+        {
+            if (Plugin.InGame && !GameManager.IsHeadless && Plugin.Is(__instance, Mortar.Glob)) __instance.gameObject.AddComponent<GlobLook>();
+        }
+    }
+
     [HarmonyPatch(typeof(Building), "OnStartClient")]
     internal static class BuildingPatch
     {
@@ -324,6 +340,7 @@ namespace TheBloom
             if (Plugin.Is(__instance, "Bloom_Hive")) __instance.gameObject.AddComponent<HiveGrowth>();
             if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest") || Plugin.Is(__instance, HiveSettings.Brood) || Plugin.Is(__instance, HiveSettings.Warren) || Plugin.Is(__instance, HiveSettings.Rookery))) __instance.gameObject.AddComponent<HiveWaves>();
             if (Plugin.Is(__instance, "Bloom_Reef")) __instance.gameObject.AddComponent<ReefHurler>();
+            if (Plugin.Is(__instance, Mortar.Key)) __instance.gameObject.AddComponent<Mortar>();
         }
     }
 

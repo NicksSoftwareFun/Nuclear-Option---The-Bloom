@@ -78,9 +78,9 @@ hive_settings = ("bloom:wave=3,first=90,every=150,alive=12,mix=1,"
                  "reinforce4=MBT1+MBT1+MBT1+Linebreaker_IFV+Linebreaker_IFV+AFV8_SAM+HLT-MART+HLT-MART,"
                  "reinforceat=27880/-18350")
 B = [bld("Bloom_Hive", 0, 0, "Sandrift Hive", hive_settings),
-     bld("Bloom_CoralSpire", -60, 40, "Hive Spire"),
-     bld("Bloom_SmokerVents", 70, 30, "Hive Vents"),
-     bld("Bloom_AcidWell", 40, -70, "Hive Acid Well"),
+     # Big reefs from Bloom 0.1.31 (350-500 m): set 460 m out to the sides, clear of the way north.
+     bld("Bloom_CoralSpire", -460, -60, "Hive Spire"),
+     bld("Bloom_SmokerVents", 460, 60, "Hive Vents"),
      bld("Bloom_SpitterPolyp", -90, -20, "Hive Spitter 1"),
      bld("Bloom_SpitterPolyp", 20, 95, "Hive Spitter 2"),
      bld("Bloom_SporePolyp", -40, 110, "Hive Spore Polyp 1"),

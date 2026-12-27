@@ -485,9 +485,9 @@
    "faction": "Primeva",
    "UniqueName": "Hive Spire",
    "globalPosition": {
-    "x": 29460.0,
+    "x": 29060.0,
     "y": 86.0,
-    "z": -23790.0
+    "z": -23890.0
    },
    "rotation": {
     "x": 0.0,
@@ -514,38 +514,9 @@
    "faction": "Primeva",
    "UniqueName": "Hive Vents",
    "globalPosition": {
-    "x": 29590.0,
+    "x": 29980.0,
     "y": 86.0,
-    "z": -23800.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.1665570453766139,
-    "z": 0.0,
-    "w": 0.9860318202955788
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_AcidWell",
-   "faction": "Primeva",
-   "UniqueName": "Hive Acid Well",
-   "globalPosition": {
-    "x": 29560.0,
-    "y": 86.0,
-    "z": -23900.0
+    "z": -23770.0
    },
    "rotation": {
     "x": 0.0,

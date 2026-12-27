@@ -77,6 +77,9 @@ namespace BloomProbe
                 else e = aim + Quaternion.Euler(0f, startYaw + yawRate * (Time.time - shotStart), 0f) * offset;
                 if (Physics.Raycast(e + Vector3.up * 80f, Vector3.down, out var h, 300f, PhysicsLayers.StaticsMask) && e.y < h.point.y + 1f) e.y = h.point.y + 1f;
             }
+            // never inside a rock, and with a free view: it rises until it is clear
+            if (!(subject is Aircraft) && !(subject is Missile))
+                for (int i = 0; i < 14 && (Physics.CheckSphere(e, 4f, PhysicsLayers.StaticsMask) || Physics.Raycast(e, aim - e, Mathf.Min((aim - e).magnitude * 0.5f, 60f), PhysicsLayers.StaticsMask)); i++) e += Vector3.up * 6f;
             // never inside an animal or a tank
             foreach (var o in UnitRegistry.allUnits)
             {

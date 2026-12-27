@@ -97,7 +97,7 @@ public static class BloomBuild
         AssetDatabase.Refresh();
         foreach (var p in Directory.GetFiles(M + "Textures", "*.png"))
         {
-            var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
+            var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask") || p.Contains("ReefKitDetail_albedo");
             var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
             int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("/Skate_") || p.Contains("BloomEgg") || p.Contains("BloomReefG") || p.Contains("ReefKitRuins") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
             if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
@@ -138,7 +138,10 @@ public static class BloomBuild
         if (T("albedo") == null) throw new Exception("no albedo for " + n);
         m.SetTexture("_BaseMap", T("albedo")); m.SetTexture("_MainTex", T("albedo")); m.SetColor("_BaseColor", n == "ImpactRim" ? new Color(.36f, .34f, .36f) : Color.white); m.SetTexture("_BumpMap", T("normal")); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP");
         m.SetTexture("_MetallicGlossMap", T("mask")); m.SetFloat("_Smoothness", .85f); m.SetFloat("_Metallic", 0f); m.EnableKeyword("_METALLICSPECGLOSSMAP");
-        m.SetTexture("_EmissionMap", T("glow")); m.SetColor("_EmissionColor", Color.white * glow); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+        m.SetTexture("_EmissionMap", T("glow")); m.SetColor("_EmissionColor", Color.white * glow); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.enableInstancing = true; 
+        // fine rock grain on the large reefs, which spread one sheet over two hundred metres
+        if (n.StartsWith("ReefKit") && n != "ReefKitDetail") { Func<string, Texture2D> D = k => AssetDatabase.LoadAssetAtPath<Texture2D>(M + "Textures/ReefKitDetail_" + k + ".png"); m.SetTexture("_DetailAlbedoMap", D("albedo")); m.SetTexture("_DetailNormalMap", D("normal")); m.SetTextureScale("_DetailAlbedoMap", Vector2.one * 14f); m.SetFloat("_DetailAlbedoMapScale", 1f); m.SetFloat("_DetailNormalMapScale", 1f); m.EnableKeyword("_DETAIL_MULX2"); }
+        EditorUtility.SetDirty(m); return m;
     }
     static GameObject Fbx(string n) => AssetDatabase.LoadAssetAtPath<GameObject>(M + "Meshes/" + n + ".fbx") ?? throw new Exception("no mesh " + n);
     static AnimationClip Clip(string n, string c) => AssetDatabase.LoadAllAssetsAtPath(M + "Meshes/" + n + ".fbx").OfType<AnimationClip>().FirstOrDefault(x => x.name == c);

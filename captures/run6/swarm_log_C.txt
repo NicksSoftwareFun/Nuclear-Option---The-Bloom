@@ -1,0 +1,74 @@
+[Info   :   BepInEx] Loading [The Bloom Swarm 0.2.0]
+[Info   :The Bloom Swarm] The Bloom Swarm 0.2.0 loaded
+[Info   :Escalation Quick Start TEST BUILD] command: run 200 TEST - Bloom Flock vs AeroSentry
+[Info   :Escalation Quick Start TEST BUILD] mission [User,TEST - Bloom Flock vs AeroSentry] ready
+[Info   :The Bloom Swarm] Flock 1 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 1: 40 Skates
+[Info   :The Bloom Swarm] Flock 2 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 2: 40 Skates
+[Info   :The Bloom Swarm] Flock 3 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 3: 40 Skates
+[Info   :The Bloom Swarm] Flock 4 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 4: 40 Skates
+[Info   :The Bloom Swarm] Flock 5 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 5: 40 Skates
+[Info   :The Bloom Swarm] Flock 6 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 6: 40 Skates
+[Info   :The Bloom Swarm] Flock 7 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 7: 40 Skates
+[Info   :The Bloom Swarm] Flock 8 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 8: 40 Skates
+[Info   :The Bloom Swarm] Flock 9 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 9: 40 Skates
+[Info   :The Bloom Swarm] Flock 10 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 10: 40 Skates
+[Info   :The Bloom Swarm] Flock 11 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 11: 40 Skates
+[Info   :The Bloom Swarm] Flock 12 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 12: 40 Skates
+[Info   :The Bloom Swarm] Flock 13 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 13: 40 Skates
+[Info   :The Bloom Swarm] Flock 14 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 14: 40 Skates
+[Info   :The Bloom Swarm] Flock 15 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 15: 40 Skates
+[Info   :The Bloom Swarm] Flock 16 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 16: 40 Skates
+[Info   :The Bloom Swarm] Flock 17 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 17: 40 Skates
+[Info   :The Bloom Swarm] Flock 18 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 18: 40 Skates
+[Info   :The Bloom Swarm] Flock 19 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 19: 40 Skates
+[Info   :The Bloom Swarm] Flock 20 carrier COIN owned by Primeva, attacking Boscali
+[Info   :The Bloom Swarm] Flock 20: 40 Skates
+[Info   :The Bloom Swarm] DEMO filming 60 s around AeroSentry SPAAG
+[Info   :The Bloom Swarm] DEMO shot gun at 0.0 s
+[Info   :The Bloom Swarm] Flock renderer ready: 24 Skate frames, 3 LODs, 3203 verts
+[Info   :The Bloom Swarm] DEMO diag t=0 frame=6.2 ms fps=160 sim=0.28 ms draw=5.43 ms flyers=800 flocks=20 range=1810 m alt=221 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=0 radarAlt=91 tracked=False known=False turret[Turret]=-
+[Info   :The Bloom Swarm] DEMO diag t=3 frame=7.2 ms fps=138 sim=0.93 ms draw=0.28 ms flyers=800 flocks=20 range=1690 m alt=254 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=25 radarAlt=172 tracked=True known=True turret[Turret]=-
+[Info   :The Bloom Swarm] DEMO diag t=6 frame=6.8 ms fps=146 sim=0.79 ms draw=0.28 ms flyers=800 flocks=20 range=1570 m alt=281 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=38 radarAlt=212 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO shot flock side at 9.0 s
+[Info   :The Bloom Swarm] DEMO diag t=9 frame=7.2 ms fps=138 sim=0.81 ms draw=0.30 ms flyers=800 flocks=20 range=1447 m alt=288 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=47 radarAlt=262 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=12 frame=8.9 ms fps=112 sim=0.82 ms draw=0.32 ms flyers=794 flocks=20 range=1325 m alt=291 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=0 radarAlt=223 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=15 frame=8.0 ms fps=126 sim=0.79 ms draw=0.31 ms flyers=791 flocks=20 range=1201 m alt=284 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=0 radarAlt=228 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO shot flock chase at 18.0 s
+[Info   :The Bloom Swarm] DEMO diag t=18 frame=7.2 ms fps=139 sim=0.78 ms draw=0.32 ms flyers=782 flocks=20 range=1076 m alt=274 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=1 radarAlt=232 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=21 frame=7.0 ms fps=142 sim=0.77 ms draw=0.31 ms flyers=782 flocks=20 range=951 m alt=261 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=229 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=24 frame=6.7 ms fps=148 sim=0.77 ms draw=0.30 ms flyers=780 flocks=20 range=827 m alt=233 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=229 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO shot wide at 27.0 s
+[Info   :The Bloom Swarm] DEMO diag t=27 frame=7.4 ms fps=135 sim=0.78 ms draw=0.30 ms flyers=779 flocks=20 range=753 m alt=193 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=194 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=30 frame=7.8 ms fps=128 sim=0.78 ms draw=0.28 ms flyers=779 flocks=20 range=719 m alt=163 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=162 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=33 frame=8.0 ms fps=125 sim=0.81 ms draw=0.29 ms flyers=774 flocks=20 range=699 m alt=170 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=168 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO shot gun at 36.0 s
+[Info   :The Bloom Swarm] DEMO diag t=36 frame=7.7 ms fps=131 sim=0.79 ms draw=0.28 ms flyers=770 flocks=20 range=689 m alt=189 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=188 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=39 frame=8.0 ms fps=125 sim=0.79 ms draw=0.30 ms flyers=763 flocks=20 range=683 m alt=203 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=202 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=42 frame=7.5 ms fps=133 sim=0.74 ms draw=0.28 ms flyers=753 flocks=20 range=677 m alt=207 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=206 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO shot flock side at 45.0 s
+[Info   :The Bloom Swarm] DEMO diag t=45 frame=5.9 ms fps=168 sim=0.73 ms draw=0.30 ms flyers=747 flocks=20 range=669 m alt=200 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=200 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=48 frame=5.9 ms fps=171 sim=0.72 ms draw=0.30 ms flyers=744 flocks=20 range=657 m alt=185 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=184 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=51 frame=5.8 ms fps=172 sim=0.74 ms draw=0.30 ms flyers=738 flocks=20 range=643 m alt=163 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=162 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO shot flock chase at 54.0 s
+[Info   :The Bloom Swarm] DEMO diag t=54 frame=5.8 ms fps=173 sim=0.71 ms draw=0.29 ms flyers=735 flocks=20 range=632 m alt=139 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=139 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO diag t=57 frame=6.0 ms fps=166 sim=0.73 ms draw=0.30 ms flyers=729 flocks=20 range=631 m alt=118 m alive=40 target=Boscali sentryHQ=Boscali carrierHQ=Primeva disabled=False speed=2 radarAlt=118 tracked=True known=True turret[Turret]=CI-22 Cricket
+[Info   :The Bloom Swarm] DEMO DONE 0 frames in , Skates splatted 78

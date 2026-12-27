@@ -79,7 +79,8 @@ namespace BloomProbe
             }
             // never inside a rock, and with a free view: it rises until it is clear
             if (!(subject is Aircraft) && !(subject is Missile))
-                for (int i = 0; i < 14 && (Physics.CheckSphere(e, 4f, PhysicsLayers.StaticsMask) || Physics.Raycast(e, aim - e, Mathf.Min((aim - e).magnitude * 0.5f, 60f), PhysicsLayers.StaticsMask)); i++) e += Vector3.up * 6f;
+                // a ray does not notice a rock it starts in, so the second half of the view is checked from the subject outward
+                for (int i = 0; i < 14 && (Physics.CheckSphere(e, 4f, PhysicsLayers.StaticsMask) || Physics.Raycast(e, aim - e, Mathf.Min((aim - e).magnitude * 0.5f, 60f), PhysicsLayers.StaticsMask) || Physics.Linecast(Vector3.Lerp(aim, e, 0.4f), e, PhysicsLayers.StaticsMask)); i++) e += Vector3.up * 6f;
             // never inside an animal or a tank
             foreach (var o in UnitRegistry.allUnits)
             {

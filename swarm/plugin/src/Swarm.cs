@@ -440,6 +440,7 @@ namespace TheBloom.Swarm
             SpatialHash.Build(Pred, minDist);
             StepParts[1] += Prof.Now - t0; t0 = Prof.Now;
             int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
+            if (AliveCount > 30000 && passes > 2) passes = 2; // tens of thousands: two spacing passes (separate was the biggest step part)
             for (int p = 0; p < passes; p++) SpatialHash.Separate(Pred, minDist);
             // Vehicle and building footprints once, last, so nothing ends inside a hull.
             StepParts[2] += Prof.Now - t0; t0 = Prof.Now;

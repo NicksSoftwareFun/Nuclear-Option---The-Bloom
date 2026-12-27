@@ -205,13 +205,14 @@ namespace TheBloom.Swarm
         {
             var sums = new Dictionary<long, Vector2>();
             int per = Mathf.RoundToInt(ChunkSize / Creep.CellSize);
+            float now = Time.time; // read once: per cell it was a Unity call for each of 90k cells
             foreach (var kv in Creep.Cells)
             {
                 int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
                 long ck = Key(FloorDiv(cx, per), FloorDiv(cz, per));
                 sums.TryGetValue(ck, out Vector2 s);
                 s.x += kv.Value.Strength;
-                s.y += Creep.Freshness(kv.Value) * kv.Value.Strength;
+                s.y += Creep.Freshness(kv.Value, now) * kv.Value.Strength;
                 sums[ck] = s;
             }
             foreach (var kv in sums)

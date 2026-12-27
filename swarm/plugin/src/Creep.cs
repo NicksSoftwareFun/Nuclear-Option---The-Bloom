@@ -40,7 +40,8 @@ namespace TheBloom.Swarm
             Cells[k] = c;
         }
 
-        public static float Freshness(in CreepCell c) => Mathf.Clamp01(1f - (Time.time - c.LastFed) / FreshSeconds);
+        public static float Freshness(in CreepCell c) => Freshness(c, Time.time);
+        public static float Freshness(in CreepCell c, float now) => Mathf.Clamp01(1f - (now - c.LastFed) / FreshSeconds);
 
         public static void Feed(Vector3 g, float amount) => Feed(g, amount, Time.time);
         public static void Feed(Vector3 g, float amount, float now)
@@ -133,7 +134,17 @@ namespace TheBloom.Swarm
         {
             float now = Time.time;
             long tq = Prof.Now;
-            if (Settings.CreepEnabled == null || Settings.CreepEnabled.Value) TickSlice(now);
+            if (Settings.CreepEnabled == null || Settings.CreepEnabled.Value)
+            {
+                TickSlice(now);
+                // Hive discs, one hive a frame: all at once they made a 6-14 ms hitch every second (stress80k5).
+                if (discs.Count > 0)
+                {
+                    Vector4 d = discs[discs.Count - 1];
+                    discs.RemoveAt(discs.Count - 1);
+                    FeedDisc(new Vector3(d.x, d.y, d.z), d.w, 0.08f);
+                }
+            }
             Parts[0] += Prof.Now - tq;
             if (now < nextTick) return;
             tq = Prof.Now;
@@ -176,6 +187,7 @@ namespace TheBloom.Swarm
             Parts[3] += Prof.Now - tq; tq = Prof.Now;
             // Hives: any unit whose key starts with Bloom_Hive or Bloom_Nest.
             Hives = 0;
+            discs.Clear();
             Vector3 origin = Datum.originPosition;
             foreach (Unit u in UnitRegistry.allUnits)
             {
@@ -187,7 +199,7 @@ namespace TheBloom.Swarm
                 int id = u.GetInstanceID();
                 if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
                 float radius = Mathf.Min(Settings.CreepHiveMaxRadius.Value, 40f + (now - born) * Settings.CreepHiveGrowth.Value);
-                FeedDisc(u.transform.position - origin, radius, 0.08f);
+                discs.Add(new Vector4(u.transform.position.x - origin.x, u.transform.position.y - origin.y, u.transform.position.z - origin.z, radius)); // fed one per frame
                 hiveSeen[id] = new HiveSeen { G = u.transform.position - origin, Radius = radius, Seen = now };
             }
 
@@ -216,13 +228,16 @@ namespace TheBloom.Swarm
                 slice.Clear();
                 foreach (var kv in Cells) slice.Add(kv.Key);
                 sliceAt = 0;
+                passNo++;
                 sliceRate = Mathf.Clamp(now - sliceStart, 0.5f, 4f); // seconds this pass stands for
                 sliceStart = now;
             }
             Parts[6] += Prof.Now - tq;
         }
 
+        private static readonly List<Vector4> discs = new List<Vector4>();
         private static readonly List<long> slice = new List<long>();
+        private static int passNo;
         private static int sliceAt;
         private static float sliceStart, sliceRate = 1f;
 
@@ -233,9 +248,11 @@ namespace TheBloom.Swarm
         private static void TickSlice(float now)
         {
             if (sliceAt >= slice.Count) return;
-            int n = Mathf.Max(300, slice.Count / 20);
+            int n = Mathf.Max(300, slice.Count / 40);
             int end = Mathf.Min(slice.Count, sliceAt + n);
-            PrepareFlood();
+            // Flood water is checked on every 4th pass only (the check was most of this pass's time).
+            bool floodPass = (passNo & 3) == 0;
+            if (floodPass) PrepareFlood(); else floodReady = false;
             float r = sliceRate;
             for (; sliceAt < end; sliceAt++)
             {
@@ -243,7 +260,7 @@ namespace TheBloom.Swarm
                 if (!Cells.TryGetValue(k, out CreepCell c)) continue;
                 if (Flooded(k, c))
                 {
-                    c.Strength -= 0.3f * r;
+                    c.Strength -= 0.3f * r * 4f;
                     if (c.Strength <= 0f) { Cells.Remove(k); continue; }
                     Cells[k] = c;
                 }

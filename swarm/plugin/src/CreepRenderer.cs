@@ -38,7 +38,13 @@ namespace TheBloom.Swarm
             public float[] Ny;     // ground normal y
             public Vector2[] UV;
             public float[] Noise;
+            // Coarser copies for distant chunks (8 m and 32 m grids): at 80k creatures the creep covered
+            // over a thousand chunks and 16+ million triangles at the full 2 m grid (stress80k3).
+            public Mesh Mid, Far;
+            public int Shown = -1;
         }
+        private static Vector3 placedOrigin = new Vector3(float.NaN, 0f, 0f);
+        public static int ChunksFull, ChunksMid, ChunksFar;
 
         private static NativeArray<RaycastCommand> rayCmds;
         private static NativeArray<RaycastHit> rayHits;
@@ -122,11 +128,73 @@ namespace TheBloom.Swarm
                     }
             }
             Vector3 origin = Datum.originPosition;
+            bool moved = origin != placedOrigin;
+            placedOrigin = origin;
+            Camera cam = Camera.main;
+            Vector3 camG = cam != null ? cam.transform.position - origin : Vector3.zero;
+            float zoom = cam != null ? SwarmRenderer.Zoom(cam) : 1f;
+            int f0 = 0, f1 = 0, f2 = 0;
             foreach (Chunk c in chunks.Values)
             {
-                if (c.Go == null) continue;
-                c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + origin;
+                if (c.Go == null || !c.Go.activeSelf) continue;
+                if (moved) c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + origin;
+                float dx = (c.Cx + 0.5f) * ChunkSize - camG.x, dz = (c.Cz + 0.5f) * ChunkSize - camG.z;
+                float d2 = (dx * dx + dz * dz) * zoom;
+                int want = d2 < 900f * 900f || c.Mid == null ? 0 : (d2 < 3500f * 3500f || c.Far == null ? 1 : 2);
+                if (want != c.Shown)
+                {
+                    c.Shown = want;
+                    c.Go.GetComponent<MeshFilter>().sharedMesh = want == 0 ? c.Mesh : want == 1 ? c.Mid : c.Far;
+                }
+                if (want == 0) f0++; else if (want == 1) f1++; else f2++;
             }
+            ChunksFull = f0; ChunksMid = f1; ChunksFar = f2;
+        }
+
+        private static readonly List<Vector3> lv = new List<Vector3>();
+        private static readonly List<Vector2> luv = new List<Vector2>();
+        private static readonly List<int> lt = new List<int>();
+        private static readonly int[] remap = new int[N * N];
+
+        /// <summary>Coarse copy of the current build: every 'step'-th grid point.</summary>
+        private static Mesh Coarse(Chunk c, Mesh into, int step)
+        {
+            lv.Clear(); luv.Clear(); lt.Clear();
+            int n = (N - 1) / step + 1;
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    int i = (z * step) * N + x * step;
+                    remap[z * n + x] = -1;
+                    if (!hit[i]) continue;
+                    remap[z * n + x] = lv.Count;
+                    lv.Add(verts[i]); luv.Add(c.UV[i]);
+                }
+            float tall = 1.8f * step;
+            for (int z = 0; z < n - 1; z++)
+                for (int x = 0; x < n - 1; x++)
+                {
+                    int a = z * n + x, b = a + 1, d = a + n, e = d + 1;
+                    int ia = (z * step) * N + x * step, ib = ia + step, id = ia + step * N, ie = id + step;
+                    if (remap[a] >= 0 && remap[b] >= 0 && remap[d] >= 0 && Mathf.Min(str[ia], Mathf.Min(str[id], str[ib])) > 0.3f && Span(ia, id, ib) < tall) { lt.Add(remap[a]); lt.Add(remap[d]); lt.Add(remap[b]); }
+                    if (remap[b] >= 0 && remap[d] >= 0 && remap[e] >= 0 && Mathf.Min(str[ib], Mathf.Min(str[id], str[ie])) > 0.3f && Span(ib, id, ie) < tall) { lt.Add(remap[b]); lt.Add(remap[d]); lt.Add(remap[e]); }
+                }
+            if (into == null) into = new Mesh { name = "BloomCreepLod" + step };
+            into.Clear();
+            if (lt.Count == 0) return into;
+            into.SetVertices(lv);
+            into.SetUVs(0, luv);
+            into.SetTriangles(lt, 0);
+            into.RecalculateNormals();
+            into.RecalculateBounds();
+            return into;
+        }
+
+        private static float Span(int a, int b, int d)
+        {
+            float lo = Mathf.Min(verts[a].y, Mathf.Min(verts[b].y, verts[d].y));
+            float hi = Mathf.Max(verts[a].y, Mathf.Max(verts[b].y, verts[d].y));
+            return hi - lo;
         }
 
         /// <summary>Marks chunks whose cells changed enough, and works out their freshness.</summary>
@@ -162,7 +230,7 @@ namespace TheBloom.Swarm
             // Chunks whose creep is gone.
             var gone = new List<long>();
             foreach (var kv in chunks) if (!sums.ContainsKey(kv.Key)) gone.Add(kv.Key);
-            foreach (long k in gone) { Object.Destroy(chunks[k].Go); chunks.Remove(k); }
+            foreach (long k in gone) { Kill(chunks[k]); chunks.Remove(k); }
         }
 
         private static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
@@ -273,6 +341,9 @@ namespace TheBloom.Swarm
             c.Mesh.SetTriangles(tris, 0);
             c.Mesh.RecalculateNormals();
             c.Mesh.RecalculateBounds();
+            c.Mid = Coarse(c, c.Mid, 4);
+            c.Far = Coarse(c, c.Far, 16);
+            c.Go.GetComponent<MeshFilter>().sharedMesh = c.Shown == 1 ? c.Mid : c.Shown == 2 ? c.Far : c.Mesh;
             c.Go.transform.position = new Vector3(bx, 0f, bz) + origin;
             Tint(c);
         }
@@ -293,12 +364,20 @@ namespace TheBloom.Swarm
             return hi - lo < 1.8f; // 2 m grid: anything steeper is a wall or a ledge
         }
 
+        private static void Kill(Chunk c)
+        {
+            if (c.Go != null) Object.Destroy(c.Go);
+            if (c.Mesh != null) Object.Destroy(c.Mesh);
+            if (c.Mid != null) Object.Destroy(c.Mid);
+            if (c.Far != null) Object.Destroy(c.Far);
+        }
+
         private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
 
         public static void Clear()
         {
             if (rayChunk != null) { rayJob.Complete(); rayChunk = null; }
-            foreach (Chunk c in chunks.Values) if (c.Go != null) Object.Destroy(c.Go);
+            foreach (Chunk c in chunks.Values) Kill(c);
             chunks.Clear();
         }
     }

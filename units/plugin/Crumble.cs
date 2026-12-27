@@ -382,7 +382,7 @@ namespace TheBloom
                 away.y = 0f;
                 // outside the rock and above its foot, or the stones hide it
                 Vector3 out_ = s.home + away.normalized * s.big;
-                Gore.Cloud(transform.TransformPoint(new Vector3(out_.x, Mathf.Lerp(centre.y, s.t.localPosition.y, 0.6f) + s.big * 0.5f, out_.z)), away.normalized, Mathf.Clamp(reach * 0.24f, 2.5f, 26f));
+                Gore.Cloud(transform.TransformPoint(new Vector3(out_.x, Mathf.Lerp(centre.y, s.t.localPosition.y, 0.6f) + s.big * 0.5f, out_.z)), away.normalized, Mathf.Clamp(reach * 0.4f, 3f, 42f));
             }
             foreach (var s in stones)
             {

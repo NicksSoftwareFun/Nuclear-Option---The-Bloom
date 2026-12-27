@@ -337,6 +337,7 @@ namespace TheBloom.Swarm
                 {
                     pack.Target = target;
                     pack.TargetSince = now;
+                    SwarmEvents.OnPackCharge(pack.Centroid, pack.Members.Count, e.Pos);
                     Replan(pack, e.Pos, now);
                 }
                 else if (!pack.Engaged && (e.Pos - pack.RouteGoal).sqrMagnitude > 60f * 60f)
@@ -650,6 +651,7 @@ namespace TheBloom.Swarm
                 Packs.Add(pack);
                 LastSpawned.Add(pack);
             }
+            if (spawned > 0 && Settings.BurrowSpawn.Value) SwarmEvents.OnEmerge(center, spawned);
             return spawned;
         }
 

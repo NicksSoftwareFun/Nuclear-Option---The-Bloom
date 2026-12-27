@@ -99,7 +99,7 @@ public static class BloomBuild
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
             var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("/Skate_") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
+            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("/Skate_") || p.Contains("BloomEgg") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
             if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
             ti.textureType = type; ti.sRGBTexture = !(nrm || mask); ti.mipmapEnabled = true; ti.streamingMipmaps = true; ti.maxTextureSize = size; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4; ti.SaveAndReimport();
         }
@@ -120,7 +120,7 @@ public static class BloomBuild
                 {
                     var n = t.takeName.Substring(t.takeName.LastIndexOf('|') + 1); n = n.Substring(n.LastIndexOf('_') + 1); int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot);
                     if (keep.Any(k => k.name == n)) continue;
-                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop"; keep.Add(t);
+                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst"; keep.Add(t);
                 }
                 mi.clipAnimations = keep.ToArray(); log.AppendLine(Path.GetFileName(p) + " clips " + string.Join(",", keep.Select(k => k.name + ":" + k.firstFrame + "-" + k.lastFrame)));
             }
@@ -233,8 +233,20 @@ public static class BloomBuild
         }
         var m = new Mesh(); m.SetVertices(v); m.subMeshCount = 2; m.SetTriangles(dark, 0); m.SetTriangles(hot, 1); m.RecalculateNormals(); m.RecalculateBounds(); return SaveMesh(m, name);
     }
+    // the egg that the big land animals grow in. The plugin makes a copy for each of them
+    static void EggKit(GameObject g)
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(M + "Meshes/BloomEgg.fbx") == null) { log.AppendLine("no egg model yet"); return; }
+        var e = new GameObject("egg"); var m = Place(e.transform, "BloomEgg", "BloomEgg", 3f); Lods(e, m.GetComponentsInChildren<Renderer>(), .1f, .004f);
+        var path = M + "Animation/Bloom_Egg.controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path); ac.AddParameter("burst", AnimatorControllerParameterType.Trigger);
+        var sm = ac.layers[0].stateMachine; var idle = sm.AddState("Idle"); idle.motion = Clip("BloomEgg", "Idle"); var open = sm.AddState("Burst"); open.motion = Clip("BloomEgg", "Burst"); sm.defaultState = idle;
+        if (idle.motion == null || open.motion == null) throw new Exception("egg clips missing"); var go = idle.AddTransition(open); go.hasExitTime = false; go.duration = .05f; go.AddCondition(AnimatorConditionMode.If, 0, "burst");
+        var an = m.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; Glow(e.transform, new Vector3(0, 3.5f, 0), 16, 14);
+        var au = e.AddComponent<AudioSource>(); au.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/eggpop.wav"); au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 25; au.maxDistance = 1500; e.transform.SetParent(g.transform, false); e.SetActive(false);
+    }
     static void ShotKit(GameObject g)
     {
+        EggKit(g);
         var amber = new Color(1f, .43f, .08f);
         foreach (var x in new[] {
             new { n = "shotAcid", mesh = GlobMesh("Bloom_shotAcid", .22f, 3), mats = new[] { Plain("ShotAcid", new Color(.85f, .42f, .08f), amber * 2.4f, .95f) } },

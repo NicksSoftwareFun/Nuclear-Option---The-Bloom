@@ -391,7 +391,10 @@ namespace TheBloom
         // two in three come out of the mouth, the others dig themselves out beside the hive
         private void Hatch(Building hive, string[] mix, int i)
         {
-            float yaw = (i % 2 == 0 ? 1f : -1f) * (i % 3 == 2 ? 75f + i % 13 * 7f : 8f + i % 13 * 3.6f), reach = hive.definition.length * 0.5f + 12f + i % 3 * 11f;
+            // the eggs of the big ones grow beside the hive, out of the way of the rest
+            string kind = mix[i % mix.Length];
+            bool egg = kind == "Bloom_Matron" || kind == "Bloom_Ironback";
+            float yaw = (i % 2 == 0 ? 1f : -1f) * (egg || i % 3 == 2 ? 75f + i % 13 * 7f : 8f + i % 13 * 3.6f), reach = hive.definition.length * 0.5f + 12f + i % 3 * 11f;
             Quaternion way = Quaternion.Euler(0f, transform.eulerAngles.y + yaw, 0f);
             if (!Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab) || !Ground.Find(transform.position + way * Vector3.forward * reach, out var hit) || hit.point.y <= Datum.LocalSeaY) return;
             float up = prefab.GetComponent<Unit>().definition.spawnOffset.y;

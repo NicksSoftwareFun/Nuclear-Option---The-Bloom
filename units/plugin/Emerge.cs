@@ -6,10 +6,11 @@ namespace TheBloom
 {
     // Brings a Bloom unit into view when it joins a running mission. Animals run out of a hive's mouth or dig out of the ground,
     // swimmers come up from below, flyers unfold out of a cloud of spores, and hives and buildings push up through the soil.
+    // The big land animals grow in an egg that bursts. They are inside it from the start, so whoever shoots the egg kills them.
     // Only the picture moves. The unit itself stands at its final place from the first moment.
     internal class Emerge : MonoBehaviour
     {
-        private enum Way { Pour, Dig, Swim, Fly, Grow }
+        private enum Way { Pour, Dig, Swim, Fly, Grow, Egg }
         private class Piece { public Transform t; public Vector3 home, size; public Quaternion turn; }
 
         private readonly List<Piece> pieces = new List<Piece>();
@@ -21,6 +22,11 @@ namespace TheBloom
         private Vector3 mouth;
         private float began, takes, deep, nextPuff, seed;
         private static int dust = -2;
+        private const float Ripe = 11f, Unfold = 1.1f, HuskStays = 15f;
+        private GameObject egg;
+        private Animator eggAnim;
+        private float eggSize;
+        private bool burst;
 
         internal static void On(Unit u)
         {
@@ -56,6 +62,7 @@ namespace TheBloom
                 {
                     beast = Beast.Of(unit);
                     hive = Mouth(out mouth);
+                    if ((Plugin.Is(unit, "Bloom_Matron") || Plugin.Is(unit, "Bloom_Ironback")) && !AtDoor() && Lay()) { way = Way.Egg; takes = Ripe + Unfold; Show(0f); return; }
                     way = hive != null ? Way.Pour : Way.Dig;
                     takes = way == Way.Pour ? Mathf.Clamp((transform.position - hive.TransformPoint(mouth)).magnitude / 9f, 1.2f, 3.2f) : 1.8f + len * 0.06f;
                     deep = unit.definition.height * 1.15f + 0.5f;
@@ -67,6 +74,73 @@ namespace TheBloom
         }
 
         private void Take(Transform t) => pieces.Add(new Piece { t = t, home = t.localPosition, turn = t.localRotation, size = t.localScale });
+
+        // one that the depot has just pushed out would block the way for the rest of the convoy with its egg
+        private bool AtDoor()
+        {
+            foreach (var u in UnitRegistry.allUnits)
+                if (u is Building && !u.disabled && u.TryGetComponent<VehicleDepot>(out _) && Mathf.Abs(Vector3.Distance(transform.position, u.transform.position + u.transform.forward * 21f)) < 9f) return true;
+            return false;
+        }
+
+        private bool Lay()
+        {
+            if (!Encyclopedia.i.TryGetPrefab("Bloom_Skitter", out var kit) || kit.transform.Find("egg") == null || !Ground.Find(transform.position, out var hit)) return false;
+            egg = Instantiate(kit.transform.Find("egg").gameObject, hit.point, Quaternion.Euler(0f, seed * 90f, 0f), Datum.origin);
+            egg.SetActive(true);
+            eggAnim = egg.GetComponentInChildren<Animator>();
+            // the model is 6 m tall
+            eggSize = Mathf.Max(unit.definition.height * 1.25f, unit.definition.length * 0.6f) / 6f;
+            Bare(false);
+            return true;
+        }
+
+        private void Bare(bool on)
+        {
+            foreach (var p in pieces) if (p.t != null) foreach (var r in p.t.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
+        }
+
+        private void Ripen(float k)
+        {
+            float age = k * takes, ripe = age / Ripe;
+            if (!burst)
+            {
+                if (ripe >= 1f) { Pop(); return; }
+                float grow = Mathf.SmoothStep(0.06f, 1f, Mathf.Clamp01(ripe * 1.25f)), beat = Mathf.Lerp(0.02f, 0.07f, ripe) * Mathf.Sin(Time.time * Mathf.Lerp(3f, 16f, ripe * ripe));
+                if (egg != null) egg.transform.localScale = new Vector3(1f + beat, 1f - beat * 0.7f, 1f + beat) * (eggSize * grow);
+                if (eggAnim != null) eggAnim.speed = Mathf.Lerp(0.7f, 3f, ripe);
+                return;
+            }
+            float open = Mathf.Clamp01((age - Ripe) / Unfold), e = 1f - (1f - open) * (1f - open);
+            foreach (var p in pieces)
+            {
+                if (p.t == null) continue;
+                p.t.localScale = p.size * Mathf.Lerp(0.72f, 1f, e);
+                p.t.SetPositionAndRotation(p.t.parent.TransformPoint(p.home) + Vector3.up * (Mathf.Sin(open * Mathf.PI) * 0.8f), Quaternion.AngleAxis(-22f * (1f - e), transform.right) * (p.t.parent.rotation * p.turn));
+            }
+        }
+
+        // the goo and the mist cover the moment in which the animal appears
+        private void Pop()
+        {
+            if (burst) return;
+            burst = true;
+            Bare(true);
+            Gore.EggBurst(transform.position + Vector3.up * (unit.definition.height * 0.35f), 6f * eggSize);
+            if (egg == null) return;
+            egg.transform.localScale = Vector3.one * eggSize;
+            if (eggAnim != null) { eggAnim.speed = 1f; eggAnim.SetTrigger("burst"); }
+            var pop = egg.GetComponent<AudioSource>();
+            if (pop != null) pop.Play();
+            egg.AddComponent<Husk>().Stay = HuskStays;
+            egg = null;
+        }
+
+        private void FixedUpdate()
+        {
+            if (way != Way.Egg || burst || unit == null || !unit.LocalSim || unit.rb == null || unit.rb.isKinematic) return;
+            unit.rb.linearVelocity = new Vector3(0f, unit.rb.linearVelocity.y, 0f);
+        }
 
         // the mouth of a hive or nest of the same side that this animal stands in front of
         private Transform Mouth(out Vector3 at)
@@ -90,11 +164,13 @@ namespace TheBloom
             float k = (Time.time - began) / takes;
             if (unit == null || unit.disabled || k >= 1f) { Release(); return; }
             Show(k);
+            if (way == Way.Egg) return;
             if (Time.time >= nextPuff) { nextPuff = Time.time + 0.08f; Throw(k); }
         }
 
         private void Show(float k)
         {
+            if (way == Way.Egg) { Ripen(k); if (beast != null) beast.Pour = burst ? 0f : 0.1f; return; }
             float e = 1f - Mathf.Pow(1f - k, way == Way.Pour ? 1.3f : 2.2f), left = 1f - e;
             float shake = (way == Way.Grow || way == Way.Dig) ? left * 0.25f : 0f, t = Time.time * 23f + seed;
             Vector3 shiver = new Vector3(Mathf.Sin(t) * shake, 0f, Mathf.Cos(t * 1.3f) * shake);
@@ -171,8 +247,11 @@ namespace TheBloom
             fx.EmitParticles(dust, 1, at.ToGlobalPosition(), Vector3.up * 2f, size * 0.3f, 2.2f, 0.8f, size, 0.8f, 2f, 0.35f, 0.3f);
         }
 
+        private void OnDestroy() { if (egg != null) Destroy(egg); }
+
         private void Release()
         {
+            if (way == Way.Egg) Pop();
             foreach (var p in pieces)
             {
                 if (p.t == null) continue;
@@ -185,6 +264,21 @@ namespace TheBloom
             guns.Clear();
             if (beast != null) beast.Pour = 0f;
             enabled = false;
+        }
+    }
+
+    // what is left of an egg lies open for a while and then sinks into the ground
+    internal class Husk : MonoBehaviour
+    {
+        internal float Stay;
+        private float age;
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            if (age < Stay) return;
+            transform.position += Vector3.down * (transform.localScale.y * 0.5f * Time.deltaTime);
+            if (age > Stay + 8f) Destroy(gameObject);
         }
     }
 

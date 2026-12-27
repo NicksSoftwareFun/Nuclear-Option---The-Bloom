@@ -8,13 +8,16 @@ using UnityEngine;
 namespace BloomProbe
 {
     // Test tool only. Start the game with -bloomfilm: flies a film camera through the Bloom demo and logs when each shot starts.
-    [BepInPlugin("nick.nuclearoption.bloomfilm", "The Bloom Film TEST BUILD", "0.1.0")]
+    [BepInPlugin("nick.nuclearoption.bloomfilm", "The Bloom Film TEST BUILD", "0.1.27")]
     [DefaultExecutionOrder(32000)]
     public class Film : BaseUnityPlugin
     {
         private Unit subject;
         private GlobalPosition anchor, eye, lookAt;
-        private bool rolling, fixedEye, fresh;
+        private bool rolling, fixedEye, fresh, ride;
+        private readonly HashSet<Unit> seen = new HashSet<Unit>();
+        private float nextBirth;
+        private int skateTurn;
         private Vector3 offset;
         private float yawRate, lift, lens, startYaw, shotStart;
         private Vector3 aimVel;
@@ -42,7 +45,7 @@ namespace BloomProbe
         // direction is relative to the subject's heading: +z ahead of it, +x to its right
         private void Shoot(string name, Unit u, Vector3 dir, float dist, float up, float fov, float turn)
         {
-            subject = u; startYaw = u.transform.eulerAngles.y; offset = dir.normalized * dist; lift = up; lens = fov; yawRate = turn; fixedEye = false; fresh = true; shotStart = Time.time; rolling = true;
+            subject = u; startYaw = u.transform.eulerAngles.y; offset = dir.normalized * dist; lift = up; lens = fov; yawRate = turn; fixedEye = false; ride = false; fresh = true; shotStart = Time.time; rolling = true;
             Logger.LogInfo($"FILM {DateTime.Now:HH:mm:ss.fff} t{Time.timeSinceLevelLoad:0.0} {name}");
         }
 
@@ -59,6 +62,8 @@ namespace BloomProbe
             Vector3 aim = fresh || subject is Missile ? a : Vector3.SmoothDamp(lookAt.ToLocalPosition(), a, ref aimVel, 0.12f, 9999f, Time.deltaTime);
             if (fresh) aimVel = Vector3.zero;
             lookAt = aim.ToGlobalPosition();
+            // some shots stay behind or ahead of a turning flyer
+            if (ride && subject != null) startYaw = Mathf.LerpAngle(startYaw, subject.transform.eulerAngles.y, 1f - Mathf.Exp(-2.5f * Time.deltaTime));
             Vector3 e;
             if (fixedEye) e = eye.ToLocalPosition();
             else
@@ -110,6 +115,28 @@ namespace BloomProbe
                     yield return new WaitForSeconds(fallen is Aircraft ? 6f : 2.8f);
                     continue;
                 }
+                // the missile Skate: first from behind it with its prey ahead, then from in front of the prey
+                var hunter1 = All("Bloom_MissileSkate").OfType<Missile>().Where(m => m.timeSinceSpawn > 0.3f && UnitRegistry.TryGetUnit(m.targetID, out _)).OrderByDescending(m => m.timeSinceSpawn).FirstOrDefault();
+                if (hunter1 != null && UnitRegistry.TryGetUnit(hunter1.targetID, out var prey1))
+                {
+                    float gap = (hunter1.transform.position - prey1.transform.position).magnitude, sg = rnd.Next(2) * 2 - 1;
+                    if (gap < 260f && skateTurn++ % 2 == 1) { Shoot("skate from prey", prey1, new Vector3(0.45f * sg, 0.16f, 1f), Mathf.Max(prey1.definition.length, 12f) * 1.5f, 1f, 52f, 0f); ride = true; }
+                    else { Shoot("skate chase " + gap.ToString("0"), hunter1, new Vector3(0.28f * sg, 0.24f, -1f), 13f, 1f, 55f, 0f); ride = true; }
+                    for (float t = 0f; t < 10f && hunter1 != null && !hunter1.disabled && prey1 != null && !prey1.disabled; t += Time.deltaTime) yield return null;
+                    if (hunter1 == null || hunter1.disabled) yield return new WaitForSeconds(2.5f);
+                    continue;
+                }
+                // something new comes out of the ground, the hive or the sea
+                Unit birth = null;
+                foreach (var u in UnitRegistry.allUnits) if (u != null && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_") && !(u is Missile) && !(u is Scenery) && !u.definition.jsonKey.EndsWith("Carrier") && seen.Add(u) && !u.disabled) birth = u;
+                if (birth != null && Time.timeSinceLevelLoad > 8f && Time.time > nextBirth)
+                {
+                    nextBirth = Time.time + 28f;
+                    float bl = Mathf.Max(birth.definition.length, 8f);
+                    Shoot("birth " + birth.definition.jsonKey, birth, new Vector3(0.55f * (rnd.Next(2) * 2 - 1), 0.28f, 1f), 12f + bl * 1.5f, 1.5f, 55f, 0f);
+                    yield return new WaitForSeconds(birth is Building ? 8f : 5.5f);
+                    continue;
+                }
                 var flyers = UnitRegistry.allUnits.Where(o => o is Aircraft && !o.disabled && o.radarAlt > 12f && o.definition != null && o.definition.jsonKey.StartsWith("Bloom_") && !o.definition.jsonKey.EndsWith("Carrier")).ToList();
                 if (flyers.Count > 0 && (airTurn++ % 3 == 0 || !UnitRegistry.allUnits.Any(Bloom)))
                 {
@@ -156,7 +183,7 @@ namespace BloomProbe
                         Shoot("impact", rock, Vector3.forward, 1f, 0f, 55f, 0f);
                         fixedEye = true;
                         while (rock != null && !rock.disabled) yield return null;
-                        yield return new WaitForSeconds(6f);
+                        yield return new WaitForSeconds(11f); // the hive rises out of the crater
                     }
                     continue;
                 }

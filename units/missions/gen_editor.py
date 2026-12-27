@@ -76,3 +76,19 @@ for i,(t,n,x,z) in enumerate([('AFV8_SAM','BDF SAM 1',0,-36650),('AFV8_SAM','BDF
     v=copy.deepcopy(base); v.update(type=t,UniqueName=n,globalPosition=P(x0+x,21.5,z),holdPosition=True); m['vehicles'].append(v)
 m['objectives']=[d['objectives'][0],E('Kill the flyers','Boscali','Kill the flyers',[a['UniqueName'] for a in m['aircraft'] if a['type'].startswith('Bloom_')],'end win'),E('Stop the column','Primeva','Destroy the air defences',[v['UniqueName'] for v in m['vehicles']],'end lost')]
 m['missionSettings']['description']='Quillbacks and a Great Skate attack a missile site.'; json.dump(m,open(B+'TEST - The Bloom Flyers vs SAM Spectator.json','w'),indent=1); print([a['UniqueName'] for a in m['aircraft']])
+
+# 6. missile Skates against helicopters and jets, with a hive that shows every way a Bloom unit appears
+k=json.load(open(B+'TEST - Bloom Colony Assault Spectator.json')); k['aircraft']=[]; k['ships']=k.get('ships') or []
+k['buildings']=[b for b in k['buildings'] if b['type'] not in ('Bloom_Reef','Bloom_ReefSpawner','Bloom_ReefHarvester')]
+for b in k['buildings']:
+    if b['type']=='Bloom_Hive': b['factoryOptions']['productionType']='bloom:wave=9,first=12,every=70,alive=24,mix=1'
+for i,(x,z) in enumerate([(33300,-36000),(33350,-36500),(33020,-36060)]): k['buildings'].append(building('Bloom_SporePolyp',f'Outer Spore Polyp {i+1}',x,z,270))
+def jet(t,n,x,y,z,mounts,speed): a=copy.deepcopy(land['aircraft'][0]); a.update(type=t,UniqueName=n,playerControlled=False,globalPosition=P(x,y,z),rotation=rot(90),startingSpeed=float(speed),skill=.8,savedLoadout=dict(Selected=[dict(Key=m) for m in mounts])); k['aircraft'].append(a)
+heli=['turret_30mmHE_750','AGM1_quad_internal','RocketPod1_triple','AAM1_single','AAM1_single']; cas=['gun_ammo_35mm_720','','AGM_heavy_single','AGM1_triple','Rocket2_4Podx3','AGM_heavyx2','AAM3_double','AGM_scanner1_double_compact']
+for i in range(2): jet('AttackHelo1',f'BDF Chicane {i+1}',28500,150,-36400+i*300,heli,45)
+for i in range(3): jet('CAS1',f'BDF Brawler {i+1}',24500-i*2500,900+i*150,-36600+i*350,cas,190)
+for i in range(2): jet('SmallFighter1',f'BDF Fighter {i+1}',21000-i*2500,1600+i*200,-36100-i*400,['gun_20mm_internal_500','bomb_glide1_quad_inernal','AAM2_single_internal','Rocket2_4Pod','Rocket2_4Pod'],230)
+k['missionSettings']['description']='Jets and helicopters attack a Bloom colony. Its Spore Polyps throw Skates that follow an aircraft before they strike.'
+k['objectives']=[o1 for o1 in k['objectives'] if o1['UniqueName']=='Mission Start']+[E('Burn out the colony','Boscali','Destroy the hive',['Main hive'],'end win')]; k['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Burn out the colony'])]+END
+for g in k['factions']: g['AIAircraftLimit']=0
+json.dump(k,open(B+'TEST - The Bloom Missile Skate Spectator.json','w'),indent=1); print('skate mission',len(k['buildings']),len(k['aircraft']))

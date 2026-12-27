@@ -126,6 +126,22 @@ namespace TheBloom
             for (int i = 0; i < 14; i++) Emit(drops, at, UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(5f, 14f), UnityEngine.Random.Range(0.15f, 0.35f) * size, UnityEngine.Random.Range(0.6f, 1.3f), UnityEngine.Random.value < 0.6f ? Purple : Amber);
         }
 
+        // An egg of this height bursts. The mist is wider than the animal inside, so nobody sees it appear.
+        internal static void EggBurst(Vector3 at, float tall)
+        {
+            if (!Seen(at, 5000f) || !Ready()) return;
+            float k = Mathf.Clamp(tall / 6f, 0.7f, 3f);
+            for (int i = 0; i < 260; i++)
+            {
+                Vector3 way = UnityEngine.Random.onUnitSphere;
+                way.y = Mathf.Abs(way.y) * 1.4f;
+                Color32 c = i % 6 == 0 ? Purple : i % 3 == 0 ? AmberDark : Amber;
+                Emit(drops, at + way * tall * 0.3f, way * UnityEngine.Random.Range(4f, 15f) * Mathf.Sqrt(k), (i % 7 == 0 ? UnityEngine.Random.Range(0.7f, 1.3f) : UnityEngine.Random.Range(0.15f, 0.55f)) * k, UnityEngine.Random.Range(1.3f, 3f), c);
+            }
+            for (int i = 0; i < 26; i++)
+                Emit(mist, at + UnityEngine.Random.insideUnitSphere * tall * 0.55f, UnityEngine.Random.insideUnitSphere * 4f + Vector3.up * 1.5f, UnityEngine.Random.Range(0.7f, 1.2f) * tall, UnityEngine.Random.Range(0.8f, 1.9f), i % 3 == 0 ? new Color32(120, 50, 165, 220) : new Color32(255, 150, 50, 225));
+        }
+
         // earth thrown up by something that digs its way out
         internal static void Soil(Vector3 at, Vector3 outward, float size, float power)
         {

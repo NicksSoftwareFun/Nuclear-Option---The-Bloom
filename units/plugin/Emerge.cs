@@ -371,6 +371,7 @@ namespace TheBloom
     {
         private static void Postfix(Unit __instance)
         {
+            Footing.On(__instance);
             Sprawl.On(__instance);
             if (Plugin.InGame && !GameManager.IsHeadless) Emerge.On(__instance);
         }

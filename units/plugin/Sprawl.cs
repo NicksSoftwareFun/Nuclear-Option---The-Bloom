@@ -69,28 +69,7 @@ namespace TheBloom
             {
                 Vector3 mid = r.t.position;
                 Quaternion flat = Quaternion.Euler(0f, r.t.localEulerAngles.y + turned, 0f);
-                var ground = new List<Vector3>();
-                for (int ring = 0; ring < 3; ring++)
-                    for (int i = 0; i < (ring == 0 ? 1 : 8); i++)
-                    {
-                        Vector3 p = mid + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * (r.reach * ring * 0.4f);
-                        if (Ground.Find(p, out var hit)) ground.Add(hit.point);
-                    }
-                if (ground.Count < 3) continue;
-                // the plane that fits the ground best
-                Vector3 c = Vector3.zero;
-                foreach (var p in ground) c += p;
-                c /= ground.Count;
-                float xx = 0f, xz = 0f, zz = 0f, xy = 0f, zy = 0f;
-                foreach (var p in ground) { Vector3 q = p - c; xx += q.x * q.x; xz += q.x * q.z; zz += q.z * q.z; xy += q.x * q.y; zy += q.z * q.y; }
-                float det = xx * zz - xz * xz;
-                Vector3 up = Vector3.up;
-                if (det > 1f) up = new Vector3(-(xy * zz - zy * xz) / det, 1f, -(zy * xx - xy * xz) / det).normalized;
-                up = Vector3.RotateTowards(Vector3.up, up, MostTilt * Mathf.Deg2Rad, 0f);
-                // sink it until no point of the ground falls away below the skirt of rock
-                float y = c.y - (up.x * (mid.x - c.x) + up.z * (mid.z - c.z)) / up.y, gap = 0f;
-                foreach (var p in ground) gap = Mathf.Max(gap, y - (up.x * (p.x - mid.x) + up.z * (p.z - mid.z)) / up.y - p.y);
-                y -= Mathf.Clamp(gap - Skirt, 0f, 14f);
+                if (!Footing.Fit(mid, r.reach * 0.8f, r.reach * 0.8f, flat, MostTilt, Skirt, 14f, out float y, out Vector3 up)) continue;
                 y = Mathf.Max(y, Datum.LocalSeaY - 9f);
                 r.t.SetPositionAndRotation(new Vector3(mid.x, y, mid.z), Quaternion.FromToRotation(Vector3.up, up) * flat);
                 low = Mathf.Min(low, y - transform.position.y);
@@ -182,6 +161,65 @@ namespace TheBloom
                 yield return new WaitForSeconds(wait);
                 if (rock != null) Shatter(rock, reach);
             }
+        }
+    }
+
+    // Sets Bloom buildings, rocks and corals on the terrain, whatever height the mission gives them: tilted with the slope and sunk so
+    // that no edge hangs in the air.
+    internal static class Footing
+    {
+        internal static void On(Unit u)
+        {
+            string key = u.definition != null ? u.definition.jsonKey : null;
+            if (!Plugin.InGame || key == null || !key.StartsWith("Bloom_") || !(u is Building || u is Scenery)) return;
+            if (key == HiveSettings.Reef || key == HiveSettings.Brood || key == "Bloom_ReefSporeColony" || key == "Bloom_ReefHarvester") return; // these float in the sea
+            foreach (Transform t in u.transform) if (t.name.StartsWith("rock_")) return; // Sprawl sets every rock of these
+            Vector3 at = u.transform.position;
+            if (!Ground.Find(at, out var hit) || hit.point.y < Datum.LocalSeaY - 1f || OnSomething(u, at)) return;
+            float wide = u.definition.width * 0.5f, deep = u.definition.length * 0.5f, tall = Mathf.Max(u.definition.height, 1f);
+            float tilt = u.GetComponentInChildren<Turret>() != null ? 16f : u is Scenery ? 38f : key == HiveSettings.Hive || key == HiveSettings.Nest ? 18f : 24f;
+            Quaternion flat = Quaternion.Euler(0f, u.transform.eulerAngles.y, 0f);
+            if (!Fit(at, wide, deep, flat, tilt, 0f, Mathf.Min(tall * 0.3f, 7f), out float y, out Vector3 up)) return;
+            y -= Mathf.Min(tall * 0.02f, 0.3f);
+            u.transform.SetPositionAndRotation(new Vector3(at.x, y, at.z), Quaternion.FromToRotation(Vector3.up, up) * flat);
+            Physics.SyncTransforms();
+            if (Mathf.Abs(y - at.y) > 1.5f) Plugin.Log.LogInfo(u.unitName + " set on the ground, " + (y - at.y).ToString("0.0") + " m, slope " + Vector3.Angle(Vector3.up, up).ToString("0"));
+        }
+
+        // an author can put a coral on a roof or a bridge, and it stays there
+        private static bool OnSomething(Unit u, Vector3 at)
+        {
+            foreach (var h in Physics.RaycastAll(at + Vector3.up * 2f, Vector3.down, 3.5f, PhysicsLayers.StaticsMask))
+                if (h.collider.sharedMaterial != GameAssets.i.terrainMaterial && !h.collider.transform.IsChildOf(u.transform) && (h.collider.GetComponentInParent<Unit>() is Unit o ? o.definition == null || !o.definition.jsonKey.StartsWith("Bloom_") : true)) return true;
+            return false;
+        }
+
+        // the plane that fits the ground under a footprint best. gapFree is how far the ground may fall away below the middle plane
+        internal static bool Fit(Vector3 mid, float wide, float deep, Quaternion flat, float most, float gapFree, float mostSink, out float y, out Vector3 up)
+        {
+            var ground = new List<Vector3>();
+            for (int ring = 0; ring < 3; ring++)
+                for (int i = 0; i < (ring == 0 ? 1 : 8); i++)
+                {
+                    Vector3 way = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * (ring * 0.5f);
+                    if (Ground.Find(mid + flat * new Vector3(way.x * wide, 0f, way.z * deep), out var hit)) ground.Add(hit.point);
+                }
+            y = mid.y;
+            up = Vector3.up;
+            if (ground.Count < 3) return false;
+            Vector3 c = Vector3.zero;
+            foreach (var p in ground) c += p;
+            c /= ground.Count;
+            float xx = 0f, xz = 0f, zz = 0f, xy = 0f, zy = 0f;
+            foreach (var p in ground) { Vector3 q = p - c; xx += q.x * q.x; xz += q.x * q.z; zz += q.z * q.z; xy += q.x * q.y; zy += q.z * q.y; }
+            float det = xx * zz - xz * xz;
+            if (det > 0.001f) up = new Vector3(-(xy * zz - zy * xz) / det, 1f, -(zy * xx - xy * xz) / det).normalized;
+            up = Vector3.RotateTowards(Vector3.up, up, most * Mathf.Deg2Rad, 0f);
+            y = c.y - (up.x * (mid.x - c.x) + up.z * (mid.z - c.z)) / up.y;
+            float gap = 0f;
+            foreach (var p in ground) gap = Mathf.Max(gap, y - (up.x * (p.x - mid.x) + up.z * (p.z - mid.z)) / up.y - p.y);
+            y -= Mathf.Clamp(gap - gapFree, 0f, mostSink);
+            return true;
         }
     }
 }

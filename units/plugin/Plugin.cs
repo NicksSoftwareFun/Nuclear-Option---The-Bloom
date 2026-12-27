@@ -643,7 +643,7 @@ namespace TheBloom
                 foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true)) Drape(mf, hit.point.y);
                 return true;
             }
-            t.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, hit.normal), 0.6f) * t.rotation;
+            t.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, hit.normal), 0.6f) * Quaternion.Euler(0f, t.eulerAngles.y, 0f);
             if (!instant) t.localScale *= 0.05f;
             return true;
         }

@@ -339,14 +339,14 @@ namespace TheBloom.Swarm
             glow = CreatureMesh.BuildGlow();
             try
             {
-                run = FlockRenderer.LoadFrames("skitter_run.bin.gz");
-                attack = FlockRenderer.LoadFrames("skitter_attack.bin.gz");
-                flail = FlockRenderer.LoadFrames("skitter_flail.bin.gz");
-                emerge = FlockRenderer.LoadFrames("skitter_emerge.bin.gz");
-                strafe = FlockRenderer.LoadFrames("skitter_strafe.bin.gz");
+                run = FlockRenderer.LoadFrames("skitter_run.bin.gz", true);
+                attack = FlockRenderer.LoadFrames("skitter_attack.bin.gz", true);
+                flail = FlockRenderer.LoadFrames("skitter_flail.bin.gz", true);
+                emerge = FlockRenderer.LoadFrames("skitter_emerge.bin.gz", true);
+                strafe = FlockRenderer.LoadFrames("skitter_strafe.bin.gz", true);
                 if (flail == null) emerge = null; // bucket layout assumes flail frames come first
                 if (flail == null || emerge == null) strafe = null;
-                idle = strafe != null ? FlockRenderer.LoadFrames("skitter_idle.bin.gz") : null;
+                idle = strafe != null ? FlockRenderer.LoadFrames("skitter_idle.bin.gz", true) : null;
                 if (run != null && attack != null)
                 {
                     skin = new Material(shader) { enableInstancing = true, name = "BloomSkitter" };
@@ -375,6 +375,7 @@ namespace TheBloom.Swarm
                     for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
                     bucketCount = new int[nb * 3]; bucketStart = new int[nb * 3]; bucketFill = new int[nb * 3];
                     SwarmPlugin.Log.LogInfo($"Swarm LODs: {all[0].vertexCount} / {mid[0].vertexCount} / {far[0].vertexCount} verts, {all[0].triangles.Length / 3} / {mid[0].triangles.Length / 3} / {far[0].triangles.Length / 3} triangles");
+                    foreach (Mesh fm in all) fm.UploadMeshData(true); // the CPU copy was only needed for the simpler models
                     baked = true;
                 }
             }

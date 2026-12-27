@@ -42,12 +42,13 @@ namespace TheBloom.Swarm
 
         public static float Freshness(in CreepCell c) => Mathf.Clamp01(1f - (Time.time - c.LastFed) / FreshSeconds);
 
-        public static void Feed(Vector3 g, float amount)
+        public static void Feed(Vector3 g, float amount) => Feed(g, amount, Time.time);
+        public static void Feed(Vector3 g, float amount, float now)
         {
             long k = Key(g);
-            if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = Time.time;
+            if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = now;
             c.Strength = Mathf.Min(1f, c.Strength + amount);
-            c.LastFed = Time.time;
+            c.LastFed = now;
             c.Y = g.y; c.HasY = true;
             Cells[k] = c;
         }
@@ -68,29 +69,30 @@ namespace TheBloom.Swarm
 
         private static readonly List<long> drowned = new List<long>();
 
-        /// <summary>Cells under flood water fade out over a few seconds (once a second).</summary>
-        private static void Drown()
+        // Flood check for one cell (set up once a frame by the sliced pass below).
+        private static bool floodReady;
+        private static WaterManager.BurstWaterBlocks floodBlocks;
+        private static BurstDatum floodDatum;
+        private static Vector3 floodOrigin;
+
+        private static void PrepareFlood()
         {
+            floodReady = false;
             if (WaterManager.i == null) return;
-            WaterManager.BurstWaterBlocks blocks = WaterManager.GetWaterBlocks();
-            if (blocks.waterBlocks.Length == 0) return;
-            Vector3 origin = Datum.originPosition;
-            BurstDatum datum = Datum.GetBurstDatum();
-            drowned.Clear();
-            foreach (var kv in Cells)
-            {
-                if (!kv.Value.HasY || kv.Value.Y + 0.5f >= blocks.highestGlobalY) continue;
-                int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
-                Vector3 w = new Vector3((cx + 0.5f) * CellSize, kv.Value.Y + 0.3f, (cz + 0.5f) * CellSize) + origin;
-                WaterManager.UnderwaterSource src = WaterManager.Burst_GetUnderwaterSource(datum, blocks, w, 0.5f);
-                if (src.IsUnderwater && !src.IsSea) drowned.Add(kv.Key);
-            }
-            foreach (long k in drowned)
-            {
-                CreepCell c = Cells[k];
-                c.Strength -= 0.3f;
-                if (c.Strength <= 0f) Cells.Remove(k); else Cells[k] = c;
-            }
+            floodBlocks = WaterManager.GetWaterBlocks();
+            if (floodBlocks.waterBlocks.Length == 0) return;
+            floodOrigin = Datum.originPosition;
+            floodDatum = Datum.GetBurstDatum();
+            floodReady = true;
+        }
+
+        private static bool Flooded(long key, in CreepCell c)
+        {
+            if (!floodReady || !c.HasY || c.Y + 0.5f >= floodBlocks.highestGlobalY) return false;
+            int cx = (int)(key >> 32), cz = (int)(uint)key;
+            Vector3 w = new Vector3((cx + 0.5f) * CellSize, c.Y + 0.3f, (cz + 0.5f) * CellSize) + floodOrigin;
+            WaterManager.UnderwaterSource src = WaterManager.Burst_GetUnderwaterSource(floodDatum, floodBlocks, w, 0.5f);
+            return src.IsUnderwater && !src.IsSea;
         }
 
         /// <summary>Adds creep in a disc, falling off towards the rim, with a ragged edge.</summary>
@@ -130,15 +132,18 @@ namespace TheBloom.Swarm
         public static void Tick()
         {
             float now = Time.time;
+            if (Settings.CreepEnabled == null || Settings.CreepEnabled.Value) TickSlice(now);
             if (now < nextTick) return;
             nextTick = now + 1f;
             if (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value) return;
 
-            Drown();
-
-            // Creatures: a sample of the living feeds the ground under them.
-            for (int i = 0; i < Swarm.HighWater; i += 4)
-                if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], 0.012f);
+            // Creatures: a sample of the living feeds the ground under them (at most a few thousand
+            // samples a second, each worth more when there are many creatures).
+            int hw = Swarm.HighWater;
+            int stride = Mathf.Max(4, hw / 3000);
+            float feed = 0.012f * stride / 4f;
+            for (int i = (int)(now * 7f) % stride; i < hw; i += stride)
+                if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], feed, now);
 
             // Defenders' ground vehicles burn back the creep they sit on and drive over.
             foreach (Unit u in UnitRegistry.allUnits)
@@ -187,19 +192,56 @@ namespace TheBloom.Swarm
                 foreach (long k in scratch) Cells.Remove(k);
             }
 
-            scratch.Clear();
-            foreach (var kv in Cells) scratch.Add(kv.Key);
-
-            // Spread: thick, fed creep creeps into its neighbours, a little faster downhill of noise.
-            foreach (long k in scratch)
+            // Start the next pass of spread, decay and flood over all cells once the last one is done.
+            if (sliceAt >= slice.Count)
             {
-                CreepCell c = Cells[k];
-                if (c.Strength < 0.8f || now - c.LastFed > FreshSeconds) continue;
-                int cx = (int)(k >> 32), cz = (int)(uint)k;
-                for (int n = 0; n < 4; n++)
+                slice.Clear();
+                foreach (var kv in Cells) slice.Add(kv.Key);
+                sliceAt = 0;
+                sliceRate = Mathf.Clamp(now - sliceStart, 0.5f, 4f); // seconds this pass stands for
+                sliceStart = now;
+            }
+        }
+
+        private static readonly List<long> slice = new List<long>();
+        private static int sliceAt;
+        private static float sliceStart, sliceRate = 1f;
+
+        /// <summary>
+        /// Spread, decay and flood for a share of the cells each frame. Done all at once every second it
+        /// took 100 ms or more with tens of thousands of creatures (stress80k).
+        /// </summary>
+        private static void TickSlice(float now)
+        {
+            if (sliceAt >= slice.Count) return;
+            int n = Mathf.Max(300, slice.Count / 20);
+            int end = Mathf.Min(slice.Count, sliceAt + n);
+            PrepareFlood();
+            float r = sliceRate;
+            for (; sliceAt < end; sliceAt++)
+            {
+                long k = slice[sliceAt];
+                if (!Cells.TryGetValue(k, out CreepCell c)) continue;
+                if (Flooded(k, c))
                 {
-                    int nx = cx + (n == 0 ? 1 : n == 1 ? -1 : 0), nz = cz + (n == 2 ? 1 : n == 3 ? -1 : 0);
-                    float rate = 0.01f * (0.4f + Mathf.PerlinNoise(nx * 0.29f + 7.7f, nz * 0.29f + 1.3f));
+                    c.Strength -= 0.3f * r;
+                    if (c.Strength <= 0f) { Cells.Remove(k); continue; }
+                    Cells[k] = c;
+                }
+                if (now - c.LastFed >= FreshSeconds)
+                {
+                    // Unfed: recede, then vanish.
+                    c.Strength -= 0.01f * r;
+                    if (c.Strength <= 0f) Cells.Remove(k); else Cells[k] = c;
+                    continue;
+                }
+                // Spread: thick, fed creep creeps into its neighbours, a little faster downhill of noise.
+                if (c.Strength < 0.8f) continue;
+                int cx = (int)(k >> 32), cz = (int)(uint)k;
+                for (int q = 0; q < 4; q++)
+                {
+                    int nx = cx + (q == 0 ? 1 : q == 1 ? -1 : 0), nz = cz + (q == 2 ? 1 : q == 3 ? -1 : 0);
+                    float rate = 0.01f * r * (0.4f + Mathf.PerlinNoise(nx * 0.29f + 7.7f, nz * 0.29f + 1.3f));
                     long nk = Key(nx, nz);
                     Cells.TryGetValue(nk, out CreepCell m);
                     if (m.Strength >= c.Strength - 0.1f) continue;
@@ -207,18 +249,6 @@ namespace TheBloom.Swarm
                     if (m.LastFed < c.LastFed - 30f) m.LastFed = c.LastFed - 30f;
                     Cells[nk] = m;
                 }
-            }
-
-            // Decay: unfed cells recede, then vanish.
-            scratch.Clear();
-            foreach (var kv in Cells) scratch.Add(kv.Key);
-            foreach (long k in scratch)
-            {
-                CreepCell c = Cells[k];
-                if (now - c.LastFed < FreshSeconds) continue;
-                c.Strength -= 0.01f;
-                if (c.Strength <= 0f) Cells.Remove(k);
-                else Cells[k] = c;
             }
         }
 

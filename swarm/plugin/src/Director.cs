@@ -28,7 +28,9 @@ namespace TheBloom.Swarm
         public readonly Dictionary<int, float> SkipUntil = new Dictionary<int, float>();
         public readonly HashSet<int> Skip = new HashSet<int>();
         public bool Dead;
-        public bool Far;            // far from every camera and not fighting: moved every few frames
+        public bool Far;
+        public bool StepThisFrame, Marching;
+        public float FoeDist = 1e9f; // to the nearest defender, refreshed by Think            // far from every camera and not fighting: moved every few frames
         // Hidden stand-in vehicle the game targets.
         public Unit Carrier;
         public List<UnityEngine.Rigidbody> Bodies;
@@ -127,17 +129,39 @@ namespace TheBloom.Swarm
                     if (dx * dx + dz * dz < farSq) far = false;
                 }
                 pack.Far = far;
-                if (far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0) { Carriers.MovePackCarrier(pack, now); continue; }
-                {
-                    // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
-                    List<int> pm = pack.Members;
-                    for (int k = 0; k < pm.Count; k++) Swarm.Far[pm[k]] = far;
-                }
-                UpdatePack(pack, far ? dt * Swarm.FarStride : dt);
-                if (pack.Carrier == null && now - pack.CarrierBorn > 3f && Settings.PackCarriers.Value)
+                pack.StepThisFrame = !(far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0);
+                if (!pack.StepThisFrame) continue;
+                // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
+                List<int> pm = pack.Members;
+                for (int k = 0; k < pm.Count; k++) Swarm.Far[pm[k]] = far;
+                // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
+                pack.Marching = !UpdatePackMain(pack);
+            }
+            Roads.Prepare();
+            marching.Clear();
+            foreach (Pack pack in Packs) if (pack.StepThisFrame && pack.Marching) marching.Add(pack);
+            float tnowAll = now;
+            System.Threading.Tasks.Parallel.For(0, marching.Count, k =>
+            {
+                Pack pk = marching[k];
+                March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);
+            });
+            int maxCarriers = Settings.MaxCarriers.Value;
+            foreach (Pack pack in Packs)
+            {
+                // Hidden stand-in units are what the game's AI, radar and lock-on see. Each is a full game unit, so
+                // only packs near a fight get one, up to MaxCarriers (stress80k: 200 of them with 300 defenders).
+                bool wants = pack.Engaged || pack.Target >= 0 || pack.FoeDist < Settings.CarrierRange.Value;
+                if (pack.Carrier == null && now - pack.CarrierBorn > 3f && Settings.PackCarriers.Value && wants && Carriers.Count < maxCarriers)
                 {
                     pack.CarrierBorn = now;
                     Carriers.SpawnForPack(pack);
+                }
+                else if (pack.Carrier != null && !wants && now - pack.CarrierBorn > 30f && Carriers.Count > maxCarriers * 3 / 4)
+                {
+                    Carriers.Destroy(pack.Carrier);
+                    pack.Carrier = null;
+                    pack.CarrierBorn = now;
                 }
                 Carriers.MovePackCarrier(pack, now);
                 // A little dust from the moving crowd: about one puff per 8 creatures per second.
@@ -367,6 +391,7 @@ namespace TheBloom.Swarm
             if (target >= 0)
             {
                 TargetEntry e = Targets.Entries[target];
+                pack.FoeDist = Flat(e.Pos - pack.Centroid);
                 if (target != pack.Target)
                 {
                     pack.Target = target;
@@ -384,6 +409,7 @@ namespace TheBloom.Swarm
             {
                 pack.Target = -1;
                 int objective = Targets.Nearest(pack.Centroid, 1e7f, pack.Skip);
+                pack.FoeDist = objective >= 0 ? Flat(Targets.Entries[objective].Pos - pack.Centroid) : 1e9f;
                 while (pack.Waypoints != null && pack.Waypoints.Count > 0 && Flat(pack.Waypoints[0] - pack.Centroid) < 160f)
                     pack.Waypoints.RemoveAt(0);
                 Vector3 cg = pack.Waypoints != null && pack.Waypoints.Count > 0 ? pack.Waypoints[0] : pack.Goal;
@@ -476,19 +502,28 @@ namespace TheBloom.Swarm
             return d * (speed / dist);
         }
 
-        private static void UpdatePack(Pack pack, float dt)
+        private static readonly List<Pack> marching = new List<Pack>();
+        [System.ThreadStatic] private static List<KeyValuePair<float, int>> sortKeysT;
+
+        /// <summary>Main-thread part of a pack update. Returns true if the pack is done for this frame (fighting).</summary>
+        private static bool UpdatePackMain(Pack pack)
         {
             List<int> m = pack.Members;
-            if (m.Count == 0) return;
-
+            if (m.Count == 0) return true;
             if (pack.Engaged && pack.Target >= 0 && Targets.Entries[pack.Target].Active)
             {
                 UpdateEngaged(pack, Targets.Entries[pack.Target]);
-                return;
+                return true;
             }
+            for (int k = 0; k < m.Count; k++) if (Swarm.ClingTarget[m[k]] >= 0 || Swarm.State[m[k]] == CreatureState.Clinging) ReleaseCling(m[k]);
+            return false;
+        }
 
-            for (int k = 0; k < m.Count; k++) ReleaseCling(m[k]);
-
+        /// <summary>Marching pack: formation slots along its route. Runs on worker threads (one pack each).</summary>
+        private static void March(Pack pack, float dt, float tnow)
+        {
+            List<int> m = pack.Members;
+            if (m.Count == 0) return;
             Route route = pack.Route;
             if (route == null || route.Points.Count == 0)
             {
@@ -505,11 +540,11 @@ namespace TheBloom.Swarm
 
             // Front slots go to the creatures already in front. Without this, creatures at the back are
             // handed front spots and try to push through the whole crowd, which jams narrow decks.
-            float tnow = Time.time;
             if (tnow >= pack.NextSort && m.Count > 1)
             {
                 pack.NextSort = tnow + 0.5f;
                 Vector3 ac = route.PointAt(pack.S, out Vector3 at, out _);
+                List<KeyValuePair<float, int>> sortKeys = sortKeysT ?? (sortKeysT = new List<KeyValuePair<float, int>>(1024));
                 sortKeys.Clear();
                 for (int k = 0; k < m.Count; k++)
                 {

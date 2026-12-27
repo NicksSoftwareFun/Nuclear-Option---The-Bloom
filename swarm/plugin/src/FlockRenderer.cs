@@ -167,7 +167,7 @@ namespace TheBloom.Swarm
             return t;
         }
 
-        public static Mesh[] LoadFrames(string file)
+        public static Mesh[] LoadFrames(string file, bool keepReadable = false)
         {
             byte[] gz = Resource(file);
             if (gz == null) return null;
@@ -195,7 +195,7 @@ namespace TheBloom.Swarm
                 m.triangles = tris;
                 m.RecalculateBounds();
                 m.RecalculateTangents();
-                m.UploadMeshData(true);
+                m.UploadMeshData(!keepReadable);
                 meshes[f] = m;
             }
             return meshes;

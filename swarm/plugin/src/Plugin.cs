@@ -137,6 +137,8 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> FxDensity;
         public static ConfigEntry<float> CrowdDrawDistance;
         public static ConfigEntry<float> FarSimDistance;
+        public static ConfigEntry<int> MaxCarriers;
+        public static ConfigEntry<float> CarrierRange;
         public static ConfigEntry<float> FullDetailDistance;
         public static ConfigEntry<float> MidDetailDistance;
         public static ConfigEntry<int> ScatterPerCell;
@@ -226,6 +228,8 @@ namespace TheBloom.Swarm
             WaiterDamageShare = cfg.Bind(prefix + "Combat", "SecondRingDamageShare", 0.35f, "Creatures crowding round a target in the second ring claw at this fraction of a clinging creature's rate.");
             MenuVisible = cfg.Bind(prefix + "Menu", "ShowBloomMenu", false, "Show the Bloom menu (also switched in the game's gameplay settings).");
             FxDensity = cfg.Bind(prefix + "Effects", "GooAndDustAmount", 1f, "Amount of goo, blood and dust particles (0 to 1). Lower it to protect the frame rate.");
+            MaxCarriers = cfg.Bind(prefix + "Performance", "MaxHiddenCarrierUnits", 90, "Most hidden stand-in units for packs and flocks (what the game's AI, radar and lock-on see). Only packs near a fight get one.");
+            CarrierRange = cfg.Bind(prefix + "Performance", "CarrierRange", 5000f, "Packs within this distance of a defender get a hidden stand-in unit (so they can be locked and shot at from range), m.");
             FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
             FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
             MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");

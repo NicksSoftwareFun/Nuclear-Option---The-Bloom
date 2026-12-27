@@ -62,7 +62,7 @@ namespace TheBloom.Swarm
                 m.triangles = triArr;
                 m.RecalculateNormals();
                 m.RecalculateBounds();
-                m.UploadMeshData(false);
+                m.UploadMeshData(false); // kept readable only until the size line is logged; small anyway
                 result[f] = m;
             }
             return result;

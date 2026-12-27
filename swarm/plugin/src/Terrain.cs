@@ -35,66 +35,80 @@ namespace TheBloom.Swarm
             hits = new NativeArray<RaycastHit>(Swarm.Capacity, Allocator.Persistent);
         }
 
+        private static readonly byte[] later = new byte[Swarm.Capacity];
+
         public static void Complete()
         {
             if (!pending) return;
             handle.Complete();
             pending = false;
             float oy = originAtSchedule.y;
-            for (int k = 0; k < rayCount; k++)
-            {
-                int i = rayOwner[k];
-                if (Swarm.State[i] == CreatureState.Free) continue;
-                RaycastHit h = hits[k];
-                // Reading h.collider is a Unity call per creature; the collider id is plain data.
+            Roads.Prepare();
+            // Worker threads take the plain cases; falls and first sightings of a collider go to the main thread.
+            int n = rayCount;
+            Par.For(n, 2048, (a, b) => { for (int k = a; k < b; k++) later[k] = (byte)Apply(k, oy, true); });
+            for (int k = 0; k < n; k++) if (later[k] != 0) Apply(k, oy, false);
+        }
+
+        private static int Apply(int k, float oy, bool worker)
+        {
+            int i = rayOwner[k];
+            if (Swarm.State[i] == CreatureState.Free) return 0;
+            RaycastHit h = hits[k];
+            // Reading h.collider is a Unity call per creature; the collider id is plain data.
 #pragma warning disable 618
-                int cid = h.colliderInstanceID;
+            int cid = h.colliderInstanceID;
 #pragma warning restore 618
-                if (cid == 0)
+            if (cid == 0)
+            {
+                // Nothing below within reach: open deep water (the sea has no collider) or past a broken edge.
+                // Fall instead of walking on at the old height (Nick 12-27: a pack ran in mid-air over the bay).
+                CreatureState st = Swarm.State[i];
+                if ((st == CreatureState.Moving || st == CreatureState.Clinging) && Swarm.Pos[i].y > 1f && !Roads.DeckHeight(Swarm.Pos[i], out _))
                 {
-                    // Nothing below within reach: open deep water (the sea has no collider) or past a broken edge.
-                    // Fall instead of walking on at the old height (Nick 12-27: a pack ran in mid-air over the bay).
-                    CreatureState st = Swarm.State[i];
-                    if ((st == CreatureState.Moving || st == CreatureState.Clinging) && Swarm.Pos[i].y > 1f && !Roads.DeckHeight(Swarm.Pos[i], out _))
-                    {
-                        fresh[i] = false;
-                        Swarm.Launch(i, Swarm.Vel[i] * 0.5f);
-                    }
-                    else if (st == CreatureState.Corpse) Swarm.GroundY[i] = 0f;
-                    continue;
-                }
-                if (!waterById.TryGetValue(cid, out bool wet))
-                {
-                    Collider c = h.collider;
-                    wet = c != null && c.gameObject.layer == WaterLayer;
-                    if (waterById.Count > 20000) waterById.Clear();
-                    waterById[cid] = wet;
-                }
-                Swarm.InWater[i] = wet;
-                float y = h.point.y - oy;
-                // Global sea level is y = 0.
-                if (y < 0f) { y = 0f; Swarm.InWater[i] = true; }
-                // A sudden drop while on a bridge means a gap in the deck collider: stay on the road surface.
-                // On a bridge (and not already down in the water under it) never sink below the road surface.
-                float was = fresh[i] ? Swarm.Pos[i].y : Swarm.GroundY[i];
-                bool onDeck = Roads.DeckHeight(Swarm.Pos[i], out float deck);
-                if (y < was + 1f && onDeck && y < deck - 0.5f && was > deck - 10f)
-                {
-                    y = deck;
-                    Swarm.InWater[i] = false;
-                }
-                // Cables, towers and railings are colliders too: on a deck nothing above the road surface is ground.
-                // In Nick's game (12-27) creatures walked up the bridge cables to 200 m and the packs jammed behind them.
-                if (onDeck && was > deck - 10f && y > deck + 2.5f) y = deck;
-                // Anywhere else, a sudden step up of more than a few metres is an obstacle top, not ground to stand on.
-                if (!fresh[i] && y > was + 6f && Swarm.State[i] == CreatureState.Moving) y = was;
-                Swarm.GroundY[i] = y;
-                if (fresh[i])
-                {
+                    if (worker) return 1;
                     fresh[i] = false;
-                    Swarm.Pos[i].y = Swarm.InWater[i] ? y - 0.35f : y;
+                    Swarm.Launch(i, Swarm.Vel[i] * 0.5f);
                 }
+                else if (st == CreatureState.Corpse) Swarm.GroundY[i] = 0f;
+                return 0;
             }
+            bool wet;
+            bool known;
+            known = waterById.TryGetValue(cid, out wet); // written only in the main-thread pass
+            if (!known)
+            {
+                if (worker) return 2;
+                Collider c = h.collider;
+                wet = c != null && c.gameObject.layer == WaterLayer;
+                if (waterById.Count > 20000) waterById.Clear();
+                waterById[cid] = wet;
+            }
+            Swarm.InWater[i] = wet;
+            float y = h.point.y - oy;
+            // Global sea level is y = 0.
+            if (y < 0f) { y = 0f; Swarm.InWater[i] = true; }
+            // A sudden drop while on a bridge means a gap in the deck collider: stay on the road surface.
+            // On a bridge (and not already down in the water under it) never sink below the road surface.
+            float was = fresh[i] ? Swarm.Pos[i].y : Swarm.GroundY[i];
+            bool onDeck = Roads.DeckHeight(Swarm.Pos[i], out float deck);
+            if (y < was + 1f && onDeck && y < deck - 0.5f && was > deck - 10f)
+            {
+                y = deck;
+                Swarm.InWater[i] = false;
+            }
+            // Cables, towers and railings are colliders too: on a deck nothing above the road surface is ground.
+            // In Nick's game (12-27) creatures walked up the bridge cables to 200 m and the packs jammed behind them.
+            if (onDeck && was > deck - 10f && y > deck + 2.5f) y = deck;
+            // Anywhere else, a sudden step up of more than a few metres is an obstacle top, not ground to stand on.
+            if (!fresh[i] && y > was + 6f && Swarm.State[i] == CreatureState.Moving) y = was;
+            Swarm.GroundY[i] = y;
+            if (fresh[i])
+            {
+                fresh[i] = false;
+                Swarm.Pos[i].y = Swarm.InWater[i] ? y - 0.35f : y;
+            }
+            return 0;
         }
 
         public static void Schedule()

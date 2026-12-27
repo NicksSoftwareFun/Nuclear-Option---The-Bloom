@@ -27,6 +27,7 @@ namespace TheBloom.Swarm
         private static float start, nextWave, nextDiag;
         private static int wave;
         private static bool record = true;
+        private static int capArg = 800;
 
         static Assault()
         {
@@ -38,6 +39,8 @@ namespace TheBloom.Swarm
                 if (i + 1 < args.Length && float.TryParse(args[i + 1], out float d)) duration = Mathf.Clamp(d, 20f, 900f);
             }
             if (Array.IndexOf(args, "-bloomnorec") >= 0) record = false;
+            int c = Array.IndexOf(args, "-bloomcap");
+            if (c >= 0 && c + 1 < args.Length && int.TryParse(args[c + 1], out int cap)) capArg = Mathf.Clamp(cap, 50, 2000);
         }
 
         public static bool Active => auto && stage == 1;
@@ -54,7 +57,7 @@ namespace TheBloom.Swarm
                 if (boscali == null) { SwarmPlugin.Log.LogWarning("ASSAULT: no Boscali faction"); stage = 2; return; }
                 Targets.ForcedHQ = boscali;
                 Targets.Refresh();
-                Settings.StressMode.Value = true;
+                Settings.CapOverride = capArg;
                 stage = 1;
                 start = now;
                 nextWave = now;

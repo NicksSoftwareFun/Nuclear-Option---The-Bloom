@@ -117,7 +117,9 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> RecordWidth;
         public static ConfigEntry<int> RecordFps;
 
-        public static int Cap => StressMode.Value ? StressCap.Value : LiveCap.Value;
+        /// <summary>Set by the assault demo for one session; not saved to the config.</summary>
+        public static int CapOverride;
+        public static int Cap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
 
         public static void Bind(ConfigFile cfg)
         {

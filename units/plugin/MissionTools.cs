@@ -18,7 +18,7 @@ namespace TheBloom
     // so a mission made with the mod still opens without it.
     internal class HiveSettings
     {
-        internal const string Hive = "Bloom_Hive", Nest = "Bloom_Nest", Reef = "Bloom_Reef", Brood = "Bloom_ReefSpawner";
+        internal const string Hive = "Bloom_Hive", Nest = "Bloom_Nest", Reef = "Bloom_Reef", Brood = "Bloom_ReefSpawner", Warren = "Bloom_Warren", Rookery = "Bloom_Rookery";
         private const string Mark = "bloom:";
 
         internal class Row { public string key, label; public int min, max, step, start; }
@@ -57,10 +57,27 @@ namespace TheBloom
             new Row { key = "alive", label = "Most alive", min = 1, max = 16, step = 1, start = 6 },
             new Row { key = "mix", label = "Animals", min = 0, max = 1, step = 1, start = 0 },
         };
+        private static readonly Row[] WarrenRows =
+        {
+            new Row { key = "wave", label = "Wave size", min = 0, max = 40, step = 1, start = 15 },
+            new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 15 },
+            new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 120 },
+            new Row { key = "alive", label = "Most alive", min = 5, max = 100, step = 5, start = 40 },
+            new Row { key = "mix", label = "Animals", min = 0, max = 2, step = 1, start = 1 },
+        };
+        private static readonly Row[] RookeryRows =
+        {
+            new Row { key = "wave", label = "Flyers per wave", min = 0, max = 8, step = 1, start = 3 },
+            new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 20 },
+            new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 180 },
+            new Row { key = "alive", label = "Most alive", min = 1, max = 16, step = 1, start = 6 },
+            new Row { key = "mix", label = "Animals", min = 0, max = 1, step = 1, start = 1 },
+        };
+        internal static readonly List<string> AirMixes = new List<string> { "Quillbacks only", "With Great Skates" };
         internal static readonly List<string> SeaMixes = new List<string> { "Snapjaws only", "With Brine Tyrants" };
         internal static readonly List<string> Mixes = new List<string> { "Skitters only", "Mixed", "Heavy" };
 
-        internal static Row[] Rows(string type) => type == Hive ? HiveRows : type == Nest ? NestRows : type == Reef ? ReefRows : type == Brood ? BroodRows : null;
+        internal static Row[] Rows(string type) => type == Hive ? HiveRows : type == Nest ? NestRows : type == Reef ? ReefRows : type == Brood ? BroodRows : type == Warren ? WarrenRows : type == Rookery ? RookeryRows : null;
 
         private readonly Row[] rows;
         private readonly Dictionary<string, int> set = new Dictionary<string, int>();
@@ -145,7 +162,7 @@ namespace TheBloom
             var panel = UnityEngine.Object.Instantiate(model, options.transform);
             panel.name = "BloomPanel";
             for (int i = panel.transform.childCount - 1; i > 0; i--) UnityEngine.Object.DestroyImmediate(panel.transform.GetChild(i).gameObject);
-            panel.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = type == HiveSettings.Reef ? "Reef: thrown hives" : type == HiveSettings.Brood ? "Reef: swimmers" : "Bloom waves";
+            panel.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = type == HiveSettings.Reef ? "Reef: thrown hives" : type == HiveSettings.Brood ? "Reef: swimmers" : type == HiveSettings.Rookery ? "Rookery: flyers" : "Bloom waves";
             panel.SetActive(true);
 
             var now = HiveSettings.Read(picked[0]) ?? HiveSettings.Default(type);
@@ -165,7 +182,7 @@ namespace TheBloom
                 if (key == "mix")
                 {
                     var d = UnityEngine.Object.Instantiate(parts.Dropdown, panel.transform);
-                    d.Setup(row.label, type == HiveSettings.Brood ? HiveSettings.SeaMixes : HiveSettings.Mixes, now[key], store);
+                    d.Setup(row.label, type == HiveSettings.Brood ? HiveSettings.SeaMixes : type == HiveSettings.Rookery ? HiveSettings.AirMixes : HiveSettings.Mixes, now[key], store);
                     Widen(d);
                     continue;
                 }

@@ -92,3 +92,10 @@ k['missionSettings']['description']='Jets and helicopters attack a Bloom colony.
 k['objectives']=[o1 for o1 in k['objectives'] if o1['UniqueName']=='Mission Start']+[E('Burn out the colony','Boscali','Destroy the hive',['Main hive'],'end win')]; k['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Burn out the colony'])]+END
 for g in k['factions']: g['AIAircraftLimit']=0
 json.dump(k,open(B+'TEST - The Bloom Missile Skate Spectator.json','w'),indent=1); print('skate mission',len(k['buildings']),len(k['aircraft']))
+
+# 7. the warren, the rookery and a hive side by side, to watch how everything comes into the world
+w=json.load(open(B+'TEST - The Bloom Missile Skate Spectator.json')); w['aircraft']=[]; w['ships']=[]
+w['buildings']=[building('Bloom_Warren','Brood Warren',32750,-36250,270,'bloom:wave=15,first=8,every=60,alive=40,mix=1'),building('Bloom_Rookery','Skate Rookery',32950,-36020,270,'bloom:wave=3,first=14,every=60,alive=6,mix=1'),building('Bloom_Hive','Main hive',32950,-36470,270,'bloom:wave=9,first=10,every=60,alive=20,mix=2')]
+w['objectives']=[x for x in w['objectives'] if x['UniqueName']=='Mission Start']+[E('Destroy the structures','Boscali','Destroy the warren, the rookery and the hive',[b['UniqueName'] for b in w['buildings']],'end win')]; w['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Destroy the structures'])]+END
+w['missionSettings']['description']='A brood warren, a skate rookery and a hive send out their animals against a tank platoon.'
+json.dump(w,open(B+'TEST - The Bloom Warren Spectator.json','w'),indent=1); print('warren mission',len(w['vehicles']))

@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.27")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.28")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -295,7 +295,7 @@ namespace TheBloom
         {
             if (!Plugin.InGame) return;
             if (Plugin.Is(__instance, "Bloom_Hive")) __instance.gameObject.AddComponent<HiveGrowth>();
-            if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest") || Plugin.Is(__instance, HiveSettings.Brood))) __instance.gameObject.AddComponent<HiveWaves>();
+            if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest") || Plugin.Is(__instance, HiveSettings.Brood) || Plugin.Is(__instance, HiveSettings.Warren) || Plugin.Is(__instance, HiveSettings.Rookery))) __instance.gameObject.AddComponent<HiveWaves>();
             if (Plugin.Is(__instance, "Bloom_Reef")) __instance.gameObject.AddComponent<ReefHurler>();
         }
     }
@@ -357,8 +357,13 @@ namespace TheBloom
             new[] { "Bloom_Snapjaw" },
             new[] { "Bloom_BrineTyrant", "Bloom_Snapjaw", "Bloom_Snapjaw" },
         };
+        private static readonly string[][] AirMixes =
+        {
+            new[] { "Bloom_Quillback" },
+            new[] { "Bloom_GreatSkate", "Bloom_Quillback", "Bloom_Quillback" },
+        };
         private readonly List<Unit> alive = new List<Unit>();
-        private int born;
+        private int born, turn;
 
         private IEnumerator Start()
         {
@@ -368,7 +373,8 @@ namespace TheBloom
             float first, every;
             bool sea = Plugin.Is(hive, HiveSettings.Brood);
             HiveSettings s = orders != null ? orders.Settings : HiveSettings.Read(hive.SavedUnit as SavedBuilding);
-            if (s == null && sea) s = HiveSettings.Default(HiveSettings.Brood); // it has no depot to fall back on
+            bool warren = Plugin.Is(hive, HiveSettings.Warren), rookery = Plugin.Is(hive, HiveSettings.Rookery);
+            if (s == null && (sea || warren || rookery)) s = HiveSettings.Default(hive.definition.jsonKey); // these have no depot to fall back on
             if (s != null) { size = s["wave"]; first = orders != null ? 6f : s["first"]; every = s["every"]; limit = s["alive"]; mix = s["mix"]; }
             else if (orders != null) { size = 13; first = 6f; every = 0f; limit = 30; mix = 1; }
             else yield break; // a hive from a mission without settings only uses its depot
@@ -380,8 +386,8 @@ namespace TheBloom
                 {
                     alive.RemoveAll(u => u == null || u.disabled);
                     if (alive.Count >= limit) break;
-                    if (sea) Swim(hive, SeaMixes[mix], i); else Hatch(hive, Mixes[mix], i);
-                    yield return new WaitForSeconds(sea ? 4f : 0.7f);
+                    if (sea) Swim(hive, SeaMixes[mix], i); else if (rookery) Launch(hive, AirMixes[mix], i); else if (warren) March(hive, Mixes[mix], i); else Hatch(hive, Mixes[mix], i);
+                    yield return new WaitForSeconds(sea || rookery ? 4f : 0.7f);
                 }
                 if (every <= 0f) yield break;
                 yield return new WaitForSeconds(every);
@@ -404,6 +410,48 @@ namespace TheBloom
             Count(hive);
         }
 
+        private static readonly string[] Doors = { "Main", "Side1", "Side2", "Side3", "Side4" };
+
+        // The animals run out of all five tunnels in turn. Only the great mouth is wide enough for a Matron.
+        private void March(Building warren, string[] mix, int i)
+        {
+            string kind = mix[i % mix.Length];
+            string door = kind == "Bloom_Matron" ? Doors[0] : Doors[turn++ % Doors.Length];
+            Transform exit = transform.Find(door + "_exit");
+            if (exit == null || !Encyclopedia.i.TryGetPrefab(kind, out var prefab)) return;
+            var def = prefab.GetComponent<Unit>().definition;
+            for (int k = 0; k < 9; k++)
+            {
+                Vector3 p = exit.position + exit.forward * (4f + k / 3 * 12f) + exit.right * ((k % 3 == 1 ? 1f : k % 3 == 2 ? -1f : 0f) * 9f);
+                if (!Ground.Find(p, out var hit) || hit.point.y <= Datum.LocalSeaY || Taken(hit.point, def)) continue;
+                var g = NetworkSceneSingleton<Spawner>.i.SpawnVehicle(prefab, hit.point.ToGlobalPosition() + Vector3.up * def.spawnOffset.y, Quaternion.Euler(0f, exit.eulerAngles.y, 0f), Vector3.zero, warren.NetworkHQ, null, 1f, false, null);
+                g.MoveFromDepot();
+                alive.Add(g);
+                Count(warren);
+                return;
+            }
+        }
+
+        // Quillbacks leave through the slots on both sides, a Great Skate rises out of the pool.
+        private void Launch(Building rookery, string[] mix, int i)
+        {
+            bool great = mix[i % mix.Length] == "Bloom_GreatSkate";
+            Transform exit = transform.Find((great ? "GreatSkate" : turn++ % 2 == 0 ? "Quillback1" : "Quillback2") + "_exit");
+            if (exit == null || !Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab)) return;
+            Vector3 way = great ? transform.forward : exit.forward, p = exit.position + (great ? Vector3.up * 12f : way * 8f + Vector3.up * 4f);
+            way.y = 0f;
+            Quaternion facing = Quaternion.LookRotation(way) * Quaternion.Euler(great ? -30f : 0f, 0f, 0f);
+            var a = NetworkSceneSingleton<Spawner>.i.SpawnAircraft(null, prefab, null, 1f, default, p.ToGlobalPosition(), facing, facing * Vector3.forward * (great ? 120f : 15f), null, rookery.NetworkHQ, null, 0.8f, 0.8f);
+            alive.Add(a);
+            Count(rookery);
+        }
+
+        private bool Taken(Vector3 at, UnitDefinition def)
+        {
+            foreach (var u in alive) if (u != null && !u.disabled && (u.transform.position - at).magnitude < (u.definition.length + def.length) * 0.45f) return true;
+            return false;
+        }
+
         // Swimmers come up beside the reef, on the side facing the enemy, where the water is deep enough and nothing else is swimming.
         private void Swim(Building reef, string[] mix, int i)
         {
@@ -420,9 +468,7 @@ namespace TheBloom
                 Vector3 p = transform.position + way * Vector3.forward * reach;
                 p.y = Datum.LocalSeaY;
                 if (Ground.Find(p, out var bed) && bed.point.y > Datum.LocalSeaY - 12f) continue;
-                bool taken = false;
-                foreach (var u in alive) if (u != null && !u.disabled && (u.transform.position - p).magnitude < (u.definition.length + def.length) * 0.5f) taken = true;
-                if (taken) continue;
+                if (Taken(p, def)) continue;
                 var at = p.ToGlobalPosition() + Vector3.up * def.spawnOffset.y;
                 var ship = NetworkSceneSingleton<Spawner>.i.SpawnShip(prefab, at, way, reef.NetworkHQ, null, 0.8f, false);
                 alive.Add(ship);

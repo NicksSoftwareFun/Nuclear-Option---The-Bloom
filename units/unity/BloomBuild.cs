@@ -99,7 +99,7 @@ public static class BloomBuild
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
             var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("/Skate_") || p.Contains("BloomEgg") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
+            int size = nrm || mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("/Skate_") || p.Contains("BloomEgg") || p.Contains("BloomReefG") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
             if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
             ti.textureType = type; ti.sRGBTexture = !(nrm || mask); ti.mipmapEnabled = true; ti.streamingMipmaps = true; ti.maxTextureSize = size; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4; ti.SaveAndReimport();
         }
@@ -120,7 +120,7 @@ public static class BloomBuild
                 {
                     var n = t.takeName.Substring(t.takeName.LastIndexOf('|') + 1); n = n.Substring(n.LastIndexOf('_') + 1); int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot);
                     if (keep.Any(k => k.name == n)) continue;
-                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst"; keep.Add(t);
+                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst" && n != "Emerge" && n != "Erupt" && n != "Collapse"; keep.Add(t);
                 }
                 mi.clipAnimations = keep.ToArray(); log.AppendLine(Path.GetFileName(p) + " clips " + string.Join(",", keep.Select(k => k.name + ":" + k.firstFrame + "-" + k.lastFrame)));
             }
@@ -151,6 +151,8 @@ public static class BloomBuild
         BlendTree bt; var st = ac.CreateBlendTreeInController("Move", out bt, 0); bt.blendType = BlendTreeType.Simple1D; bt.blendParameter = "speed"; bt.useAutomaticThresholds = false;
         bt.AddChild(Clip(n, "Idle") ?? Clip(n, "Swim"), 0f); var walk = Clip(n, "Walk") ?? Clip(n, "Swim"); if (walk != null) bt.AddChild(walk, walkAt); var run = Clip(n, "Run"); if (run != null) bt.AddChild(run, runAt);
         st.speedParameterActive = true; st.speedParameter = "pace";
+        var climb = Clip(n, "Emerge"); // the plugin starts this one when the animal digs itself out
+        if (climb != null) { var up = ac.layers[0].stateMachine.AddState("Emerge"); up.motion = climb; var on = up.AddTransition(st); on.hasExitTime = true; on.exitTime = .97f; on.duration = .1f; }
         var atk = Clip(n, "Attack");
         if (atk != null)
         {
@@ -244,9 +246,19 @@ public static class BloomBuild
         var an = m.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; Glow(e.transform, new Vector3(0, 3.5f, 0), 16, 14);
         var au = e.AddComponent<AudioSource>(); au.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/eggpop.wav"); au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 25; au.maxDistance = 1500; e.transform.SetParent(g.transform, false); e.SetActive(false);
     }
+    // the hole that breaks open where a land animal digs itself out
+    static void BurrowKit(GameObject g)
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(M + "Meshes/BloomBurrow.fbx") == null) { log.AppendLine("no burrow model yet"); return; }
+        var e = new GameObject("burrow"); var m = Place(e.transform, "BloomBurrow", "BloomReefG", 2.4f); Lods(e, m.GetComponentsInChildren<Renderer>(), .1f, .006f);
+        var path = M + "Animation/Bloom_Burrow.controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path); ac.AddParameter("collapse", AnimatorControllerParameterType.Trigger);
+        var sm = ac.layers[0].stateMachine; var open = sm.AddState("Erupt"); open.motion = Clip("BloomBurrow", "Erupt"); var shut = sm.AddState("Collapse"); shut.motion = Clip("BloomBurrow", "Collapse"); sm.defaultState = open;
+        if (open.motion == null || shut.motion == null) throw new Exception("burrow clips missing"); var go = open.AddTransition(shut); go.hasExitTime = false; go.duration = .05f; go.AddCondition(AnimatorConditionMode.If, 0, "collapse");
+        var an = m.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate; e.transform.SetParent(g.transform, false); e.SetActive(false);
+    }
     static void ShotKit(GameObject g)
     {
-        EggKit(g);
+        EggKit(g); BurrowKit(g);
         var amber = new Color(1f, .43f, .08f);
         foreach (var x in new[] {
             new { n = "shotAcid", mesh = GlobMesh("Bloom_shotAcid", .22f, 3), mats = new[] { Plain("ShotAcid", new Color(.85f, .42f, .08f), amber * 2.4f, .95f) } },
@@ -446,7 +458,7 @@ public static class BloomBuild
     }
 
     // ---------- Bloom structures: turrets, nest and the buildings of a captured base
-    class Struct { public string id, name, code, desc, mesh, sheet, node, ruin; public float value, tier = 3, pierceArmor = 60, pierceTol = 200, blastArmor = 60, blastTol = 8, len, wid, hgt, visible = 6000, minEl, maxEl; public Wpn gun; public float surf, air; }
+    class Struct { public string id, name, code, desc, mesh, sheet, node, ruin, ruinSheet = "BloomReefC"; public bool sockets; public float value, tier = 3, pierceArmor = 60, pierceTol = 200, blastArmor = 60, blastTol = 8, len, wid, hgt, visible = 6000, minEl, maxEl; public Wpn gun; public float surf, air; }
     static readonly Struct[] structs =
     {
         new Struct { id = "SpitterPolyp", name = "Spitter Polyp", code = "SPIT", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "A rooted mouth that spits acid at anything on the ground.", value = .8f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 45, len = 7, wid = 7, hgt = 7, visible = 2500, minEl = -10, maxEl = 60, surf = .6f, air = .1f,
@@ -459,6 +471,8 @@ public static class BloomBuild
         new Struct { id = "AcidWell", name = "Acid Well", code = "WELL", sheet = "BloomReefA", ruin = "AcidWell_Ruin", desc = "Two swollen sacs of stored acid.", value = 1.5f, pierceArmor = 5, pierceTol = 30, blastArmor = 0, blastTol = 2, len = 14, wid = 14, hgt = 8 },
         new Struct { id = "SmokerVents", name = "Smoker Vents", code = "VENT", sheet = "BloomReefB", ruin = "SmokerVents_Ruin", desc = "Hot mineral chimneys that keep a colony warm.", value = 4, len = 17, wid = 20, hgt = 23 },
         new Struct { id = "SeaFan", name = "Sea Fan", code = "FAN", sheet = "BloomReefB", ruin = "SeaFan_Ruin", desc = "A wide fan that feels movement in the air.", value = 1.5f, pierceTol = 40, blastTol = 3, len = 11, wid = 13, hgt = 17 },
+        new Struct { id = "Warren", mesh = "BroodWarren", name = "Brood Warren", code = "WARN", sheet = "BloomReefF", ruin = "BroodWarren_Ruin", ruinSheet = "BloomReefG", sockets = true, desc = "A living mound with one great mouth and four side tunnels. Packs of land animals keep running out of it.", value = 20, tier = 4, pierceArmor = 500, pierceTol = 400, blastArmor = 140, blastTol = 16, len = 72, wid = 76, hgt = 35 },
+        new Struct { id = "Rookery", mesh = "SkateRookery", name = "Skate Rookery", code = "ROOK", sheet = "BloomReefE", ruin = "SkateRookery_Ruin", ruinSheet = "BloomReefG", sockets = true, desc = "A hollow crater of coral. Quillbacks leave through its slots and Great Skates rise from the pool inside.", value = 25, tier = 4, pierceArmor = 400, pierceTol = 400, blastArmor = 120, blastTol = 14, len = 78, wid = 88, hgt = 49 },
         new Struct { id = "ReefWallA", mesh = "ReefWall", node = "ReefWall_A", name = "Reef Wall", code = "WALL", sheet = "BloomReefB", desc = "A ridge of rock and spines.", value = .4f, tier = 5, pierceArmor = 300, pierceTol = 500, blastArmor = 200, blastTol = 12, len = 6, wid = 18, hgt = 7 },
         new Struct { id = "ReefWallB", mesh = "ReefWall", node = "ReefWall_B", name = "Reef Wall, tall", code = "WALL", sheet = "BloomReefB", desc = "A ridge of rock and spines.", value = .4f, tier = 5, pierceArmor = 300, pierceTol = 500, blastArmor = 200, blastTol = 12, len = 6, wid = 18, hgt = 9 },
     };
@@ -475,17 +489,29 @@ public static class BloomBuild
         var hi = rr.Where(r => !r.name.EndsWith("_LOD1")).ToArray(); var lo = rr.Where(r => r.name.EndsWith("_LOD1")).ToArray(); var lg = on.GetComponent<LODGroup>(); if (lg == null) lg = on.AddComponent<LODGroup>();
         lg.SetLODs(lo.Length > 0 ? new[] { new LOD(cut, hi), new LOD(cull, lo) } : new[] { new LOD(cull, hi) }); lg.RecalculateBounds();
     }
-    static GameObject Ruin(string mesh)
+    static GameObject Ruin(string mesh, string sheet = "BloomReefC")
     {
-        var g = new GameObject("Bloom_" + mesh); g.layer = 6; var m = Place(g.transform, mesh, "BloomReefC", 1f); var rr = m.GetComponentsInChildren<Renderer>(); Lods(g, rr, .05f, .006f); RootCollider(g, rr[0], mesh + "_collider"); return Save(g, "Prefabs/Buildings/Bloom_" + mesh + ".prefab");
+        var g = new GameObject("Bloom_" + mesh); g.layer = 6; var m = Place(g.transform, mesh, sheet, 1f); var rr = m.GetComponentsInChildren<Renderer>(); Lods(g, rr, .05f, .006f); RootCollider(g, rr[0], mesh + "_collider"); return Save(g, "Prefabs/Buildings/Bloom_" + mesh + ".prefab");
+    }
+    // every opening gets a point inside and one in front of it, both looking the way out. The swarm plugin finds them by name
+    static void Openings(GameObject g, GameObject m)
+    {
+        var all = m.GetComponentsInChildren<Transform>(true); int n = 0;
+        foreach (var from in all.Where(t => t.name.EndsWith("_spawn")).ToArray())
+        {
+            var stem = from.name.Substring(0, from.name.Length - 6); var to = all.First(t => t.name == stem + "_exit"); Vector3 a = from.position, b = to.position, d = b - a; var up = Mathf.Abs(d.normalized.y) > .95f ? Vector3.forward : Vector3.up; if (d.y * d.y < d.sqrMagnitude * .1f) d.y = 0;
+            foreach (var x in new[] { new { t = from, p = a }, new { t = to, p = b } }) { var e = new GameObject(x.t.name).transform; e.gameObject.layer = g.layer; e.SetParent(g.transform, false); e.position = x.p; e.rotation = Quaternion.LookRotation(d, up); UnityEngine.Object.DestroyImmediate(x.t.gameObject); }
+            Glow(g.transform, Vector3.Lerp(a, b, .45f), stem == "Main" || stem == "GreatSkate" ? 26 : 12, stem == "Main" || stem == "GreatSkate" ? 40 : 10); n++; log.AppendLine("  " + stem + " " + a + " to " + b);
+        }
+        if (n == 0) throw new Exception("no openings in " + m.name);
     }
     static GameObject BuildStruct(Struct b)
     {
-        bool tur = b.gun != null; string donor = tur ? "Emplacement1_23mm" : "storageTank", data = tur ? donor : "StorageTank"; var ruin = b.ruin == null ? null : Ruin(b.ruin);
+        bool tur = b.gun != null; string donor = tur ? "Emplacement1_23mm" : "storageTank", data = tur ? donor : "StorageTank"; var ruin = b.ruin == null ? null : Ruin(b.ruin, b.ruinSheet);
         var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab(donor)); g.name = "Bloom_" + b.id; g.transform.position = Vector3.zero;
         Strip(g, tur ? new[] { g.transform.Find("traverse"), g.transform.Find("scanner") } : new Transform[0]); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "BuildingLights");
         var m = Place(g.transform, b.mesh ?? b.id, b.sheet); if (b.node != null) foreach (var r in m.GetComponentsInChildren<Renderer>().ToArray()) if (r.name != b.node && r.name != b.node + "_LOD1") UnityEngine.Object.DestroyImmediate(r.gameObject);
-        var rr = m.GetComponentsInChildren<Renderer>(); var body = tur ? rr.First(r => r.name == "base") : rr.First(r => !r.name.EndsWith("_LOD1")); RootCollider(g, body, b.id + "_collider");
+        var rr = m.GetComponentsInChildren<Renderer>(); var body = tur ? rr.First(r => r.name == "base") : rr.First(r => !r.name.EndsWith("_LOD1")); RootCollider(g, body, b.id + "_collider"); if (b.sockets) Openings(g, m);
         var unit = Need(g, "Building");
         if (tur)
         {

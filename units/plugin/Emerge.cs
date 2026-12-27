@@ -10,7 +10,7 @@ namespace TheBloom
     // Only the picture moves. The unit itself stands at its final place from the first moment.
     internal class Emerge : MonoBehaviour
     {
-        private enum Way { Pour, Dig, Swim, Fly, Grow, Egg }
+        private enum Way { Pour, Dig, Climb, Swim, Fly, Launch, Grow, Egg }
         private class Piece { public Transform t; public Vector3 home, size; public Quaternion turn; }
 
         private readonly List<Piece> pieces = new List<Piece>();
@@ -26,7 +26,9 @@ namespace TheBloom
         private GameObject egg;
         private Animator eggAnim;
         private float eggSize;
-        private bool burst;
+        private bool burst, climbing;
+        private Animator body;
+        private const float HoleFirst = 0.55f, ClimbRate = 0.75f;
 
         internal static void On(Unit u)
         {
@@ -57,15 +59,21 @@ namespace TheBloom
                 foreach (var g in GetComponentsInChildren<Gun>()) { g.Safety = true; guns.Add(g); }
                 float len = unit.definition.length;
                 if (unit is Ship) { way = Way.Swim; takes = 4f; deep = len * 0.45f; }
-                else if (unit is Aircraft) { way = Way.Fly; takes = 1.4f; }
+                else if (unit is Aircraft)
+                {
+                    hive = Opening(out mouth);
+                    way = hive != null ? Way.Launch : Way.Fly;
+                    takes = hive == null ? 1.4f : Plugin.Is(unit, "Bloom_GreatSkate") ? 2.4f : 3.2f;
+                }
                 else
                 {
                     beast = Beast.Of(unit);
-                    hive = Mouth(out mouth);
-                    if ((Plugin.Is(unit, "Bloom_Matron") || Plugin.Is(unit, "Bloom_Ironback")) && !AtDoor() && Lay()) { way = Way.Egg; takes = Ripe + Unfold; Show(0f); return; }
+                    hive = Opening(out mouth) ?? Mouth(out mouth);
+                    if ((Plugin.Is(unit, "Bloom_Matron") || Plugin.Is(unit, "Bloom_Ironback")) && hive?.name.EndsWith("_spawn") != true && !AtDoor() && Lay()) { way = Way.Egg; takes = Ripe + Unfold; Show(0f); return; }
                     way = hive != null ? Way.Pour : Way.Dig;
-                    takes = way == Way.Pour ? Mathf.Clamp((transform.position - hive.TransformPoint(mouth)).magnitude / 9f, 1.2f, 3.2f) : 1.8f + len * 0.06f;
+                    takes = way == Way.Pour ? Mathf.Clamp((transform.position - hive.TransformPoint(mouth)).magnitude / 11f, 1.2f, 4.5f) : 1.8f + len * 0.06f;
                     deep = unit.definition.height * 1.15f + 0.5f;
+                    if (way == Way.Dig && Hole()) { Show(0f); return; }
                 }
                 if (way == Way.Fly) for (int i = 0; i < 3; i++) Gore.Puff(transform.position + Random.insideUnitSphere * len * 0.3f, len * 0.16f);
             }
@@ -81,6 +89,35 @@ namespace TheBloom
             foreach (var u in UnitRegistry.allUnits)
                 if (u is Building && !u.disabled && u.TryGetComponent<VehicleDepot>(out _) && Mathf.Abs(Vector3.Distance(transform.position, u.transform.position + u.transform.forward * 21f)) < 9f) return true;
             return false;
+        }
+
+        // the ground breaks open first, then the animal climbs out of the hole with its own animation
+        private bool Hole()
+        {
+            body = GetComponentInChildren<Animator>();
+            AnimationClip clip = null;
+            if (body != null && body.runtimeAnimatorController != null) foreach (var c in body.runtimeAnimatorController.animationClips) if (c.name == "Emerge") clip = c;
+            if (clip == null || !Encyclopedia.i.TryGetPrefab("Bloom_Skitter", out var kit) || kit.transform.Find("burrow") == null || !Ground.Find(transform.position, out var hit)) return false;
+            var hole = Instantiate(kit.transform.Find("burrow").gameObject, hit.point, Quaternion.FromToRotation(Vector3.up, hit.normal) * Quaternion.Euler(0f, seed * 90f, 0f), Datum.origin);
+            hole.transform.localScale = Vector3.one * Mathf.Clamp(Mathf.Max(unit.definition.width * 1.2f, unit.definition.length * 0.55f) / 9f, 0.5f, 2f);
+            hole.SetActive(true);
+            way = Way.Climb;
+            takes = HoleFirst + clip.length / ClimbRate;
+            hole.AddComponent<Burrow>().Open = takes + 3f;
+            Bare(false);
+            return true;
+        }
+
+        private void Climb(float k)
+        {
+            if (beast != null) beast.Pour = 0.1f;
+            if (climbing || k * takes < HoleFirst) return;
+            climbing = true;
+            Bare(true);
+            body.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            body.speed = ClimbRate;
+            body.Play("Emerge", 0, 0f);
+            body.Update(0f);
         }
 
         private bool Lay()
@@ -138,8 +175,29 @@ namespace TheBloom
 
         private void FixedUpdate()
         {
-            if (way != Way.Egg || burst || unit == null || !unit.LocalSim || unit.rb == null || unit.rb.isKinematic) return;
+            if ((way != Way.Egg || burst) && way != Way.Climb || !enabled || unit == null || !unit.LocalSim || unit.rb == null || unit.rb.isKinematic) return;
             unit.rb.linearVelocity = new Vector3(0f, unit.rb.linearVelocity.y, 0f);
+        }
+
+        // the tunnel of a warren or a rookery that this animal has just come out of, as a point inside that looks the way out
+        private Transform Opening(out Vector3 at)
+        {
+            at = default;
+            Transform best = null;
+            float near = unit is Aircraft ? 45f : 40f;
+            foreach (var u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.NetworkHQ != unit.NetworkHQ || !Plugin.Is(u, unit is Aircraft ? HiveSettings.Rookery : HiveSettings.Warren)) continue;
+                foreach (Transform t in u.transform)
+                {
+                    if (!t.name.EndsWith("_exit") || unit is Aircraft && !t.name.StartsWith(unit.definition.jsonKey.Substring(6))) continue;
+                    Vector3 to = transform.position - t.position;
+                    if (to.magnitude >= near || to.magnitude > 3f && Vector3.Angle(to, t.forward) > 80f) continue;
+                    near = to.magnitude;
+                    best = u.transform.Find(t.name.Replace("_exit", "_spawn"));
+                }
+            }
+            return best;
         }
 
         // the mouth of a hive or nest of the same side that this animal stands in front of
@@ -164,13 +222,14 @@ namespace TheBloom
             float k = (Time.time - began) / takes;
             if (unit == null || unit.disabled || k >= 1f) { Release(); return; }
             Show(k);
-            if (way == Way.Egg) return;
+            if (way == Way.Egg || way == Way.Climb && k > 0.7f) return;
             if (Time.time >= nextPuff) { nextPuff = Time.time + 0.08f; Throw(k); }
         }
 
         private void Show(float k)
         {
             if (way == Way.Egg) { Ripen(k); if (beast != null) beast.Pour = burst ? 0f : 0.1f; return; }
+            if (way == Way.Climb) { Climb(k); return; }
             float e = 1f - Mathf.Pow(1f - k, way == Way.Pour ? 1.3f : 2.2f), left = 1f - e;
             float shake = (way == Way.Grow || way == Way.Dig) ? left * 0.25f : 0f, t = Time.time * 23f + seed;
             Vector3 shiver = new Vector3(Mathf.Sin(t) * shake, 0f, Mathf.Cos(t * 1.3f) * shake);
@@ -197,6 +256,14 @@ namespace TheBloom
                         at = home + Vector3.down * (deep * left) - transform.forward * (deep * 0.5f * left);
                         turn = Quaternion.AngleAxis(-32f * left, transform.right) * turn;
                         break;
+                    case Way.Launch:
+                        // it gathers speed on the way out and joins its real place in the air
+                        if (hive == null) break;
+                        e = k * k * (3f - 2f * k);
+                        at = Vector3.Lerp(hive.position, home, e);
+                        turn = Quaternion.Slerp(Quaternion.LookRotation(hive.forward, hive.up) * p.turn, turn, Mathf.Clamp01(k * 1.6f));
+                        p.t.localScale = p.size * Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(k * 2.5f));
+                        break;
                     case Way.Fly:
                         p.t.localScale = p.size * Mathf.Lerp(0.15f, 1f, e);
                         continue;
@@ -220,6 +287,13 @@ namespace TheBloom
                 return;
             }
             if (way == Way.Fly) return;
+            if (way == Way.Launch)
+            {
+                if (hive == null || k > 0.5f) return;
+                Gore.Puff(hive.position + Random.insideUnitSphere * wide * 0.4f, wide * 0.35f);
+                Gore.Drip(hive.position, hive.forward * 9f, 2.5f, k < 0.25f);
+                return;
+            }
             if (way == Way.Pour)
             {
                 if (hive == null || k > 0.35f) return;
@@ -252,6 +326,7 @@ namespace TheBloom
         private void Release()
         {
             if (way == Way.Egg) Pop();
+            if (body != null && way == Way.Climb) { Bare(true); body.speed = 1f; body.cullingMode = AnimatorCullingMode.CullCompletely; }
             foreach (var p in pieces)
             {
                 if (p.t == null) continue;
@@ -264,6 +339,21 @@ namespace TheBloom
             guns.Clear();
             if (beast != null) beast.Pour = 0f;
             enabled = false;
+        }
+    }
+
+    // the hole falls in on itself once the animal has walked off
+    internal class Burrow : MonoBehaviour
+    {
+        internal float Open;
+        private float age;
+        private bool shut;
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            if (!shut && age > Open) { shut = true; GetComponentInChildren<Animator>().SetTrigger("collapse"); }
+            if (age > Open + 2.5f) Destroy(gameObject);
         }
     }
 

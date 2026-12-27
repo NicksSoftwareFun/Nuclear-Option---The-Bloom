@@ -28,12 +28,37 @@ namespace TheBloom.Swarm
         private static int wave;
         private static bool record = true;
         private static int capArg = 800;
+        private static int containers;
+
+        /// <summary>Test setup: supply containers along the north half of the deck, to check that they blow up under the swarm.</summary>
+        private static void SpawnContainers(FactionHQ hq)
+        {
+            if (containers <= 0 || Encyclopedia.i == null || Encyclopedia.i.otherUnits == null) return;
+            UnitDefinition def = null;
+            foreach (UnitDefinition d in Encyclopedia.i.otherUnits)
+                if (d != null && d.unitPrefab != null && d.unitPrefab.GetComponent<Container>() != null) { def = d; break; }
+            if (def == null) { SwarmPlugin.Log.LogInfo("ASSAULT no container type found"); return; }
+            Spawner sp = NetworkSceneSingleton<Spawner>.i;
+            int made = 0;
+            for (int k = 0; k < containers; k++)
+            {
+                float f = Mathf.Lerp(0.55f, 0.9f, (k + 0.5f) / containers);
+                Vector3 p = DeckPoint(f);
+                Vector3 dir = DeckPoint(Mathf.Min(1f, f + 0.01f)) - DeckPoint(Mathf.Max(0f, f - 0.01f)); dir.y = 0f; dir.Normalize();
+                p += new Vector3(dir.z, 0f, -dir.x) * ((k & 1) == 0 ? -4f : 4f) + Vector3.up * 1.5f;
+                try { if (sp.SpawnContainer(def.unitPrefab, new GlobalPosition(p), Quaternion.LookRotation(dir), hq, "Bloom Test Container " + k) != null) made++; }
+                catch (Exception ex) { SwarmPlugin.Log.LogWarning("Container spawn failed: " + ex.Message); break; }
+            }
+            SwarmPlugin.Log.LogInfo($"ASSAULT spawned {made} containers ({def.jsonKey}) on the deck");
+        }
 
         static Assault()
         {
             string[] args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, "-bloomgroundcam") >= 0) { groundCam = true; Order = GroundOrder; }
             if (Array.IndexOf(args, "-bloomnvg") >= 0) nightVision = true;
+            int fc = Array.IndexOf(args, "-bloomcontainers");
+            if (fc >= 0 && fc + 1 < args.Length && int.TryParse(args[fc + 1], out int nc)) containers = Mathf.Clamp(nc, 0, 40);
             int fa = Array.IndexOf(args, "-bloomairflocks");
             if (fa >= 0 && fa + 1 < args.Length && int.TryParse(args[fa + 1], out int nf)) airFlocks = Mathf.Clamp(nf, 0, 20);
             if (airFlocks > 0) Order = new[] { Shot.FlockView, Shot.BridgeEnd, Shot.CreepView, Shot.FlockView, Shot.DefenderView, Shot.FlockView, Shot.CreepView, Shot.LowChase };
@@ -110,6 +135,7 @@ namespace TheBloom.Swarm
                 int nb = 0; foreach (Bridge b in UnityEngine.Object.FindObjectsByType<Bridge>(FindObjectsSortMode.None)) nb++;
                 SwarmPlugin.Log.LogInfo($"ASSAULT destroyable bridges in scene: {nb}");
                 SwarmPlugin.Log.LogInfo($"ASSAULT start: {duration:0} s, cap {Settings.Cap}, target {Flocks.Name(boscali)}");
+                SpawnContainers(boscali);
                 return;
             }
 
@@ -278,7 +304,7 @@ namespace TheBloom.Swarm
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
-            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} creepCells={Creep.CellCount} creepChunks={CreepRenderer.ChunkCount} creepRebuilds={CreepRenderer.Rebuilds} shot={shotName}");
+            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} creepCells={Creep.CellCount} creepChunks={CreepRenderer.ChunkCount} creepRebuilds={CreepRenderer.Rebuilds} containersBlown={ContainerPatch.Explosions} shot={shotName}");
         }
 
         // ---- Camera ----

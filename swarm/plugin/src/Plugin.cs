@@ -24,7 +24,7 @@ namespace TheBloom.Swarm
             Log = Logger;
             Settings.Bind(Config);
             harmony = new Harmony(Guid);
-            foreach (System.Type t in new[] { typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch), typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch), typeof(CarrierFirePatch), typeof(BridgePatch) })
+            foreach (System.Type t in new[] { typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch), typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch), typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch) })
             {
                 try { harmony.CreateClassProcessor(t).Patch(); }
                 catch (System.Exception ex) { Log.LogError($"Patch {t.Name} failed: {ex}"); }
@@ -76,6 +76,8 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> MaxPack;
         public static ConfigEntry<bool> DynamicPacks;
         public static ConfigEntry<bool> CreepEnabled;
+        public static ConfigEntry<bool> ContainersExplode;
+        public static ConfigEntry<float> ContainerBlastYield;
         public static ConfigEntry<bool> PreferBloomCarriers;
         public static ConfigEntry<float> CreepHiveGrowth;
         public static ConfigEntry<float> CreepHiveMaxRadius;
@@ -143,6 +145,8 @@ namespace TheBloom.Swarm
             PackSize = cfg.Bind("Swarm", "CreaturesPerPack", 100, "Creatures per pack (10 to 200). One hidden carrier unit per pack is what radar, lock-on and the AI see.");
             MaxPack = cfg.Bind("Swarm", "MaxPackInOpenGround", 400, "Packs merge up to this size in open ground with no enemy near.");
             PreferBloomCarriers = cfg.Bind("Pack", "PreferBloomCarriers", true, "Use the Bloom_PackCarrier and Bloom_FlockCarrier units from The Bloom when they are installed, else the stock stand-ins below.");
+            ContainersExplode = cfg.Bind("Targets", "ContainersExplode", true, "Supply containers and pallets blow up when destroyed, killing nearby creatures.");
+            ContainerBlastYield = cfg.Bind("Targets", "ContainerBlastYield", 3f, "Blast size of an exploding container against the swarm.");
             CreepEnabled = cfg.Bind("Creep", "Enabled", true, "Grow and draw Bloom creep on the ground.");
             CreepHiveGrowth = cfg.Bind("Creep", "HiveGrowthMetresPerSecond", 1.0f, "How fast creep spreads outward from a hive.");
             CreepHiveMaxRadius = cfg.Bind("Creep", "HiveMaxRadius", 600f, "Furthest creep reaches from a hive, in metres.");

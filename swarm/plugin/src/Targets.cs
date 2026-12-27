@@ -102,6 +102,13 @@ namespace TheBloom.Swarm
             return best;
         }
 
+        /// <summary>Nick's rule: bunkers and hardened hangars are immune to the swarm.</summary>
+        private static bool Hardened(UnitDefinition d)
+        {
+            string k = ((d.jsonKey ?? "") + " " + (d.unitName ?? "")).ToLowerInvariant();
+            return k.Contains("bunker") || k.Contains("harden") || k.Contains("shelter");
+        }
+
         private static bool IsValid(Unit u, out TargetKind kind)
         {
             kind = TargetKind.Vehicle;
@@ -117,7 +124,7 @@ namespace TheBloom.Swarm
                     return true;
                 case Building _:
                     kind = TargetKind.Building;
-                    return u.definition != null && u.definition.armorTier <= Settings.MaxClawArmorTier.Value;
+                    return u.definition != null && u.definition.armorTier <= Settings.MaxClawArmorTier.Value && !Hardened(u.definition);
                 case Container _:
                     kind = TargetKind.Container;
                     return true;
@@ -134,8 +141,19 @@ namespace TheBloom.Swarm
             }
         }
 
+        private static bool typesLogged;
+
         public static void Tick(float dt)
         {
+            if (!typesLogged && Encyclopedia.i != null && Encyclopedia.i.buildings != null)
+            {
+                typesLogged = true;
+                var sb = new System.Text.StringBuilder("Building types (key tier, * = swarm ignores):");
+                foreach (BuildingDefinition b in Encyclopedia.i.buildings)
+                    if (b != null) sb.Append(' ').Append(b.jsonKey).Append(' ').Append(b.armorTier.ToString("0.#"))
+                                   .Append(b.armorTier > Settings.MaxClawArmorTier.Value || Hardened(b) ? "*" : "").Append(';');
+                SwarmPlugin.Log.LogInfo(sb.ToString());
+            }
             if (Time.time >= nextRefresh)
             {
                 nextRefresh = Time.time + 0.5f;

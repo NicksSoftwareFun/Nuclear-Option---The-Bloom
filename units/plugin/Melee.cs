@@ -327,22 +327,28 @@ namespace TheBloom
         private static IEnumerator Throw(GroundVehicle v, Vector3 speed, Vector3 spin, float heave, bool report)
         {
             // and one that was told to hold its position is anchored to the ground until it gets an order
+            bool parked = v.rb.isKinematic;
             for (int i = 0; i < 12 && v != null && v.rb.isKinematic; i++) { anchor(v) = false; wake(v) = true; yield return new WaitForFixedUpdate(); }
             if (v == null || v.rb.isKinematic) yield break;
             if (report) RightingPatch.Tumble(v, 7f);
             v.rb.AddForce(speed, ForceMode.VelocityChange);
             v.rb.AddTorque(spin, ForceMode.VelocityChange);
             if (!report) yield break;
-            float lowest = 1f;
+            float lowest = 1f, fastest = 0f, highest = 0f, floor = v.transform.position.y;
+            string how = $" (heave {heave:0.0}, parked {parked}, {v.rb.mass / 1000f:0} t, start {v.transform.up.y:0.00}, speed {v.speed:0.0}";
             // the turn is kept up in the air until the vehicle is past its side, because wheels that still touch the ground would stop it
             for (float t = 0f; heave != 0f && t < 0.9f && v != null && !v.rb.isKinematic && v.transform.up.y > 0.05f; t += Time.fixedDeltaTime)
             {
                 Vector3 axis = v.transform.forward;
+                fastest = Mathf.Max(fastest, Mathf.Abs(Vector3.Dot(v.rb.angularVelocity, axis)));
+                highest = Mathf.Max(highest, v.transform.position.y - floor);
+                lowest = Mathf.Min(lowest, v.transform.up.y);
                 v.rb.AddTorque(axis * (heave - Vector3.Dot(v.rb.angularVelocity, axis)) * 0.3f, ForceMode.VelocityChange);
                 yield return new WaitForFixedUpdate();
             }
+            if (v != null) how += $", turned {fastest:0.0} rad/s, rose {highest:0.0} m, upright {v.transform.up.y:0.00} after the heave, frozen {v.rb.isKinematic})";
             for (float t = 0f; t < 4f && v != null; t += Time.fixedDeltaTime) { lowest = Mathf.Min(lowest, v.transform.up.y); yield return new WaitForFixedUpdate(); }
-            if (v != null) Plugin.Log.LogInfo(v.unitName + (lowest < -0.3f ? " was flipped over" : lowest < 0.5f ? " was thrown on its side" : " stayed upright") + (v.disabled ? " and died" : ""));
+            if (v != null) Plugin.Log.LogInfo(v.unitName + (lowest < -0.3f ? " was flipped over" : lowest < 0.5f ? " was thrown on its side" : " stayed upright") + (v.disabled ? " and died" : "") + how);
         }
 
         private Collider[] hide;

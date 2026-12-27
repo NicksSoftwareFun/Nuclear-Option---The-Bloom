@@ -375,7 +375,7 @@ namespace TheBloom.Swarm
             }
 
             float run = Settings.RunSpeed.Value;
-            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.6f ? 1f : 0.35f);
+            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.6f ? 1f : (pack.Cohesion > 0.3f ? 0.7f : 0.45f));
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 

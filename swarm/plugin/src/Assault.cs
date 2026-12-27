@@ -116,6 +116,15 @@ namespace TheBloom.Swarm
             new Vector3(-8125f, 68f, -7887f) };
 
         private static float deckLen = -1f;
+
+        /// <summary>The side vector flipped, if needed, so the camera has the sun behind it.</summary>
+        private static Vector3 SunSide(Vector3 side)
+        {
+            Light sun = RenderSettings.sun;
+            if (sun == null) return side;
+            Vector3 toSun = -sun.transform.forward; toSun.y = 0f;
+            return Vector3.Dot(side, toSun) >= 0f ? side : -side;
+        }
         private static float Flat(Vector3 v) => Mathf.Sqrt(v.x * v.x + v.z * v.z);
 
         /// <summary>Point on the deck centre line at fraction f of its length.</summary>
@@ -157,15 +166,15 @@ namespace TheBloom.Swarm
                 made += Director.SpawnPacks(PassTop, 5 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
                 // Bridge packs go down the deck centre line in narrow strips so none land in the water.
-                made += SpawnOnDeck(0.05f, 0.92f, 10 * k, size, speed);
+                // Most of them bunched on the northern half, so they hit the bridge guard together.
+                made += SpawnOnDeck(0.05f, 0.45f, 3 * k, size, speed);
+                made += SpawnOnDeck(0.55f, 0.93f, 7 * k, size, speed);
             }
             else
             {
-                if ((wave % 3) == 0)
-                    made += SpawnOnDeck(0.35f, 0.8f, 3 * k, size, speed);
-                else
-                    made += Director.SpawnPacks((wave % 3) == 1 ? PassExit : PassTop, 3 * k, size, true, Airport, speed);
-                made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);
+                // Refills keep the deck busy; only a trickle goes into the pass so the road there doesn't jam.
+                made += SpawnOnDeck((wave & 1) == 0 ? 0.08f : 0.4f, (wave & 1) == 0 ? 0.4f : 0.75f, 3 * k, size, speed);
+                if ((wave % 3) == 1) made += Director.SpawnPacks(PassExit, k, size, true, Airport, speed);
             }
             // Waypoints along the bridge so the packs follow the deck to its north end, then the road to the airport.
             Vector3 bridgeExit = BridgeNorth + (BridgeNorth - BridgeSouth).normalized * 150f;
@@ -258,8 +267,8 @@ namespace TheBloom.Swarm
             switch (Order[shotIndex % Order.Length])
             {
                 case Shot.PassLedge:
-                    // Up on the pass wall, beside the column, tracking it.
-                    e = c + side * 45f - fwd * 25f + Vector3.up * 22f;
+                    // Up on the pass wall on the sunlit side of the column, tracking it.
+                    e = c + SunSide(side) * 45f - fwd * 25f + Vector3.up * 22f;
                     target = c + fwd * 15f + Vector3.up * 2f;
                     fov = 50f;
                     break;
@@ -303,7 +312,7 @@ namespace TheBloom.Swarm
                     break;
                 }
                 default: // Aerial
-                    e = c - fwd * 35f + side * 20f + Vector3.up * 65f;
+                    e = c - fwd * 35f + SunSide(side) * 20f + Vector3.up * 65f;
                     target = c + fwd * 20f;
                     fov = 45f;
                     break;

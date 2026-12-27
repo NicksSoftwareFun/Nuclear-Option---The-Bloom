@@ -69,3 +69,10 @@ s['missionSettings']['description']='Three floating reefs drift toward the coast
 # and into the colony mission, off the coast behind the hurler
 for name in ('TEST - Bloom Colony Assault','TEST - Bloom Colony Assault Spectator'):
     w=json.load(open(B+name+'.json')); w['buildings']+=[building('Bloom_ReefSpawner','Reef Brood',39750,-36000,-90,'bloom:wave=2,first=20,every=180,alive=4,mix=0',y=0),building('Bloom_ReefSporeColony','Reef Spore Colony',39700,-36600,-90,y=0),building('Bloom_ReefHarvester','Reef Harvester',40100,-36300,-90,y=0)]; json.dump(w,open(B+name+'.json','w'),indent=1)
+
+# 5. flyers against missiles: SAMs spread out so that one pass of acid cannot end the match
+m=copy.deepcopy(f); m['aircraft']=[a for a in m['aircraft'] if a['type']!='Bloom_GreatSkate' or a['UniqueName']=='Great Skate 1']; base=copy.deepcopy(f['vehicles'][0]); m['vehicles']=[]
+for i,(t,n,x,z) in enumerate([('AFV8_SAM','BDF SAM 1',0,-36650),('AFV8_SAM','BDF SAM 2',0,-35950),('AFV8_SAM','BDF SAM 3',-700,-36300),('RadarSAM1','BDF Radar 1',-1300,-36250),('SAMTrailer1','BDF Launcher 1',-1300,-36100),('SAMTrailer1','BDF Launcher 2',-1300,-36400),('SPAAG1','BDF SPAAG 1',-250,-36300),('MBT1','BDF Tank 1',100,-36450),('MBT1','BDF Tank 2',100,-36150)]):
+    v=copy.deepcopy(base); v.update(type=t,UniqueName=n,globalPosition=P(x0+x,21.5,z),holdPosition=True); m['vehicles'].append(v)
+m['objectives']=[d['objectives'][0],E('Kill the flyers','Boscali','Kill the flyers',[a['UniqueName'] for a in m['aircraft'] if a['type'].startswith('Bloom_')],'end win'),E('Stop the column','Primeva','Destroy the air defences',[v['UniqueName'] for v in m['vehicles']],'end lost')]
+m['missionSettings']['description']='Quillbacks and a Great Skate attack a missile site.'; json.dump(m,open(B+'TEST - The Bloom Flyers vs SAM Spectator.json','w'),indent=1); print([a['UniqueName'] for a in m['aircraft']])

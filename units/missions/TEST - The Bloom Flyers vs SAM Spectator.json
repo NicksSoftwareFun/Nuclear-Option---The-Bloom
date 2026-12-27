@@ -1,0 +1,787 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "None",
+  "Path": ""
+ },
+ "missionSettings": {
+  "description": "Quillbacks and a Great Skate attack a missile site.",
+  "allowEventContent": false,
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 1,
+  "rankMultiplier": 1.0,
+  "successfulSortieBonus": 0.25,
+  "nuclearEscalationThreshold": 0.0,
+  "strategicEscalationThreshold": 0.0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0,
+  "cameraStartPosition": {
+   "IsOverride": false,
+   "Value": {
+    "Position": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "Rotation": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "w": 0.0
+    }
+   }
+  },
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "wrecksMaxNumber": 0,
+  "wrecksDecayTime": 0.0
+ },
+ "environment": {
+  "timeOfDay": 16.5,
+  "timeFactor": 0.0,
+  "weatherIntensity": 0.45,
+  "cloudAltitude": 1300.0,
+  "windSpeed": 0.0,
+  "windTurbulence": 0.0,
+  "windHeading": 0.0,
+  "windRandomHeading": 0.0,
+  "moonPhase": 14.0
+ },
+ "aircraft": [
+  {
+   "type": "Bloom_Quillback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 37050.0,
+    "y": 140.0,
+    "z": -36420.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Quillback 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_Quillback_Spit"
+     },
+     {
+      "Key": "Bloom_Quillback_Quills"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "Bloom_Quillback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 37120.0,
+    "y": 152.0,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Quillback 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_Quillback_Spit"
+     },
+     {
+      "Key": "Bloom_Quillback_Quills"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "Bloom_Quillback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 37190.0,
+    "y": 164.0,
+    "z": -36180.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Quillback 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_Quillback_Spit"
+     },
+     {
+      "Key": "Bloom_Quillback_Quills"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "Bloom_Quillback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 37260.0,
+    "y": 176.0,
+    "z": -36060.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Quillback 4",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_Quillback_Spit"
+     },
+     {
+      "Key": "Bloom_Quillback_Quills"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "Bloom_GreatSkate",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 40850.0,
+    "y": 1100.0,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Great Skate 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_AcidSacs"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 160.0
+  },
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30350.0,
+    "y": 110.0,
+    "z": -36350.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30350.0,
+    "y": 110.0,
+    "z": -36150.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  }
+ ],
+ "vehicles": [
+  {
+   "type": "AFV8_SAM",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36650.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF SAM 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_SAM",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -35950.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF SAM 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_SAM",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF SAM 3",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "RadarSAM1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30550.0,
+    "y": 21.5,
+    "z": -36250.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Radar 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "SAMTrailer1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30550.0,
+    "y": 21.5,
+    "z": -36100.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Launcher 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "SAMTrailer1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30550.0,
+    "y": 21.5,
+    "z": -36400.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Launcher 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "SPAAG1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31600.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF SPAAG 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31950.0,
+    "y": 21.5,
+    "z": -36450.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31950.0,
+    "y": 21.5,
+    "z": -36150.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  }
+ ],
+ "ships": [],
+ "buildings": [],
+ "scenery": [],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   }
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  }
+ ],
+ "airbases": [],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "start"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Kill the flyers",
+   "Faction": "Boscali",
+   "DisplayName": "Kill the flyers",
+   "Hidden": false,
+   "Outcomes": [
+    "end win"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 0.5,
+   "targetUnits": [
+    "Quillback 1",
+    "Quillback 2",
+    "Quillback 3",
+    "Quillback 4",
+    "Great Skate 1"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Stop the column",
+   "Faction": "Primeva",
+   "DisplayName": "Destroy the air defences",
+   "Hidden": false,
+   "Outcomes": [
+    "end lost"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 0.5,
+   "targetUnits": [
+    "BDF SAM 1",
+    "BDF SAM 2",
+    "BDF SAM 3",
+    "BDF Radar 1",
+    "BDF Launcher 1",
+    "BDF Launcher 2",
+    "BDF SPAAG 1",
+    "BDF Tank 1",
+    "BDF Tank 2"
+   ]
+  }
+ ],
+ "outcomes": [
+  {
+   "Type": "StartObjective",
+   "UniqueName": "start",
+   "objectivesToStart": [
+    "Kill the flyers",
+    "Stop the column"
+   ]
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end win",
+   "endType": "Victory",
+   "endDelay": 8.0
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end lost",
+   "endType": "Victory",
+   "endDelay": 8.0
+  }
+ ]
+}

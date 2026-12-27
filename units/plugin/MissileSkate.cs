@@ -20,6 +20,7 @@ namespace TheBloom
         private Mood mood;
         private float born, since, found, patience, speed = Launch, seed, nextDrip, nextLook;
         private int dives;
+        private bool noticed;
         private Vector3 way;
         private Transform lure;
         private Vector3 dodge;
@@ -52,7 +53,9 @@ namespace TheBloom
 
         private void Flares(IRSource s)
         {
-            if (!s.flare || s.transform == null || (s.transform.position - transform.position).magnitude > 700f || mood == Mood.Leave || mood == Mood.Tired || Random.value > Flare) return;
+            if (!s.flare || s.transform == null || (s.transform.position - transform.position).magnitude > 700f || mood == Mood.Leave || mood == Mood.Tired) return;
+            if (!noticed) { noticed = true; Plugin.Log.LogInfo("Missile Skate sees the first flare of " + prey.definition.unitName); }
+            if (Random.value > Flare) return;
             lure = s.transform;
             if (mood != Mood.Lure) Plugin.Log.LogInfo("Missile Skate follows a flare");
             Turn(Mood.Lure);
@@ -80,6 +83,8 @@ namespace TheBloom
                 if (mood != Mood.Lure && mood != Mood.Search) body.SetTarget(prey);
                 if (mood != Mood.Leave && mood != Mood.Lure && mood != Mood.Search || prey == null) Turn(prey == null ? Mood.Tired : Mood.Hunt);
             }
+            // the aircraft is only warned while it is the target
+            if (prey != null && (mood == Mood.Hunt || mood == Mood.Stalk || mood == Mood.Dive) && body.targetID != prey.persistentID) body.SetTarget(prey);
             if (age > Life && mood != Mood.Dive && mood != Mood.Tired) Turn(Mood.Tired);
 
             Vector3 goal = at + way * 500f, carry = prey != null && prey.rb != null ? prey.rb.linearVelocity : Vector3.zero;
@@ -114,7 +119,7 @@ namespace TheBloom
                     want = Mathf.Min(Top + 40f, carry.magnitude + 65f);
                     goal = prey.transform.position + carry * Mathf.Min(gap / Mathf.Max(speed, 1f), 2f);
                     turn = DiveTurn;
-                    if (Bites(at, to, carry, dt)) { body.Detonate(-way, true, false); return; }
+                    if (Bites(at, to, carry, dt)) { Plugin.Log.LogInfo("Missile Skate bursts on " + prey.definition.unitName); body.Detonate(-way, true, false); return; }
                     if ((gap > 25f && Vector3.Dot(to, way) < 0f) || held > 6f) Turn(age > Life ? Mood.Tired : Mood.Hunt);
                     break;
                 }
@@ -240,6 +245,23 @@ namespace TheBloom
         private static void Postfix(IRSeeker __instance, ref string __result)
         {
             if (!AsHeat && Plugin.Is(__instance.GetComponent<Missile>(), MissileSkate.Key)) __result = Tag;
+        }
+    }
+
+    // It finds its way by itself. The game's heat seeker would lose the aircraft behind every hill, and the pilot his warning with it.
+    [HarmonyPatch]
+    internal static class SkateOwnSensesPatch
+    {
+        private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            foreach (var n in new[] { "Seek", "LoseLock", "IRSeeker_OnTargetFlare" }) yield return AccessTools.Method(typeof(IRSeeker), n);
+        }
+
+        private static bool Prefix(IRSeeker __instance)
+        {
+            if (__instance == null) return false;
+            var m = __instance.GetComponent<Missile>();
+            return m == null || m.disabled || !Plugin.Is(m, MissileSkate.Key);
         }
     }
 

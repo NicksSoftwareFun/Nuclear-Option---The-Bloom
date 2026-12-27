@@ -38,7 +38,7 @@ namespace TheBloom.Swarm
                     dm.mainTexture = dot; if (dm.HasProperty("_BaseMap")) dm.SetTexture("_BaseMap", dot);
                     var mm = new Material(gameMat) { name = "BloomGooMist" };
                     mm.mainTexture = soft; if (mm.HasProperty("_BaseMap")) mm.SetTexture("_BaseMap", soft);
-                    drops = Make("BloomGooDrops", dm, 4000, 1.6f);
+                    drops = Make("BloomGooDrops", dm, 4000, 2.6f);
                     mist = Make("BloomGooMist", mm, 1500, 0.15f);
                     SwarmPlugin.Log.LogInfo($"Bloom effects use the game's particle material ({gameMat.shader.name})");
                     return true;
@@ -153,6 +153,13 @@ namespace TheBloom.Swarm
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = mat;
             r.renderMode = ParticleSystemRenderMode.Billboard;
+            if (gravity > 1f)
+            {
+                // Drops stretch along their motion so a burst reads as splatter, not floating balls.
+                r.renderMode = ParticleSystemRenderMode.Stretch;
+                r.velocityScale = 0.05f;
+                r.lengthScale = 1.5f;
+            }
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
             ps.Play();
@@ -200,18 +207,19 @@ namespace TheBloom.Swarm
             if (!Ready()) return;
             if (!drops.isPlaying) drops.Play();
             if (!mist.isPlaying) mist.Play();
-            for (int k = 0; k < 70; k++)
+            // A quick wet spray of streaks that falls fast, not a cloud of balls.
+            for (int k = 0; k < 30; k++)
             {
                 bool purple = k % 5 >= 3;
                 Color32 c = purple ? (Random.value < 0.5f ? Purple : PurpleDark) : (Random.value < 0.6f ? Amber : AmberDark);
-                Vector3 v = flyerVel * 0.6f + push + Random.insideUnitSphere * Random.Range(6f, 16f);
-                Emit(drops, localPos + Random.insideUnitSphere * 1.2f, v, Random.Range(0.2f, 0.7f), Random.Range(1.2f, 2.6f), c);
+                Vector3 v = flyerVel * 0.6f + push + Random.insideUnitSphere * Random.Range(8f, 20f);
+                Emit(drops, localPos + Random.insideUnitSphere * 0.8f, v, Random.Range(0.1f, 0.3f), Random.Range(0.7f, 1.5f), c);
             }
-            for (int k = 0; k < 8; k++)
+            for (int k = 0; k < 3; k++)
             {
-                bool purple = (k & 1) == 1;
-                Color32 c = purple ? new Color32(110, 40, 160, 170) : new Color32(255, 176, 64, 170);
-                Emit(mist, localPos + Random.insideUnitSphere * 1.5f, flyerVel * 0.5f + Random.insideUnitSphere * 3f, Random.Range(3f, 5.5f), Random.Range(0.8f, 1.6f), c);
+                bool purple = k == 1;
+                Color32 c = purple ? new Color32(90, 30, 130, 110) : new Color32(220, 150, 55, 110);
+                Emit(mist, localPos + Random.insideUnitSphere * 1f, flyerVel * 0.5f + Random.insideUnitSphere * 3f, Random.Range(2f, 3.5f), Random.Range(0.4f, 0.8f), c);
             }
         }
 
@@ -228,14 +236,14 @@ namespace TheBloom.Swarm
             gooThisFrame++;
             Camera cam = Camera.main;
             if (cam != null && (cam.transform.position - localPos).sqrMagnitude > 1500f * 1500f) return;
-            int n = gooThisFrame <= 12 ? 22 : (gooThisFrame <= 40 ? 5 : 0);
+            int n = gooThisFrame <= 12 ? 14 : (gooThisFrame <= 40 ? 4 : 0);
             if (n == 0) return;
             for (int k = 0; k < n; k++)
             {
                 bool purple = k % 5 >= 3;
                 Color32 c = purple ? (Random.value < 0.5f ? Purple : PurpleDark) : (Random.value < 0.6f ? Amber : AmberDark);
                 Vector3 v = push * 0.5f + new Vector3(Random.Range(-4f, 4f), Random.Range(2f, 8f), Random.Range(-4f, 4f)) * Mathf.Sqrt(scale);
-                Emit(drops, localPos + Vector3.up * (0.6f * scale) + Random.insideUnitSphere * (0.5f * scale), v, Random.Range(0.15f, 0.45f) * scale, Random.Range(0.8f, 1.6f), c);
+                Emit(drops, localPos + Vector3.up * (0.6f * scale) + Random.insideUnitSphere * (0.5f * scale), v, Random.Range(0.08f, 0.25f) * scale, Random.Range(0.6f, 1.2f), c);
             }
             Emit(mist, localPos + Vector3.up * (0.8f * scale), Vector3.up * 1.5f, Random.Range(1.8f, 2.8f) * scale, Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 176, 64, 150));
         }

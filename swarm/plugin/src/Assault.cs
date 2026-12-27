@@ -107,6 +107,8 @@ namespace TheBloom.Swarm
                 shotIndex = -1;
                 recordAt = now + 4f;
                 if (!viaductAdded) { viaductAdded = true; Roads.AddDeck(Viaduct); }
+                int nb = 0; foreach (Bridge b in UnityEngine.Object.FindObjectsByType<Bridge>(FindObjectsSortMode.None)) nb++;
+                SwarmPlugin.Log.LogInfo($"ASSAULT destroyable bridges in scene: {nb}");
                 SwarmPlugin.Log.LogInfo($"ASSAULT start: {duration:0} s, cap {Settings.Cap}, target {Flocks.Name(boscali)}");
                 return;
             }
@@ -276,7 +278,7 @@ namespace TheBloom.Swarm
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
-            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} shot={shotName}");
+            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} flyers={Flocks.AliveCount} airStrikes={Flocks.AirStrikes} bites={Flocks.GroundBites} flyersKilled={Flocks.Killed} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} fell={Swarm.KilledByFall} shot={shotName}");
         }
 
         // ---- Camera ----
@@ -395,11 +397,12 @@ namespace TheBloom.Swarm
                     if (fl == null) { e = c + Vector3.up * 60f; target = c; break; }
                     if (fl.AirTarget != null && !fl.AirTarget.disabled)
                     {
+                        // In among the flock, looking at the helicopter, so the diving Skates fill the foreground.
                         Vector3 hp = fl.AirTarget.transform.position - origin;
-                        Vector3 away = hp - fl.Center; away.y = 0f;
-                        away = away.sqrMagnitude > 1f ? away.normalized : Vector3.forward;
-                        e = hp + away * 45f + Vector3.up * 8f + Vector3.Cross(Vector3.up, away) * 12f;
-                        target = Vector3.Lerp(hp, fl.Center, 0.6f);
+                        Vector3 toHeli = hp - fl.Center;
+                        Vector3 dirH = toHeli.sqrMagnitude > 1f ? toHeli.normalized : Vector3.forward;
+                        e = fl.Center - dirH * 25f + Vector3.up * 6f + Vector3.Cross(Vector3.up, dirH) * 8f;
+                        target = hp;
                     }
                     else
                     {

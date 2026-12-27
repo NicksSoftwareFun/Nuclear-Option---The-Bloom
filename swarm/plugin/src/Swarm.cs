@@ -54,6 +54,7 @@ namespace TheBloom.Swarm
         // Stats for the Bloom Log.
         public static int KilledByBullets;
         public static int KilledByBlast;
+        public static int KilledByFall;
         public static int KilledByCrush;
         public static int Absorbed;
 

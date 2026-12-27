@@ -93,6 +93,9 @@ namespace TheBloom.Swarm
         /// <summary>Elevated roads that are not flagged as bridges (viaducts), global points.</summary>
         public static readonly List<Vector3[]> ExtraDecks = new List<Vector3[]>();
 
+        /// <summary>Forget the cached decks (a bridge was destroyed).</summary>
+        public static void ResetDecks() => deckNet = null;
+
         public static void AddDeck(Vector3[] line)
         {
             ExtraDecks.Add(line);
@@ -113,7 +116,7 @@ namespace TheBloom.Swarm
                 deckA.Clear(); deckB.Clear();
                 foreach (Road r in net.roads)
                 {
-                    if (r == null || r.points == null || !r.IsBridge()) continue;
+                    if (r == null || r.points == null || !r.IsBridge() || r.length >= 100000f) continue;
                     for (int k = 0; k + 1 < r.points.Count; k++) { deckA.Add(r.points[k].AsVector3()); deckB.Add(r.points[k + 1].AsVector3()); }
                 }
                 foreach (Vector3[] line in ExtraDecks)

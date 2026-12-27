@@ -1,0 +1,14 @@
+16:24:16 pid 31592
+16:25:06 command written
+16:25:06 screenshot 0 min, RAM 2.61 GB
+16:25:07 GPU at 0.0 min: 49 %, 4699 MiB
+16:30:10 screenshot 5 min, RAM 3.39 GB
+16:30:10 GPU at 5.1 min: 33 %, 5029 MiB
+16:35:14 screenshot 10 min, RAM 3.56 GB
+16:35:14 GPU at 10.1 min: 27 %, 5032 MiB
+16:40:07 screenshot 15 min, RAM 3.70 GB
+16:40:07 GPU at 15.0 min: 17 %, 5036 MiB
+16:45:11 screenshot 20 min, RAM 3.76 GB
+16:45:11 GPU at 20.1 min: 13 %, 5037 MiB
+16:45:41 STOP: fps under 8 for 2 minutes at 20.6 min; peak RAM 3.76 GB
+16:45:51 closed pid 31592; remaining {}

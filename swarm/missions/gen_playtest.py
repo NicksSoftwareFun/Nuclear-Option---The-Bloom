@@ -16,8 +16,8 @@ HIVE = (29520.0, 86.0, -23830.0)
 BASE = (27808.0, 135.4, -18907.0)
 m = copy.deepcopy(base)
 m['missionSettings']['description'] = ("A Bloom hive has broken through the ground on the coast south of Sandrift Airbase. "
-    "Fly a Brawler with gun pods and bombs and hold the base with the ground forces there through six waves: "
-    "200, 400, 800, 1600, 3200 and 4000 creatures. Reinforcements arrive for the last two waves.")
+    "Fly a Brawler with gun pods and bombs and hold the base with the ground forces there through four waves: "
+    "800, 1600, 3200 and 4000 creatures. Reinforcements arrive for the last two waves.")
 m['missionSettings']['allowRespawn'] = True
 m['environment']['timeOfDay'] = 15.5
 
@@ -73,9 +73,9 @@ def bld(t, dx, dz, nm, settings=""):
               "factoryOptions": {"productionType": settings, "productionTime": 0.0}})
     return b
 hive_settings = ("bloom:wave=3,first=90,every=150,alive=12,mix=1,"
-                 "swarm=200/400/800/1600/3200/4000,swarmfirst=60,swarmrest=40,swarmmax=420,swarmflocks=0/0/1/1/2/3,"
-                 "reinforce5=MBT1+MBT1+AFV8_IFV+AFV8_IFV+SPAAG1+HLT-MART,"
-                 "reinforce6=MBT1+MBT1+MBT1+Linebreaker_IFV+Linebreaker_IFV+AFV8_SAM+HLT-MART+HLT-MART,"
+                 "swarm=800/1600/3200/4000,swarmfirst=45,swarmrest=40,swarmmax=420,swarmflocks=1/1/2/3,"
+                 "reinforce3=MBT1+MBT1+AFV8_IFV+AFV8_IFV+SPAAG1+HLT-MART,"
+                 "reinforce4=MBT1+MBT1+MBT1+Linebreaker_IFV+Linebreaker_IFV+AFV8_SAM+HLT-MART+HLT-MART,"
                  "reinforceat=27880/-18350")
 B = [bld("Bloom_Hive", 0, 0, "Sandrift Hive", hive_settings),
      bld("Bloom_CoralSpire", -60, 40, "Hive Spire"),
@@ -116,7 +116,7 @@ m['objectives'] = [
 m['outcomes'] = [
     {"Type": "StartObjective", "UniqueName": "start", "objectivesToStart": ["wait intro", "wait tip", "Hold Sandrift"]},
     {"Type": "RevealUnit", "UniqueName": "reveal", "UnitsToReveal": ["Sandrift Hive"]},
-    {"Type": "ShowMessage", "UniqueName": "msg intro", "Message": "A Bloom hive has broken out of the ground on the coast 5 km south of Sandrift. Six waves are coming up the road. Hold the base.", "PlaySound": True, "ObjectiveFactionOnly": False},
+    {"Type": "ShowMessage", "UniqueName": "msg intro", "Message": "A Bloom hive has broken out of the ground on the coast 5 km south of Sandrift. Four waves are coming, from 800 up to 4000. Hold the base.", "PlaySound": True, "ObjectiveFactionOnly": False},
     {"Type": "ShowMessage", "UniqueName": "msg tip", "Message": "Bombs work best on the packs while they are bunched on the road. Your ground forces hold the line at the top of the hill.", "PlaySound": True, "ObjectiveFactionOnly": False},
     {"Type": "ShowMessage", "UniqueName": "msg lost", "Message": "Sandrift's defenders have been wiped out.", "PlaySound": True, "ObjectiveFactionOnly": False},
     {"Type": "EndGame", "UniqueName": "end lost", "endType": "Victory", "endDelay": 8.0},

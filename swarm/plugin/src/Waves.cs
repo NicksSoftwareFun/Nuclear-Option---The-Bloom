@@ -32,6 +32,24 @@ namespace TheBloom.Swarm
 
         private static Plan plan;
         private static Vector3 sourcePos;
+        private static int released;
+
+        private static Vector3 SpawnSpot(int k)
+        {
+            Vector3 src = sourcePos;
+            int ti = Targets.Nearest(src, 1e7f, null);
+            Vector3 home = ti >= 0 ? Targets.Entries[ti].Pos : src;
+            Vector3 d = home - src; d.y = 0f;
+            float len = d.magnitude;
+            Vector3 dir = len > 1f ? d / len : Vector3.forward;
+            Vector3 right = new Vector3(dir.z, 0f, -dir.x);
+            // Never closer than 1.8 km to the defenders.
+            float f = (k % 3) == 0 ? 0f : (k % 3) == 1 ? 0.3f : 0.5f;
+            float along = Mathf.Min(len * f, Mathf.Max(0f, len - 1800f));
+            float ang = Random.value * Mathf.PI * 2f;
+            Vector3 p = src + dir * along + right * Random.Range(-250f, 250f) * (f > 0f ? 1f : 0.3f);
+            return p + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(20f, 80f);
+        }
         private static FactionHQ defenders;
         private static bool scanned;
         private static float scanAt;
@@ -135,14 +153,14 @@ namespace TheBloom.Swarm
             {
                 int size = Mathf.Clamp(Settings.PackSize.Value, 20, 200);
                 int n = Mathf.Min(size, toSpawn);
-                Vector3 c = sourcePos;
-                float ang = Random.value * Mathf.PI * 2f;
-                c += new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(40f, 120f);
+                // Packs burst out of the ground at the hive and at two points along the way to the defenders,
+                // so the bulk of a wave is on the move within a minute instead of trickling out of one spot.
+                Vector3 c = SpawnSpot(released++);
                 Director.LastSpawned.Clear();
                 int made = Director.SpawnPacks(c, 1, n, false, Vector3.zero, Settings.RunSpeed.Value);
                 wavePacks.AddRange(Director.LastSpawned);
                 toSpawn -= Mathf.Max(made, n); // don't stall if the cap trims a pack
-                nextRelease = now + 1.6f;
+                nextRelease = now + 0.45f;
             }
 
             if (Wave >= plan.Sizes.Length)

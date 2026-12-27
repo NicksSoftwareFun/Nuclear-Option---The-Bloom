@@ -14,9 +14,9 @@ namespace TheBloom.Swarm
     internal static class CreepRenderer
     {
         public const float ChunkSize = 160f;
-        private const float Step = 4f;
+        private const float Step = 2f;
         private const int N = (int)(ChunkSize / Step) + 1;
-        private const float Lift = 0.35f;
+        private const float Lift = 0.22f;
         private const float TexTile = 22f;
 
         private sealed class Chunk
@@ -162,7 +162,9 @@ namespace TheBloom.Swarm
                     if (Physics.Raycast(from, Vector3.down, out RaycastHit h, 8000f, mask, QueryTriggerInteraction.Ignore) && h.point.y - origin.y > 0.5f)
                     {
                         hit[i] = true;
-                        verts[i] = new Vector3(x * Step, h.point.y - origin.y + Lift + 2.5f * (1f - h.normal.y), z * Step);
+                        // Thin at the edges so the sheet tucks into the ground instead of ending in a lifted lip.
+                        float edge = Mathf.Clamp01((str[i] - 0.3f) / 0.35f);
+                        verts[i] = new Vector3(x * Step, h.point.y - origin.y + Mathf.Lerp(-0.15f, Lift + 0.6f * (1f - h.normal.y), edge), z * Step);
                         norms[i] = h.normal;
                     }
                     uvs[i] = new Vector2(gx / TexTile, gz / TexTile);
@@ -222,7 +224,7 @@ namespace TheBloom.Swarm
         {
             float lo = Mathf.Min(verts[a].y, Mathf.Min(verts[b].y, verts[d].y));
             float hi = Mathf.Max(verts[a].y, Mathf.Max(verts[b].y, verts[d].y));
-            return hi - lo < 3f;
+            return hi - lo < 1.8f; // 2 m grid: anything steeper is a wall or a ledge
         }
 
         private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;

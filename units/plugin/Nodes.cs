@@ -197,7 +197,10 @@ namespace TheBloom
         private static void Tell(Unit u, Orders o)
         {
             if (swarmOrder == null) return;
-            try { swarmOrder.Invoke(null, new object[] { u, o.ToString().Substring(Nodes.Mark.Length) }); }
+            // the swarm reads "wave" as the number of waves, here it is the number of large animals in one
+            var crowd = new Orders { Verb = o.Verb };
+            foreach (var p in o.Set) if (p.Key != "wave" && p.Key != "alive") crowd.Set[p.Key] = p.Value;
+            try { swarmOrder.Invoke(null, new object[] { u, crowd.ToString().Substring(Nodes.Mark.Length) }); }
             catch (Exception e) { Plugin.Log.LogError("Bloom waves, swarm: " + (e.InnerException ?? e)); }
         }
 

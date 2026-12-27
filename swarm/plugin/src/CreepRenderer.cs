@@ -78,7 +78,7 @@ namespace TheBloom.Swarm
         }
 
         // Creep glow amber #FFB040, brighter with freshness.
-        private static Color Amber(float fresh) => new Color(1f, 176f / 255f, 64f / 255f) * Mathf.Lerp(0.15f, 2.2f, fresh);
+        private static Color Amber(float fresh) => new Color(1f, 176f / 255f, 64f / 255f) * Mathf.Lerp(0.03f, 0.45f, fresh); // dull amber: at 2.2 the creep lit up whole fields at night (Nick 12-27)
 
         public static void Tick()
         {

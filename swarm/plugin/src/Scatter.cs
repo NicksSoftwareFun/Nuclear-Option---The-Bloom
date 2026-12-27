@@ -70,7 +70,7 @@ namespace TheBloom.Swarm
                 {
                     mat.EnableKeyword("_EMISSION");
                     mat.SetTexture("_EmissionMap", glow);
-                    mat.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.25f) * 1.6f);
+                    mat.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.25f) * 0.4f);
                 }
                 for (int k = 0; k < Types; k++) { list0[k] = new List<Matrix4x4>(); list1[k] = new List<Matrix4x4>(); }
                 SwarmPlugin.Log.LogInfo("Creep scatter ready: 9 kinds in 3 growth sizes");

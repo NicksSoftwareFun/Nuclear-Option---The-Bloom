@@ -55,7 +55,7 @@ namespace TheBloom
             new Entry { key = "every", label = "Time between waves (s)", min = 0, max = 900, step = 10, start = 150 },
             new Entry { key = "alive", label = "Most large animals alive", min = 1, max = 100, step = 1, start = 30 },
             new Entry { key = "swarm", label = "Swarm creatures per wave", min = 0, max = 4000, step = 50, start = 400 },
-            new Entry { key = "swarmrest", label = "Pause between swarm waves (s)", min = 0, max = 900, step = 5, start = 40 },
+            new Entry { key = "swarmrest", label = "Pause between swarms (s)", min = 0, max = 900, step = 5, start = 40 },
         };
 
         internal string Verb = "start";
@@ -342,7 +342,7 @@ namespace TheBloom
                     if (bar == null) continue;
                     var room = bar.GetComponent<UnityEngine.UI.LayoutElement>();
                     if (room == null) room = bar.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                    room.minWidth = room.preferredWidth = 70f;
+                    room.minWidth = room.preferredWidth = 52f;
                     room.flexibleWidth = 0f;
                 }
                 drawer.Space(10);

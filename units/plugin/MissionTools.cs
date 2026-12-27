@@ -80,6 +80,7 @@ namespace TheBloom
         internal static Row[] Rows(string type) => type == Hive ? HiveRows : type == Nest ? NestRows : type == Reef ? ReefRows : type == Brood ? BroodRows : type == Warren ? WarrenRows : type == Rookery ? RookeryRows : null;
 
         private readonly Row[] rows;
+        private readonly List<string> others = new List<string>();
         private readonly Dictionary<string, int> set = new Dictionary<string, int>();
 
         private HiveSettings(Row[] r) { rows = r; foreach (var x in r) set[x.key] = x.start; }
@@ -98,7 +99,10 @@ namespace TheBloom
             foreach (var part in text.Substring(Mark.Length).Split(','))
             {
                 int eq = part.IndexOf('=');
-                if (eq < 1 || !int.TryParse(part.Substring(eq + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) continue;
+                if (eq < 1) continue;
+                // settings that another part of the mod reads stay in the text as they are
+                if (!r.Any(x => x.key == part.Substring(0, eq))) { s.others.Add(part); continue; }
+                if (!int.TryParse(part.Substring(eq + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) continue;
                 var row = r.FirstOrDefault(x => x.key == part.Substring(0, eq));
                 if (row != null) s.set[row.key] = Mathf.Clamp(v, row.min, row.max);
             }
@@ -109,6 +113,7 @@ namespace TheBloom
         {
             var t = new StringBuilder(Mark);
             for (int i = 0; i < rows.Length; i++) t.Append(i > 0 ? "," : "").Append(rows[i].key).Append('=').Append(set[rows[i].key].ToString(CultureInfo.InvariantCulture));
+            foreach (var o in others) t.Append(',').Append(o);
             if (b.factoryOptions == null) b.factoryOptions = new SavedBuilding.FactoryOptions();
             b.factoryOptions.productionType = t.ToString();
         }

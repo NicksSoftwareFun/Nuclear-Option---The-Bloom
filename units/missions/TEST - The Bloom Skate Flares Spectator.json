@@ -5,7 +5,7 @@
   "Path": ""
  },
  "missionSettings": {
-  "description": "Ten jets without bombs meet twelve spore polyps, which throw missile Skates.",
+  "description": "Ten jets meet twelve spore polyps, which throw missile Skates.",
   "allowEventContent": false,
   "Tags": [],
   "playerMode": "Singleplayer",
@@ -88,22 +88,22 @@
       "Key": ""
      },
      {
-      "Key": ""
+      "Key": "AGM_heavy_single"
      },
      {
-      "Key": ""
+      "Key": "AGM1_triple"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": ""
+      "Key": "AGM_heavyx2"
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": ""
+      "Key": "AGM_scanner1_double_compact"
      }
     ]
    },
@@ -149,22 +149,22 @@
       "Key": ""
      },
      {
-      "Key": ""
+      "Key": "AGM_heavy_single"
      },
      {
-      "Key": ""
+      "Key": "AGM1_triple"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": ""
+      "Key": "AGM_heavyx2"
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": ""
+      "Key": "AGM_scanner1_double_compact"
      }
     ]
    },
@@ -210,22 +210,22 @@
       "Key": ""
      },
      {
-      "Key": ""
+      "Key": "AGM_heavy_single"
      },
      {
-      "Key": ""
+      "Key": "AGM1_triple"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": ""
+      "Key": "AGM_heavyx2"
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": ""
+      "Key": "AGM_scanner1_double_compact"
      }
     ]
    },
@@ -268,16 +268,16 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": ""
+      "Key": "bomb_glide1_quad_inernal"
      },
      {
       "Key": "AAM2_single_internal"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      }
     ]
    },
@@ -320,16 +320,16 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": ""
+      "Key": "bomb_glide1_quad_inernal"
      },
      {
       "Key": "AAM2_single_internal"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      }
     ]
    },
@@ -375,22 +375,22 @@
       "Key": ""
      },
      {
-      "Key": ""
+      "Key": "AGM_heavy_single"
      },
      {
-      "Key": ""
+      "Key": "AGM1_triple"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": ""
+      "Key": "AGM_heavyx2"
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": ""
+      "Key": "AGM_scanner1_double_compact"
      }
     ]
    },
@@ -436,22 +436,22 @@
       "Key": ""
      },
      {
-      "Key": ""
+      "Key": "AGM_heavy_single"
      },
      {
-      "Key": ""
+      "Key": "AGM1_triple"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": ""
+      "Key": "AGM_heavyx2"
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": ""
+      "Key": "AGM_scanner1_double_compact"
      }
     ]
    },
@@ -497,22 +497,22 @@
       "Key": ""
      },
      {
-      "Key": ""
+      "Key": "AGM_heavy_single"
      },
      {
-      "Key": ""
+      "Key": "AGM1_triple"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": ""
+      "Key": "AGM_heavyx2"
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": ""
+      "Key": "AGM_scanner1_double_compact"
      }
     ]
    },
@@ -555,16 +555,16 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": ""
+      "Key": "bomb_glide1_quad_inernal"
      },
      {
       "Key": "AAM2_single_internal"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      }
     ]
    },
@@ -607,16 +607,16 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": ""
+      "Key": "bomb_glide1_quad_inernal"
      },
      {
       "Key": "AAM2_single_internal"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      },
      {
-      "Key": ""
+      "Key": "Rocket2_4Pod"
      }
     ]
    },

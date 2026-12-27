@@ -39,7 +39,7 @@ a['objectives']=[head,dict(Type='DestroyUnits',UniqueName='Break the reef',Facti
 a['outcomes']=[begin('start',['Break the reef']),win]
 save(a,'TEST - The Bloom Mortar Spectator','A mortar reef shells a parked battery while two acid sprayers defend it against jets and missiles.')
 
-# 4. spore polyps along the way of ten jets that carry only guns and air to air missiles, to see missile Skates against flares
+# 4. spore polyps along the way of ten armed jets (jets without weapons for the ground fly home, and an AI pilot on his way home drops no flares), to see missile Skates against flares
 k=json.load(open('TEST - The Bloom Missile Skate Spectator.json'))
 polyp=[b for b in k['buildings'] if b['type']=='Bloom_SporePolyp'][0]; hive=[b for b in k['buildings'] if b['type']=='Bloom_Hive'][0]
 k['buildings']=[hive]
@@ -47,8 +47,6 @@ for i in range(12): b=copy.deepcopy(polyp); b.update(UniqueName=f'Spore Polyp {i
 jets=[v for v in k['aircraft'] if v['type'] in ('CAS1','SmallFighter1')]; k['aircraft']=[]; k['vehicles']=[]
 for i,v in enumerate(jets):
     v['UniqueName']=f'BDF Jet {i+1}'; v['globalPosition']=P(27000-1500*i,-36270+(900 if i%2 else -900),900+120*i)   # far apart, they flew into each other before
-    for w_ in v['savedLoadout']['Selected']:
-        if not w_['Key'].startswith(('gun','AAM')): w_['Key']=''
     k['aircraft'].append(v)
 for f in k['factions']: f['supplies']=[]
-save(k,'TEST - The Bloom Skate Flares Spectator','Ten jets without bombs meet twelve spore polyps, which throw missile Skates.')
+save(k,'TEST - The Bloom Skate Flares Spectator','Ten jets meet twelve spore polyps, which throw missile Skates.')

@@ -20,7 +20,7 @@ namespace TheBloom
         private Mood mood;
         private float born, since, found, patience, speed = Launch, seed, nextDrip, nextLook;
         private int dives;
-        private bool noticed;
+        private bool noticed, told;
         private Vector3 way;
         private Transform lure;
         private Vector3 dodge;
@@ -62,6 +62,16 @@ namespace TheBloom
             body.SetTarget(null); // it has lost the aircraft, so the warning stops until it finds it again
         }
 
+        // one line per chase about what the pilot knows and does, to check the warning and the flares
+        private void Tell()
+        {
+            if (told || !(prey is Aircraft a) || Time.time - born < 12f || (a.transform.position - transform.position).magnitude > 400f) return;
+            told = true;
+            var w = a.GetMissileWarningSystem();
+            var pilot = a.pilots != null && a.pilots.Length > 0 ? a.pilots[0] : null;
+            Plugin.Log.LogInfo($"Missile Skate behind {a.definition.unitName}: warned {w != null && w.knownMissiles.Contains(body)}, tag {body.GetSeekerType()}, pilot {(pilot != null && pilot.currentState != null ? pilot.currentState.GetType().Name + " " + pilot.currentState.stateDisplayName : "none")}, flares {a.countermeasureManager.GetFlareAmmoProportion():0.00}, trigger {a.countermeasureTrigger}, station {a.countermeasureManager.activeIndex}");
+        }
+
         private void Turn(Mood m)
         {
             mood = m;
@@ -83,6 +93,7 @@ namespace TheBloom
                 if (mood != Mood.Lure && mood != Mood.Search) body.SetTarget(prey);
                 if (mood != Mood.Leave && mood != Mood.Lure && mood != Mood.Search || prey == null) Turn(prey == null ? Mood.Tired : Mood.Hunt);
             }
+            Tell();
             // the aircraft is only warned while it is the target
             if (prey != null && (mood == Mood.Hunt || mood == Mood.Stalk || mood == Mood.Dive) && body.targetID != prey.persistentID) body.SetTarget(prey);
             if (age > Life && mood != Mood.Dive && mood != Mood.Tired) Turn(Mood.Tired);

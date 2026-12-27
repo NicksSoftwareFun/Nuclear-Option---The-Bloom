@@ -125,7 +125,8 @@ namespace TheBloom.Swarm
         {
             try
             {
-                UnitDefinition def = FindCarrierDefinition(Settings.CarrierAircraft.Value);
+                UnitDefinition def = Settings.PreferBloomCarriers.Value ? Carriers.FindByKey("Bloom_FlockCarrier") : null;
+                if (def == null) def = FindCarrierDefinition(Settings.CarrierAircraft.Value);
                 if (def == null || def.unitPrefab == null)
                 {
                     BloomLog.Add($"Carrier aircraft {Settings.CarrierAircraft.Value} not found");

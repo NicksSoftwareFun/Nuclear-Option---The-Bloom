@@ -54,9 +54,23 @@ namespace TheBloom.Swarm
         private static UnitDefinition packDef;
         private static bool packDefMissing;
 
+        /// <summary>Finds a unit definition by key, also among definitions hidden from the encyclopedia lists.</summary>
+        public static UnitDefinition FindByKey(string key)
+        {
+            if (Encyclopedia.Lookup != null && Encyclopedia.Lookup.TryGetValue(key, out UnitDefinition d) && d != null && d.unitPrefab != null) return d;
+            foreach (UnitDefinition u in Resources.FindObjectsOfTypeAll<UnitDefinition>())
+                if (u != null && u.jsonKey == key && u.unitPrefab != null) return u;
+            return null;
+        }
+
         private static UnitDefinition PackDefinition()
         {
             if (packDef != null || packDefMissing) return packDef;
+            if (Settings.PreferBloomCarriers.Value)
+            {
+                packDef = FindByKey("Bloom_PackCarrier");
+                if (packDef != null) { SwarmPlugin.Log.LogInfo("Pack carrier: Bloom_PackCarrier"); return packDef; }
+            }
             string key = Settings.PackCarrierVehicle.Value;
             if (Encyclopedia.Lookup != null && Encyclopedia.Lookup.TryGetValue(key, out UnitDefinition d) && d != null && d.unitPrefab != null)
                 packDef = d;

@@ -75,6 +75,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> MaxPack;
         public static ConfigEntry<bool> DynamicPacks;
         public static ConfigEntry<bool> CreepEnabled;
+        public static ConfigEntry<bool> PreferBloomCarriers;
         public static ConfigEntry<float> CreepHiveGrowth;
         public static ConfigEntry<float> CreepHiveMaxRadius;
         public static ConfigEntry<float> SplitRange;
@@ -140,6 +141,7 @@ namespace TheBloom.Swarm
             StressMode = cfg.Bind("Swarm", "StressMode", false, "Use StressCap instead of LiveCap.");
             PackSize = cfg.Bind("Swarm", "CreaturesPerPack", 100, "Creatures per pack (10 to 200). One hidden carrier unit per pack is what radar, lock-on and the AI see.");
             MaxPack = cfg.Bind("Swarm", "MaxPackInOpenGround", 400, "Packs merge up to this size in open ground with no enemy near.");
+            PreferBloomCarriers = cfg.Bind("Pack", "PreferBloomCarriers", true, "Use the Bloom_PackCarrier and Bloom_FlockCarrier units from The Bloom when they are installed, else the stock stand-ins below.");
             CreepEnabled = cfg.Bind("Creep", "Enabled", true, "Grow and draw Bloom creep on the ground.");
             CreepHiveGrowth = cfg.Bind("Creep", "HiveGrowthMetresPerSecond", 1.0f, "How fast creep spreads outward from a hive.");
             CreepHiveMaxRadius = cfg.Bind("Creep", "HiveMaxRadius", 600f, "Furthest creep reaches from a hive, in metres.");

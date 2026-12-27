@@ -22,7 +22,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch) })
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch) })
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }
@@ -406,6 +406,27 @@ namespace TheBloom
             }
             if (own) __result = false;
             return !own;
+        }
+    }
+
+    // Bloom flyers only join a side when the mission says so. Mods that hand out aircraft by weight class must not give them to anyone, and players cannot pick them.
+    [HarmonyPatch(typeof(FactionHQ), "OnMissionLoad")]
+    internal static class SupplyPatch
+    {
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(FactionHQ __instance, Mission mission)
+        {
+            if (!Plugin.InGame || !__instance.IsServer || mission == null || Encyclopedia.i == null) return;
+            mission.GetFactionFromHq(__instance, out var side);
+            foreach (var d in Encyclopedia.i.aircraft)
+            {
+                if (d == null || d.jsonKey == null || !d.jsonKey.StartsWith("Bloom_")) continue;
+                int listed = 0;
+                if (side != null && side.supplies != null) foreach (var s in side.supplies) if (s != null && s.UnitType == d.jsonKey) listed += s.Count;
+                int now = __instance.GetUnitSupply(d);
+                if (now != listed) __instance.ModifyUnitSupply(d, listed - now);
+                if (listed == 0 && !__instance.restrictedAircraft.Contains(d.jsonKey)) __instance.restrictedAircraft.Add(d.jsonKey);
+            }
         }
     }
 

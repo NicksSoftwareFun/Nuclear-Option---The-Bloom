@@ -16,7 +16,7 @@ HIVE = (29520.0, 86.0, -23830.0)
 BASE = (27808.0, 135.4, -18907.0)
 m = copy.deepcopy(base)
 m['missionSettings']['description'] = ("A Bloom hive has broken through the ground on the coast south of Sandrift Airbase. "
-    "Fly a Brawler with gun pods and bombs and hold the base with the ground forces there through four waves: "
+    "Fly a Brawler with a gun pod, rockets and bombs and hold the base with the ground forces there through four waves: "
     "800, 1600, 3200 and 4000 creatures. Reinforcements arrive for the last two waves.")
 m['missionSettings']['allowRespawn'] = True
 m['environment']['timeOfDay'] = 15.5
@@ -32,11 +32,11 @@ pl.update({"type": "CAS1", "faction": "Boscali", "UniqueName": "Player Brawler",
                {"Type": "Weapon", "Key": "gun_ammo_35mm_720"},
                {"Type": "Weapon", "Key": "gun_30mm_rotary_pod"},
                {"Type": "Empty"},
-               {"Type": "Weapon", "Key": "gunpod_20mm"},
+               {"Type": "Weapon", "Key": "Rocket2_4Pod"},
                {"Type": "Weapon", "Key": "bomb_500_double"},
                {"Type": "Weapon", "Key": "bomb_250_triple"},
-               {"Type": "Weapon", "Key": "bomb_125_double"},
-               {"Type": "Weapon", "Key": "bomb_125_double"}]}})
+               {"Type": "Weapon", "Key": "Rocket2_4Pod"},
+               {"Type": "Weapon", "Key": "Rocket2_4Pod"}]}})
 m['aircraft'] = [pl]
 
 # Ground forces at Sandrift, along the road the swarm will come up.
@@ -53,7 +53,7 @@ ground = [
     ("Linebreaker_IFV", 27385, 106, -20950), ("AFV8_IFV", 27345, 110, -20830),
     # inner line at the base road junction
     ("MBT1", 27405, 129, -19380), ("AFV8_IFV", 27330, 128, -19445), ("AFV8_IFV", 27200, 127, -19500),
-    ("SPAAG1", 27380, 129, -19330), ("AFV8_SAM", 27460, 129, -19300),
+    ("SPAAG1", 27380, 129, -19330), ("SPAAG2", 27300, 128, -19400), ("AFV8_SAM", 27460, 129, -19300),
     # artillery behind the base
     ("HLT-MART", 27500, 128, -18860), ("HLT-MART", 27470, 128, -18930),
 ]

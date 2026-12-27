@@ -5,7 +5,7 @@
   "Path": ""
  },
  "missionSettings": {
-  "description": "A Bloom hive has broken through the ground on the coast south of Sandrift Airbase. Fly a Brawler with gun pods and bombs and hold the base with the ground forces there through four waves: 800, 1600, 3200 and 4000 creatures. Reinforcements arrive for the last two waves.",
+  "description": "A Bloom hive has broken through the ground on the coast south of Sandrift Airbase. Fly a Brawler with a gun pod, rockets and bombs and hold the base with the ground forces there through four waves: 800, 1600, 3200 and 4000 creatures. Reinforcements arrive for the last two waves.",
   "allowEventContent": false,
   "Tags": [],
   "playerMode": "Singleplayer",
@@ -94,7 +94,7 @@
      },
      {
       "Type": "Weapon",
-      "Key": "gunpod_20mm"
+      "Key": "Rocket2_4Pod"
      },
      {
       "Type": "Weapon",
@@ -106,11 +106,11 @@
      },
      {
       "Type": "Weapon",
-      "Key": "bomb_125_double"
+      "Key": "Rocket2_4Pod"
      },
      {
       "Type": "Weapon",
-      "Key": "bomb_125_double"
+      "Key": "Rocket2_4Pod"
      }
     ]
    },
@@ -363,6 +363,33 @@
     "Value": 0.0
    },
    "UniqueName": "Sandrift SPAAG1 1",
+   "holdPosition": true,
+   "skill": 0.8,
+   "waypoints": []
+  },
+  {
+   "type": "SPAAG2",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 27300.0,
+    "y": 129.0,
+    "z": -19400.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9731452112880661,
+    "z": 0.0,
+    "w": 0.23019208880216785
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Sandrift SPAAG2 1",
    "holdPosition": true,
    "skill": 0.8,
    "waypoints": []
@@ -1040,6 +1067,7 @@
     "Sandrift AFV8_IFV 2",
     "Sandrift AFV8_IFV 3",
     "Sandrift SPAAG1 1",
+    "Sandrift SPAAG2 1",
     "Sandrift AFV8_SAM 1",
     "Sandrift HLT-MART 1",
     "Sandrift HLT-MART 2"

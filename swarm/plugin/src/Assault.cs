@@ -162,7 +162,7 @@ namespace TheBloom.Swarm
 
         private static void SpawnWave(float t)
         {
-            float speed = Settings.RunSpeed.Value * 1.3f;
+            float speed = Settings.RunSpeed.Value * 1.6f;
             int size = 30;
             // Bigger caps get proportionally bigger waves.
             int k = Mathf.Max(1, Mathf.RoundToInt(Settings.Cap / 800f));
@@ -182,7 +182,8 @@ namespace TheBloom.Swarm
             else
             {
                 // Refills keep the deck busy; only a trickle goes into the pass so the road there doesn't jam.
-                made += SpawnOnDeck((wave & 1) == 0 ? 0.08f : 0.4f, (wave & 1) == 0 ? 0.4f : 0.75f, 3 * k, size, speed);
+                // Refills land on the northern half so the guard sees wave after wave.
+                made += SpawnOnDeck((wave & 1) == 0 ? 0.5f : 0.62f, (wave & 1) == 0 ? 0.8f : 0.92f, 3 * k, size, speed);
                 if ((wave % 3) == 1) made += Director.SpawnPacks(PassExit, k, size, true, Airport, speed);
             }
             // Waypoints along the bridge so the packs follow the deck to its north end, then the road to the airport.
@@ -339,6 +340,14 @@ namespace TheBloom.Swarm
             // Short ray from just above the eye, so bridge towers and cables overhead don't lift it.
             if (Physics.Raycast(le + Vector3.up * 20f, Vector3.down, out RaycastHit h, 40f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 5f)
                 e.y = h.point.y - origin.y + 5f;
+
+            // Lift the eye until nothing solid (towers, piers, hillsides) is between it and the pack.
+            for (int tries = 0; tries < 4; tries++)
+            {
+                Vector3 a = e + origin, b = target + origin;
+                if (!Physics.Linecast(a, b + (a - b).normalized * 6f, 1 << PhysicsLayers.Statics)) break;
+                e += Vector3.up * 12f + (e - target).normalized * -6f;
+            }
 
             bool fresh = now - shotStart < 0.05f;
             Vector3 prevEye = eye.ToLocalPosition() - origin, prevLook = look.ToLocalPosition() - origin;

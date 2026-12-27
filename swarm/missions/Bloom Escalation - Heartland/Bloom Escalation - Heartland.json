@@ -15205,7 +15205,7 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "bloom:wave=3,first=90,every=150,alive=12,mix=1,swarm=1000/1500/2000,swarmgrow=600,swarmfirst=60,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2,swarmexpand=180,swarmexpandmax=14",
+    "productionType": "bloom:wave=3,first=90,every=150,alive=12,mix=1,swarm=1000/1500/2000,swarmgrow=600,swarmfirst=60,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/3,swarmexpand=180,swarmexpandmax=14",
     "productionTime": 0.0
    }
   },

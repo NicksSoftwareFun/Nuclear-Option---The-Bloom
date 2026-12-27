@@ -115,7 +115,7 @@ namespace TheBloom.Swarm
         private static int namesLogged;
 
         /// <summary>Open ground only: the terrain, not roads, runways, buildings or bridge decks.</summary>
-        private static bool IsGround(Collider c)
+        internal static bool IsGround(Collider c)
         {
             if (c == null) return false;
             if (namesLogged < 4) { namesLogged++; SwarmPlugin.Log.LogInfo($"Creep scatter ground sample: {c.GetType().Name} '{c.gameObject.name}'"); }

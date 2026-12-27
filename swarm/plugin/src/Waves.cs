@@ -90,7 +90,8 @@ namespace TheBloom.Swarm
                 Vector3 p = src + dir * a + right * Random.Range(-250f, 250f) * (f > 0f ? 1f : 0.3f)
                     + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(20f, 80f);
                 if (Physics.Raycast(new Vector3(p.x + o.x, 4000f + o.y, p.z + o.z), Vector3.down, out RaycastHit h, 8000f, (1 << PhysicsLayers.Statics) | (1 << 4), QueryTriggerInteraction.Ignore)
-                    && h.collider.gameObject.layer != 4 && h.point.y - o.y > 1f && h.normal.y > 0.7f)
+                    && h.collider.gameObject.layer != 4 && h.point.y - o.y > 1f && h.normal.y > 0.7f
+                    && Scatter.IsGround(h.collider) && !Roads.DeckHeight(h.point - o, out _))
                 {
                     p.y = h.point.y - o.y;
                     return p;
@@ -567,7 +568,8 @@ namespace TheBloom.Swarm
             clearedAt = -1f;
             wavePacks.Clear();
             nextWaveAt = now + plan.Max;
-            int flocks = Wave - 1 < plan.Flocks.Length ? plan.Flocks[Wave - 1] : 0;
+            // Past the end of the list, later waves keep the last flock count (growing missions run on for many waves).
+            int flocks = plan.Flocks.Length == 0 ? 0 : plan.Flocks[Mathf.Min(Wave - 1, plan.Flocks.Length - 1)];
             Vector3 c = sourcePos;
             for (int k = 0; k < flocks; k++) Flocks.Spawn(c + new Vector3(Random.Range(-200f, 200f), 150f + 40f * k, Random.Range(-200f, 200f)), 40);
             string extra = flocks > 0 ? $" and {flocks * 40} Skates" : "";

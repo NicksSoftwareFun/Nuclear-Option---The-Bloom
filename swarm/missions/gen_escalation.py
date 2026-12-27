@@ -23,7 +23,7 @@ sites = {u['UniqueName']: u for u in json.load(open(SRC))['buildings']}
 HIVES = ['VehicleDepot1_22', 'VehicleDepot1_33', 'VehicleDepot1_20', 'VehicleDepot1_3', 'palalvf1_factory_large_2']
 bos = [(v['globalPosition']['x'], v['globalPosition']['z']) for v in m['vehicles']]
 settings = ("bloom:wave=3,first=90,every=150,alive=12,mix=1,"
-            "swarm=1000/1500/2000,swarmgrow=600,swarmfirst=60,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2,"
+            "swarm=1000/1500/2000,swarmgrow=600,swarmfirst=60,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/3,"
             "swarmexpand=180,swarmexpandmax=14")
 B = []
 for i, key in enumerate(HIVES):

@@ -32,6 +32,7 @@ namespace TheBloom.Swarm
 
         private static Plan plan;
         private static Vector3 sourcePos;
+        private static FactionHQ defenders;
         private static bool scanned;
         private static float scanAt;
         public static int Wave; // 1-based, 0 before the first
@@ -44,7 +45,7 @@ namespace TheBloom.Swarm
 
         public static void Reset()
         {
-            plan = null; scanned = false; Wave = 0; toSpawn = 0; wavePacks.Clear(); banner = null; clearedAt = -1f;
+            plan = null; defenders = null; scanned = false; Wave = 0; toSpawn = 0; wavePacks.Clear(); banner = null; clearedAt = -1f;
         }
 
         private static Plan Parse(Unit u, string text)
@@ -113,6 +114,11 @@ namespace TheBloom.Swarm
                     plan.First = 10f; plan.Rest = 10f; plan.Max = 45f;
                 }
                 sourcePos = G(plan.Source);
+                // The waves attack the side that is not the hive's, whoever the local player is (or a spectator).
+                FactionHQ bloom = plan.Source.NetworkHQ;
+                foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
+                    if (hq != null && hq != bloom) { defenders = hq; break; }
+                if (defenders != null) { Targets.ForcedHQ = defenders; Targets.Refresh(); }
                 int peak = 0; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
                 Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
                 nextWaveAt = now + plan.First;
@@ -188,8 +194,7 @@ namespace TheBloom.Swarm
 
         private static void Reinforce(string[] keys)
         {
-            FactionHQ hq = Targets.TargetHQ;
-            if (hq == null) { GameManager.GetLocalHQ(out hq); }
+            FactionHQ hq = defenders ?? Targets.TargetHQ;
             if (hq == null) return;
             Vector3 src = sourcePos;
             // The defended spot: the friendly unit nearest the hive's objective, i.e. the nearest target to the hive.

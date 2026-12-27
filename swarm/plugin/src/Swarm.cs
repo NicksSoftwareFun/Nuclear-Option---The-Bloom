@@ -53,6 +53,9 @@ namespace TheBloom.Swarm
         /// <summary>Time a creature started digging itself out of the ground (spawn), or -1.</summary>
         public static readonly float[] EmergeStart = new float[Capacity];
         /// <summary>Run out of a warren tunnel from TunnelA to TunnelB, starting at TunnelStart (-1 = not in a tunnel).</summary>
+        /// <summary>Until this time the creature sidesteps facing StrafeLook instead of turning to its motion.</summary>
+        public static readonly float[] StrafeUntil = new float[Capacity];
+        public static readonly Vector3[] StrafeLook = new Vector3[Capacity];
         public static readonly Vector3[] TunnelA = new Vector3[Capacity];
         public static readonly Vector3[] TunnelB = new Vector3[Capacity];
         public static readonly float[] TunnelStart = new float[Capacity];
@@ -136,6 +139,7 @@ namespace TheBloom.Swarm
             // Creatures dig their way up out of the ground instead of popping in.
             EmergeStart[i] = Settings.BurrowSpawn.Value ? Time.time + Random.Range(0f, 0.6f) : -1f;
             TunnelStart[i] = -1f;
+            StrafeUntil[i] = 0f;
             if (Nests.PourOut(i)) return i;
             if (EmergeStart[i] >= 0f && (i & 1) == 0) BloomFx.Dust(globalPos, Vector3.up * 6f);
             return i;
@@ -205,6 +209,11 @@ namespace TheBloom.Swarm
                     to = airHit[0].point - origin;
                     groundY = to.y;
                     water = airHit[0].collider != null && airHit[0].collider.gameObject.layer == Terrain.WaterLayer;
+                }
+                else if (Roads.DeckHeight(to, out float deckY) && from.y >= deckY - 0.5f && to.y <= deckY)
+                {
+                    // Bridge decks have gaps in their colliders: land on the deck line instead of falling through.
+                    landed = true; to.y = deckY; groundY = deckY;
                 }
                 else if (to.y <= 0f) { landed = true; to.y = 0f; groundY = 0f; water = true; }
                 else if (to.y < GroundY[i] - 400f) { landed = true; groundY = to.y; } // slipped through the ground: count it as a fatal fall
@@ -463,6 +472,7 @@ namespace TheBloom.Swarm
                 if (s == CreatureState.Moving && speed > 1.5f)
                 {
                     float targetYaw = Mathf.Atan2(nv.x, nv.z) * Mathf.Rad2Deg;
+                    if (StrafeUntil[i] > Time.time) { Vector3 lk = StrafeLook[i] - np; targetYaw = Mathf.Atan2(lk.x, lk.z) * Mathf.Rad2Deg; }
                     Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * dt);
                 }
                 Phase[i] += (s == CreatureState.Clinging ? 9f : (speed > 1f ? speed : 0f) * 1.9f / SizeScale) * dt;

@@ -566,6 +566,8 @@ namespace TheBloom.Swarm
                         float back = Mathf.Sin(k01 * Mathf.PI) * 2.2f * Swarm.SizeScale;
                         Vector3 dodge = sp + outw * back + tang * (k01 * 3f * Swarm.SizeScale);
                         Swarm.Desired[i] = Steer(i, dodge, follow, Swarm.MaxSpeed[i] * 1.3f);
+                        Swarm.StrafeUntil[i] = now + 0.25f;
+                        Swarm.StrafeLook[i] = e.Pos;
                     }
                     else if (Swarm.State[i] == CreatureState.Clinging)
                     {
@@ -602,6 +604,7 @@ namespace TheBloom.Swarm
                     Vector3 orbit = new Vector3(away.x * ca - away.z * sa, 0f, away.x * sa + away.z * ca);
                     float feint = Settings.MeleeStrafe.Value ? Mathf.Sin(now * 1.3f + i * 1.7f) * 1.5f * Swarm.SizeScale : 0f;
                     Vector3 ringPoint = e.Pos + (Settings.MeleeStrafe.Value ? orbit : away) * (waitRadius + feint);
+                    if (Settings.MeleeStrafe.Value) { Swarm.StrafeUntil[i] = now + 0.25f; Swarm.StrafeLook[i] = e.Pos; }
                     Swarm.Desired[i] = Steer(i, ringPoint, follow, Swarm.MaxSpeed[i]);
                 }
             }

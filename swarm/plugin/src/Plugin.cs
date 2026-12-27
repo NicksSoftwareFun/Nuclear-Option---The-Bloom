@@ -70,6 +70,9 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> StressCap;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
+        public static ConfigEntry<int> MaxPack;
+        public static ConfigEntry<bool> DynamicPacks;
+        public static ConfigEntry<float> SplitRange;
         public static ConfigEntry<int> PacksPerWave;
         public static ConfigEntry<string> TargetFaction;
 
@@ -127,6 +130,9 @@ namespace TheBloom.Swarm
             StressCap = cfg.Bind("Swarm", "StressCap", 800, "Most swarm creatures alive at once when StressMode is on.");
             StressMode = cfg.Bind("Swarm", "StressMode", false, "Use StressCap instead of LiveCap.");
             PackSize = cfg.Bind("Swarm", "CreaturesPerPack", 100, "Creatures per pack (10 to 200). One hidden carrier unit per pack is what radar, lock-on and the AI see.");
+            MaxPack = cfg.Bind("Swarm", "MaxPackInOpenGround", 400, "Packs merge up to this size in open ground with no enemy near.");
+            DynamicPacks = cfg.Bind("Swarm", "DynamicPacks", true, "Merge packs in open ground, split them near enemies and on bridges.");
+            SplitRange = cfg.Bind("Swarm", "SplitRange", 1500f, "Big packs split into normal packs when an enemy is this close, m.");
             PacksPerWave = cfg.Bind("Swarm", "PacksPerWave", 4, "Packs spawned by one wave.");
             TargetFaction = cfg.Bind("Swarm", "TargetFaction", "", "Faction the Bloom attacks. Empty means the local player's faction, or the faction with the most units when spectating.");
 

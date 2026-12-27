@@ -270,7 +270,7 @@ namespace TheBloom.Swarm
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
-            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} shot={shotName}");
+            SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} merges={Director.Merges} splits={Director.Splits} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} shot={shotName}");
         }
 
         // ---- Camera ----
@@ -385,7 +385,13 @@ namespace TheBloom.Swarm
                     target = c + Vector3.up * 2.5f;
                     fov = 55f;
                     // Cut once the head of the pack has run past the lens.
-                    if (DeckFraction(c, out _) > groundF + 0.004f && st > 3f) shotLen = st;
+                    // Cut just before the nearest creature reaches the lens, so the camera never ends up inside a body.
+                    if (st > 2f)
+                    {
+                        float near = float.MaxValue;
+                        foreach (int i in focus.Members) near = Mathf.Min(near, (Swarm.Pos[i] - groundEye).sqrMagnitude);
+                        if (near < 10f * 10f || DeckFraction(c, out _) > groundF + 0.01f) shotLen = st;
+                    }
                     break;
                 case Shot.BridgeEnd:
                 {
@@ -455,11 +461,11 @@ namespace TheBloom.Swarm
                 {
                     // A fixed spot low on the deck, 150-220 m ahead of the pack, at the lane edge.
                     float pf = DeckFraction(p.Centroid, out _);
-                    groundF = Mathf.Min(0.985f, pf + UnityEngine.Random.Range(150f, 220f) / Mathf.Max(1f, deckLen));
+                    groundF = Mathf.Min(0.985f, pf + UnityEngine.Random.Range(90f, 140f) / Mathf.Max(1f, deckLen));
                     Vector3 spot = DeckPoint(groundF);
                     Vector3 dir = DeckPoint(Mathf.Min(1f, groundF + 0.01f)) - DeckPoint(Mathf.Max(0f, groundF - 0.01f)); dir.y = 0f; dir.Normalize();
-                    float lane = UnityEngine.Random.value < 0.5f ? -4.5f : 4.5f;
-                    groundEye = spot + new Vector3(dir.z, 0f, -dir.x) * lane + Vector3.up * 1.1f;
+                    float lane = UnityEngine.Random.value < 0.5f ? -9f : 9f; // at the deck edge, beside the column rather than in it
+                    groundEye = spot + new Vector3(dir.z, 0f, -dir.x) * lane + Vector3.up * 2.2f;
                     shotLen = 16f;
                 }
                 focus = p;

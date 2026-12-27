@@ -33,6 +33,7 @@ namespace TheBloom.Swarm
         public bool HasGoal;
         public List<Vector3> Waypoints;
         public float SpeedScale = 1f;
+        public float NextRegroup;
         public Vector3 Goal;
     }
 
@@ -105,6 +106,7 @@ namespace TheBloom.Swarm
                     if (pack.Dead) { RemovePack(p); continue; }
                 }
             }
+            if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
 
             foreach (Pack pack in Packs)
             {
@@ -209,8 +211,77 @@ namespace TheBloom.Swarm
             }
         }
 
+        private static readonly List<Pack> Split = new List<Pack>();
+        public static int Merges, Splits;
+
+        /// <summary>
+        /// Dynamic pack size. In open ground with no enemy near, packs fold into big hosts (up to
+        /// MaxPack). Near enemy forces, or on a bridge or viaduct, big hosts break into packs of
+        /// about PackSize so they come at a position from several sides and fit through the gap.
+        /// </summary>
+        private static bool Regroup(Pack pack, float now)
+        {
+            int n = pack.Members.Count;
+            if (pack.Engaged || now < pack.NextRegroup) return false;
+            pack.NextRegroup = now + 4f;
+            int unit = Mathf.Clamp(Settings.PackSize.Value, 10, 200);
+            int max = Mathf.Clamp(Settings.MaxPack.Value, unit, 1000);
+            bool enemyNear = Targets.Nearest(pack.Centroid, Settings.SplitRange.Value, pack.Skip) >= 0;
+            bool choke = Roads.DeckHeight(pack.Centroid, out _);
+            if ((enemyNear || choke) && n > unit * 3 / 2)
+            {
+                // Split along the direction of travel: the front chunk keeps going, the rest follow.
+                Vector3 fwd = pack.Heading.sqrMagnitude > 0.01f ? pack.Heading : Vector3.forward;
+                pack.Members.Sort((a, b) => Vector3.Dot(Swarm.Pos[b], fwd).CompareTo(Vector3.Dot(Swarm.Pos[a], fwd)));
+                int chunks = Mathf.CeilToInt(n / (float)unit);
+                int per = Mathf.CeilToInt(n / (float)chunks);
+                for (int c = 1; c < chunks; c++)
+                {
+                    int from = c * per, to = Mathf.Min(n, from + per);
+                    if (from >= to) break;
+                    var q = new Pack { Id = nextPackId++, NextThink = now + 0.5f + c * 0.2f, IdleSince = now, HasGoal = pack.HasGoal, Goal = pack.Goal,
+                        CarrierBorn = now - 2.5f + c * 0.3f, SpeedScale = pack.SpeedScale, NextRegroup = now + 20f,
+                        Waypoints = pack.Waypoints != null ? new List<Vector3>(pack.Waypoints) : null };
+                    Vector3 sum = Vector3.zero;
+                    for (int k = from; k < to; k++) { int i = pack.Members[k]; ReleaseCling(i); Swarm.PackId[i] = q.Id; q.Members.Add(i); sum += Swarm.Pos[i]; }
+                    q.Centroid = sum / q.Members.Count;
+                    q.Heading = pack.Heading;
+                    Split.Add(q);
+                }
+                pack.Members.RemoveRange(per, n - per);
+                pack.NextRegroup = now + 20f;
+                pack.Route = null;
+                Splits++;
+                return true;
+            }
+            if (!enemyNear && !choke && n < max && pack.Target < 0)
+            {
+                // Open ground and nobody about: join the nearest pack heading the same way.
+                Pack other = null;
+                float best = 180f * 180f;
+                foreach (Pack q in Packs)
+                {
+                    if (q == pack || q.Dead || q.Engaged || q.Target >= 0 || q.Members.Count + n > max || q.Members.Count < n) continue;
+                    if (Vector3.Dot(q.Heading, pack.Heading) < 0.5f) continue;
+                    float d = (q.Centroid - pack.Centroid).sqrMagnitude;
+                    if (d < best) { best = d; other = q; }
+                }
+                if (other != null)
+                {
+                    foreach (int i in pack.Members) { ReleaseCling(i); Swarm.PackId[i] = other.Id; other.Members.Add(i); }
+                    pack.Members.Clear();
+                    pack.Dead = true;
+                    other.NextRegroup = now + 8f;
+                    Merges++;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private static void Think(Pack pack, float now)
         {
+            if (Settings.DynamicPacks.Value && Regroup(pack, now) && pack.Dead) return;
             int n = pack.Members.Count;
 
             // Worn-down packs join a neighbour.

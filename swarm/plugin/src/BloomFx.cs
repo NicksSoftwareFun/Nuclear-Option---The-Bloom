@@ -29,6 +29,20 @@ namespace TheBloom.Swarm
                 Texture2D dot = MakeDot(64, 0.75f);
                 Texture2D soft = MakeDot(64, 0.0f);
 
+                // Prefer a clone of the game's own particle material: its shader variant is known to be
+                // in the build, where keyword variants made from Shader.Find can render as flat squares.
+                Material gameMat = GameParticleMaterial();
+                if (gameMat != null)
+                {
+                    var dm = new Material(gameMat) { name = "BloomGooDrops" };
+                    dm.mainTexture = dot; if (dm.HasProperty("_BaseMap")) dm.SetTexture("_BaseMap", dot);
+                    var mm = new Material(gameMat) { name = "BloomGooMist" };
+                    mm.mainTexture = soft; if (mm.HasProperty("_BaseMap")) mm.SetTexture("_BaseMap", soft);
+                    drops = Make("BloomGooDrops", dm, 4000, 1.6f);
+                    mist = Make("BloomGooMist", mm, 1500, 0.15f);
+                    SwarmPlugin.Log.LogInfo($"Bloom effects use the game's particle material ({gameMat.shader.name})");
+                    return true;
+                }
                 var dropMat = new Material(sh) { name = "BloomGooDrops" };
                 dropMat.SetTexture("_BaseMap", dot);
                 // HDR tint so the goo glows like the creep under the game's bloom.
@@ -57,6 +71,29 @@ namespace TheBloom.Swarm
                 SwarmPlugin.Log.LogWarning("Bloom effects off: " + ex.Message);
                 return false;
             }
+        }
+
+        private static Material GameParticleMaterial()
+        {
+            var pem = SceneSingleton<ParticleEffectManager>.i;
+            if (pem == null) return null;
+            var f = typeof(ParticleEffectManager).GetField("globalParticleSystems", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var arr = f?.GetValue(pem) as System.Array;
+            if (arr == null) return null;
+            Material pick = null;
+            var names = new System.Text.StringBuilder();
+            foreach (object g in arr)
+            {
+                if (g == null) continue;
+                string n = g.GetType().GetField("name")?.GetValue(g) as string;
+                var ps = g.GetType().GetField("system")?.GetValue(g) as ParticleSystem;
+                names.Append(n).Append(' ');
+                var r = ps != null ? ps.GetComponent<ParticleSystemRenderer>() : null;
+                if (r == null || r.sharedMaterial == null) continue;
+                if (n == "ContactDust" || pick == null) pick = r.sharedMaterial;
+            }
+            SwarmPlugin.Log.LogInfo("Game particle systems: " + names);
+            return pick;
         }
 
         private static Shader FindShader(string name)

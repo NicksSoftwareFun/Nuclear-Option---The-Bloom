@@ -31,6 +31,7 @@ namespace TheBloom.Swarm
         public Vector3 Heading;
         // Set by the assault demo: where the pack goes when nothing is in reach.
         public bool HasGoal;
+        public List<Vector3> Waypoints;
         public float SpeedScale = 1f;
         public Vector3 Goal;
     }
@@ -267,10 +268,13 @@ namespace TheBloom.Swarm
             {
                 pack.Target = -1;
                 int objective = Targets.Nearest(pack.Centroid, 1e7f, pack.Skip);
-                if (pack.HasGoal && Flat(pack.Goal - pack.Centroid) > 150f)
+                while (pack.Waypoints != null && pack.Waypoints.Count > 0 && Flat(pack.Waypoints[0] - pack.Centroid) < 120f)
+                    pack.Waypoints.RemoveAt(0);
+                Vector3 cg = pack.Waypoints != null && pack.Waypoints.Count > 0 ? pack.Waypoints[0] : pack.Goal;
+                if (pack.HasGoal && Flat(cg - pack.Centroid) > 150f)
                 {
-                    if (pack.Route == null || (pack.Goal - pack.RouteGoal).sqrMagnitude > 50f * 50f || now - pack.LastRouteTime > 45f)
-                        Replan(pack, pack.Goal, now);
+                    if (pack.Route == null || (cg - pack.RouteGoal).sqrMagnitude > 50f * 50f || now - pack.LastRouteTime > 45f)
+                        Replan(pack, cg, now);
                     pack.IdleSince = now;
                 }
                 else if (objective >= 0)
@@ -479,6 +483,8 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>Spawns packs around a point; with a goal they march there when nothing is in reach.</summary>
+        public static readonly List<Pack> LastSpawned = new List<Pack>();
+
         public static int SpawnPacks(Vector3 center, int packs, int size, bool hasGoal, Vector3 goal, float speed)
         {
             int spawned = 0;
@@ -503,6 +509,7 @@ namespace TheBloom.Swarm
                 if (pack.Members.Count == 0) break;
                 pack.Centroid = pc;
                 Packs.Add(pack);
+                LastSpawned.Add(pack);
             }
             return spawned;
         }
@@ -535,6 +542,7 @@ namespace TheBloom.Swarm
                 if (pack.Members.Count == 0) break;
                 pack.Centroid = pc;
                 Packs.Add(pack);
+                LastSpawned.Add(pack);
             }
             return spawned;
         }
@@ -570,6 +578,7 @@ namespace TheBloom.Swarm
                 if (pack.Members.Count == 0) break;
                 pack.Centroid = pc;
                 Packs.Add(pack);
+                LastSpawned.Add(pack);
                 budget -= pack.Members.Count;
                 made++;
             }

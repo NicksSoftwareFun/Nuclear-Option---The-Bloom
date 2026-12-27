@@ -111,6 +111,7 @@ namespace TheBloom.Swarm
             // Bigger caps get proportionally bigger waves.
             int k = Mathf.Max(1, Mathf.RoundToInt(Settings.Cap / 800f));
             int made = 0;
+            Director.LastSpawned.Clear();
             if (wave == 0)
             {
                 // Opening: the column already stretches from the pass to the middle of the bridge.
@@ -126,6 +127,20 @@ namespace TheBloom.Swarm
                 else
                     made += Director.SpawnPacks((wave % 3) == 1 ? PassExit : PassTop, 3 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);
+            }
+            // Waypoints along the bridge so the packs follow the deck to its north end, then the road to the airport.
+            Vector3 bridgeExit = BridgeNorth + (BridgeNorth - BridgeSouth).normalized * 150f;
+            foreach (Pack p in Director.LastSpawned)
+            {
+                var wps = new List<Vector3>();
+                float along = Vector3.Dot(p.Centroid - BridgeSouth, (BridgeNorth - BridgeSouth).normalized);
+                if (p.Centroid.z < BridgeSouth.z + 400f && along < 0f) wps.Add(BridgeSouth);
+                float len = Vector3.Distance(BridgeSouth, BridgeNorth);
+                for (float f = 0.25f; f < 1f; f += 0.25f)
+                    if (along < f * len - 100f) wps.Add(Vector3.Lerp(BridgeSouth, BridgeNorth, f));
+                wps.Add(BridgeNorth);
+                wps.Add(bridgeExit);
+                p.Waypoints = wps;
             }
             wave++;
             SwarmPlugin.Log.LogInfo($"ASSAULT wave {wave} at {t:0} s: {made} spawned, {Swarm.AliveCount} alive, {Director.Packs.Count} packs, {Carriers.Count} carriers");
@@ -149,6 +164,16 @@ namespace TheBloom.Swarm
                 if (z < -11500f) inPass++;
                 else if (z < -7900f) onBridge++;
                 else pastBridge++;
+            }
+            int shown = 0;
+            foreach (Pack p in Director.Packs)
+            {
+                if (shown >= 3 || p.Members.Count < 5) continue;
+                if (p.Centroid.z + Datum.originPosition.z * 0f < -11000f) continue;
+                shown++;
+                string tn = p.Target >= 0 && Targets.Entries[p.Target].Unit != null ? Targets.Entries[p.Target].Unit.unitName : "-";
+                Vector3 g = p.Centroid;
+                SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
             }
             SwarmPlugin.Log.LogInfo($"ASSAULT diag t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} frame={Director.FrameMs:0.0} ms sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms alive={Swarm.AliveCount} pass={inPass} bridge={onBridge} past={pastBridge} packs={Director.Packs.Count} carriers={Carriers.Count} defenders={defenders} aimingAtSwarm={shooting} kills bullet={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} crush={Swarm.KilledByCrush} shot={shotName}");
         }
@@ -195,6 +220,7 @@ namespace TheBloom.Swarm
                     break;
                 case Shot.LowChase:
                     e = c - fwd * 45f + side * 10f + Vector3.up * 10f;
+                    e.y = Mathf.Max(e.y, c.y + 8f);
                     target = c + fwd * 25f + Vector3.up * 1.5f;
                     fov = 55f;
                     break;
@@ -229,7 +255,8 @@ namespace TheBloom.Swarm
                 {
                     // On the deck ahead of the pack, looking back at it as it comes on.
                     Vector3 north = (BridgeNorth - BridgeSouth); north.y = 0f; north.Normalize();
-                    e = c + north * 70f + Vector3.Cross(Vector3.up, north) * 3f + Vector3.up * 9f;
+                    // Starts 60 m ahead and lets the pack close to 22 m over the shot.
+                    e = c + north * Mathf.Lerp(60f, 22f, st / ShotLength) + Vector3.Cross(Vector3.up, north) * 3f + Vector3.up * 7f;
                     e.y = Mathf.Max(e.y, c.y + 8f);
                     target = c + Vector3.up * 1.5f;
                     fov = 40f;
@@ -244,7 +271,8 @@ namespace TheBloom.Swarm
 
             // Stay above the ground.
             Vector3 le = e + origin;
-            if (Physics.Raycast(le + Vector3.up * 500f, Vector3.down, out RaycastHit h, 1500f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 2.5f)
+            // Short ray from just above the eye, so bridge towers and cables overhead don't lift it.
+            if (Physics.Raycast(le + Vector3.up * 20f, Vector3.down, out RaycastHit h, 40f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 2.5f)
                 e.y = h.point.y - origin.y + 2.5f;
 
             bool fresh = now - shotStart < 0.05f;

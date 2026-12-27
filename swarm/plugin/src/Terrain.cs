@@ -65,11 +65,17 @@ namespace TheBloom.Swarm
                 // A sudden drop while on a bridge means a gap in the deck collider: stay on the road surface.
                 // On a bridge (and not already down in the water under it) never sink below the road surface.
                 float was = fresh[i] ? Swarm.Pos[i].y : Swarm.GroundY[i];
-                if (y < was + 1f && Roads.DeckHeight(Swarm.Pos[i], out float deck) && y < deck - 0.5f && was > deck - 10f)
+                bool onDeck = Roads.DeckHeight(Swarm.Pos[i], out float deck);
+                if (y < was + 1f && onDeck && y < deck - 0.5f && was > deck - 10f)
                 {
                     y = deck;
                     Swarm.InWater[i] = false;
                 }
+                // Cables, towers and railings are colliders too: on a deck nothing above the road surface is ground.
+                // In Nick's game (12-27) creatures walked up the bridge cables to 200 m and the packs jammed behind them.
+                if (onDeck && was > deck - 10f && y > deck + 2.5f) y = deck;
+                // Anywhere else, a sudden step up of more than a few metres is an obstacle top, not ground to stand on.
+                if (!fresh[i] && y > was + 6f && Swarm.State[i] == CreatureState.Moving) y = was;
                 Swarm.GroundY[i] = y;
                 if (fresh[i])
                 {

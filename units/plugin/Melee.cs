@@ -5,25 +5,33 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    // Close combat of the land animals against vehicles. Small ones circle their prey, dodge from side to side and throw themselves at it.
-    // Big ones close in, headbutt it or rear up and stomp. The Plower takes a run-up, rams a vehicle and heaves it over.
+    // Close combat of the land animals against vehicles. Small ones circle their prey, change direction and leap at it.
+    // Big ones close in, headbutt it or stomp on the ground beside it. The Plower takes a run-up, rams a vehicle and heaves it over.
     internal class Melee : MonoBehaviour
     {
+        // a whole body attack clip: length and moment of contact in seconds, and how far the body reaches forward in it
+        private class Strike { public string clip; public float takes, hit, step; public bool stomp; }
         private class Kind
         {
-            public float mass, circle, dash, keep, rest, bite, bites, shove, lift, impact, stomp;
+            public float mass, circle, dash, keep, rest, bite, bites, shove, lift, impact, stomp, stride;
             public bool rams;
+            public Strike[] strikes;
         }
 
         // bite is the penetration of one hit and bites the number of such hits in one attack, so that the damage over time equals the old gun
         private static readonly Dictionary<string, Kind> kinds = new Dictionary<string, Kind>
         {
-            { "Bloom_Skitter", new Kind { mass = 6400f, circle = 8.5f, dash = 15f, keep = 7f, rest = 1.7f, bite = 420f, bites = 3f, shove = 0.8f } },
-            { "Bloom_Ironback", new Kind { mass = 42000f, circle = 3f, dash = 9f, keep = 4f, rest = 2.2f, bite = 900f, bites = 3f, shove = 4.5f, lift = 1.2f, impact = 6f, stomp = 9f } },
-            { "Bloom_Matron", new Kind { mass = 76000f, circle = 4.5f, dash = 10f, keep = 5f, rest = 2.4f, bite = 900f, bites = 4f, shove = 6f, lift = 2f, impact = 10f, stomp = 13f } },
-            { "Bloom_Plower", new Kind { mass = 52000f, circle = 0f, dash = 27f, keep = 48f, rest = 1.5f, bite = 700f, bites = 3f, shove = 9f, lift = 5.5f, impact = 35f, rams = true } },
+            { "Bloom_Skitter", new Kind { mass = 6400f, circle = 8.5f, dash = 15f, keep = 7f, rest = 1.6f, bite = 420f, bites = 3f, shove = 0.8f, stride = 4.4f,
+                strikes = new[] { new Strike { clip = "Lunge", takes = 0.8f, hit = 0.37f, step = 2f }, new Strike { clip = "Swipe", takes = 0.8f, hit = 0.4f, step = 1.2f }, new Strike { clip = "Lunge", takes = 0.8f, hit = 0.37f, step = 2f } } } },
+            { "Bloom_Lobber", new Kind { mass = 10400f, circle = 3.5f, dash = 8f, keep = 6f, rest = 2.4f, bite = 420f, bites = 2f, shove = 1f, stride = 2.9f,
+                strikes = new[] { new Strike { clip = "Lunge", takes = 0.93f, hit = 0.43f, step = 2f } } } },
+            { "Bloom_Ironback", new Kind { mass = 42000f, circle = 3.2f, dash = 9f, keep = 4f, rest = 1.8f, bite = 900f, bites = 3f, shove = 4.5f, lift = 1.2f, impact = 6f, stomp = 9f, stride = 3.4f,
+                strikes = new[] { new Strike { clip = "Headbutt", takes = 1.13f, hit = 0.53f, step = 2.8f }, new Strike { clip = "Stomp", takes = 1.33f, hit = 0.73f, step = 1.5f, stomp = true } } } },
+            { "Bloom_Matron", new Kind { mass = 76000f, circle = 4.5f, dash = 10f, keep = 5f, rest = 2f, bite = 900f, bites = 4f, shove = 6f, lift = 2f, impact = 10f, stomp = 13f, stride = 4.1f,
+                strikes = new[] { new Strike { clip = "Headbutt", takes = 1.33f, hit = 0.63f, step = 4f }, new Strike { clip = "Stomp", takes = 1.6f, hit = 0.9f, step = 1.5f, stomp = true } } } },
+            { "Bloom_Plower", new Kind { mass = 52000f, dash = 27f, keep = 48f, bite = 700f, bites = 3f, shove = 9f, lift = 5.5f, impact = 35f, rams = true } },
         };
-        private enum Mood { None, Circle, Wind, Dash, Back, Rear, Slam, Away, Turn, Charge, Through }
+        private enum Mood { None, Circle, Close, Strike, Away, Turn, Charge, Toss, Through }
 
         private static readonly AccessTools.FieldRef<GroundVehicle, bool> wake = AccessTools.FieldRefAccess<GroundVehicle, bool>("resetStationary");
         private GroundVehicle self;
@@ -35,9 +43,11 @@ namespace TheBloom
         private Gun jaws;
         private GroundVehicle prey;
         private Mood mood;
-        private float since, nextLook, nextAttack, nextFlip, side = 1f, half, pitch, roll, sink, nextWake;
+        private float since, nextLook, nextAttack, nextFlip, side = 1f, half, pitch, roll, nextWake;
+        private Strike strike;
         private bool struck;
         private Vector3 line;
+        private const float TossAt = 0.34f;
 
         internal bool Busy => mood != Mood.None;
 
@@ -65,10 +75,10 @@ namespace TheBloom
 
         private void FixedUpdate()
         {
-            if (self.disabled) { Leave(); Pose(0f, 0f, 0f, 1f); enabled = false; return; }
+            if (self.disabled) { Leave(); Pose(0f, 0f, 1f); enabled = false; return; }
             if (!self.LocalSim || beast.Pour > 0f) { if (Busy) Leave(); return; }
             if (Time.time >= nextLook) { nextLook = Time.time + 0.4f; Look(); }
-            if (prey == null || prey.disabled) { if (Busy) Leave(); Pose(0f, 0f, 0f, 0.15f); return; }
+            if (prey == null || prey.disabled) { if (Busy) Leave(); Pose(0f, 0f, 0.15f); return; }
             if (mood == Mood.None) Go(kind.rams ? Mood.Turn : Mood.Circle);
             if (Time.time > nextWake) { nextWake = Time.time + 1f; wake(self) = true; }
             if (self.rb.isKinematic) return;
@@ -78,6 +88,7 @@ namespace TheBloom
 
         private void Leave()
         {
+            beast.Sidestep(0f, 1f);
             if (mood == Mood.Charge) beast.Act("Move");
             mood = Mood.None;
             beast.Stride = 0f;
@@ -113,55 +124,43 @@ namespace TheBloom
         private void Fight()
         {
             Vector3 gap = Gap(prey), to = gap.normalized, across = Vector3.Cross(Vector3.up, to), drift = Flat(prey.rb.linearVelocity);
-            float d = gap.magnitude, ring = Touch + kind.keep, big = kind.stomp > 0f ? 1f : 0f;
+            float d = gap.magnitude, ring = Touch + kind.keep;
             switch (mood)
             {
-                case Mood.Circle:
+                case Mood.Close:
+                    // it runs in until its attack can reach
+                    Drive(drift + to * kind.dash, to, 7f);
+                    Pose(0f, 0f, 0.2f);
+                    if (d < Touch + strike.step + 0.4f) { Go(Mood.Strike); beast.Act(strike.clip); }
+                    else if (Age > 1.8f) Rest();
+                    break;
+                case Mood.Strike:
+                    Drive(drift + to * Mathf.Clamp((d - Touch - strike.step) * 2f, -3f, 5f), to, Age < strike.hit ? 5f : 1.5f);
+                    Pose(0f, 0f, 0.3f);
+                    if (!struck && Age >= strike.hit)
+                    {
+                        if (strike.stomp) { struck = true; Stomp(); }
+                        else if (d < Touch + strike.step + 2f) Hit(to);
+                        else struck = true;
+                    }
+                    if (Age > strike.takes) Rest();
+                    break;
+                default:
                     if (Time.time > nextFlip) { nextFlip = Time.time + Random.Range(2.2f, 5f); if (Random.value < 0.55f) side = -side; }
                     // it swings nearer and farther while it circles, so a pack does not walk on one ring
                     float want = ring + Mathf.Sin(Time.time * 0.9f + self.persistentID.Id) * 2.5f;
                     float pull = Mathf.Clamp((d - want) * 1.4f, -kind.circle, kind.circle * 1.5f);
                     float slide = kind.circle * Mathf.Clamp01(1.3f - Mathf.Abs(d - want) / 14f);
-                    Drive(drift + across * (side * slide) + to * pull + beast.Push * 0.5f, Quaternion.AngleAxis(-side * 24f * (slide / kind.circle), Vector3.up) * to, 5f);
-                    Pose(0f, side * slide * 0.9f, 0f, 0.12f);
+                    Drive(drift + across * (side * slide) + to * pull + beast.Push * 0.5f, to, 5f);
+                    beast.Sidestep(slide > kind.circle * 0.55f ? side : 0f, kind.stride);
+                    Pose(0f, side * slide * 0.5f, 0.12f);
                     if (Time.time > nextAttack && d < ring + 5f && Vector3.Angle(transform.forward, to) < 40f)
                     {
-                        if (big > 0f && Random.value < 0.45f) { Go(Mood.Rear); beast.Act("Stomp"); }
-                        else { Go(Mood.Wind); beast.Act(big > 0f ? "Headbutt" : Random.value < 0.6f ? "Lunge" : "Swipe"); }
+                        strike = kind.strikes[Random.Range(0, kind.strikes.Length)];
+                        beast.Sidestep(0f, 1f);
+                        Go(Mood.Close);
                     }
                     break;
-                case Mood.Wind:
-                    // it crouches and leans back
-                    Drive(drift - to * 2f, to, 7f);
-                    Pose(big > 0f ? 7f : -7f, 0f, big > 0f ? 0.25f : 0.35f, 0.2f);
-                    if (Age > (big > 0f ? 0.5f : 0.28f)) Go(Mood.Dash);
-                    break;
-                case Mood.Dash:
-                    Drive(drift + to * kind.dash, to, 7f);
-                    Pose(big > 0f ? 10f : -4f, 0f, big > 0f ? 0.2f : -0.5f, 0.3f);
-                    if (d < Touch + 0.6f) { Hit(to); Go(Mood.Back); }
-                    else if (Age > 1.3f) Go(Mood.Back);
-                    break;
-                case Mood.Back:
-                    float left = Mathf.Clamp01(1f - Age / 0.7f);
-                    Drive(drift - to * (kind.dash * 0.55f * left) + across * (side * kind.circle * 0.6f), to, 5f);
-                    Pose(-9f * left, 0f, 0f, 0.2f);
-                    if (Age > 0.7f) Rest();
-                    break;
-                case Mood.Rear:
-                    // it walks up to its prey on its hind legs and comes down on the ground beside it
-                    Drive(drift + to * Mathf.Clamp((d - Touch - 1f) * 1.5f, -4f, kind.dash * 0.7f), to, 5f);
-                    Pose(beast.Has("Stomp") ? 0f : -24f, 0f, 0f, 0.09f);
-                    if (Age > 0.85f && d < Touch + 4f) Go(Mood.Slam);
-                    else if (Age > 2.2f) Rest();
-                    break;
-                case Mood.Slam:
-                    Drive(drift, to, 3f);
-                    Pose(beast.Has("Stomp") ? 0f : 9f, 0f, 0.3f, 0.45f);
-                    if (!struck && Age > 0.16f) { struck = true; Stomp(); }
-                    if (Age > 0.6f) Rest();
-                    break;
-                default: Go(Mood.Circle); break;
             }
         }
 
@@ -182,13 +181,12 @@ namespace TheBloom
                     // it trots off in a wide arc to get room for the next run
                     Vector3 off = Quaternion.AngleAxis(side * 35f, Vector3.up) * -to;
                     Drive(transform.forward * 11f, off, 2.2f);
-                    Pose(0f, 0f, 0f, 0.1f);
                     if (d > Touch + kind.keep || Age > 9f) Go(Mood.Turn);
                     break;
                 case Mood.Turn:
                     if (d < Touch + 16f && Age < 0.1f) { Go(Mood.Away); break; }
                     Drive(transform.forward * 3f, to, 2.6f);
-                    Pose(4f, 0f, 0f, 0.08f);
+
                     if (Vector3.Angle(transform.forward, to) < 9f && Age > 0.8f) { Go(Mood.Charge); line = to; beast.Act("Charge"); }
                     else if (Age > 6f) { side = -side; Go(Mood.Away); }
                     break;
@@ -198,14 +196,18 @@ namespace TheBloom
                     float speed = Mathf.Min(kind.dash, 6f + Age * 11f);
                     line = Vector3.RotateTowards(line, aim, (d < 25f ? 14f : 40f) * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
                     Drive(line * speed, line, 6f);
-                    Pose(7f, 0f, 0.15f, 0.1f);
-                    if (d < Touch + 1f && Vector3.Angle(line, to) < 60f) { beast.Act("Toss"); Hit(line); Go(Mood.Through); }
+                    // the head goes down under the vehicle a moment before contact
+                    if (d < Touch + speed * TossAt && Vector3.Angle(line, to) < 50f) { beast.Act("Toss"); Go(Mood.Toss); }
                     else if (Vector3.Dot(line, to) < 0f || Age > 14f) { beast.Act("Move"); Go(Mood.Through); }
                     break;
+                case Mood.Toss:
+                    Drive(line * Mathf.Max(Flat(self.rb.linearVelocity).magnitude, 14f), line, 6f);
+                    if (d < Touch + 0.8f && Age > TossAt * 0.8f) { Hit(line); Go(Mood.Through); }
+                    else if (Age > 0.7f) Go(Mood.Through);
+                    break;
                 default:
-                    // the head comes up and it brakes
-                    Drive(line * Mathf.Max(0f, 9f - Age * 9f), line, 3f);
-                    Pose(Age < 0.35f ? -20f : 0f, 0f, 0f, 0.3f);
+                    // it brakes while the head comes up
+                    Drive(line * Mathf.Max(0f, 7f - Age * 9f), line, 3f);
                     if (Age > 1.4f) { side = Random.value < 0.5f ? -1f : 1f; Go(Mood.Away); }
                     break;
             }
@@ -218,7 +220,7 @@ namespace TheBloom
         {
             var rb = self.rb;
             Vector3 now = rb.linearVelocity, flat = Flat(now);
-            if (self.radarAlt < 2f) flat = Vector3.MoveTowards(flat, speed, (mood == Mood.Dash ? 70f : 26f) * Time.fixedDeltaTime);
+            if (self.radarAlt < 2f) flat = Vector3.MoveTowards(flat, speed, (mood == Mood.Close || mood == Mood.Toss || mood == Mood.Through ? 60f : 26f) * Time.fixedDeltaTime);
             rb.linearVelocity = new Vector3(flat.x, now.y, flat.z);
             float yaw = Vector3.SignedAngle(Flat(transform.forward), face, Vector3.up) * Mathf.Deg2Rad;
             Vector3 spin = rb.angularVelocity;
@@ -227,17 +229,14 @@ namespace TheBloom
             beast.Stride = flat.magnitude;
         }
 
-        // whole body lean on top of the animation: pitch down is positive, sink is a share of a metre per metre of height
-        private void Pose(float nose, float lean, float low, float quick)
+        // a little lean on top of the animation: pitch down is positive
+        private void Pose(float nose, float lean, float quick)
         {
             pitch = Mathf.Lerp(pitch, nose, quick);
             roll = Mathf.Lerp(roll, lean, quick);
-            sink = Mathf.Lerp(sink, low, quick);
             if (model == null) return;
             model.localRotation = Quaternion.Euler(pitch, 0f, -roll) * stand;
-            // it turns around its hind feet when it rears
-            float back = self.definition.length * 0.28f, up = pitch < 0f ? Mathf.Sin(-pitch * Mathf.Deg2Rad) * back : 0f;
-            model.localPosition = home + new Vector3(0f, up - sink * self.definition.height * 0.12f, 0f);
+            model.localPosition = home;
         }
 
         // one attack that lands
@@ -247,7 +246,7 @@ namespace TheBloom
             struck = true;
             Vector3 at = transform.position + way * half + Vector3.up * 0.5f;
             var part = Nearest(prey, at, out var on);
-            Gore.Soil(new Vector3(on.x, prey.transform.position.y - prey.definition.spawnOffset.y, on.z), way, kind.stomp > 0f || kind.rams ? 2f : 0.8f, 0.6f);
+            Gore.Soil(new Vector3(on.x, prey.transform.position.y - prey.definition.spawnOffset.y, on.z), way, kind.shove > 2f ? 2f : 0.8f, 0.6f);
             if (!self.IsServer) return;
             if (part != null) for (int i = 0; i < kind.bites && !prey.disabled; i++) part.TakeDamage(kind.bite, 0f, 1f, 0f, i == 0 ? kind.impact : 0f, self.persistentID);
             if (kind.shove > 2f) Plugin.Log.LogInfo(self.unitName + " rammed " + prey.unitName + " at " + self.rb.linearVelocity.magnitude.ToString("0") + " m/s");

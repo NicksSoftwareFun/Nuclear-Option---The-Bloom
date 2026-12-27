@@ -154,7 +154,7 @@ public static class BloomBuild
         var climb = Clip(n, "Emerge"); // the plugin starts this one when the animal digs itself out
         if (climb != null) { var up = ac.layers[0].stateMachine.AddState("Emerge"); up.motion = climb; var on = up.AddTransition(st); on.hasExitTime = true; on.exitTime = .97f; on.duration = .1f; }
         foreach (var act in new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss" }) { var c = Clip(n, act); if (c == null) continue; var s = ac.layers[0].stateMachine.AddState(act); s.motion = c; var on = s.AddTransition(st); on.hasExitTime = true; on.exitTime = .93f; on.duration = .12f; }
-        if (Clip(n, "Charge") != null) ac.layers[0].stateMachine.AddState("Charge").motion = Clip(n, "Charge");
+        foreach (var go2 in new[] { "Charge", "StrafeL", "StrafeR" }) { var c = Clip(n, go2); if (c == null) continue; var s = ac.layers[0].stateMachine.AddState(go2); s.motion = c; s.speedParameterActive = true; s.speedParameter = "pace"; }
         var atk = Clip(n, "Attack");
         if (atk != null)
         {
@@ -303,9 +303,12 @@ public static class BloomBuild
     }
 
     // ---------- ground creatures
-    class Beast { public string id, name, code, desc; public float pivot, mass, onroad, offroad, walkAt, runAt; public Vector3 boxC, boxS, bellyC, bellyS, mouth; public float pierceArmor, pierceTol, blastArmor, blastTol, fireTol, over; public float value, tier, len, wid, hgt, visible, leader; public float surf, air; public bool obstacle; public float turn = 90; public Wpn[] guns; }
+    class Beast { public string id, name, code, desc; public float pivot, mass, onroad, offroad, walkAt, runAt; public Vector3 boxC, boxS, bellyC, bellyS, mouth; public float pierceArmor, pierceTol, blastArmor, blastTol, fireTol, over; public float value, tier, len, wid, hgt, visible, leader; public float surf, air; public bool obstacle; public float turn = 90, scale = 1.5f; public Wpn[] guns; }
     static readonly Beast[] beasts =
     {
+        new Beast { id = "Plower", name = "Plower", code = "PLOW", desc = "A heavy charger with a bone plow on its skull. It takes a run-up, gets under a vehicle and heaves it over.", pivot = 3.2f, scale = 1, mass = 52000, onroad = 36, offroad = 33, walkAt = 3.5f, runAt = 14f,
+            boxC = new Vector3(0, 0.7f, -0.5f), boxS = new Vector3(4.2f, 3.8f, 10), bellyC = new Vector3(0, -1.2f, -0.5f), bellyS = new Vector3(3.4f, 1.4f, 7), mouth = new Vector3(0, -0.8f, 5.5f), pierceArmor = 150, pierceTol = 70, blastArmor = 1100, blastTol = .28f, fireTol = 9, over = 18, value = 7f, tier = 4, len = 18f, wid = 8f, hgt = 7.6f, visible = 4500, surf = .7f, air = 0, obstacle = true, turn = 60,
+            guns = new[] { new Wpn { id = "Plower_Gore", name = "Plow", range = 24, vel = 60, grav = 0, pierce = 900, rate = 40, mag = 60, life = .42f, tracer = 100000, spread = 2, surf = .7f, tier = 10, sound = "bite", muzzle = new Vector3(0, 0, 1.2f) } } },
         new Beast { id = "Skitter", name = "Skitter", code = "SKIT", desc = "The common Bloom ground beast. It bites whatever it can reach and throws the spines on its back at anything it cannot.", pivot = 2.025f, mass = 6400, onroad = 45, offroad = 40, walkAt = 3f, runAt = 11f,
             boxC = new Vector3(0, 0.225f, -0.15f), boxS = new Vector3(1.95f, 1.65f, 5.1f), bellyC = new Vector3(0, -0.525f, -0.15f), bellyS = new Vector3(1.5f, 0.75f, 3.9f), mouth = new Vector3(0, 0.15f, 2.55f), pierceArmor = 0, pierceTol = 12, blastTol = .05f, fireTol = 3, over = 8, value = .4f, tier = 1, len = 9.9f, wid = 3.6f, hgt = 3.9f, visible = 2500, surf = .3f, air = .1f, obstacle = false, turn = 140,
             guns = new[] { new Wpn { id = "Skitter_Bite", name = "Bite", range = 19, vel = 60, grav = 0, pierce = 420, rate = 80, mag = 60, life = .35f, tracer = 100000, spread = 3, surf = .45f, tier = 8, sound = "bite", muzzle = new Vector3(0, -0.15f, 1.35f) },
@@ -348,7 +351,7 @@ public static class BloomBuild
         var rb = g.GetComponent<Rigidbody>(); rb.mass = b.mass; var hide = Stock<PhysicsMaterial>("PhysicsMaterial/TankTread_PLACEHOLDER.physicMaterial");
         var box = g.GetComponent<BoxCollider>(); float top = b.boxC.y + b.boxS.y / 2, low = b.bellyC.y - b.bellyS.y / 2; box.center = new Vector3(b.boxC.x, (top + low) / 2, b.boxC.z); box.size = new Vector3(b.boxS.x, top - low, b.boxS.z); box.sharedMaterial = hide; box.enabled = true; // one box only: the ground ray starts at the pivot and would hit a second box below it
         foreach (var a in g.GetComponents<AudioSource>()) UnityEngine.Object.DestroyImmediate(a);
-        var model = Model(g, b.id, -b.pivot, Anim(b.id, b.walkAt, b.runAt), .006f); model.transform.localScale *= 1.5f; g.GetComponent<LODGroup>().RecalculateBounds();
+        var model = Model(g, b.id, -b.pivot, Anim(b.id, b.walkAt, b.runAt), .006f); model.transform.localScale *= b.scale; g.GetComponent<LODGroup>().RecalculateBounds();
         var unit = Need(g, "GroundVehicle"); float k = b.mass * 50f;
         Edit(unit, "topSpeedOnroad", b.onroad, "topSpeedOffroad", b.offroad, "suspensionTravel", b.pivot + b.mass * 9.81f / k, "springRate", k, "dampingRate", b.mass * 6f, "wreckage", null, "parachuteSystem", null, "engineIdleSound", null, "engineDriveSound", null); Size(unit, "wheels", 0);
         var part = Need(g, "UnitPart"); Edit(part, "mass", b.mass, "armorProperties.pierceArmor", b.pierceArmor, "armorProperties.blastArmor", b.blastArmor, "armorProperties.fireArmor", 0f, "armorProperties.pierceTolerance", b.pierceTol, "armorProperties.blastTolerance", b.blastTol, "armorProperties.fireTolerance", b.fireTol, "armorProperties.overpressureLimit", b.over); Size(part, "damageEffects", 0);

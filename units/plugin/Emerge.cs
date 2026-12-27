@@ -69,7 +69,7 @@ namespace TheBloom
                 {
                     beast = Beast.Of(unit);
                     hive = Opening(out mouth) ?? Mouth(out mouth);
-                    if ((Plugin.Is(unit, "Bloom_Matron") || Plugin.Is(unit, "Bloom_Ironback")) && hive?.name.EndsWith("_spawn") != true && !AtDoor() && Lay()) { way = Way.Egg; takes = Ripe + Unfold; Show(0f); return; }
+                    if ((Plugin.Is(unit, "Bloom_Matron") || Plugin.Is(unit, "Bloom_Plower") || Plugin.Is(unit, "Bloom_Ironback")) && hive?.name.EndsWith("_spawn") != true && !AtDoor() && Lay()) { way = Way.Egg; takes = Ripe + Unfold; Show(0f); return; }
                     way = hive != null ? Way.Pour : Way.Dig;
                     takes = way == Way.Pour ? Mathf.Clamp((transform.position - hive.TransformPoint(mouth)).magnitude / 11f, 1.2f, 4.5f) : 1.8f + len * 0.06f;
                     deep = unit.definition.height * 1.15f + 0.5f;

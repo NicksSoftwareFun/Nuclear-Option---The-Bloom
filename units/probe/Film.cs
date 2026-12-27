@@ -268,7 +268,7 @@ namespace BloomProbe
                     yield return null;
                     continue;
                 }
-                string[] order = { "hive", "Bloom_Skitter", "fight", "Bloom_Matron", "MBT1", "Bloom_Ironback", "fight", "Bloom_Skitter", "Bloom_Lobber", "MBT1", "fight", "hive wide" };
+                string[] order = { "hive", "Bloom_Plower", "fight", "Bloom_Matron", "Bloom_Plower", "Bloom_Ironback", "fight", "Bloom_Skitter", "Bloom_Lobber", "MBT1", "fight", "hive wide" };
                 string key = order[turn++ % order.Length];
                 float side = rnd.Next(2) * 2 - 1, hold = 7f;
                 if (hive == null && key.StartsWith("hive")) key = "melee";

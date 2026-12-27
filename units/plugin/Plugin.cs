@@ -46,6 +46,7 @@ namespace TheBloom
             { "Bloom_Lobber", new[] { 3.2f, 2.2f, 0f, 0f } },
             { "Bloom_Ironback", new[] { 3.3f, 1.8f, 0f, 0f } },
             { "Bloom_Matron", new[] { 9.5f, 3.2f, 0f, 0f } },
+            { "Bloom_Plower", new[] { 4.8f, 3.5f, 26f, 14f } },
             { "Bloom_Snapjaw", new[] { 14f, 4f, 0f, 0f } },
             { "Bloom_BrineTyrant", new[] { 12f, 4f, 0f, 0f } },
         };
@@ -97,6 +98,16 @@ namespace TheBloom
             else if (clip != "Charge") anim.SetTrigger(Attack);
         }
 
+        private float stepping, stepPace;
+        // -1 steps to the left, 1 to the right and 0 goes back to walking. natural is the sideways speed of the clip in m/s
+        internal void Sidestep(float way, float natural)
+        {
+            stepPace = natural;
+            if (way == stepping || anim == null || !Has("StrafeL")) return;
+            stepping = way;
+            anim.CrossFadeInFixedTime(way < 0f ? "StrafeL" : way > 0f ? "StrafeR" : "Move", 0.2f, 0);
+        }
+
         internal void Move(float speed)
         {
             if (anim == null) return;
@@ -104,6 +115,7 @@ namespace TheBloom
             shown = Mathf.Lerp(shown, Mathf.Abs(speed), 6f * Time.deltaTime);
             float natural = gait[0];
             if (gait[3] > 0f) natural = Mathf.Lerp(gait[0], gait[2], Mathf.InverseLerp(gait[1], gait[3], shown));
+            if (stepping != 0f) natural = stepPace;
             anim.SetFloat(Speed, shown);
             anim.SetFloat(Pace, shown < 0.4f ? 1f : Mathf.Clamp(shown / natural, 0.6f, 5f));
         }
@@ -364,8 +376,8 @@ namespace TheBloom
         {
             new[] { "Bloom_Skitter" },
             // big ones first
-            new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Skitter" },
-            new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Ironback", "Bloom_Lobber", "Bloom_Skitter" },
+            new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Plower", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Skitter" },
+            new[] { "Bloom_Matron", "Bloom_Plower", "Bloom_Ironback", "Bloom_Ironback", "Bloom_Lobber", "Bloom_Skitter" },
         };
         private static readonly string[][] SeaMixes =
         {
@@ -414,7 +426,7 @@ namespace TheBloom
         {
             // the eggs of the big ones grow beside the hive, out of the way of the rest
             string kind = mix[i % mix.Length];
-            bool egg = kind == "Bloom_Matron" || kind == "Bloom_Ironback";
+            bool egg = kind == "Bloom_Matron" || kind == "Bloom_Ironback" || kind == "Bloom_Plower";
             float yaw = (i % 2 == 0 ? 1f : -1f) * (egg || i % 3 == 2 ? 75f + i % 13 * 7f : 8f + i % 13 * 3.6f), reach = hive.definition.length * 0.5f + 12f + i % 3 * 11f;
             Quaternion way = Quaternion.Euler(0f, transform.eulerAngles.y + yaw, 0f);
             if (!Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab) || !Ground.Find(transform.position + way * Vector3.forward * reach, out var hit) || hit.point.y <= Datum.LocalSeaY) return;
@@ -431,7 +443,7 @@ namespace TheBloom
         private void March(Building warren, string[] mix, int i)
         {
             string kind = mix[i % mix.Length];
-            string door = kind == "Bloom_Matron" ? Doors[0] : Doors[turn++ % Doors.Length];
+            string door = kind == "Bloom_Matron" || kind == "Bloom_Plower" ? Doors[0] : Doors[turn++ % Doors.Length];
             Transform exit = transform.Find(door + "_exit");
             if (exit == null || !Encyclopedia.i.TryGetPrefab(kind, out var prefab)) return;
             var def = prefab.GetComponent<Unit>().definition;

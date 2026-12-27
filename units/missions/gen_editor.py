@@ -106,6 +106,7 @@ def beast(t,n,x,z,side='Primeva',h=270): v=copy.deepcopy(base); v.update(type=t,
 for i in range(12): beast('Bloom_Skitter',f'Skitter {i+1}',32230+(i%4)*14,-36340+i*16)
 for i in range(2): beast('Bloom_Ironback',f'Ironback {i+1}',32190,-36290+i*90)
 beast('Bloom_Matron','Matron 1',32240,-36245)
+for i in range(3): beast('Bloom_Plower',f'Plower {i+1}',32270,-36310+i*60)
 for i,(x,z) in enumerate([(32150,-36330),(32140,-36280),(32125,-36235),(32150,-36190),(32100,-36300),(32095,-36210)]): beast('AFV8_APC',f'BDF APC {i+1}',x,z,'Boscali',90)
 q['objectives']=[x for x in q['objectives'] if x['UniqueName']=='Mission Start']+[E('Kill the animals','Boscali','Kill the animals',[v['UniqueName'] for v in q['vehicles'] if v['faction']=='Primeva'],'end win'),E('Wreck the convoy','Primeva','Wreck the convoy',[v['UniqueName'] for v in q['vehicles'] if v['faction']=='Boscali'],'end lost')]
 q['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Kill the animals','Wreck the convoy'])]+END; q['missionSettings']['description']='Land animals attack a parked convoy at close range.'

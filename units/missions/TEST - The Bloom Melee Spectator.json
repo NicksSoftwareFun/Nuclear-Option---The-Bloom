@@ -461,6 +461,87 @@
    "waypoints": []
   },
   {
+   "type": "Bloom_Plower",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32270.0,
+    "y": 21.5,
+    "z": -36310.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Plower 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Plower",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32270.0,
+    "y": 21.5,
+    "z": -36250.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Plower 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Plower",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32270.0,
+    "y": 21.5,
+    "z": -36190.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Plower 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
@@ -1970,7 +2051,10 @@
     "Skitter 12",
     "Ironback 1",
     "Ironback 2",
-    "Matron 1"
+    "Matron 1",
+    "Plower 1",
+    "Plower 2",
+    "Plower 3"
    ]
   },
   {

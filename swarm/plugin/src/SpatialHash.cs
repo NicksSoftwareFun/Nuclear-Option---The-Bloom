@@ -36,6 +36,7 @@ namespace TheBloom.Swarm
             float ic = invCell;
             int hw = Swarm.HighWater;
             CreatureState[] st = Swarm.State;
+            Par.For(hw, 8192, (a, b) => { for (int k = a; k < b; k++) bucketOf[k] = -1; });
             Par.For(TableSize, 16384, (a, b) => { for (int k = a; k < b; k++) head[k] = -1; });
             // Lock-free push onto each cell's list, on worker threads.
             Par.For(hw, 4096, (a, b) =>
@@ -44,50 +45,96 @@ namespace TheBloom.Swarm
                 {
                     if (st[i] != CreatureState.Moving && st[i] != CreatureState.Clinging) continue;
                     int h = Hash((int)System.Math.Floor(points[i].x * ic), (int)System.Math.Floor(points[i].z * ic));
+                    bucketOf[i] = h;
                     next[i] = System.Threading.Interlocked.Exchange(ref head[h], i);
                 }
             });
         }
 
+        private static readonly int[] bucketOf = new int[Swarm.Capacity];
+        private static readonly int[] bucketStart = new int[TableSize + 1];
+        private static readonly int[] sortedIdx = new int[Swarm.Capacity];
+        private static readonly float[] sx = new float[Swarm.Capacity], sz = new float[Swarm.Capacity];
+        private static readonly byte[] sClinging = new byte[Swarm.Capacity];
+        private static int sortedCount;
+
+        /// <summary>
+        /// Lays the creatures of the last Build out by grid cell, so the spacing passes read neighbours from
+        /// consecutive memory instead of chasing a linked list across 100,000 entries (separate grew to 9.5 ms
+        /// at 88k in stress80k5).
+        /// </summary>
+        public static void SortByCell()
+        {
+            int hw = Swarm.HighWater;
+            System.Array.Clear(bucketStart, 0, bucketStart.Length);
+            for (int i = 0; i < hw; i++) { int b = bucketOf[i]; if (b >= 0) bucketStart[b + 1]++; }
+            for (int b = 0; b < TableSize; b++) bucketStart[b + 1] += bucketStart[b];
+            sortedCount = bucketStart[TableSize];
+            for (int i = 0; i < hw; i++)
+            {
+                int b = bucketOf[i];
+                if (b < 0) continue;
+                sortedIdx[bucketStart[b] + cursorCount[b]++] = i;
+            }
+            System.Array.Clear(cursorCount, 0, cursorCount.Length);
+        }
+
+        private static readonly int[] cursorCount = new int[TableSize];
+
         /// <summary>One Jacobi pass of sphere separation on the x/z plane, split over worker threads.
         /// Only creatures taking a step this frame move; the rest still push as neighbours.</summary>
         public static void Separate(Vector3[] p, float minDist)
         {
-            int hw = Swarm.HighWater;
+            int n = sortedCount;
             CreatureState[] st = Swarm.State;
             float[] sdt = Swarm.StepDt;
             float minSq = minDist * minDist;
             float ic = invCell;
-            Par.For(hw, 2048, (a, b) =>
+            // Current positions in cell order.
+            Par.For(n, 8192, (a, b) =>
             {
-                for (int i = a; i < b; i++)
+                for (int k = a; k < b; k++)
                 {
+                    int i = sortedIdx[k];
+                    sx[k] = p[i].x; sz[k] = p[i].z;
+                    sClinging[k] = st[i] == CreatureState.Clinging ? (byte)1 : (byte)0;
+                }
+            });
+            Par.For(n, 2048, (a, b) =>
+            {
+                for (int k = a; k < b; k++)
+                {
+                    int i = sortedIdx[k];
                     if (st[i] != CreatureState.Moving || sdt[i] <= 0f) { delta[i] = Vector3.zero; continue; }
-                    float px = p[i].x, pz = p[i].z;
+                    float px = sx[k], pz = sz[k];
                     int cx = (int)System.Math.Floor(px * ic), cz = (int)System.Math.Floor(pz * ic);
                     float dx = 0f, dz = 0f;
-                    for (int ox = -1; ox <= 1; ox++)
+                    int touching = 0;
+                    for (int ox = -1; ox <= 1 && touching < 14; ox++)
                     {
                         for (int oz = -1; oz <= 1; oz++)
                         {
-                            for (int j = head[Hash(cx + ox, cz + oz)]; j >= 0; j = next[j])
+                            int hb = Hash(cx + ox, cz + oz);
+                            int e = bucketStart[hb + 1];
+                            for (int q = bucketStart[hb]; q < e; q++)
                             {
-                                if (j == i) continue;
-                                float ex = px - p[j].x, ez = pz - p[j].z;
+                                if (q == k) continue;
+                                float ex = px - sx[q], ez = pz - sz[q];
                                 float d2 = ex * ex + ez * ez;
                                 if (d2 >= minSq) continue;
+                                touching++;
                                 if (d2 < 1e-6f)
                                 {
                                     // Exactly on top of each other: split on a stable axis.
-                                    dx += (i < j ? 0.5f : -0.5f) * minDist;
+                                    dx += (k < q ? 0.5f : -0.5f) * minDist;
                                     continue;
                                 }
                                 float d = (float)System.Math.Sqrt(d2);
                                 // Clinging creatures do not move, so the mover takes the whole correction.
-                                float share = st[j] == CreatureState.Clinging ? 1f : 0.5f;
-                                float k = (minDist - d) * share / d;
-                                dx += ex * k;
-                                dz += ez * k;
+                                float share = sClinging[q] != 0 ? 1f : 0.5f;
+                                float kk = (minDist - d) * share / d;
+                                dx += ex * kk;
+                                dz += ez * kk;
                             }
                         }
                     }
@@ -95,11 +142,12 @@ namespace TheBloom.Swarm
                 }
             });
 
+            int hw = Swarm.HighWater;
             Par.For(hw, 4096, (a, b) =>
             {
                 for (int i = a; i < b; i++)
                 {
-                    if (st[i] != CreatureState.Moving) continue;
+                    if (st[i] != CreatureState.Moving || bucketOf[i] < 0) continue;
                     Vector3 d = delta[i];
                     float m2 = d.x * d.x + d.z * d.z;
                     if (m2 == 0f) continue;

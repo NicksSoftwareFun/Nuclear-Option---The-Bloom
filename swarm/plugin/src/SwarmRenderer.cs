@@ -193,6 +193,9 @@ namespace TheBloom.Swarm
                             break;
                         }
                     }
+                    // Fewer distinct frames further out: every 2nd frame for the simpler model, every 4th for the
+                    // simplest. Each frame in use is a draw call (8,000 draws at 88k in stress80k5).
+                    if (lod == 1) bk -= bk & 1; else if (lod == 2) bk -= bk & 3;
                     bucketOf[i] = lod * nb + bk;
                     work[i] = Pose(p, yaw, rx, rz, tumbling, tumble, sz);
                 }

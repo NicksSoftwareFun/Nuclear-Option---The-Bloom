@@ -438,6 +438,7 @@ namespace TheBloom.Swarm
 
             StepParts[0] += Prof.Now - t0; t0 = Prof.Now;
             SpatialHash.Build(Pred, minDist);
+            SpatialHash.SortByCell();
             StepParts[1] += Prof.Now - t0; t0 = Prof.Now;
             int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
             if (AliveCount > 30000 && passes > 2) passes = 2; // tens of thousands: two spacing passes (separate was the biggest step part)

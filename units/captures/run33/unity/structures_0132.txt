@@ -1,0 +1,35 @@
+structure SpitterPolyp ok
+structure SporePolyp ok
+structure AcidSprayer ok
+mouth 1 (-84, 34, 24) towards (-0.06, 0.85, 0.53), mouth 2 (-42, 46, 19) towards (-0.02, 0.85, 0.53), mouth 3 (2, 56, 32) towards (0.00, 0.85, 0.53), mouth 4 (47, 44, 16) towards (0.03, 0.85, 0.53), mouth 5 (88, 32, 25) towards (0.06, 0.85, 0.53), Side1_exit (-60, 0, 58), Side2_exit (8, 0, -163), Side3_exit (-39, 0, -73), 
+  11 rocks, 3 Side
+structure Mortar ok
+Main1_exit (0, 0, 104), Side1_exit (35, 0, -148), Side2_exit (-14, 0, -53), 
+  11 rocks, 1 Main, 2 Side
+structure ReefMaw ok
+Main1_exit (-18, 0, 66), Side1_exit (9, 0, 71), 
+  9 rocks, 1 Main, 1 Side
+structure CoralSpire ok
+Main1_exit (-24, 0, 89), Side1_exit (-21, 0, 65), Side2_exit (19, 0, 90), Side3_exit (58, 0, 84), Side4_exit (107, 0, -147), Side5_exit (84, 0, -152), Side6_exit (67, 0, -162), Side7_exit (31, 0, -156), Side8_exit (8, 0, -163), Side9_exit (-13, 0, -169), Side10_exit (-82, 0, -124), Side11_exit (-152, 0, -59), 
+  11 rocks, 1 Main, 11 Side
+structure ReefNursery ok
+Side1_exit (-175, 0, 25), Side2_exit (-79, 0, 21), 
+  9 rocks, 2 Side
+structure AcidWell ok
+
+  9 rocks, 
+structure SmokerVents ok
+Side1_exit (19, 0, 48), Side2_exit (-52, 0, 59), Quillback1_exit (58, 17, -136), Quillback2_exit (23, 11, -85), Side3_exit (110, 0, -59), Side4_exit (177, 0, -7), 
+  9 rocks, 4 Side, 2 Quillback
+structure SeaFan ok
+Main1_exit (-37, 0, 100), Main2_exit (33, 0, 100), Main3_exit (50, 0, -76), Side1_exit (-66, 0, 287), Side2_exit (153, 0, 115), Side3_exit (165, 0, 94), Side4_exit (179, 0, 81), Side5_exit (184, 0, 45), Side6_exit (198, 0, 25), Side7_exit (211, 0, 7), Side8_exit (-108, 0, -75), Side9_exit (-130, 0, -67), Side10_exit (-150, 0, -67), Side11_exit (-176, 0, -43), Side12_exit (-200, 0, -36), Side13_exit (-221, 0, -30), Side14_exit (-115, 0, 36), Side15_exit (65, 0, -186), Side16_exit (51, 0, -74), Side17_exit (108, 0, 235), 
+  15 rocks, 3 Main, 17 Side
+structure Warren ok
+GreatSkate1_exit (0, 34, 78), GreatSkate2_exit (0, 34, -78), Skate1_exit (-54, 24, 46), Skate2_exit (60, 21, -38), Skate3_exit (41, 41, 46), Skate4_exit (-57, 67, -33), Skate5_exit (125, 44, 160), Skate6_exit (160, 44, 144), Skate7_exit (193, 44, 118), Skate8_exit (207, 44, 99), Skate9_exit (137, 56, 147), Skate10_exit (170, 56, 127), Skate11_exit (190, 57, 107), Skate12_exit (148, 68, 132), Quillback1_exit (-207, 24, 11), Quillback2_exit (-150, 15, -57), Tube1_exit (-95, 100, 105), Tube2_exit (-41, 68, 78), Tube3_exit (-120, 79, 148), Tube4_exit (-122, 51, 74), Tube5_exit (-47, 44, 141), Tube6_exit (-132, 44, 167), Tube7_exit (-38, 39, 63), Tube8_exit (-149, 29, 147), Tube9_exit (133, 85, -88), Tube10_exit (92, 58, -56), Tube11_exit (146, 67, -128), Tube12_exit (160, 43, -67), Tube13_exit (86, 37, -109), Tube14_exit (152, 37, -146), Tube15_exit (92, 33, -44), Tube16_exit (170, 25, -133), 
+  15 rocks, 2 GreatSkate, 12 Skate, 2 Quillback, 16 Tube
+structure Rookery ok
+structure ReefWallA ok
+structure ReefWallB ok
+Main1_exit (27, 0, -105), Main2_exit (148, 0, -1), Main3_exit (-146, 0, -4), Side1_exit (-34, 0, 101), Side2_exit (174, 0, 103), Side3_exit (-99, 0, 194), Side4_exit (-79, 0, 199), Side5_exit (-66, 0, 209), Side6_exit (-35, 0, 206), Side7_exit (-16, 0, 213), Side8_exit (1, 0, 219), Side9_exit (-39, 0, 121), 
+  12 rocks, 3 Main, 9 Side
+nest ok

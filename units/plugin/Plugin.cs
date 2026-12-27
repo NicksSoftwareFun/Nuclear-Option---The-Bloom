@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.21")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.22")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -290,7 +290,7 @@ namespace TheBloom
         {
             if (!Plugin.InGame) return;
             if (Plugin.Is(__instance, "Bloom_Hive")) __instance.gameObject.AddComponent<HiveGrowth>();
-            if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest"))) __instance.gameObject.AddComponent<HiveWaves>();
+            if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest") || Plugin.Is(__instance, HiveSettings.Brood))) __instance.gameObject.AddComponent<HiveWaves>();
             if (Plugin.Is(__instance, "Bloom_Reef")) __instance.gameObject.AddComponent<ReefHurler>();
         }
     }
@@ -347,6 +347,11 @@ namespace TheBloom
             new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Skitter" },
             new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Ironback", "Bloom_Lobber", "Bloom_Skitter" },
         };
+        private static readonly string[][] SeaMixes =
+        {
+            new[] { "Bloom_Snapjaw" },
+            new[] { "Bloom_BrineTyrant", "Bloom_Snapjaw", "Bloom_Snapjaw" },
+        };
         private readonly List<Unit> alive = new List<Unit>();
         private int born;
 
@@ -356,7 +361,9 @@ namespace TheBloom
             var orders = GetComponent<HiveOrders>();
             int size, limit, mix;
             float first, every;
+            bool sea = Plugin.Is(hive, HiveSettings.Brood);
             HiveSettings s = orders != null ? orders.Settings : HiveSettings.Read(hive.SavedUnit as SavedBuilding);
+            if (s == null && sea) s = HiveSettings.Default(HiveSettings.Brood); // it has no depot to fall back on
             if (s != null) { size = s["wave"]; first = orders != null ? 1.5f : s["first"]; every = s["every"]; limit = s["alive"]; mix = s["mix"]; }
             else if (orders != null) { size = 13; first = 1.5f; every = 0f; limit = 30; mix = 1; }
             else yield break; // a hive from a mission without settings only uses its depot
@@ -368,8 +375,8 @@ namespace TheBloom
                 {
                     alive.RemoveAll(u => u == null || u.disabled);
                     if (alive.Count >= limit) break;
-                    Hatch(hive, Mixes[mix], i);
-                    yield return new WaitForSeconds(0.7f);
+                    if (sea) Swim(hive, SeaMixes[mix], i); else Hatch(hive, Mixes[mix], i);
+                    yield return new WaitForSeconds(sea ? 4f : 0.7f);
                 }
                 if (every <= 0f) yield break;
                 yield return new WaitForSeconds(every);
@@ -385,7 +392,37 @@ namespace TheBloom
             var g = NetworkSceneSingleton<Spawner>.i.SpawnVehicle(prefab, hit.point.ToGlobalPosition() + Vector3.up * up, way, Vector3.zero, hive.NetworkHQ, null, 1f, false, null);
             g.MoveFromDepot();
             alive.Add(g);
-            if (++born % 10 == 0) Plugin.Log.LogInfo(hive.definition.unitName + " " + hive.persistentID + " has sent " + born + " animals, " + alive.Count + " alive");
+            Count(hive);
+        }
+
+        // Swimmers come up beside the reef, on the side facing the enemy, where the water is deep enough and nothing else is swimming.
+        private void Swim(Building reef, string[] mix, int i)
+        {
+            if (!Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab)) return;
+            var def = prefab.GetComponent<Unit>().definition;
+            Unit foe = null;
+            foreach (var u in UnitRegistry.allUnits)
+                if (u is Ship && !u.disabled && u.NetworkHQ != null && u.NetworkHQ != reef.NetworkHQ && (foe == null || (u.transform.position - transform.position).sqrMagnitude < (foe.transform.position - transform.position).sqrMagnitude)) foe = u;
+            Vector3 to = foe != null ? foe.transform.position - transform.position : transform.forward;
+            float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, reach = reef.definition.length * 0.5f + def.length * 0.5f + 12f;
+            for (int k = 0; k < 12; k++)
+            {
+                Quaternion way = Quaternion.Euler(0f, yaw + (k % 2 == 0 ? 1f : -1f) * 30f * ((k + 1) / 2), 0f);
+                Vector3 p = transform.position + way * Vector3.forward * reach;
+                p.y = Datum.LocalSeaY;
+                if (Ground.Find(p, out var bed) && bed.point.y > Datum.LocalSeaY - 12f) continue;
+                bool taken = false;
+                foreach (var u in alive) if (u != null && !u.disabled && (u.transform.position - p).magnitude < (u.definition.length + def.length) * 0.5f) taken = true;
+                if (taken) continue;
+                alive.Add(NetworkSceneSingleton<Spawner>.i.SpawnShip(prefab, p.ToGlobalPosition() + Vector3.up * def.spawnOffset.y, way, reef.NetworkHQ, null, 0.8f, false));
+                Count(reef);
+                return;
+            }
+        }
+
+        private void Count(Building hive)
+        {
+            if (++born % 10 == 0 || Plugin.Is(hive, HiveSettings.Brood)) Plugin.Log.LogInfo(hive.definition.unitName + " " + hive.persistentID + " has sent " + born + " animals, " + alive.Count + " alive");
         }
     }
 

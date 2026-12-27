@@ -99,7 +99,7 @@ public static class BloomBuild
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
             var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            int size = mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") ? 1024 : 2048;
+            int size = mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") || p.Contains("ReefSpawner") || p.Contains("ReefSporeColony") || p.Contains("ReefHarvester") ? 1024 : 2048;
             if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
             ti.textureType = type; ti.sRGBTexture = !(nrm || mask); ti.mipmapEnabled = true; ti.streamingMipmaps = true; ti.maxTextureSize = size; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4; ti.SaveAndReimport();
         }
@@ -460,6 +460,38 @@ public static class BloomBuild
         var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 9f, "capturable", false); Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 620f, "armorProperties.blastArmor", 300f, "armorProperties.pierceTolerance", 1400f, "armorProperties.blastTolerance", 8f);
         var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Reef.asset", "jsonKey", "Bloom_Reef", "unitName", "Bloom Reef Hurler", "code", "REEF", "description", "A floating piece of the seabed hive with one arm long enough to throw boulders onto land.", "visibleRange", 20000f, "height", 38f, "length", 36f, "width", 36f, "value", 25f, "minEditorHeight", -1000f);
         Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Reef.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "reef ok, held at " + pre.GetComponentsInChildren<Transform>().First(t => t.name == "held").position;
+    }
+
+    // ---------- the other floating reefs: one breeds swimmers, one shoots spores at aircraft, one is a target
+    static GameObject FloatingReef(string id, string name, string code, string desc, string donor, string data, float hgt, float value, float pierceTol, float visible, Vector3 light)
+    {
+        bool tur = donor != "VehicleDepot1"; var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab(donor)); g.name = "Bloom_" + id; g.transform.position = Vector3.zero;
+        Strip(g, tur ? new[] { g.transform.Find("traverse"), g.transform.Find("scanner") } : new[] { g.transform.Find("scanner") }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "BuildingLights", "LODGroup", "TerrainHeightMapBlocker", "VehicleDepot");
+        var m = Place(g.transform, id, id, 2.8f); var rr = m.GetComponentsInChildren<Renderer>(); RootCollider(g, rr.First(r => !r.name.EndsWith("_LOD1")), id + "_collider"); Lods(g, rr, .08f, .002f); Glow(g.transform, light, 55, 110);
+        var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 9f, "capturable", false);
+        var part = Need(g, "UnitPart"); Edit(part, "armorProperties.pierceArmor", 420f, "armorProperties.blastArmor", 200f, "armorProperties.pierceTolerance", pierceTol, "armorProperties.blastTolerance", 8f); Size(part, "damageEffects", 0);
+        if (tur)
+        {
+            var w = new Wpn { id = "Reef_Spores", name = "Spore cloud", range = 4200, minRange = 60, vel = 520, grav = .4f, pierce = 60, blast = .45f, rate = 150, mag = 14, reload = 6, life = 8.5f, tracer = 1, size = 3.4f, spread = 12, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 3.5f) };
+            var tr = g.transform.Find("traverse"); Strip(tr.gameObject, new Transform[0]); Kill(tr.gameObject, "MeshRenderer", "MeshFilter"); tr.localPosition = Vector3.zero; tr.localRotation = Quaternion.identity;
+            // the spores leave from above the glowing stalks, which stand up to 13 m over the water
+            var aim = new GameObject("aim").transform; aim.gameObject.layer = g.layer; aim.SetParent(tr, false); aim.localPosition = new Vector3(0, 14.5f, 0); var gun = MakeGun(StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject, aim, unit, null, w); Edit(gun, "proximityTimer", true);
+            var turret = Need(tr.gameObject, "Turret"); Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); ws.arraySize = 1; var wp = ws.GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); wp.arraySize = 1; wp.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
+            Edit(turret, "elevationTransform", aim, "traverseRate", 60f, "elevationRate", 50f, "minElevation", 5f, "maxElevation", 85f, "traverseRange", 10000f, "targetAssessmentInterval", 1.5f, "lockTime", .3f, "aimSolver.rakeAmount", .15f);
+            var scan = g.transform.Find("scanner"); scan.localPosition = new Vector3(0, 15f, 0); Edit(Need(scan.gameObject, "TargetDetector"), "checkInterval", 2f, "visualRange", 5900f, "maxSpeed", 900f); Kill(g, "BoxCollider");
+        }
+        var def = CloneData(data, M + "Definitions/Bloom_" + id + ".asset", "jsonKey", "Bloom_" + id, "unitName", "Bloom " + name, "code", code, "description", desc, "visibleRange", visible, "height", hgt, "length", 36f, "width", 36f, "value", value, "minEditorHeight", -1000f, "manpower", 0f, "armorTier", 4f);
+        if (tur) Edit(def, "roleIdentity.antiSurface", .05f, "roleIdentity.antiAir", .9f, "roleIdentity.antiMissile", 0f);
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_" + id + ".prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("reef " + id + " ok"); return pre;
+    }
+    [MenuItem("The Bloom/8 Build floating reefs")]
+    public static string Reefs()
+    {
+        log.Clear();
+        FloatingReef("ReefSpawner", "Reef Brood", "BROD", "A floating reef full of eggs. Snapjaws hatch from it and swim at the nearest ships.", "VehicleDepot1", "VehicleDepot1", 9f, 25f, 1100f, 15000f, new Vector3(0, 11, 3));
+        FloatingReef("ReefSporeColony", "Reef Spore Colony", "SPRC", "A floating reef that throws clouds of bursting spores at aircraft.", "Emplacement1_23mm", "Emplacement1_23mm", 14f, 15f, 900f, 15000f, new Vector3(0, 13, 3));
+        FloatingReef("ReefHarvester", "Reef Harvester", "HARV", "A floating reef that strains food out of the sea for the hives. It cannot defend itself.", "VehicleDepot1", "VehicleDepot1", 12f, 30f, 700f, 15000f, new Vector3(0, 15, 3));
+        AssetDatabase.SaveAssets(); return log.ToString();
     }
 
     [MenuItem("The Bloom/3 Build hive")]

@@ -153,11 +153,12 @@ namespace BloomProbe
                 }
                 if (hive == null && All("Bloom_Snapjaw").Concat(All("Bloom_BrineTyrant")).Any())
                 {
-                    string[] sea = { "Bloom_BrineTyrant", "Bloom_Snapjaw", "fight", "PatrolBoat1", "Bloom_Snapjaw", "Corvette1", "fight", "Bloom_BrineTyrant" };
+                    string[] sea = { "Bloom_ReefSpawner", "Bloom_ReefSporeColony", "Bloom_BrineTyrant", "Bloom_ReefHarvester", "Bloom_Snapjaw", "fight", "PatrolBoat1", "Bloom_Snapjaw", "Corvette1", "fight", "Bloom_BrineTyrant" };
                     string want = sea[turn++ % sea.Length];
                     var foes = UnitRegistry.allUnits.Where(o => o is Ship && !o.disabled && o.definition != null).ToList();
                     float Near(Unit o) => foes.Where(q => q.NetworkHQ != o.NetworkHQ).Select(q => (q.transform.position - o.transform.position).magnitude).DefaultIfEmpty(99999f).Min();
                     var pick = foes.Where(o => want == "fight" ? o.definition.jsonKey.StartsWith("Bloom_") : o.definition.jsonKey == want).OrderBy(Near).FirstOrDefault();
+                    if (want.StartsWith("Bloom_Reef")) pick = All(want).FirstOrDefault();
                     var died = UnitRegistry.allUnits.FirstOrDefault(o => o is Ship && o.disabled && o.definition != null && o.definition.jsonKey.StartsWith("Bloom_") && shownDead.Add(o));
                     if (died != null)
                     {
@@ -174,7 +175,7 @@ namespace BloomProbe
                         var d = foe == null ? -pick.transform.forward : (pick.transform.position - foe.transform.position).normalized; d.y = 0f;
                         Shoot("sea fight", pick, Quaternion.Euler(0f, -pick.transform.eulerAngles.y, 0f) * (d + Vector3.up * 0.22f + Vector3.Cross(Vector3.up, d) * 0.35f * sgn), len * 1.7f, 4f, 42f, 0f);
                     }
-                    else Shoot("sea " + want, pick, new Vector3(0.8f * sgn, 0.16f, 0.75f), len * 1.35f, 2f, 48f, 3f * sgn);
+                    else Shoot("sea " + want, pick, new Vector3(0.8f * sgn, pick is Building ? 0.3f : 0.16f, 0.75f), len * (pick is Building ? 1.9f : 1.35f), pick is Building ? 6f : 2f, 48f, 3f * sgn);
                     for (float t = 0f; t < 8f && pick != null && !pick.disabled && !foes.Any(o => o != null && o.disabled && o.definition.jsonKey.StartsWith("Bloom_") && !shownDead.Contains(o)); t += Time.deltaTime) yield return null;
                     continue;
                 }

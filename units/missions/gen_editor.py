@@ -56,3 +56,16 @@ t=copy.deepcopy(f['vehicles'][0]); t.update(type='Truck2-L'); c['vehicles']=[]
 for i in range(4): v=copy.deepcopy(t); v.update(UniqueName=f'BDF Truck {i+1}',globalPosition=P(x0,21.5,-36350+i*40)); c['vehicles'].append(v)
 c['objectives']=[d['objectives'][0],E('Stop the column','Primeva','Stop the column',[v['UniqueName'] for v in c['vehicles']],'end lost')]; c['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Stop the column'])]+END
 c['missionSettings']['description']='Two Quillbacks hunt a few trucks.'; json.dump(c,open(B+'TEST - The Bloom Quillback Hunt.json','w'),indent=1)
+
+# 4. the floating reefs at sea: one breeds swimmers, one shoots at aircraft, one only feeds the hives
+s=json.load(open(B+'TEST - The Bloom Sea Fight Spectator.json')); s['ships']=[v for v in s['ships'] if v['faction']=='Boscali']
+s['buildings']=[building('Bloom_ReefSpawner','Reef Brood',-2000,-4300,180,'bloom:wave=3,first=8,every=70,alive=7,mix=1',y=0),building('Bloom_ReefSporeColony','Reef Spore Colony',-2350,-4550,180,y=0),building('Bloom_ReefHarvester','Reef Harvester',-1650,-4600,180,y=0)]
+s['aircraft']=[]
+for i in range(2): a=copy.deepcopy(land['aircraft'][0]); a.update(UniqueName=f'BDF Chicane {i+1}',playerControlled=False,globalPosition=P(-2200+i*400,120,-9500),rotation=rot(0)); s['aircraft'].append(a)
+reefs=[b['UniqueName'] for b in s['buildings']]; ours=[v['UniqueName'] for v in s['ships']]
+for g in s['factions']: g['supplies']=[]; g['AIAircraftLimit']=0
+s['objectives']=[d['objectives'][0],E('Sink the reefs','Boscali','Sink the three reefs',reefs,'end win'),E('Sink the ships','Primeva','Sink the ships',ours,'end lost')]; s['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Sink the reefs','Sink the ships'])]+END
+s['missionSettings']['description']='Three floating reefs drift toward the coast. One hatches Snapjaws and Brine Tyrants, one fires spores at aircraft and one gathers food.'; json.dump(s,open(B+'TEST - The Bloom Reef Fleet Spectator.json','w'),indent=1)
+# and into the colony mission, off the coast behind the hurler
+for name in ('TEST - Bloom Colony Assault','TEST - Bloom Colony Assault Spectator'):
+    w=json.load(open(B+name+'.json')); w['buildings']+=[building('Bloom_ReefSpawner','Reef Brood',39750,-36000,-90,'bloom:wave=2,first=20,every=180,alive=4,mix=0',y=0),building('Bloom_ReefSporeColony','Reef Spore Colony',39700,-36600,-90,y=0),building('Bloom_ReefHarvester','Reef Harvester',40100,-36300,-90,y=0)]; json.dump(w,open(B+name+'.json','w'),indent=1)

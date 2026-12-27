@@ -1222,6 +1222,93 @@
     "productionType": "bloom:throw=45,again=150,count=2,wave=8,every=0,alive=20,mix=0",
     "productionTime": 0.0
    }
+  },
+  {
+   "type": "Bloom_ReefSpawner",
+   "faction": "Primeva",
+   "UniqueName": "Reef Brood",
+   "globalPosition": {
+    "x": 39750.0,
+    "y": 0.0,
+    "z": -36000.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "bloom:wave=2,first=20,every=180,alive=4,mix=0",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_ReefSporeColony",
+   "faction": "Primeva",
+   "UniqueName": "Reef Spore Colony",
+   "globalPosition": {
+    "x": 39700.0,
+    "y": 0.0,
+    "z": -36600.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_ReefHarvester",
+   "faction": "Primeva",
+   "UniqueName": "Reef Harvester",
+   "globalPosition": {
+    "x": 40100.0,
+    "y": 0.0,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
   }
  ],
  "scenery": [

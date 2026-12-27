@@ -54,7 +54,7 @@ namespace BloomProbe
             MissionManager.GetAllSavedUnitsNonAlloc(units, false);
             Logger.LogInfo("EDITOR units: " + string.Join(", ", units.GroupBy(u => u.type + " " + u.faction).Select(g => g.Key + " x" + g.Count())));
             yield return Snap("start");
-            foreach (var type in new[] { "Bloom_Hive", "Bloom_Nest", "Bloom_Reef", "Bloom_Skitter", "Bloom_GreatSkate" })
+            foreach (var type in new[] { "Bloom_Hive", "Bloom_Nest", "Bloom_Reef", "Bloom_ReefSpawner", "Bloom_Skitter", "Bloom_GreatSkate" })
             {
                 var s = units.FirstOrDefault(u => u.type == type);
                 if (s == null || s.Unit == null) { Logger.LogInfo("EDITOR no " + type); continue; }

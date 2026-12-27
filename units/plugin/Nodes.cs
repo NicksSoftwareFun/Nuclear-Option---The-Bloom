@@ -336,7 +336,14 @@ namespace TheBloom
                     var field = drawer.DrawOverride(e.label, f.Values[e.key], drawer.Prefabs.FloatFieldPrefab).Item2;
                     field.SetSliderSettings(new FloatDataField.IntSlider(e.min, e.max));
                     field.SetSteps(e.step);
-                    if (field.LabelLayout != null) field.LabelLayout.minWidth = 220f;
+                    if (field.LabelLayout != null) field.LabelLayout.minWidth = 200f;
+                    // the long names leave little room, a slider of the usual width would stick out of the panel
+                    var bar = field.GetComponentInChildren<UnityEngine.UI.Slider>(true);
+                    if (bar == null) continue;
+                    var room = bar.GetComponent<UnityEngine.UI.LayoutElement>();
+                    if (room == null) room = bar.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                    room.minWidth = room.preferredWidth = 70f;
+                    room.flexibleWidth = 0f;
                 }
                 drawer.Space(10);
                 drawer.DrawLabel("Bloom buildings. An empty list means all of them.");

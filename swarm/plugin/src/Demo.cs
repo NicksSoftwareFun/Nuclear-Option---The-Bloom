@@ -31,7 +31,12 @@ namespace TheBloom.Swarm
                 auto = true;
                 if (i + 1 < args.Length && float.TryParse(args[i + 1], out float d)) duration = Mathf.Clamp(d, 10f, 300f);
             }
+            // -bloomflocks N spawns N flocks for load tests (40 Skates each by default).
+            int j = Array.IndexOf(args, "-bloomflocks");
+            if (j >= 0 && j + 1 < args.Length && int.TryParse(args[j + 1], out int n)) flockCount = Mathf.Clamp(n, 1, 25);
         }
+
+        private static int flockCount = 1;
 
         public static Unit FindSentry()
         {
@@ -80,7 +85,7 @@ namespace TheBloom.Swarm
                 // The Bloom attack the AeroSentry's side, so the flock belongs to the other side.
                 Targets.ForcedHQ = sentry.NetworkHQ;
                 Targets.Refresh();
-                SpawnFlockNearTarget();
+                for (int k = 0; k < flockCount; k++) SpawnFlockNearTarget();
                 nextDiag = 0f;
                 stage = 1;
                 stageStart = Time.time;
@@ -171,7 +176,7 @@ namespace TheBloom.Swarm
                 Flock f = Flocks.All[0];
                 Vector3 g = sentry.transform.position - Datum.originPosition;
                 Vector3 d = f.Center - g;
-                string msg = $"DEMO diag t={Time.time - stageStart:0} range={d.magnitude:0} m alt={d.y:0} m alive={f.Members.Count} target={Flocks.Name(Targets.TargetHQ)} sentryHQ={Flocks.Name(sentry.NetworkHQ)}";
+                string msg = $"DEMO diag t={Time.time - stageStart:0} frame={Director.FrameMs:0.0} ms fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.00} ms draw={Director.DrawMs:0.00} ms flyers={Flocks.AliveCount} flocks={Flocks.All.Count} range={d.magnitude:0} m alt={d.y:0} m alive={f.Members.Count} target={Flocks.Name(Targets.TargetHQ)} sentryHQ={Flocks.Name(sentry.NetworkHQ)}";
                 Aircraft c = f.Carrier;
                 if (c != null)
                 {

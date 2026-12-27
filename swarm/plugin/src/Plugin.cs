@@ -42,8 +42,12 @@ namespace TheBloom.Swarm
         private void LateUpdate()
         {
             Demo.LateTick();
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             SwarmRenderer.Draw();
             FlockRenderer.Draw();
+            float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+            Director.DrawMs = Mathf.Lerp(Director.DrawMs, ms, 0.05f);
+            Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
         }
 
         private void OnGUI()
@@ -102,6 +106,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> FlockAltitude;
         public static ConfigEntry<float> FlockOrbitRadius;
         public static ConfigEntry<float> FlyerHitPoints;
+        public static ConfigEntry<float> FlyerBlastTolerance;
         public static ConfigEntry<string> CarrierAircraft;
 
         public static ConfigEntry<string> RecordFolder;
@@ -152,7 +157,8 @@ namespace TheBloom.Swarm
             FlockSpeed = cfg.Bind("Flock", "Speed", 42f, "Flock cruise speed, m/s.");
             FlockAltitude = cfg.Bind("Flock", "Altitude", 220f, "Flock height above ground on the way in, m.");
             FlockOrbitRadius = cfg.Bind("Flock", "OrbitRadius", 550f, "Flocks circle their target at this radius, m.");
-            FlyerHitPoints = cfg.Bind("Flock", "HitPoints", 60f, "Skate hit points.");
+            FlyerHitPoints = cfg.Bind("Flock", "HitPoints", 30f, "Skate hit points. One 30 mm hit is about 260.");
+            FlyerBlastTolerance = cfg.Bind("Flock", "BlastTolerance", 0.12f, "Blast damage to Skates is divided by this. 0.12 lets an AeroSentry flak burst kill Skates within about 8 m.");
             CarrierAircraft = cfg.Bind("Flock", "CarrierAircraft", "COIN", "jsonKey of the hidden stock aircraft (COIN is the CI-22 Cricket) that stands in for a flock so air defences can lock it.");
 
             RecordFolder = cfg.Bind("Record", "Folder", "", "Where recorded frames go. Empty means BloomFrames next to the game.");

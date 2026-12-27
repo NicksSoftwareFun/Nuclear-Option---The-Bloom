@@ -33,7 +33,8 @@ namespace TheBloom.Swarm
             }
 
             float t = 1f, tf = 1f;
-            int fly = flyers ? Flocks.RaycastSegment(start, seg, out tf) : -1;
+            Vector3 bodyN = Vector3.up;
+            int fly = flyers ? Flocks.RaycastSegment(start, seg, out tf, out bodyN) : -1;
             int idx = Swarm.HasBounds ? Swarm.RaycastSegment(start, seg, out t) : -1;
             if (fly >= 0 && (idx < 0 || tf < t)) { idx = -1; t = tf; }
             else fly = -1;
@@ -46,9 +47,17 @@ namespace TheBloom.Swarm
             // Something solid in front of the creature: let the game handle the bullet.
             if (Physics.Linecast(localStart, localHit, occluders, QueryTriggerInteraction.Ignore)) return true;
 
-            int fx = fly >= 0 ? (int)ImpactType.ArmorHits : (int)ImpactType.GroundHits;
-            if (impactEffects != null && impactEffects.Length > fx && __instance.velocity.sqrMagnitude > 1f)
-                impactEffects[fx]?.Play(localHit, Quaternion.LookRotation(-__instance.velocity.normalized, Vector3.up));
+            if (fly >= 0)
+            {
+                // Amber blood sprays out of the body where the round went in.
+                BloomFx.Blood(localHit, bodyN, Flocks.Vel[fly], __instance.velocity);
+            }
+            else
+            {
+                int fx = (int)ImpactType.GroundHits;
+                if (impactEffects != null && impactEffects.Length > fx && __instance.velocity.sqrMagnitude > 1f)
+                    impactEffects[fx]?.Play(localHit, Quaternion.LookRotation(-__instance.velocity.normalized, Vector3.up));
+            }
 
             if (!visualOnly)
             {

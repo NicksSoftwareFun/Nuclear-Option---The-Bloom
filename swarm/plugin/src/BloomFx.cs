@@ -1,0 +1,184 @@
+using UnityEngine;
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// Amber blood when a Skate is hit, and an amber and purple goo burst when one dies.
+    /// Two shared world-space particle systems, filled with Emit calls, so any number of hits
+    /// cost two draw calls.
+    /// </summary>
+    internal static class BloomFx
+    {
+        private static ParticleSystem drops, mist;
+        private static bool tried;
+
+        private static readonly Color32 Amber = new Color32(255, 150, 20, 255);
+        private static readonly Color32 AmberDark = new Color32(190, 90, 10, 255);
+        private static readonly Color32 Purple = new Color32(120, 40, 170, 255);
+        private static readonly Color32 PurpleDark = new Color32(70, 20, 110, 255);
+
+        private static bool Ready()
+        {
+            if (drops != null && mist != null) return true;
+            if (tried) return false;
+            tried = true;
+            try
+            {
+                Shader sh = FindShader("Universal Render Pipeline/Particles/Unlit");
+                if (sh == null) { SwarmPlugin.Log.LogWarning("Bloom effects: particle shader not found"); return false; }
+                Texture2D dot = MakeDot(64, 0.75f);
+                Texture2D soft = MakeDot(64, 0.0f);
+
+                var dropMat = new Material(sh) { name = "BloomGooDrops" };
+                dropMat.SetTexture("_BaseMap", dot);
+                dropMat.SetColor("_BaseColor", Color.white);
+                dropMat.SetFloat("_AlphaClip", 1f);
+                dropMat.SetFloat("_Cutoff", 0.5f);
+                dropMat.EnableKeyword("_ALPHATEST_ON");
+
+                var mistMat = new Material(sh) { name = "BloomGooMist" };
+                mistMat.SetTexture("_BaseMap", soft);
+                mistMat.SetColor("_BaseColor", Color.white);
+                mistMat.SetFloat("_Surface", 1f);
+                mistMat.SetFloat("_Blend", 0f);
+                mistMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mistMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mistMat.SetInt("_ZWrite", 0);
+                mistMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mistMat.renderQueue = 3000;
+
+                drops = Make("BloomGooDrops", dropMat, 4000, 1.6f);
+                mist = Make("BloomGooMist", mistMat, 1500, 0.15f);
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                SwarmPlugin.Log.LogWarning("Bloom effects off: " + ex.Message);
+                return false;
+            }
+        }
+
+        private static Shader FindShader(string name)
+        {
+            Shader s = Shader.Find(name);
+            if (s != null) return s;
+            foreach (Shader x in Resources.FindObjectsOfTypeAll<Shader>()) if (x != null && x.name == name) return x;
+            return null;
+        }
+
+        /// <summary>Round sprite; hard = 0 gives a soft puff, near 1 a sharp drop.</summary>
+        private static Texture2D MakeDot(int n, float hard)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01((1f - r) / Mathf.Max(0.05f, 1f - hard));
+                    byte shade = (byte)(200 + 55 * (1f - r * 0.6f));
+                    px[y * n + x] = new Color32(shade, shade, shade, (byte)(a * 255));
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return t;
+        }
+
+        private static ParticleSystem Make(string name, Material mat, int max, float gravity)
+        {
+            var go = new GameObject(name);
+            Object.DontDestroyOnLoad(go);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.maxParticles = max;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = gravity;
+            main.startLifetime = 2f;
+            main.startSpeed = 0f;
+            main.startSize = 0.3f;
+            var em = ps.emission; em.enabled = false;
+            var shape = ps.shape; shape.enabled = false;
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.colorKeys = new GradientColorKey[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) };
+            g.alphaKeys = new GradientAlphaKey[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) };
+            col.color = g;
+            var drag = ps.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.drag = 0.8f;
+            drag.limit = 1000f;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = mat;
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            ps.Play();
+            return ps;
+        }
+
+        private static void Emit(ParticleSystem ps, Vector3 pos, Vector3 vel, float size, float life, Color32 c)
+        {
+            var e = new ParticleSystem.EmitParams
+            {
+                position = pos,
+                velocity = vel,
+                startSize = size,
+                startLifetime = life,
+                startColor = c,
+                applyShapeToPosition = false
+            };
+            ps.Emit(e, 1);
+        }
+
+        /// <summary>A round hits a Skate: a short amber spurt out of the wound plus a little mist.</summary>
+        public static void Blood(Vector3 localPos, Vector3 bodyNormal, Vector3 flyerVel, Vector3 bulletVel)
+        {
+            if (!Ready()) return;
+            if (!drops.isPlaying) drops.Play();
+            if (!mist.isPlaying) mist.Play();
+            Vector3 through = bulletVel.sqrMagnitude > 1f ? bulletVel.normalized : -bodyNormal;
+            for (int k = 0; k < 10; k++)
+            {
+                // Most spray leaves the entry wound, some is carried through with the round.
+                Vector3 dir = (k < 7 ? bodyNormal : through) + Random.insideUnitSphere * 0.5f;
+                Vector3 v = flyerVel * 0.9f + dir.normalized * Random.Range(4f, 11f);
+                Color32 c = Random.value < 0.7f ? Amber : AmberDark;
+                Emit(drops, localPos, v, Random.Range(0.12f, 0.32f), Random.Range(0.5f, 1.1f), c);
+            }
+            for (int k = 0; k < 2; k++)
+                Emit(mist, localPos, flyerVel * 0.8f + bodyNormal * 2f + Random.insideUnitSphere, Random.Range(1.2f, 2f), Random.Range(0.4f, 0.7f), new Color32(255, 160, 40, 150));
+        }
+
+        /// <summary>A Skate dies: it bursts into amber and purple goo.</summary>
+        public static void Goo(Vector3 localPos, Vector3 flyerVel, Vector3 push)
+        {
+            if (!Ready()) return;
+            if (!drops.isPlaying) drops.Play();
+            if (!mist.isPlaying) mist.Play();
+            for (int k = 0; k < 70; k++)
+            {
+                bool purple = k % 5 >= 3;
+                Color32 c = purple ? (Random.value < 0.5f ? Purple : PurpleDark) : (Random.value < 0.6f ? Amber : AmberDark);
+                Vector3 v = flyerVel * 0.6f + push + Random.insideUnitSphere * Random.Range(6f, 16f);
+                Emit(drops, localPos + Random.insideUnitSphere * 1.2f, v, Random.Range(0.2f, 0.7f), Random.Range(1.2f, 2.6f), c);
+            }
+            for (int k = 0; k < 8; k++)
+            {
+                bool purple = (k & 1) == 1;
+                Color32 c = purple ? new Color32(110, 40, 160, 170) : new Color32(255, 140, 30, 170);
+                Emit(mist, localPos + Random.insideUnitSphere * 1.5f, flyerVel * 0.5f + Random.insideUnitSphere * 3f, Random.Range(3f, 5.5f), Random.Range(0.8f, 1.6f), c);
+            }
+        }
+
+        public static void Clear()
+        {
+            if (drops != null) drops.Clear();
+            if (mist != null) mist.Clear();
+        }
+    }
+}

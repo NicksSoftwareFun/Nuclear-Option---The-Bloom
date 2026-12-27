@@ -30,7 +30,7 @@ namespace TheBloom.Swarm
     internal static class Flocks
     {
         public const int Capacity = 512;
-        public const float HitRadius = 1.5f;
+        public const float HitRadius = 2.5f;   // bounding reach for flock spheres
 
         public static readonly Vector3[] Pos = new Vector3[Capacity];
         public static readonly Vector3[] Vel = new Vector3[Capacity];
@@ -186,6 +186,7 @@ namespace TheBloom.Swarm
             AliveCount = 0;
             DebrisCount = 0;
             AimPatch.Clear();
+            BloomFx.Clear();
         }
 
         private static void DestroyCarrier(Flock f)
@@ -218,7 +219,8 @@ namespace TheBloom.Swarm
             Killed++;
             free.Push(i);
             Vector3 push = hitVel.sqrMagnitude > 1f ? hitVel.normalized * 6f : Vector3.zero;
-            for (int k = 0; k < 9 && DebrisCount < DebrisCap; k++)
+            BloomFx.Goo(Pos[i] + Datum.originPosition, Vel[i], push);
+            for (int k = 0; k < 4 && DebrisCount < DebrisCap; k++)
             {
                 int d = DebrisCount++;
                 DPos[d] = Pos[i] + Random.insideUnitSphere * 0.8f;
@@ -226,8 +228,8 @@ namespace TheBloom.Swarm
                 DSpin[d] = Random.insideUnitSphere * 720f;
                 DRot[d] = Random.insideUnitSphere * 180f;
                 DLife[d] = 2.5f + Random.value * 2f;
-                DSize[d] = k < 2 ? 0.9f : 0.45f + Random.value * 0.6f;
-                DGlow[d] = k == 2 || k == 3;
+                DSize[d] = k < 1 ? 0.8f : 0.4f + Random.value * 0.5f;
+                DGlow[d] = k == 1;
             }
         }
 
@@ -373,13 +375,29 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>First living flyer hit by a segment (global), or -1.</summary>
-        public static int RaycastSegment(Vector3 start, Vector3 seg, out float bestT)
+        // Body hitbox: a capsule along the Skate's spine (model metres, nose at +Z).
+        // The wings and the thin tail are left out, so rounds pass through them.
+        public const float BodyFront = 1.9f, BodyBack = -1.8f, BodyRadius = 0.6f;
+
+        public static Vector3 Forward(int i)
+        {
+            Vector3 v = Vel[i];
+            return v.sqrMagnitude > 1e-4f ? v.normalized : Vector3.forward;
+        }
+
+        /// <summary>
+        /// First flyer body hit by the segment start..start+seg. bestT is the fraction along
+        /// the segment, hitPoint the point on the body surface facing the round.
+        /// </summary>
+        public static int RaycastSegment(Vector3 start, Vector3 seg, out float bestT, out Vector3 bodyNormal)
         {
             bestT = 1f;
+            bodyNormal = Vector3.up;
             int best = -1;
             float segLenSq = seg.sqrMagnitude;
             if (segLenSq < 1e-8f || All.Count == 0) return -1;
-            float r2 = HitRadius * HitRadius;
+            float reach = Mathf.Max(BodyFront, -BodyBack) + BodyRadius;
+            float r2 = BodyRadius * BodyRadius;
             foreach (Flock f in All)
             {
                 // Segment against the flock's bounding sphere first.
@@ -391,13 +409,37 @@ namespace TheBloom.Swarm
                     if (!Alive[i]) continue;
                     Vector3 w = Pos[i] - start;
                     float tc = Vector3.Dot(w, seg) / segLenSq;
-                    if (tc < 0f || tc > bestT) continue;
-                    if ((start + seg * tc - Pos[i]).sqrMagnitude > r2) continue;
-                    bestT = tc;
+                    if ((start + seg * Mathf.Clamp01(tc) - Pos[i]).sqrMagnitude > reach * reach) continue;
+                    Vector3 fwd = Forward(i);
+                    Vector3 a = Pos[i] + fwd * BodyBack, b = Pos[i] + fwd * BodyFront;
+                    ClosestSegSeg(start, seg, a, b - a, out float s1, out float s2);
+                    Vector3 pBullet = start + seg * s1, pAxis = a + (b - a) * s2;
+                    float d2 = (pBullet - pAxis).sqrMagnitude;
+                    if (d2 > r2) continue;
+                    // Step back along the round to the capsule surface.
+                    float back = Mathf.Sqrt(Mathf.Max(0f, r2 - d2)) / Mathf.Sqrt(segLenSq);
+                    float th = Mathf.Max(0f, s1 - back);
+                    if (th > bestT) continue;
+                    bestT = th;
                     best = i;
+                    Vector3 n = start + seg * th - pAxis;
+                    bodyNormal = n.sqrMagnitude > 1e-6f ? n.normalized : -seg.normalized;
                 }
             }
             return best;
+        }
+
+        /// <summary>Closest points between segments p+s*d1 and q+t*d2, s and t in 0..1.</summary>
+        private static void ClosestSegSeg(Vector3 p, Vector3 d1, Vector3 q, Vector3 d2, out float s, out float t)
+        {
+            Vector3 r = p - q;
+            float a = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, r);
+            float c = Vector3.Dot(d1, r), b = Vector3.Dot(d1, d2);
+            float denom = a * e - b * b;
+            s = denom > 1e-8f ? Mathf.Clamp01((b * f - c * e) / denom) : 0f;
+            t = (b * s + f) / e;
+            if (t < 0f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+            else if (t > 1f) { t = 1f; s = Mathf.Clamp01((b - c) / a); }
         }
 
         public static int NearestMember(Flock f, Vector3 g)
@@ -419,7 +461,7 @@ namespace TheBloom.Swarm
             if (AliveCount == 0) return 0;
             float p = Mathf.Pow(yield, 0.3333f);
             float range = 20f * p;
-            float tol = Mathf.Max(0.01f, Settings.BlastTolerance.Value);
+            float tol = Mathf.Max(0.01f, Settings.FlyerBlastTolerance.Value);
             int kills = 0;
             foreach (Flock f in All)
             {

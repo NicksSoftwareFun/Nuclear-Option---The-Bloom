@@ -49,6 +49,8 @@ namespace TheBloom.Swarm
         private static float nextAutoWave;
         private static bool wasInGame;
         private static readonly Stopwatch watch = new Stopwatch();
+        /// <summary>Smoothed plugin draw time and whole frame time, in ms.</summary>
+        public static float DrawMs, FrameMs;
 
         private static bool InGame()
         {

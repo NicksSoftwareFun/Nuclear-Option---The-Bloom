@@ -44,8 +44,8 @@ namespace TheBloom.Swarm
             if (!valid)
             {
                 if (pick.Member >= 0 && taken.TryGetValue(pick.Member, out int c)) { if (c <= 1) taken.Remove(pick.Member); else taken[pick.Member] = c - 1; }
-                pick.Member = Choose(f);
-                pick.Until = now + 3f + Random.value * 2f;
+                pick.Member = Choose(f, muzzleRef(__instance));
+                pick.Until = now + 1.5f + Random.value;
                 if (pick.Member < 0) return;
                 taken.TryGetValue(pick.Member, out int c2);
                 taken[pick.Member] = c2 + 1;
@@ -75,16 +75,19 @@ namespace TheBloom.Swarm
             targetRange = Vector3.Distance(Flocks.Pos[m], muzzleG);
         }
 
-        private static int Choose(Flock f)
+        /// <summary>Nearest flyer to the gun that the fewest other guns are on.</summary>
+        private static int Choose(Flock f, Transform muzzle)
         {
+            Vector3 g = muzzle != null ? muzzle.position - Datum.originPosition : f.Center;
             int best = -1, bestTaken = int.MaxValue;
-            int start = Random.Range(0, Mathf.Max(1, f.Members.Count));
+            float bestD = float.MaxValue;
             for (int k = 0; k < f.Members.Count; k++)
             {
-                int i = f.Members[(start + k) % f.Members.Count];
+                int i = f.Members[k];
                 if (!Flocks.Alive[i]) continue;
                 taken.TryGetValue(i, out int c);
-                if (c < bestTaken) { bestTaken = c; best = i; if (c == 0) break; }
+                float d = (Flocks.Pos[i] - g).sqrMagnitude;
+                if (c < bestTaken || (c == bestTaken && d < bestD)) { bestTaken = c; bestD = d; best = i; }
             }
             return best;
         }

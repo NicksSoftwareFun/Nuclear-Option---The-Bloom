@@ -69,3 +69,13 @@ Sources: `Dam.cs` and `WaterBlock.cs` (decompiled, `PB22_035/game035_src`) and t
 - `dam_flood_setup.json`: the same data, including all keyframes, raw clip keys and per-keyframe world boxes.
 - `flood_front_track_vs_ground.csv`: the flood-front track against ground height.
 - `dam_dump.py`: the script that makes the dump. Usage: `python dam_dump.py <ExportedProject/Assets> out.txt out.json`.
+
+## Valley ground and roads (added)
+- `inverno_valley_terrain_crop.npz` (3.4 MB) is cut from `cold-front-reference/inland_terrain.npz` (295 MB). It keeps every triangle with at least one vertex inside x -45000..-20000, z -12000..18000.
+- It holds no height grid. It is a triangle list in world (mission) coordinates:
+  - `ground`: float32 (355250, 3, 3), meaning triangle, vertex, then (x, y, z).
+  - `solid`: float32 (7735, 3, 3), buildings and bridges, in the same layout.
+- Element [i, v] is world x, height y and world z directly. Ground y runs from -100 to 2406 m in the crop, and the median triangle edge is 66 m.
+- To get a height: `from terrain import Terrain; T = Terrain('inverno_valley_terrain_crop.npz'); T.h(x, z)` returns the ground height at world x, z, or None outside the crop. `T.solid(x, z)` returns the top of a building or bridge.
+- `inverno_valley_roads.csv`: the 43 roads (2867 points) of `cold-front-reference/tables/Inland_roads.csv` that touch the same box. Columns: road, bridge, length_m, point, x, y, z, all in world coordinates.
+- I have no river data for this map. The river follows the flood-front track and the valley floor.

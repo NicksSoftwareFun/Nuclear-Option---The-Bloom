@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.25")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.26")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -414,9 +414,37 @@ namespace TheBloom
                 bool taken = false;
                 foreach (var u in alive) if (u != null && !u.disabled && (u.transform.position - p).magnitude < (u.definition.length + def.length) * 0.5f) taken = true;
                 if (taken) continue;
-                alive.Add(NetworkSceneSingleton<Spawner>.i.SpawnShip(prefab, p.ToGlobalPosition() + Vector3.up * def.spawnOffset.y, way, reef.NetworkHQ, null, 0.8f, false));
+                var at = p.ToGlobalPosition() + Vector3.up * def.spawnOffset.y;
+                var ship = NetworkSceneSingleton<Spawner>.i.SpawnShip(prefab, at, way, reef.NetworkHQ, null, 0.8f, false);
+                alive.Add(ship);
+                Put(ship, at, way);
+                StartCoroutine(Settle(ship, at, way));
                 Count(reef);
                 return;
+            }
+        }
+
+        // The game only sets the transform of a new ship. Its body can still hold the prefab's own spot and pull the animal to the middle of the loaded area.
+        private static void Put(Ship ship, GlobalPosition at, Quaternion way)
+        {
+            Vector3 p = at.ToLocalPosition();
+            ship.transform.SetPositionAndRotation(p, way);
+            ship.rb.position = p;
+            ship.rb.rotation = way;
+            Physics.SyncTransforms();
+        }
+
+        private static IEnumerator Settle(Ship ship, GlobalPosition at, Quaternion way)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (ship == null || ship.disabled) yield break;
+                if ((ship.transform.position - at.ToLocalPosition()).magnitude < 40f) continue;
+                Plugin.Log.LogInfo(ship.definition.unitName + " was moved back to the reef");
+                Put(ship, at, way);
+                ship.rb.linearVelocity = Vector3.zero;
+                ship.rb.angularVelocity = Vector3.zero;
             }
         }
 

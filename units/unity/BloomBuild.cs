@@ -472,7 +472,7 @@ public static class BloomBuild
     {
         const string tex = M + "Effects/ReefFoam.png"; var ti = (TextureImporter)AssetImporter.GetAtPath(tex); if (ti.wrapModeV != TextureWrapMode.Clamp || !ti.alphaIsTransparency) { ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp; ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.SaveAndReimport(); }
         var mp = M + "Effects/Bloom_ReefFoam.mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(mp); var sh = Shader.Find("Universal Render Pipeline/Lit"); if (mat == null) { mat = new Material(sh); AssetDatabase.CreateAsset(mat, mp); }
-        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetColor("_BaseColor", new Color(.72f, .78f, .78f, .8f)); mat.SetFloat("_Smoothness", .1f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat);
+        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetColor("_BaseColor", new Color(.86f, .92f, .92f, 1f)); mat.SetFloat("_Smoothness", .1f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat);
         // the widest rock at the waterline in each direction
         const int N = 72; var rim = new float[N]; var body = g.GetComponent<MeshCollider>().sharedMesh; var bv = body.vertices; var bt = body.triangles;
         for (int i = 0; i < bt.Length; i += 3) for (int e = 0; e < 3; e++)
@@ -625,6 +625,13 @@ public static class BloomBuild
                 Size(c, "damageEffects", 0); Size(c, "disintegrationEffects", 0); Size(c, "disintegrateObjects", 0); Size(c, "damageMaterial.renderers", 0); Size(c, "damageMaterial.indices", 0);
             }
             else if (t == "FuelTank") Edit(c, "leakThreshold", -1000f, "leakPerHP", 0f, "maxLeakRate", 0f, "ruptureGMin", 1000000f, "ruptureGMax", 2000000f, "ignitionGMin", 1000000f, "ignitionGMax", 2000000f, "ignitionPierceMin", 1000000f, "ignitionPierceMax", 2000000f, "ignitionBlastMin", 1000000f, "ignitionBlastMax", 2000000f, "leakEffect", NoEffect(), "fireEffect", NoEffect(), "fireball", NoEffect());
+        }
+        // rotor and fan scripts keep their own slow and fast meshes and put them back on when the engine turns
+        foreach (var c in g.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (c == null) continue; var cs = new SerializedObject(c); var it = cs.GetIterator(); bool cut = false;
+            while (it.Next(true)) if (it.propertyType == SerializedPropertyType.ObjectReference && it.objectReferenceValue is Mesh) { it.objectReferenceValue = null; cut = true; }
+            if (cut) { cs.ApplyModifiedPropertiesWithoutUndo(); log.AppendLine("meshes taken from " + c.GetType().Name + " on " + c.name); }
         }
         unit = Need(g, "Aircraft"); var so = new SerializedObject(unit); so.FindProperty("groundEquipment").arraySize = 0; foreach (var n in new[] { "scrapeSound", "turbineAirInteriorSound", "turbineAirExteriorSound" }) { var p = so.FindProperty(n); if (p != null) p.objectReferenceValue = Silence; } so.ApplyModifiedPropertiesWithoutUndo();
         if (!animal) return g;

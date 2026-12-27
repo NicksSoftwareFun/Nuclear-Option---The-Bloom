@@ -45,6 +45,7 @@ namespace TheBloom.Swarm
         }
         private static Vector3 placedOrigin = new Vector3(float.NaN, 0f, 0f);
         public static int ChunksFull, ChunksMid, ChunksFar;
+        public static long ScanTicks, ScanMax;
 
         private static NativeArray<RaycastCommand> rayCmds;
         private static NativeArray<RaycastHit> rayHits;
@@ -107,7 +108,9 @@ namespace TheBloom.Swarm
             if (now >= nextScan)
             {
                 nextScan = now + 1f;
+                long tq = Prof.Now;
                 Scan();
+                long el = Prof.Now - tq; ScanTicks += el; if (el > ScanMax) ScanMax = el;
             }
             // Ground for a chunk comes from a raycast job scheduled the frame before.
             if (rayChunk != null)

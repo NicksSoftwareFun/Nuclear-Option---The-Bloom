@@ -75,6 +75,14 @@ namespace TheBloom.Swarm
                 sb.Append(" | director parts:");
                 for (int q = 0; q < dn.Length; q++) { sb.Append($" {dn[q]}={TheBloom.Swarm.Director.Parts[q] * 1000.0 / Stopwatch.Frequency / frames:0.00}"); TheBloom.Swarm.Director.Parts[q] = 0; }
             }
+            {
+                double f = 1000.0 / Stopwatch.Frequency;
+                string[] cn = { "slice", "second", "feed", "vehicles", "hives", "wither", "snapshot" };
+                sb.Append(" | creep parts:");
+                for (int q = 0; q < cn.Length; q++) { sb.Append($" {cn[q]}={TheBloom.Swarm.Creep.Parts[q] * f / frames:0.00}"); TheBloom.Swarm.Creep.Parts[q] = 0; }
+                sb.Append($" secondMax={TheBloom.Swarm.Creep.SecondMax * f:0.0} scan={CreepRenderer.ScanTicks * f / frames:0.00} scanMax={CreepRenderer.ScanMax * f:0.0}");
+                TheBloom.Swarm.Creep.SecondMax = 0; CreepRenderer.ScanTicks = 0; CreepRenderer.ScanMax = 0;
+            }
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

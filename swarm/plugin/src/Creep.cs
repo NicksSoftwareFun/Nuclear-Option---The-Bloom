@@ -132,10 +132,24 @@ namespace TheBloom.Swarm
         public static void Tick()
         {
             float now = Time.time;
+            long tq = Prof.Now;
             if (Settings.CreepEnabled == null || Settings.CreepEnabled.Value) TickSlice(now);
+            Parts[0] += Prof.Now - tq;
             if (now < nextTick) return;
+            tq = Prof.Now;
+            try { Second(now); } finally { long el = Prof.Now - tq; Parts[1] += el; if (el > SecondMax) SecondMax = el; }
+        }
+
+        /// <summary>Timer ticks: sliced pass, once-a-second work; plus parts of the latter.</summary>
+        public static readonly long[] Parts = new long[7];
+        public static long SecondMax;
+
+        private static void Second(float now)
+        {
+            long tq = Prof.Now;
             nextTick = now + 1f;
             if (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value) return;
+            tq = Prof.Now;
 
             // Creatures: a sample of the living feeds the ground under them (at most a few thousand
             // samples a second, each worth more when there are many creatures).
@@ -145,12 +159,13 @@ namespace TheBloom.Swarm
             for (int i = (int)(now * 7f) % stride; i < hw; i += stride)
                 if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], feed, now);
 
+            Parts[2] += Prof.Now - tq; tq = Prof.Now;
             // Defenders' ground vehicles burn back the creep they sit on and drive over.
             foreach (Unit u in UnitRegistry.allUnits)
             {
                 if (!(u is GroundVehicle) || u.disabled || Carriers.Is(u) || u.definition == null) continue;
                 string vk = u.definition.jsonKey;
-                if (vk != null && vk.StartsWith("Bloom_")) continue;
+                if (vk != null && vk.StartsWith("Bloom_", System.StringComparison.Ordinal)) continue;
                 Vector3 vg = u.transform.position - Datum.originPosition;
                 long k = Key(vg);
                 if (!Cells.TryGetValue(k, out CreepCell vc)) continue;
@@ -158,6 +173,7 @@ namespace TheBloom.Swarm
                 if (vc.Strength <= 0f) Cells.Remove(k); else Cells[k] = vc;
             }
 
+            Parts[3] += Prof.Now - tq; tq = Prof.Now;
             // Hives: any unit whose key starts with Bloom_Hive or Bloom_Nest.
             Hives = 0;
             Vector3 origin = Datum.originPosition;
@@ -165,8 +181,8 @@ namespace TheBloom.Swarm
             {
                 if (u == null || u.disabled || u.definition == null) continue;
                 string key = u.definition.jsonKey;
-                if (key == null || !(key.StartsWith("Bloom_Hive") || key.StartsWith("Bloom_Nest"))) continue;
-                if (key.StartsWith("Bloom_HiveBoulder")) continue;
+                if (key == null || !(key.StartsWith("Bloom_Hive", System.StringComparison.Ordinal) || key.StartsWith("Bloom_Nest", System.StringComparison.Ordinal))) continue;
+                if (key.StartsWith("Bloom_HiveBoulder", System.StringComparison.Ordinal)) continue;
                 Hives++;
                 int id = u.GetInstanceID();
                 if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
@@ -175,6 +191,7 @@ namespace TheBloom.Swarm
                 hiveSeen[id] = new HiveSeen { G = u.transform.position - origin, Radius = radius, Seen = now };
             }
 
+            Parts[4] += Prof.Now - tq; tq = Prof.Now;
             // A hive that is gone (destroyed or removed): its creep dies back outward from the centre over some seconds.
             deadHives.Clear();
             foreach (var kv in hiveSeen) if (kv.Value.Seen < now - 0.5f) deadHives.Add(kv.Key);
@@ -192,6 +209,7 @@ namespace TheBloom.Swarm
                 foreach (long k in scratch) Cells.Remove(k);
             }
 
+            Parts[5] += Prof.Now - tq; tq = Prof.Now;
             // Start the next pass of spread, decay and flood over all cells once the last one is done.
             if (sliceAt >= slice.Count)
             {
@@ -201,6 +219,7 @@ namespace TheBloom.Swarm
                 sliceRate = Mathf.Clamp(now - sliceStart, 0.5f, 4f); // seconds this pass stands for
                 sliceStart = now;
             }
+            Parts[6] += Prof.Now - tq;
         }
 
         private static readonly List<long> slice = new List<long>();

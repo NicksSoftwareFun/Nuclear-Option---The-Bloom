@@ -126,6 +126,7 @@ namespace TheBloom.Swarm
             }
 
             Swarm.Step(dt);
+            Swarm.StepAirborne(dt);
             Flocks.Tick(dt);
             Targets.CountClingers();
             Swarm.UpdateCorpses();

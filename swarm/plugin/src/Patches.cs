@@ -164,7 +164,19 @@ namespace TheBloom.Swarm
                     rays++;
                     if (Physics.Linecast(localCenter, c + origin, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)) continue;
                 }
-                if (Swarm.Damage(i, dmg)) { kills++; Swarm.KilledByBlast++; }
+                bool died = Swarm.Damage(i, dmg);
+                if (died) { kills++; Swarm.KilledByBlast++; }
+                // Bigger blasts throw bodies and survivors: away from the centre and up, harder up close.
+                float kb = Settings.BlastKnockback.Value;
+                if (kb > 0f && yield >= 0.4f && d < range * 0.6f)
+                {
+                    float near01 = 1f - d / (range * 0.6f);
+                    Vector3 away = c - center; away.y = 0f;
+                    away = away.sqrMagnitude > 0.01f ? away.normalized : Random.insideUnitSphere;
+                    float push = kb * Mathf.Lerp(4f, 16f, near01) * Mathf.Clamp(Mathf.Pow(yield, 0.25f), 0.8f, 2f);
+                    Vector3 v = away * push + Vector3.up * push * Random.Range(0.5f, 0.9f);
+                    Swarm.Launch(i, v);
+                }
             }
             if (log && kills > 0)
             {

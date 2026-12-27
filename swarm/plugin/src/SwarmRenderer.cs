@@ -71,6 +71,15 @@ namespace TheBloom.Swarm
                         rot = Quaternion.Euler(0f, yaw, 0f);
                         break;
                     }
+                    case CreatureState.Airborne:
+                    {
+                        // Thrown or falling: tumble, and flail with the attack cycle played fast while alive.
+                        Vector3 tb = Swarm.Tumble[i];
+                        if (Swarm.AirDead[i]) bk = nr + na / 2;
+                        else { int f = Mathf.FloorToInt(ph * 4f) % na; if (f < 0) f += na; bk = nr + f; }
+                        rot = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(tb.x, tb.y, tb.z);
+                        break;
+                    }
                     case CreatureState.Corpse:
                     {
                         float age = now - Swarm.DeathTime[i];
@@ -126,6 +135,7 @@ namespace TheBloom.Swarm
                 if (s == CreatureState.Free) continue;
                 Vector3 p = Swarm.Pos[i] + origin;
                 float roll = 0f;
+                if (s == CreatureState.Airborne) { matrices[n++] = Matrix4x4.TRS(p, Quaternion.Euler(0f, Swarm.Yaw[i], 0f) * Quaternion.Euler(Swarm.Tumble[i]), Vector3.one); mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p); continue; }
                 if (s == CreatureState.Corpse) { roll = 85f; p.y += 0.1f - Mathf.Clamp01((now - Swarm.DeathTime[i] - 15f) / 10f) * 0.9f; }
                 matrices[n++] = Matrix4x4.TRS(p, Quaternion.Euler(0f, Swarm.Yaw[i], roll), Vector3.one);
                 mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);

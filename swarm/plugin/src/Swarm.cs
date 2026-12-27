@@ -10,6 +10,7 @@ namespace TheBloom.Swarm
         Moving = 1,
         Clinging = 2,
         Corpse = 3,
+        Airborne = 4, // thrown by a blast or fallen off an edge: ballistic, tumbling, flailing
     }
 
     /// <summary>
@@ -25,6 +26,8 @@ namespace TheBloom.Swarm
         public const float HitRadius = 0.75f * SizeScale;
         public static float Radius => Settings.CreatureRadius.Value * SizeScale;
         public const float CorpseSeconds = 25f;
+        /// <summary>Furthest a walking creature may stray from a bridge deck's centre line.</summary>
+        public const float DeckHalfWidth = 7f;
 
         public static readonly Vector3[] Pos = new Vector3[Capacity];
         public static readonly Vector3[] Vel = new Vector3[Capacity];
@@ -42,6 +45,13 @@ namespace TheBloom.Swarm
         public static readonly int[] ClingSlot = new int[Capacity];
         public static readonly Vector3[] ClingPos = new Vector3[Capacity];
         public static readonly CreatureState[] State = new CreatureState[Capacity];
+        public static readonly Vector3[] AirVel = new Vector3[Capacity];
+        public static readonly Vector3[] Spin = new Vector3[Capacity];
+        public static readonly Vector3[] Tumble = new Vector3[Capacity];
+        public static readonly float[] AirPeakY = new float[Capacity];
+        public static readonly bool[] AirDead = new bool[Capacity];
+        public static int AirborneCount;
+        public static int Launched;
 
         public static int HighWater;
         public static int AliveCount;
@@ -96,7 +106,101 @@ namespace TheBloom.Swarm
             return i;
         }
 
-        public static bool IsAlive(int i) => State[i] == CreatureState.Moving || State[i] == CreatureState.Clinging;
+        public static bool IsAlive(int i) => State[i] == CreatureState.Moving || State[i] == CreatureState.Clinging
+                                             || (State[i] == CreatureState.Airborne && !AirDead[i]);
+
+        /// <summary>
+        /// Throws a creature (living or freshly dead) into the air with the given global velocity.
+        /// It tumbles and flails until it lands; a long drop or hard landing kills it.
+        /// </summary>
+        public static void Launch(int i, Vector3 vel)
+        {
+            CreatureState s = State[i];
+            if (s == CreatureState.Free || s == CreatureState.Airborne) { if (s == CreatureState.Airborne) AirVel[i] += vel; return; }
+            bool dead = s == CreatureState.Corpse;
+            if (dead) CorpseCount--;
+            if (ClingTarget[i] >= 0) Targets.ReleaseSlot(ClingTarget[i], ClingSlot[i]);
+            ClingTarget[i] = -1;
+            ClingSlot[i] = -1;
+            State[i] = CreatureState.Airborne;
+            AirDead[i] = dead;
+            AirVel[i] = vel;
+            AirPeakY[i] = Pos[i].y;
+            float sp = dead ? 200f : 420f;
+            Spin[i] = new Vector3(Random.Range(-sp, sp), Random.Range(-sp, sp) * 0.5f, Random.Range(-sp, sp));
+            Tumble[i] = Vector3.zero;
+            AirborneCount++;
+            Launched++;
+        }
+
+        private static readonly RaycastHit[] airHit = new RaycastHit[1];
+
+        /// <summary>Ballistic flight for thrown and falling creatures, with a landing test against the ground.</summary>
+        public static void StepAirborne(float dt)
+        {
+            if (AirborneCount == 0 || dt <= 0f) return;
+            Vector3 origin = Datum.originPosition;
+            int mask = (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer);
+            int count = 0;
+            for (int i = 0; i < HighWater; i++)
+            {
+                if (State[i] != CreatureState.Airborne) continue;
+                count++;
+                Vector3 v = AirVel[i];
+                v.y -= 9.81f * dt;
+                v *= 1f - 0.05f * dt; // a little air drag
+                Vector3 from = Pos[i];
+                Vector3 to = from + v * dt;
+                AirVel[i] = v;
+                Tumble[i] += Spin[i] * dt;
+                Phase[i] += 14f * dt;
+                if (to.y > AirPeakY[i]) AirPeakY[i] = to.y;
+                // Landing: ray from the old position to just below the new one.
+                Vector3 seg = to - from;
+                seg.y -= 0.3f;
+                float len = seg.magnitude;
+                bool landed = false;
+                float groundY = 0f;
+                bool water = false;
+                if (len > 1e-3f && Physics.RaycastNonAlloc(from + origin + Vector3.up * 0.3f, seg / len, airHit, len + 0.3f, mask, QueryTriggerInteraction.Ignore) > 0)
+                {
+                    landed = true;
+                    to = airHit[0].point - origin;
+                    groundY = to.y;
+                    water = airHit[0].collider != null && airHit[0].collider.gameObject.layer == Terrain.WaterLayer;
+                }
+                else if (to.y <= 0f) { landed = true; to.y = 0f; groundY = 0f; water = true; }
+                Pos[i] = to;
+                if (!landed) continue;
+
+                float drop = AirPeakY[i] - groundY;
+                float impact = -v.y;
+                AirborneCount--;
+                Tumble[i] = Vector3.zero;
+                if (AirDead[i])
+                {
+                    State[i] = CreatureState.Corpse;
+                    DeathTime[i] = Time.time;
+                    CorpseCount++;
+                    if (!water) BloomFx.GroundGoo(to + origin, Vector3.down * 3f, SizeScale * 0.4f);
+                    continue;
+                }
+                if (!water && (drop > Settings.LethalFall.Value || impact > 16f))
+                {
+                    State[i] = CreatureState.Moving; // so Kill applies
+                    BloomFx.GroundGoo(to + origin, Vector3.down * 5f, SizeScale * 0.6f);
+                    KilledByFall++;
+                    Kill(i, true);
+                    continue;
+                }
+                State[i] = CreatureState.Moving;
+                GroundY[i] = groundY;
+                InWater[i] = water;
+                Vel[i] = new Vector3(v.x, 0f, v.z) * 0.3f;
+                Pred[i] = to;
+            }
+            AirborneCount = count == 0 ? 0 : AirborneCount;
+        }
 
         public static void Kill(int i, bool leaveCorpse = true)
         {
@@ -105,6 +209,12 @@ namespace TheBloom.Swarm
             ClingTarget[i] = -1;
             ClingSlot[i] = -1;
             AliveCount--;
+            if (State[i] == CreatureState.Airborne)
+            {
+                if (leaveCorpse) { AirDead[i] = true; Creep.OnCorpse(Pos[i]); }
+                else { AirborneCount--; Free(i); }
+                return;
+            }
             if (leaveCorpse)
             {
                 State[i] = CreatureState.Corpse;
@@ -146,6 +256,7 @@ namespace TheBloom.Swarm
             HighWater = 0;
             AliveCount = 0;
             CorpseCount = 0;
+            AirborneCount = 0;
             HasBounds = false;
             SpatialHash.Clear();
         }
@@ -175,6 +286,7 @@ namespace TheBloom.Swarm
             float now = Time.time;
             for (int i = 0; i < HighWater; i++)
             {
+                if (State[i] == CreatureState.Airborne && AirDead[i] && Pos[i].y < -50f) { AirborneCount--; Free(i); continue; }
                 if (State[i] == CreatureState.Corpse && now - DeathTime[i] > CorpseSeconds) Free(i);
             }
         }
@@ -235,10 +347,20 @@ namespace TheBloom.Swarm
                 if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
                 if (s == CreatureState.Moving) Vel[i] = nv;
 
+                // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
+                if (s == CreatureState.Moving && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
+
                 // Height follows the terrain samples, smoothed.
                 float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i])
+                {
+                    // Ground fell away (stepped off a ledge, deck edge or cliff): fall instead of snapping down.
+                    Pos[i] = new Vector3(np.x, Pos[i].y, np.z);
+                    Launch(i, new Vector3(nv.x, 1.5f, nv.z));
+                    continue;
+                }
                 np.y = Mathf.Lerp(Pos[i].y, gy, Mathf.Clamp01(10f * dt));
-                if (Mathf.Abs(np.y - gy) > 8f) np.y = gy;
+                if (np.y - gy < -8f) np.y = gy;
                 Pos[i] = np;
 
                 float speed = Mathf.Sqrt(nv.x * nv.x + nv.z * nv.z);

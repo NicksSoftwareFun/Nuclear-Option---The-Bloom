@@ -106,6 +106,8 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> MaxPack;
         public static ConfigEntry<bool> DynamicPacks;
         public static ConfigEntry<bool> CreepEnabled;
+        public static ConfigEntry<float> LethalFall;
+        public static ConfigEntry<float> BlastKnockback;
         public static ConfigEntry<bool> ContainersExplode;
         public static ConfigEntry<float> ContainerBlastYield;
         public static ConfigEntry<bool> PreferBloomCarriers;
@@ -177,6 +179,8 @@ namespace TheBloom.Swarm
             PreferBloomCarriers = cfg.Bind(prefix + "Pack", "PreferBloomCarriers", true, "Use the Bloom_PackCarrier and Bloom_FlockCarrier units from The Bloom when they are installed, else the stock stand-ins below.");
             ContainersExplode = cfg.Bind(prefix + "Targets", "ContainersExplode", true, "Supply containers and pallets blow up when destroyed, killing nearby creatures.");
             ContainerBlastYield = cfg.Bind(prefix + "Targets", "ContainerBlastYield", 3f, "Blast size of an exploding container against the swarm.");
+            LethalFall = cfg.Bind(prefix + "Physics", "LethalFallMetres", 9f, "Creatures that fall further than this die on landing.");
+            BlastKnockback = cfg.Bind(prefix + "Physics", "BlastKnockback", 1f, "How hard blasts throw creatures and bodies around (0 = off).");
             CreepEnabled = cfg.Bind(prefix + "Creep", "Enabled", true, "Grow and draw Bloom creep on the ground.");
             CreepHiveGrowth = cfg.Bind(prefix + "Creep", "HiveGrowthMetresPerSecond", 1.0f, "How fast creep spreads outward from a hive.");
             CreepHiveMaxRadius = cfg.Bind(prefix + "Creep", "HiveMaxRadius", 600f, "Furthest creep reaches from a hive, in metres.");

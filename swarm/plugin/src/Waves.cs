@@ -25,6 +25,9 @@ namespace TheBloom.Swarm
             public int[] Sizes = new int[0];
             public int[] Flocks = new int[0];
             public float First = 45f, Rest = 40f, Max = 360f;
+            public int Start;               // creatures already out at mission start
+            public float Spread = 600f;     // ...scattered this far around the source
+            public float Hold = 0f;         // ...and holding still this long before they move
             public readonly Dictionary<int, string[]> Reinforce = new Dictionary<int, string[]>();
             public bool HasReinforceAt;
             public Vector2 ReinforceAt;
@@ -68,7 +71,7 @@ namespace TheBloom.Swarm
 
         private static Plan Parse(Unit u, string text)
         {
-            if (string.IsNullOrEmpty(text) || !text.Contains("swarm=")) return null;
+            if (string.IsNullOrEmpty(text) || (!text.Contains("swarm=") && !text.Contains("swarmstart="))) return null;
             var p = new Plan { Source = u };
             int start = text.IndexOf(':');
             foreach (string part in text.Substring(start + 1).Split(','))
@@ -83,6 +86,9 @@ namespace TheBloom.Swarm
                     case "swarmfirst": p.First = F(v, p.First); break;
                     case "swarmrest": p.Rest = F(v, p.Rest); break;
                     case "swarmmax": p.Max = F(v, p.Max); break;
+                    case "swarmstart": p.Start = Mathf.Clamp((int)F(v, 0f), 0, 8000); break;
+                    case "swarmspread": p.Spread = Mathf.Clamp(F(v, p.Spread), 50f, 5000f); break;
+                    case "swarmhold": p.Hold = Mathf.Clamp(F(v, 0f), 0f, 3600f); break;
                     case "reinforceat":
                     {
                         string[] xz = v.Split('/');
@@ -94,7 +100,7 @@ namespace TheBloom.Swarm
                         break;
                 }
             }
-            return p.Sizes.Length > 0 ? p : null;
+            return p.Sizes.Length > 0 || p.Start > 0 ? p : null;
         }
 
         private static int[] Ints(string v)
@@ -137,11 +143,12 @@ namespace TheBloom.Swarm
                 foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
                     if (hq != null && hq != bloom) { defenders = hq; break; }
                 if (defenders != null) { Targets.ForcedHQ = defenders; Targets.Refresh(); }
-                int peak = 0; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
+                int peak = plan.Start; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
                 Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
                 nextWaveAt = now + plan.First;
+                if (plan.Start > 0) PreSpawn(now);
                 BloomLog.Add($"WAVES planned from {plan.Source.definition.jsonKey}: {string.Join(", ", System.Array.ConvertAll(plan.Sizes, x => x.ToString()))}; first in {plan.First:0} s");
-                Banner($"The hive is stirring. First wave in {plan.First:0} seconds", 8f);
+                if (plan.Sizes.Length > 0) Banner($"The hive is stirring. First wave in {plan.First:0} seconds", 8f);
                 return;
             }
             if (plan == null) return;
@@ -183,6 +190,30 @@ namespace TheBloom.Swarm
                 }
             }
             if (now >= nextWaveAt && toSpawn == 0) StartWave(now);
+        }
+
+        /// <summary>Fills the area round the source with creatures that are already out when the mission starts.</summary>
+        private static void PreSpawn(float now)
+        {
+            int left = plan.Start, made = 0;
+            int size = Mathf.Clamp(Settings.PackSize.Value, 20, 200);
+            bool burrow = Settings.BurrowSpawn.Value;
+            Settings.BurrowSpawn.Value = false; // they are already out, not digging up
+            try
+            {
+                for (int guard = 0; left > 0 && guard < 400; guard++)
+                {
+                    Vector2 o = Random.insideUnitCircle * plan.Spread;
+                    Vector3 c = sourcePos + new Vector3(o.x, 0f, o.y);
+                    Director.LastSpawned.Clear();
+                    int n = Director.SpawnPacks(c, 1, Mathf.Min(size, left), false, Vector3.zero, Settings.RunSpeed.Value);
+                    if (n <= 0) break;
+                    foreach (Pack p in Director.LastSpawned) p.NextThink = now + plan.Hold + Random.Range(0f, 3f);
+                    left -= n; made += n;
+                }
+            }
+            finally { Settings.BurrowSpawn.Value = burrow; }
+            BloomLog.Add($"WAVES {made} creatures out at the start within {plan.Spread:0} m, holding {plan.Hold:0} s");
         }
 
         private static int AliveInWave()

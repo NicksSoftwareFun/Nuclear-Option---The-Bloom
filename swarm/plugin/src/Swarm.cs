@@ -50,6 +50,22 @@ namespace TheBloom.Swarm
         public static readonly Vector3[] Tumble = new Vector3[Capacity];
         public static readonly float[] AirPeakY = new float[Capacity];
         public static readonly bool[] AirDead = new bool[Capacity];
+        /// <summary>Carried off by flood water until this time, then removed (0 = not washed away).</summary>
+        public static readonly float[] WashUntil = new float[Capacity];
+        public static int KilledByFlood;
+
+        /// <summary>Flood water picks a creature (or corpse) up and carries it off; it disappears at 'until'.</summary>
+        public static void WashAway(int i, Vector3 vel, float until)
+        {
+            CreatureState s = State[i];
+            bool alive = s == CreatureState.Moving || s == CreatureState.Clinging;
+            Launch(i, vel);
+            if (State[i] != CreatureState.Airborne) return;
+            if (alive) { AliveCount--; KilledByFlood++; }
+            AirDead[i] = true;
+            WashUntil[i] = until;
+            Spin[i] *= 0.5f;
+        }
         /// <summary>Time a creature started digging itself out of the ground (spawn), or -1.</summary>
         public static readonly float[] EmergeStart = new float[Capacity];
         /// <summary>Run out of a warren tunnel from TunnelA to TunnelB, starting at TunnelStart (-1 = not in a tunnel).</summary>
@@ -140,6 +156,7 @@ namespace TheBloom.Swarm
             EmergeStart[i] = Settings.BurrowSpawn.Value ? Time.time + Random.Range(0f, 0.6f) : -1f;
             TunnelStart[i] = -1f;
             StrafeUntil[i] = 0f;
+            WashUntil[i] = 0f;
             if (Nests.PourOut(i)) return i;
             if (EmergeStart[i] >= 0f && (i & 1) == 0) BloomFx.Dust(globalPos, Vector3.up * 6f);
             return i;
@@ -185,6 +202,18 @@ namespace TheBloom.Swarm
             {
                 if (State[i] != CreatureState.Airborne) continue;
                 count++;
+                if (WashUntil[i] > 0f)
+                {
+                    // Tumbling along in the flood, bobbing near where it was picked up, then gone.
+                    Vector3 wv = AirVel[i];
+                    wv.y *= 1f - 2f * dt;
+                    AirVel[i] = wv;
+                    Pos[i] += wv * dt;
+                    Tumble[i] += Spin[i] * dt;
+                    Phase[i] += 14f * dt;
+                    if (Time.time >= WashUntil[i]) { WashUntil[i] = 0f; AirborneCount--; count--; Free(i); }
+                    continue;
+                }
                 Vector3 v = AirVel[i];
                 v.y -= 9.81f * dt;
                 v *= 1f - 0.05f * dt; // a little air drag

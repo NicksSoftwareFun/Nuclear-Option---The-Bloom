@@ -7,6 +7,8 @@ namespace TheBloom.Swarm
     {
         public float Strength;   // 0..1
         public float LastFed;    // Time.time when a creature or corpse last fed it
+        public float Y;          // ground height last seen there (global), for the flood check
+        public bool HasY;
     }
 
     /// <summary>
@@ -44,7 +46,49 @@ namespace TheBloom.Swarm
             Cells.TryGetValue(k, out CreepCell c);
             c.Strength = Mathf.Min(1f, c.Strength + amount);
             c.LastFed = Time.time;
+            c.Y = g.y; c.HasY = true;
             Cells[k] = c;
+        }
+
+        /// <summary>Flood water tears up the creep where it carries creatures off.</summary>
+        public static void Wash(Vector3 g)
+        {
+            int cx = Mathf.FloorToInt(g.x / CellSize), cz = Mathf.FloorToInt(g.z / CellSize);
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    long k = Key(cx + dx, cz + dz);
+                    if (!Cells.TryGetValue(k, out CreepCell c)) continue;
+                    c.Strength -= dx == 0 && dz == 0 ? 0.5f : 0.2f;
+                    if (c.Strength <= 0f) Cells.Remove(k); else Cells[k] = c;
+                }
+        }
+
+        private static readonly List<long> drowned = new List<long>();
+
+        /// <summary>Cells under flood water fade out over a few seconds (once a second).</summary>
+        private static void Drown()
+        {
+            if (WaterManager.i == null) return;
+            WaterManager.BurstWaterBlocks blocks = WaterManager.GetWaterBlocks();
+            if (blocks.waterBlocks.Length == 0) return;
+            Vector3 origin = Datum.originPosition;
+            BurstDatum datum = Datum.GetBurstDatum();
+            drowned.Clear();
+            foreach (var kv in Cells)
+            {
+                if (!kv.Value.HasY || kv.Value.Y + 0.5f >= blocks.highestGlobalY) continue;
+                int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
+                Vector3 w = new Vector3((cx + 0.5f) * CellSize, kv.Value.Y + 0.3f, (cz + 0.5f) * CellSize) + origin;
+                WaterManager.UnderwaterSource src = WaterManager.Burst_GetUnderwaterSource(datum, blocks, w, 0.5f);
+                if (src.IsUnderwater && !src.IsSea) drowned.Add(kv.Key);
+            }
+            foreach (long k in drowned)
+            {
+                CreepCell c = Cells[k];
+                c.Strength -= 0.3f;
+                if (c.Strength <= 0f) Cells.Remove(k); else Cells[k] = c;
+            }
         }
 
         /// <summary>Adds creep in a disc, falling off towards the rim, with a ragged edge.</summary>
@@ -62,6 +106,7 @@ namespace TheBloom.Swarm
                     Cells.TryGetValue(k, out CreepCell c);
                     c.Strength = Mathf.Min(1f, c.Strength + amount * (1f - 0.6f * d / edge));
                     c.LastFed = Time.time;
+                    if (!c.HasY) { c.Y = g.y; c.HasY = true; }
                     Cells[k] = c;
                 }
         }
@@ -81,6 +126,8 @@ namespace TheBloom.Swarm
             if (now < nextTick) return;
             nextTick = now + 1f;
             if (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value) return;
+
+            Drown();
 
             // Creatures: a sample of the living feeds the ground under them.
             for (int i = 0; i < Swarm.HighWater; i += 4)

@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.30")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.31")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -22,7 +22,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(EmergePatch) })
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch) })
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }
@@ -400,7 +400,7 @@ namespace TheBloom
             float first, every;
             bool sea = Plugin.Is(hive, HiveSettings.Brood);
             HiveSettings s = orders != null ? orders.Settings : HiveSettings.Read(hive.SavedUnit as SavedBuilding);
-            bool warren = Plugin.Is(hive, HiveSettings.Warren), rookery = Plugin.Is(hive, HiveSettings.Rookery);
+            bool warren = Plugin.Is(hive, HiveSettings.Warren), rookery = Plugin.Is(hive, HiveSettings.Rookery), nest = Plugin.Is(hive, HiveSettings.Nest);
             if (s == null && (sea || warren || rookery)) s = HiveSettings.Default(hive.definition.jsonKey); // these have no depot to fall back on
             if (s != null) { size = s["wave"]; first = orders != null ? 6f : s["first"]; every = s["every"]; limit = s["alive"]; mix = s["mix"]; }
             else if (orders != null) { size = 13; first = 6f; every = 0f; limit = 30; mix = 1; }
@@ -413,7 +413,7 @@ namespace TheBloom
                 {
                     alive.RemoveAll(u => u == null || u.disabled);
                     if (alive.Count >= limit) break;
-                    if (sea) Swim(hive, SeaMixes[mix], i); else if (rookery) Launch(hive, AirMixes[mix], i); else if (warren) March(hive, Mixes[mix], i); else Hatch(hive, Mixes[mix], i);
+                    if (sea) Swim(hive, SeaMixes[mix], i); else if (rookery) Launch(hive, AirMixes[mix], i); else if (warren || nest) March(hive, Mixes[mix], i); else Hatch(hive, Mixes[mix], i);
                     yield return new WaitForSeconds(sea || rookery ? 4f : 0.7f);
                 }
                 if (every <= 0f) yield break;

@@ -20,6 +20,9 @@ namespace TheBloom
         private const float MostTilt = 12f, Skirt = 9f, WaveSpeed = 95f;
         private readonly List<Rock> rocks = new List<Rock>();
         private readonly Dictionary<string, Transform> doors = new Dictionary<string, Transform>();
+        private readonly List<Transform> vents = new List<Transform>();
+        private float nextSmoke;
+        private int vent;
         private Unit unit;
         private Vector3 fitted;
         private float turned;
@@ -44,7 +47,7 @@ namespace TheBloom
                 var col = t.GetComponent<MeshCollider>();
                 Vector3 size = col != null ? Vector3.Scale(col.sharedMesh.bounds.size, t.localScale) : Vector3.one * 60f;
                 r.reach = Mathf.Max(size.x, size.z) * 0.5f;
-                foreach (Transform m in t) if (m.name.StartsWith("mark ")) r.marks.Add(m);
+                foreach (Transform m in t) if (m.name.StartsWith("mark ")) r.marks.Add(m); else if (m.name.StartsWith("smoke_")) vents.Add(m);
                 rocks.Add(r);
                 if (r.part != null) r.part.onApplyDamage += d => { if (d.hitPoints <= 0f) Break(r); };
             }
@@ -55,7 +58,13 @@ namespace TheBloom
         // the author can drag it around in the mission editor
         private void Update()
         {
-            if (GameManager.gameState != GameState.Editor) { enabled = false; return; }
+            if (vents.Count > 0 && Time.time > nextSmoke)
+            {
+                nextSmoke = Time.time + 0.5f / vents.Count;
+                var v = vents[vent++ % vents.Count];
+                if (v != null && v.parent.IsChildOf(transform)) Gore.Smoke(v.position);
+            }
+            if (GameManager.gameState != GameState.Editor) { if (vents.Count == 0) enabled = false; return; }
             Vector3 at = transform.position - Datum.originPosition;
             if ((at - fitted).sqrMagnitude > 0.04f || Mathf.Abs(Mathf.DeltaAngle(turned, transform.eulerAngles.y)) > 0.2f) Fit();
         }
@@ -114,6 +123,7 @@ namespace TheBloom
         // swaps the living rock for its ruin behind a burst of goo
         private static void Shatter(Transform rock, float reach)
         {
+            foreach (Transform t in rock) if (t.name.StartsWith("smoke_") || t.name == "glow") Destroy(t.gameObject);
             var col = rock.GetComponent<MeshCollider>();
             Vector3 mid = col != null ? col.bounds.center : rock.position, half = col != null ? col.bounds.extents : Vector3.one * 20f;
             for (int i = 0; i < 5; i++)
@@ -122,6 +132,8 @@ namespace TheBloom
                 Gore.Burst(at, Vector3.zero, 24f + i * 3f);
                 Gore.Dust(at, 26f);
             }
+            // loose boulders have no ruin and stay
+            if (rock.Find("ruin") == null) return;
             if (col != null) col.enabled = false;
             var living = rock.Find("living");
             var ruin = rock.Find("ruin");

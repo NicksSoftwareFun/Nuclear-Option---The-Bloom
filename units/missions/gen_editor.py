@@ -114,3 +114,19 @@ beast('MBT1','BDF Tank 2',32170,-35870,'Boscali',90); beast('MBT1','BDF Tank 3',
 q['objectives']=[x for x in q['objectives'] if x['UniqueName']=='Mission Start']+[E('Kill the animals','Boscali','Kill the animals',[v['UniqueName'] for v in q['vehicles'] if v['faction']=='Primeva'],'end win'),E('Wreck the convoy','Primeva','Wreck the convoy',[v['UniqueName'] for v in q['vehicles'] if v['faction']=='Boscali'],'end lost')]
 q['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Kill the animals','Wreck the convoy'])]+END; q['missionSettings']['description']='Land animals attack a parked convoy at close range.'
 json.dump(q,open(B+'TEST - The Bloom Melee Spectator.json','w'),indent=1); print('melee mission',len(q['vehicles']))
+
+# 9. every kind of large reef in one colony, 520 m apart, under attack from the air and from a tank platoon
+z=json.load(open(B+'TEST - The Bloom Warren Spectator.json')); big=[('Bloom_ReefMaw','Reef Maw',''),('Bloom_Nest','Nest','bloom:wave=10,first=8,every=45,alive=30,mix=1'),('Bloom_CoralSpire','Coral Spire',''),('Bloom_AcidWell','Acid Basins',''),('Bloom_ReefNursery','Reef Nursery',''),('Bloom_SmokerVents','Smoker Ridge',''),('Bloom_SeaFan','Fan Ridge','')]
+z['buildings']=[building(t,n,33000+(i//3)*520,-36770+(i%3)*520,270,opts) for i,(t,n,opts) in enumerate(big)]
+z['objectives']=[x for x in z['objectives'] if x['UniqueName']=='Mission Start']+[E('Burn out the colony','Boscali','Destroy the nest',['Nest'],'end win')]; z['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Burn out the colony'])]+END
+z['missionSettings']['description']='A Bloom colony of seven large reefs, attacked by a tank platoon and by jets.'
+json.dump(z,open(B+'TEST - The Bloom Great Colony Spectator.json','w'),indent=1); print('colony',len(z['buildings']))
+
+# the older colony missions were laid out for small buildings. Their large reefs move back into a row behind the hive
+LARGE=('Bloom_ReefMaw','Bloom_CoralSpire','Bloom_ReefNursery','Bloom_AcidWell','Bloom_SmokerVents','Bloom_SeaFan','Bloom_Nest')
+for f in ('TEST - Bloom Colony Assault','TEST - Bloom Colony Assault Spectator','TEST - The Bloom Colony Spectator','TEST - The Bloom Missile Skate Spectator'):
+    u=json.load(open(B+f+'.json')); n=0
+    hx=max(b['globalPosition']['x'] for b in u['buildings'] if b['type'] not in LARGE)
+    for b in u['buildings']:
+        if b['type'] in LARGE: b['globalPosition'].update(x=float(hx+330+(n//3)*480),z=float(-36300+(n%3-1)*480)); n+=1
+    json.dump(u,open(B+f+'.json','w'),indent=1); print(f,n,'large reefs moved')

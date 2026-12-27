@@ -5,19 +5,20 @@ using UnityEngine;
 namespace TheBloom
 {
     // A Skate thrown at an aircraft. It catches up, hangs behind the tail for a while, then dives in and bursts.
-    // It turns less tightly than a fighter, so a hard turn during the dive shakes it off, and flares draw it away for a few seconds.
+    // It turns less tightly than a fighter, so a hard turn during the dive shakes it off. Flares confuse it: it chases one until
+    // it burns out, has lost the aircraft by then and has to look for it again.
     internal class MissileSkate : MonoBehaviour
     {
         internal const string Key = "Bloom_MissileSkate";
-        private const float Launch = 90f, Gather = 55f, Top = 320f, Life = 50f, HuntTurn = 105f, DiveTurn = 65f, Reach = 9f, Flare = 0.4f;
-        private enum Mood { Leave, Hunt, Stalk, Dive, Lure, Tired }
+        private const float Launch = 90f, Gather = 55f, Top = 320f, Life = 50f, HuntTurn = 105f, DiveTurn = 65f, Reach = 9f, Flare = 0.45f, Sight = 2600f;
+        private enum Mood { Leave, Hunt, Stalk, Dive, Lure, Search, Tired }
         private static readonly int Dive = Animator.StringToHash("dive"), Pace = Animator.StringToHash("pace");
 
         private Missile body;
         private Unit prey;
         private Animator anim;
         private Mood mood;
-        private float born, since, patience, speed = Launch, seed, nextDrip, nextLook;
+        private float born, since, found, patience, speed = Launch, seed, nextDrip, nextLook;
         private int dives;
         private Vector3 way;
         private Transform lure;
@@ -51,9 +52,11 @@ namespace TheBloom
 
         private void Flares(IRSource s)
         {
-            if (!s.flare || s.transform == null || mood == Mood.Lure || mood == Mood.Leave || mood == Mood.Tired || Random.value > Flare) return;
+            if (!s.flare || s.transform == null || (s.transform.position - transform.position).magnitude > 700f || mood == Mood.Leave || mood == Mood.Tired || Random.value > Flare) return;
             lure = s.transform;
+            if (mood != Mood.Lure) Plugin.Log.LogInfo("Missile Skate follows a flare");
             Turn(Mood.Lure);
+            body.SetTarget(null); // it has lost the aircraft, so the warning stops until it finds it again
         }
 
         private void Turn(Mood m)
@@ -74,8 +77,8 @@ namespace TheBloom
             if (prey == null || prey.disabled)
             {
                 Hunt(Next(at));
-                body.SetTarget(prey);
-                if (mood != Mood.Leave) Turn(prey == null ? Mood.Tired : Mood.Hunt);
+                if (mood != Mood.Lure && mood != Mood.Search) body.SetTarget(prey);
+                if (mood != Mood.Leave && mood != Mood.Lure && mood != Mood.Search || prey == null) Turn(prey == null ? Mood.Tired : Mood.Hunt);
             }
             if (age > Life && mood != Mood.Dive && mood != Mood.Tired) Turn(Mood.Tired);
 
@@ -116,9 +119,27 @@ namespace TheBloom
                     break;
                 }
                 case Mood.Lure:
-                    if (lure == null || held > 3f) { Turn(Mood.Hunt); break; }
+                    if (lure == null || held > 6f) { found = 0f; dodge = Vector3.zero; Turn(Mood.Search); break; }
                     goal = lure.position;
+                    want = 130f;
+                    turn = 80f;
+                    // it snaps at the flare and swallows it
+                    if ((goal - at).magnitude < 12f) { Gore.Puff(goal, 1.2f); found = 0f; Turn(Mood.Search); }
                     break;
+                case Mood.Search:
+                {
+                    // it casts about in wide turns until it notices the aircraft again
+                    float w = Time.time * 1.1f + seed;
+                    goal = at + Quaternion.Euler(0f, 75f * Mathf.Sin(w), 0f) * new Vector3(way.x, 0.15f * Mathf.Sin(w * 1.7f), way.z).normalized * 200f;
+                    want = 120f;
+                    turn = 70f;
+                    Vector3 to = prey.transform.position - at;
+                    bool sees = held > 2f && to.magnitude < Sight && (Vector3.Angle(way, to) < 60f || to.magnitude < 250f) && !Physics.Linecast(at, prey.transform.position, PhysicsLayers.StaticsMask);
+                    found = sees ? found + dt : 0f;
+                    if (found > 0.5f) { body.SetTarget(prey); Turn(Mood.Hunt); Plugin.Log.LogInfo("Missile Skate finds its target again"); }
+                    else if (held > 14f) Turn(Mood.Tired);
+                    break;
+                }
                 case Mood.Tired:
                     goal = at + new Vector3(way.x, -0.35f, way.z) * 300f;
                     want = 70f;
@@ -209,13 +230,36 @@ namespace TheBloom
         }
     }
 
-    // warns the pilot of a heat seeker, so flares are the answer to it
-    [HarmonyPatch(typeof(Missile), nameof(Missile.GetSeekerType))]
+    // The warning shows it as [BIO]. It is asked of the seeker, because the short method on the missile itself may be compiled into its callers.
+    [HarmonyPatch(typeof(IRSeeker), nameof(IRSeeker.GetSeekerType))]
     internal static class SkateSeekerPatch
     {
-        private static void Postfix(Missile __instance, ref string __result)
+        internal const string Tag = "BIO";
+        internal static bool AsHeat;
+
+        private static void Postfix(IRSeeker __instance, ref string __result)
         {
-            if (Plugin.Is(__instance, MissileSkate.Key)) __result = "IR";
+            if (!AsHeat && Plugin.Is(__instance.GetComponent<Missile>(), MissileSkate.Key)) __result = Tag;
+        }
+    }
+
+    // flares are the answer to it, for the flare selection of players and for the evasion of AI pilots
+    [HarmonyPatch(typeof(CountermeasureManager), nameof(CountermeasureManager.ChooseCountermeasure))]
+    internal static class SkateFlarePatch
+    {
+        private static void Prefix() => SkateSeekerPatch.AsHeat = true;
+        private static void Finalizer() => SkateSeekerPatch.AsHeat = false;
+    }
+
+    // the threat list only shows kinds it has an alarm for
+    [HarmonyPatch(typeof(ThreatList), nameof(ThreatList.SetAircraft))]
+    internal static class SkateAlarmPatch
+    {
+        private static readonly System.Reflection.FieldInfo alarms = AccessTools.Field(typeof(ThreatList), "alarmLookup");
+
+        private static void Postfix(ThreatList __instance)
+        {
+            if (alarms.GetValue(__instance) is System.Collections.IDictionary known && known.Contains("IR") && !known.Contains(SkateSeekerPatch.Tag)) known.Add(SkateSeekerPatch.Tag, known["IR"]);
         }
     }
 }

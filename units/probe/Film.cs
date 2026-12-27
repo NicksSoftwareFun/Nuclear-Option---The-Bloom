@@ -148,12 +148,13 @@ namespace BloomProbe
                     if (roost != null) { Shoot("launch " + nestling.definition.jsonKey, roost, new Vector3(1f, 0.3f, 0.5f), 240f, 30f, 55f, 2f); yield return new WaitForSeconds(7f); continue; }
                 }
                 // the big reefs: from the air, from the ground in front of a gate, along the flank and from high above
-                var great = All("Bloom_Warren").Concat(All("Bloom_Rookery")).ToList();
+                var great = new[] { "Bloom_Warren", "Bloom_Rookery", "Bloom_Nest", "Bloom_ReefMaw", "Bloom_CoralSpire", "Bloom_ReefNursery", "Bloom_AcidWell", "Bloom_SmokerVents", "Bloom_SeaFan" }.SelectMany(All).ToList();
                 if (great.Count > 0 && Time.time > nextGreat)
                 {
                     nextGreat = Time.time + 17f;
                     var w = great[greatTurn % great.Count];
-                    int view = greatTurn++ / great.Count % 5;
+                    int view = great.Count > 2 ? (greatTurn * 2 + greatTurn / great.Count) % 5 : greatTurn / great.Count % 5;
+                    greatTurn++;
                     float g1 = rnd.Next(2) * 2 - 1;
                     if (view == 0) Shoot("reef air " + w.definition.jsonKey, w, new Vector3(0.55f * g1, 0.42f, 1f), 430f, 20f, 52f, 2.5f * g1);
                     else if (view == 1) Shoot("reef gate " + w.definition.jsonKey, w, new Vector3(0.16f * g1, 0.02f, 1f), 185f, 30f, 62f, 1.5f * g1);

@@ -164,6 +164,14 @@ namespace TheBloom
             Emit(mist, at, Vector3.up * 3f * power + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(1.2f, 2.4f) * size, UnityEngine.Random.Range(1f, 2f), new Color32(170, 185, 190, 110));
         }
 
+        // a black smoker breathes out: slow dark mineral smoke, lit from below at the mouth
+        internal static void Smoke(Vector3 at)
+        {
+            if (!Seen(at, 9000f) || !Ready()) return;
+            Emit(mist, at, Vector3.up * UnityEngine.Random.Range(7f, 11f) + UnityEngine.Random.insideUnitSphere * 1.2f + new Vector3(2.5f, 0f, 1f), UnityEngine.Random.Range(9f, 15f), UnityEngine.Random.Range(6f, 9f), new Color32(34, 30, 38, 150));
+            if (UnityEngine.Random.value < 0.4f) Emit(drops, at, Vector3.up * UnityEngine.Random.Range(9f, 16f) + UnityEngine.Random.insideUnitSphere * 3f, UnityEngine.Random.Range(0.3f, 0.7f), UnityEngine.Random.Range(1.5f, 2.5f), Amber);
+        }
+
         // what falls off a shot in flight
         internal static void Drip(Vector3 at, Vector3 speed, float size, bool spore)
         {

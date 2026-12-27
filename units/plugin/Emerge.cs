@@ -189,7 +189,7 @@ namespace TheBloom
             float near = unit is Aircraft ? 45f : 40f;
             foreach (var u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || u.NetworkHQ != unit.NetworkHQ || !Plugin.Is(u, unit is Aircraft ? HiveSettings.Rookery : HiveSettings.Warren)) continue;
+                if (u == null || u.disabled || u.NetworkHQ != unit.NetworkHQ || !(unit is Aircraft ? Plugin.Is(u, HiveSettings.Rookery) : Plugin.Is(u, HiveSettings.Warren) || Plugin.Is(u, HiveSettings.Nest))) continue;
                 foreach (Transform t in u.transform)
                 {
                     if (!t.name.EndsWith("_exit") || unit is Aircraft && !t.name.StartsWith(unit.definition.jsonKey.Substring(6))) continue;
@@ -209,7 +209,7 @@ namespace TheBloom
             foreach (var u in UnitRegistry.allUnits)
             {
                 bool big = Plugin.Is(u, "Bloom_Hive");
-                if (u == null || u.disabled || u.NetworkHQ != unit.NetworkHQ || !big && !Plugin.Is(u, "Bloom_Nest")) continue;
+                if (u == null || u.disabled || u.NetworkHQ != unit.NetworkHQ || !big) continue;
                 Vector3 to = transform.position - u.transform.position;
                 to.y = 0f;
                 if (to.magnitude > u.definition.length * 0.5f + 42f || Vector3.Angle(to, u.transform.forward) > 62f) continue;

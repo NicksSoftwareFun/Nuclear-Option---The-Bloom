@@ -105,3 +105,23 @@ namespace TheBloom.Swarm
         }
     }
 }
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// The carrier is a hidden, motionless aircraft, so its AI pilot soon decides to bail out,
+    /// which disables the unit and drops the flock off radar. Carriers never eject or return
+    /// to inventory; the plugin removes them itself when the flock dies.
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(Aircraft), nameof(Aircraft.StartEjectionSequence))]
+    internal static class CarrierEjectPatch
+    {
+        private static bool Prefix(Aircraft __instance) => !Flocks.ByCarrier.ContainsKey(__instance);
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(Aircraft), nameof(Aircraft.ReturnToInventory))]
+    internal static class CarrierReturnPatch
+    {
+        private static bool Prefix(Aircraft __instance) => !Flocks.ByCarrier.ContainsKey(__instance);
+    }
+}

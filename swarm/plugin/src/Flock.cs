@@ -331,7 +331,11 @@ namespace TheBloom.Swarm
         private static void MoveCarrier(Flock f, float now)
         {
             if (f.Carrier == null) return;
-            if (f.Carrier.disabled) { ByCarrier.Remove(f.Carrier); f.Carrier = null; return; }
+            if (f.Carrier.disabled)
+            {
+                SwarmPlugin.Log.LogWarning($"Flock {f.Id} carrier was disabled (state {f.Carrier.unitState})");
+                ByCarrier.Remove(f.Carrier); f.Carrier = null; return;
+            }
             Vector3 local = f.Center + Datum.originPosition;
             Quaternion rot = f.AnchorVel.sqrMagnitude > 1f ? Quaternion.LookRotation(f.AnchorVel) : Quaternion.identity;
             if (now < f.Born + 5f || now > f.NextHide)

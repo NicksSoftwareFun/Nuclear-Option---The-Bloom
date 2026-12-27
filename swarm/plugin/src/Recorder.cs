@@ -38,7 +38,7 @@ namespace TheBloom.Swarm
             Frames = 0;
             Recording = true;
             Time.captureFramerate = Mathf.Clamp(Settings.RecordFps.Value, 10, 60);
-            loop = SwarmPlugin.Instance.StartCoroutine(Loop());
+            loop = SwarmCore.Runner.StartCoroutine(Loop());
             UiHider.Hide(true);
             BloomLog.Add("Recording to " + Folder);
         }
@@ -48,7 +48,7 @@ namespace TheBloom.Swarm
             if (!Recording) return;
             Recording = false;
             Time.captureFramerate = 0;
-            if (loop != null) SwarmPlugin.Instance.StopCoroutine(loop);
+            if (loop != null) SwarmCore.Runner.StopCoroutine(loop);
             loop = null;
             UiHider.Hide(false);
             string folder = Folder;

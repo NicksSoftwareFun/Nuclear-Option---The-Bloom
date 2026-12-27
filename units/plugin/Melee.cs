@@ -316,7 +316,7 @@ namespace TheBloom
             {
                 Vector3 along = Flat(v.transform.forward).normalized;
                 float hand = Vector3.Dot(along, spin);
-                heave = (Mathf.Abs(hand) > 0.4f ? Mathf.Sign(hand) : Random.value < 0.5f ? -1f : 1f) * 3.4f;
+                heave = (Mathf.Abs(hand) > 0.4f ? Mathf.Sign(hand) : Random.value < 0.5f ? -1f : 1f) * 2.9f;
                 lift = Mathf.Max(lift, 5f);
                 spin = Vector3.zero;
             }
@@ -347,8 +347,18 @@ namespace TheBloom
                 yield return new WaitForFixedUpdate();
             }
             if (v != null) how += $", turned {fastest:0.0} rad/s, rose {highest:0.0} m, upright {v.transform.up.y:0.00} after the heave, frozen {v.rb.isKinematic})";
+            // thirty tons do not spin on: the roll gets slower past the side and stops on the roof, otherwise it would land on its wheels again
+            for (float t = 0f; heave != 0f && t < 1.6f && v != null && !v.rb.isKinematic; t += Time.fixedDeltaTime)
+            {
+                Vector3 axis = v.transform.forward;
+                float up = v.transform.up.y, want = up > -0.75f ? Mathf.Sign(heave) * 1.5f : 0f;
+                lowest = Mathf.Min(lowest, up);
+                v.rb.AddTorque(axis * (want - Vector3.Dot(v.rb.angularVelocity, axis)) * (up > -0.75f ? 0.12f : 0.25f), ForceMode.VelocityChange);
+                if (up < -0.9f && t > 0.5f) break;
+                yield return new WaitForFixedUpdate();
+            }
             for (float t = 0f; t < 4f && v != null; t += Time.fixedDeltaTime) { lowest = Mathf.Min(lowest, v.transform.up.y); yield return new WaitForFixedUpdate(); }
-            if (v != null) Plugin.Log.LogInfo(v.unitName + (lowest < -0.3f ? " was flipped over" : lowest < 0.5f ? " was thrown on its side" : " stayed upright") + (v.disabled ? " and died" : "") + how);
+            if (v != null) Plugin.Log.LogInfo(v.unitName + (lowest < -0.3f ? " was flipped over" : lowest < 0.5f ? " was thrown on its side" : " stayed upright") + (v.disabled ? " and died" : "") + $", ends {v.transform.up.y:0.00}" + how);
         }
 
         private Collider[] hide;

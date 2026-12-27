@@ -1,0 +1,978 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "None",
+  "Path": ""
+ },
+ "missionSettings": {
+  "description": "Nodes of the mod in a game without it: the mission has to load and end in victory after 40 seconds.",
+  "allowEventContent": false,
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 1,
+  "rankMultiplier": 1.0,
+  "successfulSortieBonus": 0.25,
+  "nuclearEscalationThreshold": 0.0,
+  "strategicEscalationThreshold": 0.0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0,
+  "cameraStartPosition": {
+   "IsOverride": false,
+   "Value": {
+    "Position": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "Rotation": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "w": 0.0
+    }
+   }
+  },
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "wrecksMaxNumber": 0,
+  "wrecksDecayTime": 0.0
+ },
+ "environment": {
+  "timeOfDay": 16.5,
+  "timeFactor": 0.0,
+  "weatherIntensity": 0.45,
+  "cloudAltitude": 1300.0,
+  "windSpeed": 0.0,
+  "windTurbulence": 0.0,
+  "windHeading": 0.0,
+  "windRandomHeading": 0.0,
+  "moonPhase": 14.0
+ },
+ "aircraft": [
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 24500.0,
+    "y": 900.0,
+    "z": -36600.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 22000.0,
+    "y": 1050.0,
+    "z": -36250.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 19500.0,
+    "y": 1200.0,
+    "z": -35900.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 21000.0,
+    "y": 1600.0,
+    "z": -36100.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Fighter 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 18500.0,
+    "y": 1800.0,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Fighter 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  }
+ ],
+ "vehicles": [
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36420.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF MBT1 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31880.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF MBT1 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31880.0,
+    "y": 21.5,
+    "z": -36170.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF MBT1 3",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36050.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF MBT1 4",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31780.0,
+    "y": 21.5,
+    "z": -36360.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Linebreaker_IFV 5",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31780.0,
+    "y": 21.5,
+    "z": -36110.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Linebreaker_IFV 6",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_APC",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31710.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF AFV8_APC 7",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_APC",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31710.0,
+    "y": 21.5,
+    "z": -36170.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF AFV8_APC 8",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31800.0,
+    "y": 21.5,
+    "z": -36480.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank extra 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31760.0,
+    "y": 21.5,
+    "z": -36390.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank extra 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31800.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank extra 3",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31760.0,
+    "y": 21.5,
+    "z": -36210.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank extra 4",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31800.0,
+    "y": 21.5,
+    "z": -36120.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank extra 5",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31760.0,
+    "y": 21.5,
+    "z": -36030.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank extra 6",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  }
+ ],
+ "ships": [],
+ "buildings": [],
+ "scenery": [],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   }
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  }
+ ],
+ "airbases": [],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "start"
+   ]
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Calm",
+   "Faction": "",
+   "DisplayName": "Calm",
+   "Hidden": true,
+   "Outcomes": [
+    "open"
+   ],
+   "seconds": 20.0
+  },
+  {
+   "Type": "FactionScore",
+   "UniqueName": "Second wave",
+   "Faction": "Boscali",
+   "DisplayName": "Hold until the second wave",
+   "Hidden": false,
+   "Outcomes": [
+    "extra"
+   ],
+   "score": 9.671408862760043e+24
+  },
+  {
+   "Type": "FactionScore",
+   "UniqueName": "First wave gone",
+   "Faction": "Boscali",
+   "DisplayName": "Beat the first wave",
+   "Hidden": false,
+   "Outcomes": [
+    "calmer"
+   ],
+   "score": 9.822523437290367e+24
+  },
+  {
+   "Type": "FactionScore",
+   "UniqueName": "Twelve kills",
+   "Faction": "Boscali",
+   "DisplayName": "Kill twelve Bloom",
+   "Hidden": false,
+   "Outcomes": [
+    "close",
+    "last"
+   ],
+   "score": 1.0124767574330575e+25
+  },
+  {
+   "Type": "FactionScore",
+   "UniqueName": "The end",
+   "Faction": "Boscali",
+   "DisplayName": "Kill what is left",
+   "Hidden": false,
+   "Outcomes": [
+    "end win"
+   ],
+   "score": 9.97363801182069e+24
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Done",
+   "Faction": "",
+   "DisplayName": "Done",
+   "Hidden": true,
+   "Outcomes": [
+    "end win"
+   ],
+   "seconds": 40.0
+  }
+ ],
+ "outcomes": [
+  {
+   "Type": "StartObjective",
+   "UniqueName": "start",
+   "objectivesToStart": [
+    "Calm",
+    "Second wave",
+    "First wave gone",
+    "Twelve kills",
+    "Done"
+   ]
+  },
+  {
+   "Type": "ModifyFactory",
+   "UniqueName": "open",
+   "UnitsToModify": [],
+   "productionType": {
+    "IsOverride": false,
+    "Value": "bloom:do=start,wave=4,every=35"
+   },
+   "productionTime": {
+    "IsOverride": false,
+    "Value": 900.0
+   },
+   "productionChangeType": "Set"
+  },
+  {
+   "Type": "ModifyFactory",
+   "UniqueName": "extra",
+   "UnitsToModify": [],
+   "productionType": {
+    "IsOverride": false,
+    "Value": "bloom:do=now"
+   },
+   "productionTime": {
+    "IsOverride": false,
+    "Value": 900.0
+   },
+   "productionChangeType": "Set"
+  },
+  {
+   "Type": "ModifyFactory",
+   "UniqueName": "calmer",
+   "UnitsToModify": [],
+   "productionType": {
+    "IsOverride": false,
+    "Value": "bloom:do=set,wave=3"
+   },
+   "productionTime": {
+    "IsOverride": false,
+    "Value": 900.0
+   },
+   "productionChangeType": "Set"
+  },
+  {
+   "Type": "ModifyFactory",
+   "UniqueName": "close",
+   "UnitsToModify": [],
+   "productionType": {
+    "IsOverride": false,
+    "Value": "bloom:do=stop"
+   },
+   "productionTime": {
+    "IsOverride": false,
+    "Value": 900.0
+   },
+   "productionChangeType": "Set"
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "last",
+   "objectivesToStart": [
+    "The end"
+   ]
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end win",
+   "endType": "Victory",
+   "endDelay": 8.0
+  }
+ ]
+}

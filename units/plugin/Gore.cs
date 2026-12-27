@@ -248,6 +248,7 @@ namespace TheBloom
             if (!nowDisabled || !Plugin.InGame || __instance.definition == null) return;
             string key = __instance.definition.jsonKey;
             if (key == null || !key.StartsWith("Bloom_") || key == "Bloom_HiveBoulder" || key == Mortar.Glob || key.EndsWith("Carrier") || key.StartsWith("Bloom_ReefWall")) return;
+            WaveControl.Died(__instance);
             bool building = __instance is Building;
             Gore.Burst(__instance.transform.position + Vector3.up * (building ? __instance.definition.height * 0.35f : 0.5f), __instance.rb != null && !building ? __instance.rb.linearVelocity : Vector3.zero, __instance.definition.length);
         }

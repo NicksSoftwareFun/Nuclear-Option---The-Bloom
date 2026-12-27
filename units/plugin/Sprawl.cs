@@ -135,7 +135,7 @@ namespace TheBloom
             }
             // loose boulders have no ruin and stay
             if (rock.Find("ruin") == null) return;
-            if (col != null) col.enabled = false;
+            foreach (var c in rock.GetComponents<Collider>()) c.enabled = false;
             var living = rock.Find("living");
             var ruin = rock.Find("ruin");
             var lod = rock.GetComponent<LODGroup>();

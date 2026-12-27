@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -22,7 +23,7 @@ namespace TheBloom
             Log = Logger;
             Self = this;
             var h = new Harmony("nick.nuclearoption.thebloom");
-            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(GlobPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch) })
+            foreach (var t in new[] { typeof(LegPatch), typeof(SwimPatch), typeof(StandOffPatch), typeof(DustPatch), typeof(BitePatch), typeof(BoulderPatch), typeof(GlobPatch), typeof(BuildingPatch), typeof(DeathPatch), typeof(NewHivePatch), typeof(CopyHivePatch), typeof(HivePanelPatch), typeof(NameTextPatch), typeof(NameHqPatch), typeof(PanelNamePatch), typeof(SidePatch), typeof(SideLabelPatch), typeof(SideLabelPatch2), typeof(FlyerPatch), typeof(NoEjectPatch), typeof(DropPatch), typeof(SacPatch), typeof(DepotPatch), typeof(SupplyPatch), typeof(ScatterPatch), typeof(MenuPicturePatch), typeof(LoadingPicturePatch), typeof(ShotPatch), typeof(SkateStartPatch), typeof(SkateSeekerPatch), typeof(SkateFlarePatch), typeof(SkateAlarmPatch), typeof(EmergePatch) }.Concat(NodePatches.All))
             {
                 try { h.CreateClassProcessor(t).Patch(); }
                 catch (Exception e) { Logger.LogError("The Bloom: " + t.Name + " failed: " + e.Message); }
@@ -413,28 +414,44 @@ namespace TheBloom
         {
             var hive = GetComponent<Building>();
             var orders = GetComponent<HiveOrders>();
-            int size, limit, mix;
-            float first, every;
             bool sea = Plugin.Is(hive, HiveSettings.Brood);
             HiveSettings s = orders != null ? orders.Settings : HiveSettings.Read(hive.SavedUnit as SavedBuilding);
             bool warren = Plugin.Is(hive, HiveSettings.Warren), rookery = Plugin.Is(hive, HiveSettings.Rookery), nest = Plugin.Is(hive, HiveSettings.Nest);
+            var told = WaveSwitch.Of(hive);
             if (s == null && (sea || warren || rookery)) s = HiveSettings.Default(hive.definition.jsonKey); // these have no depot to fall back on
-            if (s != null) { size = s["wave"]; first = orders != null ? 6f : s["first"]; every = s["every"]; limit = s["alive"]; mix = s["mix"]; }
-            else if (orders != null) { size = 13; first = 6f; every = 0f; limit = 30; mix = 1; }
-            else yield break; // a hive from a mission without settings only uses its depot
-            if (size <= 0) yield break;
-            yield return new WaitForSeconds(Mathf.Max(first, 1f));
+            // a hive from a mission without settings only uses its depot, until a mission node orders waves
+            bool own = s != null || orders != null;
+            if (s == null)
+            {
+                s = HiveSettings.Default(hive.definition.jsonKey);
+                if (orders != null) { s["wave"] = 13; s["every"] = 0; s["alive"] = 30; s["mix"] = 1; }
+            }
+            if (!own || (orders == null && s["hold"] != 0)) told.On = false;
+            float due = Time.time + Mathf.Max(orders != null ? 6f : own ? s["first"] : 1f, 1f);
+            bool single = false; // the only wave of a hive without repeats has been sent
             while (!hive.disabled)
             {
-                for (int i = 0; i < size && !hive.disabled; i++)
+                yield return new WaitForSeconds(0.25f);
+                int every = told.Get(s, "every");
+                told.Finished = told.Get(s, "wave") <= 0 || (single && every <= 0);
+                bool extra = told.Extra > 0;
+                if (!extra && (!told.On || told.Finished || Time.time < due)) continue;
+                if (extra) told.Extra--; else single = true;
+                int size = told.Get(s, "wave"), mix = s["mix"];
+                if (size <= 0) continue;
+                int wave = ++told.Sent;
+                for (int i = 0; i < size && !hive.disabled && (extra || told.On); i++)
                 {
                     alive.RemoveAll(u => u == null || u.disabled);
-                    if (alive.Count >= limit) break;
+                    if (alive.Count >= told.Get(s, "alive")) break;
+                    int before = alive.Count;
                     if (sea) Swim(hive, SeaMixes[mix], i); else if (rookery) Launch(hive, AirMixes[mix], i); else if (warren || nest) March(hive, Mixes[mix], i); else Hatch(hive, Mixes[mix], i);
+                    for (int k = before; k < alive.Count; k++) told.Animals.Add(new KeyValuePair<int, Unit>(wave, alive[k]));
                     yield return new WaitForSeconds(sea || rookery ? 4f : 0.7f);
                 }
-                if (every <= 0f) yield break;
-                yield return new WaitForSeconds(every);
+                told.Animals.RemoveAll(a => a.Value == null || a.Value.disabled);
+                every = told.Get(s, "every");
+                if (!extra) due = Time.time + Mathf.Max(every, 1f);
             }
         }
 
@@ -702,13 +719,18 @@ namespace TheBloom
             settings = HiveSettings.Read(unit.SavedUnit as SavedBuilding);
             var s = settings ?? HiveSettings.Default(HiveSettings.Reef);
             int throws = s["count"];
-            yield return new WaitForSeconds(s["throw"]);
-            for (int n = 0; n < throws && !unit.disabled;)
+            var told = WaveSwitch.Of(unit);
+            if (s["hold"] != 0) told.On = false;
+            float due = Time.time + s["throw"];
+            for (int n = 0; !unit.disabled;)
             {
+                bool extra = told.Extra > 0;
+                told.Finished = n >= throws;
+                if (!extra && (!told.On || n >= throws || Time.time < due)) { yield return new WaitForSeconds(0.5f); continue; }
                 if (!PickSpot(out var spot)) { yield return new WaitForSeconds(15f); continue; }
+                if (extra) told.Extra--; else n++;
                 yield return Throw(spot);
-                n++;
-                yield return new WaitForSeconds(s["again"]);
+                due = Time.time + s["again"];
             }
         }
 
@@ -787,7 +809,8 @@ namespace TheBloom
 
         private void Update()
         {
-            if (mesh != null) mesh.Rotate(new Vector3(0.8f, 0.25f, 0.1f), 40f * Time.deltaTime, Space.World);
+            if (Plugin.Is(rock, Mortar.Glob)) { if (mesh != null && velocity.sqrMagnitude > 1f) mesh.rotation = Quaternion.LookRotation(velocity); } // nose first
+            else if (mesh != null) mesh.Rotate(new Vector3(0.8f, 0.25f, 0.1f), 40f * Time.deltaTime, Space.World);
         }
     }
 }

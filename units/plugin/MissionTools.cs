@@ -25,6 +25,7 @@ namespace TheBloom
 
         private static readonly Row[] HiveRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "wave", label = "Wave size", min = 0, max = 40, step = 1, start = 12 },
             new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 10 },
             new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 150 },
@@ -33,6 +34,7 @@ namespace TheBloom
         };
         private static readonly Row[] NestRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "wave", label = "Wave size", min = 0, max = 20, step = 1, start = 5 },
             new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 20 },
             new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 90 },
@@ -41,6 +43,7 @@ namespace TheBloom
         };
         private static readonly Row[] ReefRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "throw", label = "First throw (s)", min = 0, max = 1800, step = 5, start = 25 },
             new Row { key = "again", label = "Next throws (s)", min = 40, max = 1800, step = 10, start = 100 },
             new Row { key = "count", label = "Hives thrown", min = 0, max = 20, step = 1, start = 3 },
@@ -51,6 +54,7 @@ namespace TheBloom
         };
         private static readonly Row[] BroodRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "wave", label = "Swimmers per wave", min = 0, max = 8, step = 1, start = 2 },
             new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 20 },
             new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 180 },
@@ -59,6 +63,7 @@ namespace TheBloom
         };
         private static readonly Row[] WarrenRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "wave", label = "Wave size", min = 0, max = 40, step = 1, start = 15 },
             new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 15 },
             new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 120 },
@@ -67,6 +72,7 @@ namespace TheBloom
         };
         private static readonly Row[] RookeryRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "wave", label = "Flyers per wave", min = 0, max = 8, step = 1, start = 3 },
             new Row { key = "first", label = "First wave (s)", min = 0, max = 900, step = 5, start = 20 },
             new Row { key = "every", label = "Next waves (s)", min = 0, max = 900, step = 10, start = 180 },
@@ -75,11 +81,13 @@ namespace TheBloom
         };
         private static readonly Row[] MortarRows =
         {
+            new Row { key = "hold", label = "Begins", min = 0, max = 1, step = 1, start = 0 },
             new Row { key = "first", label = "First salvo (s)", min = 0, max = 900, step = 5, start = 15 },
             new Row { key = "every", label = "Next salvos (s)", min = 10, max = 900, step = 5, start = 40 },
             new Row { key = "shots", label = "Globs per salvo", min = 1, max = 12, step = 1, start = 5 },
             new Row { key = "range", label = "Range (km)", min = 1, max = 8, step = 1, start = 8 },
         };
+        internal static readonly List<string> Begins = new List<string> { "With the mission", "When a Bloom Waves node says so" };
         internal static readonly List<string> AirMixes = new List<string> { "Quillbacks only", "With Great Skates" };
         internal static readonly List<string> SeaMixes = new List<string> { "Snapjaws only", "With Brine Tyrants" };
         internal static readonly List<string> Mixes = new List<string> { "Skitters only", "Mixed", "Heavy" };
@@ -191,6 +199,13 @@ namespace TheBloom
                         s.Write(b);
                     }
                 };
+                if (key == "hold")
+                {
+                    var h = UnityEngine.Object.Instantiate(parts.Dropdown, panel.transform);
+                    h.Setup(row.label, HiveSettings.Begins, now[key], store);
+                    Widen(h);
+                    continue;
+                }
                 if (key == "mix")
                 {
                     var d = UnityEngine.Object.Instantiate(parts.Dropdown, panel.transform);

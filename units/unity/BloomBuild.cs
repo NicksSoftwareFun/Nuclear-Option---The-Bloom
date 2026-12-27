@@ -120,7 +120,7 @@ public static class BloomBuild
                 {
                     var n = t.takeName.Substring(t.takeName.LastIndexOf('|') + 1); n = n.Substring(n.LastIndexOf('_') + 1); int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot);
                     if (keep.Any(k => k.name == n)) continue;
-                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst" && !new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss" }.Contains(n) && n != "Emerge" && n != "Erupt" && n != "Collapse"; keep.Add(t);
+                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst" && n != "Cough" && !new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss" }.Contains(n) && n != "Emerge" && n != "Erupt" && n != "Collapse"; keep.Add(t);
                 }
                 mi.clipAnimations = keep.ToArray(); log.AppendLine(Path.GetFileName(p) + " clips " + string.Join(",", keep.Select(k => k.name + ":" + k.firstFrame + "-" + k.lastFrame)));
             }
@@ -473,9 +473,9 @@ public static class BloomBuild
             gun = new Wpn { id = "Spitter_Acid", name = "Acid stream", range = 1300, minRange = 8, vel = 160, grav = .4f, pierce = 640, blast = .4f, rate = 60, mag = 4, reload = 6, life = 11, tracer = 1, size = 4.5f, spread = 1, surf = .6f, air = .1f, tier = 7, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, .1f, 4.3f) } },
         new Struct { id = "SporePolyp", name = "Spore Polyp", code = "SPOR", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "Throws clusters of bursting spores at aircraft, and now and then a Skate that follows its target before it strikes.", value = 1.2f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 30, len = 7, wid = 7, hgt = 9, visible = 3000, minEl = -3, maxEl = 85, surf = .05f, air = .9f,
             gun = new Wpn { id = "Spore_Burst", name = "Spore burst", range = 2200, minRange = 40, vel = 210, grav = .1f, pierce = 60, blast = .45f, rate = 60, mag = 6, reload = 5, life = 13, tracer = 1, size = 3f, spread = 10, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 5.6f) } },
-        new Struct { id = "AcidSprayer", name = "Acid Sprayer", code = "SPRY", sheet = "AcidSprayer", ruin = "AcidSprayer_Ruin", ruinSheet = "AcidSprayer", desc = "A cluster of throats on a stalk that hoses missiles and aircraft with a dense jet of acid.", value = 4, tier = 3, pierceArmor = 60, pierceTol = 110, blastArmor = 40, blastTol = 40, len = 14, wid = 14, hgt = 15, visible = 5000, minEl = -5, maxEl = 85, surf = .25f, air = .8f, missile = .9f,
+        new Struct { id = "AcidSprayer", name = "Acid Sprayer", code = "SPRY", sheet = "ReefKitArtillery", ruin = "AcidSprayer_Ruin", ruinSheet = "ReefKitArtillery", desc = "A cluster of throats on a stalk that hoses missiles and aircraft with a dense jet of acid.", value = 4, tier = 3, pierceArmor = 60, pierceTol = 110, blastArmor = 40, blastTol = 40, len = 14, wid = 14, hgt = 15, visible = 5000, minEl = -5, maxEl = 85, surf = .25f, air = .8f, missile = .9f,
             gun = new Wpn { id = "Sprayer_Acid", name = "Acid jet", range = 1700, minRange = 15, vel = 380, grav = .25f, pierce = 260, blast = .12f, rate = 1200, mag = 40, reload = 1.6f, life = 5, tracer = 1, size = 2f, spread = 5, surf = .25f, air = .75f, missile = .9f, tier = 4, sound = "spit", hit = "bulletHit", muzzle = new Vector3(0, 0, 6f) } },
-        new Struct { id = "Mortar", name = "Mortar Reef", code = "MORT", layout = MortarPlan, blocked = "", desc = "A reef with wide throats that point at the sky. It coughs up globs of glowing acid that fall on vehicles up to eight kilometres away.", value = 14, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, visible = 9000, len = 180, wid = 240, hgt = 80 },
+        new Struct { id = "Mortar", name = "Mortar Reef", code = "MORT", layout = MortarPlan, blocked = "", desc = "A reef with wide throats that point at the sky. It coughs up globs of glowing acid that fall on vehicles up to eight kilometres away.", value = 14, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, visible = 9000, len = 191, wid = 289, hgt = 100 },
         new Struct { id = "ReefMaw", name = "Reef Maw", code = "MAW", layout = MawPlan, blocked = "0:Side1", desc = "A cavern with teeth, wide enough for the largest beasts.", value = 12, tier = 4, pierceArmor = 400, pierceTol = 350, blastArmor = 100, blastTol = 12, len = 187, wid = 250, hgt = 100 },
         new Struct { id = "CoralSpire", name = "Coral Spire", code = "SPIRE", layout = SpirePlan, blocked = "", desc = "A living tower that watches the ground for kilometres around it.", value = 8, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, visible = 12000, len = 177, wid = 207, hgt = 139 },
         new Struct { id = "ReefNursery", name = "Reef Nursery", code = "NURS", layout = NurseryPlan, blocked = "1:Side7", desc = "Halls of rock on thick pillars where young Bloom grow.", value = 15, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, len = 201, wid = 284, hgt = 86 },
@@ -514,8 +514,10 @@ public static class BloomBuild
     const string AcidPlan = "AcidBasins 0 0 0 1; ReefTerraces -128 28 60 0.85; ReefSpur 30 -98 8 0.8; ReefFingers 150 66 40 0.75; ReefOutcrops 20 104 0 1; ReefOutcrops 120 -80 60 1; ReefOutcrops -150 -90 130 1; ReefOutcrops -90 130 20 0.8; ReefOutcrops 210 0 280 0.8";
     const string SmokerPlan = "SmokerRidge 0 0 0 1; ReefSpur -30 -98 190 0.85; ReefNeedle 128 46 60 0.85; ReefFingers -120 84 100 0.75; ReefOutcrops 40 96 0 1; ReefOutcrops -140 -70 60 1; ReefOutcrops 140 -90 130 1; ReefOutcrops -30 140 20 0.9; ReefOutcrops 200 20 280 0.8";
     const string FanPlan = "FanRidge 0 0 0 1; ReefArches 20 -112 186 0.7; ReefSpur -150 -40 70 0.75; ReefTerraces 140 -30 100 0.75; ReefOutcrops 10 100 0 1; ReefOutcrops -90 120 60 0.9; ReefOutcrops 100 110 130 0.9; ReefOutcrops -90 -130 20 1; ReefOutcrops 130 -140 280 0.9";
-    const string MortarPlan = "MortarHeart 0 0 0 1; ReefTerraces 0 -116 180 0.95; ReefSpur -156 60 100 0.85; ReefSpur 160 50 60 0.8; ReefNeedle -120 -70 160 0.8; ReefFingers 140 -76 210 0.75; ReefOutcrops 0 130 0 1; ReefOutcrops 110 130 60 0.9; ReefOutcrops -110 150 130 0.9; ReefOutcrops -40 -190 20 1; ReefOutcrops 220 -20 280 0.9";
-    static readonly Dictionary<string, string> kitSheets = new Dictionary<string, string> { { "MortarHeart", "ReefKitArms" }, { "AcidBasins", "ReefKitWorks" }, { "BroodGallery", "ReefKitWarren" }, { "FanRidge", "ReefKitWorks" }, { "FlyerHeart", "ReefKitFlyer" }, { "MawHeart", "ReefKitHearts" }, { "NestHeart", "ReefKitHearts" }, { "NurseryHeart", "ReefKitHearts" }, { "ReefArches", "ReefKitFlyer" }, { "ReefFingers", "ReefKitShared" }, { "ReefNeedle", "ReefKitShared" }, { "ReefOutcrops", "ReefKitShared" }, { "ReefSpur", "ReefKitShared" }, { "ReefTerraces", "ReefKitWarren" }, { "RibTrench", "ReefKitWarren" }, { "SkateCliff", "ReefKitFlyer" }, { "SmokerRidge", "ReefKitWorks" }, { "SpireHeart", "ReefKitHearts" }, { "TubeStand", "ReefKitFlyer" }, { "WarrenHeart", "ReefKitWarren" } };
+    const string MortarPlan = "MortarHeart 0 0 0 1; ReefTerraces -20 -122 180 0.9; ReefSpur 196 -64 60 0.85; ReefSpur -196 20 100 0.8; ReefFingers 128 -112 214 0.8; ReefNeedle -138 -96 160 0.9; ReefOutcrops 0 122 0 0.8; ReefOutcrops -120 120 60 0.8; ReefOutcrops 130 110 130 0.9; ReefOutcrops 60 -200 20 1; ReefOutcrops -120 -190 200 1";
+    // heading and scale of the five throats of the mortar
+    static readonly float[,] throats = { { 6f, 0.78f }, { 2f, 1.02f }, { 0f, 1.28f }, { -3f, 0.98f }, { -7f, 0.74f } };
+    static readonly Dictionary<string, string> kitSheets = new Dictionary<string, string> { { "MortarHeart", "ReefKitArtillery" }, { "AcidBasins", "ReefKitWorks" }, { "BroodGallery", "ReefKitWarren" }, { "FanRidge", "ReefKitWorks" }, { "FlyerHeart", "ReefKitFlyer" }, { "MawHeart", "ReefKitHearts" }, { "NestHeart", "ReefKitHearts" }, { "NurseryHeart", "ReefKitHearts" }, { "ReefArches", "ReefKitFlyer" }, { "ReefFingers", "ReefKitShared" }, { "ReefNeedle", "ReefKitShared" }, { "ReefOutcrops", "ReefKitShared" }, { "ReefSpur", "ReefKitShared" }, { "ReefTerraces", "ReefKitWarren" }, { "RibTrench", "ReefKitWarren" }, { "SkateCliff", "ReefKitFlyer" }, { "SmokerRidge", "ReefKitWorks" }, { "SpireHeart", "ReefKitHearts" }, { "TubeStand", "ReefKitFlyer" }, { "WarrenHeart", "ReefKitWarren" } };
     // A reef of many rocks on one building. Every rock is hit and broken on its own; the plugin (Sprawl.cs) sets them on the terrain and swaps in the ruins
     static void Rocks(GameObject g, Struct b, Component unit)
     {
@@ -538,10 +540,11 @@ public static class BloomBuild
                 if (kind == "Main" || kind == "GreatSkate" || stem == "Side1" || stem == "Side5" || stem == "Skate1" || stem == "Skate7" || kind == "Quillback") Glow(rock.transform, Vector3.Lerp(p, e, .35f), kind == "Main" || kind == "GreatSkate" ? 55 : 30, kind == "Main" || kind == "GreatSkate" ? 150 : 45);
             }
             foreach (var t in all.Where(t => t != null && t.name.StartsWith("smoke_")).ToArray()) { var top = new GameObject(t.name).transform; top.SetParent(rock.transform, false); top.position = t.position; UnityEngine.Object.DestroyImmediate(t.gameObject); }
+            if (n == "MortarHeart") Throats(rock, m, all);
             var rr = m.GetComponentsInChildren<Renderer>(); Lods(rock, rr, .1f, .004f);
             if (File.Exists(M + "Meshes/" + n + "_Ruin.fbx"))
             {
-                var ruin = new GameObject("ruin"); ruin.layer = g.layer; ruin.transform.SetParent(rock.transform, false); var w = Place(ruin.transform, n + "_Ruin", "ReefKitRuins", 1f); var wr = w.GetComponentsInChildren<Renderer>(); RootCollider(ruin, wr[0], n + "_Ruin_collider"); Lods(ruin, wr, .05f, .004f); ruin.SetActive(false);
+                var ruin = new GameObject("ruin"); ruin.layer = g.layer; ruin.transform.SetParent(rock.transform, false); var w = Place(ruin.transform, n + "_Ruin", n == "MortarHeart" ? "ReefKitArtillery" : "ReefKitRuins", 1f); var wr = w.GetComponentsInChildren<Renderer>(); RootCollider(ruin, wr[0], n + "_Ruin_collider"); Lods(ruin, wr, .05f, .004f); ruin.SetActive(false);
             }
             var part = AddLike(rock, "UnitPart"); EditorUtility.CopySerialized(root, part); Edit(part, "parentUnit", unit, "criticalPart", heart, "armorProperties.pierceArmor", b.pierceArmor, "armorProperties.pierceTolerance", b.pierceTol, "armorProperties.blastArmor", b.blastArmor, "armorProperties.blastTolerance", heart ? b.blastTol : b.blastTol * .6f); Size(part, "damageEffects", 0); Size(part, "damageMaterial.renderers", 0);
             rock.transform.localPosition = new Vector3(F(1), 0, F(2)); rock.transform.localEulerAngles = new Vector3(0, -F(3), 0); rock.transform.localScale = Vector3.one * F(4);
@@ -552,6 +555,22 @@ public static class BloomBuild
         }
         var hb = Get(g, "TerrainHeightMapBlocker"); if (hb != null) { var low = g.GetComponentsInChildren<MeshRenderer>().Where(r => r.name.EndsWith("_LOD1")).ToArray(); Size(hb, "Renderers", low.Length); for (int i = 0; i < low.Length; i++) Edit(hb, "Renderers.Array.data[" + i + "].Renderer", low[i]); Edit(hb, "IgnoreHighVertWarning", true); }
         log.AppendLine(); log.AppendLine("  " + k + " rocks, " + string.Join(", ", count.Select(c => c.Value + " " + c.Key)));
+    }
+    // the throats of the mortar: skinned, each with its own animator, and a mouth that points the way the throat leans
+    static void Throats(GameObject rock, GameObject living, Transform[] all)
+    {
+        var path = M + "Animation/Bloom_MortarThroat.controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path); ac.AddParameter("cough", AnimatorControllerParameterType.Trigger);
+        var sm = ac.layers[0].stateMachine; var idle = sm.AddState("Idle"); idle.motion = Clip("MortarThroat", "Idle"); var shot = sm.AddState("Cough"); shot.motion = Clip("MortarThroat", "Cough"); sm.defaultState = idle; if (idle.motion == null || shot.motion == null) throw new Exception("throat clips missing");
+        var go = idle.AddTransition(shot); go.hasExitTime = false; go.duration = .08f; go.AddCondition(AnimatorConditionMode.If, 0, "cough"); var back = shot.AddTransition(idle); back.hasExitTime = true; back.exitTime = 1f; back.duration = .1f;
+        for (int i = 1; i <= 5; i++)
+        {
+            var spot = all.First(t => t != null && t.name == "throat_" + i); var hold = new GameObject("throat " + i).transform; hold.gameObject.layer = rock.layer; hold.SetParent(rock.transform, false); hold.position = spot.position;
+            var m = Place(hold, "MortarThroat", "ReefKitArtillery"); var an = m.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms; var tip = m.GetComponentsInChildren<Transform>().First(t => t.name.StartsWith("muzzle"));
+            hold.localEulerAngles = new Vector3(0, -throats[i - 1, 0], 0); hold.localScale = Vector3.one * throats[i - 1, 1];
+            var mouth = new GameObject("muzzle_" + i).transform; mouth.SetParent(hold, false); mouth.position = tip.position; mouth.rotation = Quaternion.LookRotation(tip.position - hold.position); tip.name = "tip";
+            var low = m.GetComponentsInChildren<Renderer>().First(r => r.name.EndsWith("_LOD1")); RootCollider(rock, low, "MortarThroat" + i + "_collider"); hold.SetParent(living.transform, true); log.Append("mouth " + i + " " + mouth.position.ToString("0") + " towards " + mouth.forward.ToString("0.00") + ", ");
+        }
+        foreach (var t in all.Where(t => t != null && (t.name.StartsWith("throat_") || t.name.StartsWith("muzzle_"))).ToArray()) UnityEngine.Object.DestroyImmediate(t.gameObject);
     }
     static GameObject BuildStruct(Struct b)
     {
@@ -626,7 +645,7 @@ public static class BloomBuild
     {
         log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb500")); g.name = "Bloom_MortarGlob"; g.transform.position = Vector3.zero; Kill(g, "MeshRenderer", "MeshFilter"); Strip(g, new Transform[0]);
         var kit = AssetDatabase.LoadAssetAtPath<GameObject>(M + "Prefabs/Units/Bloom_Skitter.prefab").transform.Find("shotAcid"); GameObject m;
-        if (File.Exists(M + "Meshes/AcidGlob.fbx")) { m = (GameObject)UnityEngine.Object.Instantiate(Fbx("AcidGlob")); Kill(m, "Animator"); NoLod(m); foreach (var r in m.GetComponentsInChildren<Renderer>()) r.sharedMaterials = new[] { Mat("AcidGlob", 3.5f) }; m.transform.SetParent(g.transform, false); }
+        if (File.Exists(M + "Meshes/MortarGlob.fbx")) { m = new GameObject("rock"); m.transform.SetParent(g.transform, false); NoLod(Place(m.transform, "MortarGlob", "ReefKitArtillery", 4f)); }
         else { m = new GameObject("rock"); m.AddComponent<MeshFilter>().sharedMesh = kit.GetComponent<MeshFilter>().sharedMesh; m.AddComponent<MeshRenderer>().sharedMaterials = kit.GetComponent<MeshRenderer>().sharedMaterials; m.transform.SetParent(g.transform, false); m.transform.localScale = Vector3.one * 3.4f; }
         m.name = "rock"; var col = g.GetComponent<CapsuleCollider>(); col.radius = 1.5f; col.height = 3.2f; col.center = Vector3.zero;
         var mis = Need(g, "Missile"); Edit(mis, "mass", 9000f, "blastYield", 40f, "finArea", .0001f, "torque", 0f, "supersonicDrag", 0f, "armorProperties.pierceArmor", 5f, "armorProperties.pierceTolerance", 30f, "armorProperties.blastArmor", 5f, "armorProperties.blastTolerance", 8f, "RCS", .3f, "maxPitchSpeed", 500f);

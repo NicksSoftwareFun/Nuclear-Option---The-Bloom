@@ -8,6 +8,7 @@ using Cysharp.Threading.Tasks;
 using HarmonyLib;
 using NuclearOption.MissionEditorScripts;
 using NuclearOption.MissionEditorScripts.Buttons;
+using NuclearOption.MissionEditorScripts.ObjectiveGraph;
 using NuclearOption.SavedMission;
 using TMPro;
 using UnityEngine;
@@ -106,9 +107,63 @@ namespace BloomProbe
                 var saved = units.FirstOrDefault(u => u.Unit == copy) as SavedBuilding;
                 Logger.LogInfo("EDITOR duplicate hive " + saved?.factoryOptions?.productionType);
             }
+            yield return NodeCheck(editor);
             string name = "TEST - Bloom Editor Check";
             MissionSaveLoad.SaveMission(MissionManager.CurrentMission, ref name);
+            // load the copy again and see that every setting is still there
+            if (MissionSaveLoad.TryLoad(new MissionKey(name, MissionGroup.User), out var again, out var fault))
+            {
+                foreach (var b in again.buildings.Where(b => b.type.StartsWith("Bloom_") && b.factoryOptions != null && b.factoryOptions.productionType != "")) Logger.LogInfo("EDITOR saved " + b.UniqueName + ": " + b.factoryOptions.productionType);
+                foreach (var o in again.outcomes.OfType<NuclearOption.SavedMission.Outcomes.ModifyFactorySavedOutcome>()) Logger.LogInfo("EDITOR saved outcome " + o.UniqueName + ": " + o.productionType.Value + ", override " + o.productionType.IsOverride + ", units " + o.UnitsToModify.Count);
+                foreach (var o in again.objectives.OfType<NuclearOption.SavedMission.Objectives.FactionScoreSavedObjective>()) Logger.LogInfo("EDITOR saved objective " + o.UniqueName + ": " + o.score.ToString("R"));
+            }
+            else Logger.LogError("EDITOR cannot load the copy: " + fault);
             Logger.LogInfo("EDITOR finished");
+        }
+
+        // makes one node of each kind through the panels an author uses, then opens the node graph
+        private IEnumerator NodeCheck(MissionEditor editor)
+        {
+            foreach (var button in editor.GetComponentsInChildren<HighlightButton>())
+            {
+                button.GetComponent<Button>().onClick.Invoke();
+                yield return new WaitForSecondsRealtime(1f);
+                var lists = editor.GetComponentInChildren<ObjectiveEditorV2>();
+                if (lists != null)
+                {
+                    yield return Pick<ObjectiveType>(editor, lists, "ShowNewObjectivePanel", "Bloom Status");
+                    lists.ShowOutcomeList();
+                    yield return Pick<OutcomeType>(editor, lists, "ShowNewOutcomePanel", "Bloom Waves");
+                    lists.ShowOutcomeList();
+                    yield return Snap("outcomes");
+                }
+                var graph = editor.GetComponentInChildren<ObjectiveOutcomeGraph>();
+                if (graph != null)
+                {
+                    yield return Snap("graph");
+                    var menu = graph.GetComponentInChildren<NuclearOption.NodeGraph.GraphEditor>();
+                    menu.OpenContextMenu(default, new Vector2(Screen.width * 0.4f, Screen.height * 0.8f));
+                    foreach (var f in menu.ContextMenu.GetComponentsInChildren<TMP_InputField>()) f.text = "Bloom";
+                    yield return Snap("graph_menu");
+                }
+                editor.Tabs.HideTab(true);
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+        }
+
+        private IEnumerator Pick<T>(MissionEditor editor, ObjectiveEditorV2 lists, string show, string label) where T : struct, Enum
+        {
+            AccessTools.Method(typeof(ObjectiveEditorV2), show).Invoke(lists, null);
+            yield return new WaitForSecondsRealtime(0.6f);
+            var panel = editor.GetComponentInChildren<NewPanelBase<T>>();
+            var list = panel == null ? null : AccessTools.Field(typeof(NewPanelBase<T>), "typeDropdown").GetValue(panel) as TMP_Dropdown;
+            int at = list == null ? -1 : list.options.FindIndex(o => o.text == label);
+            Logger.LogInfo("EDITOR node " + label + ": panel " + (panel != null) + ", in the list at " + at);
+            if (at < 0) yield break;
+            list.value = at;
+            yield return Snap("new_" + label.Replace(" ", ""));
+            AccessTools.Method(typeof(NewPanelBase<T>), "Create").Invoke(panel, null);
+            yield return Snap("edit_" + label.Replace(" ", ""));
         }
     }
 }

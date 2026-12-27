@@ -12,25 +12,28 @@ namespace TheBloom
     internal class Mortar : MonoBehaviour
     {
         internal const string Key = "Bloom_Mortar", Glob = "Bloom_MortarGlob";
-        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.5f;
+        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.2f;
         private Building unit;
-        private Animator anim;
         private readonly List<Transform> mouths = new List<Transform>();
         private readonly List<Vector3> aimed = new List<Vector3>();
 
         private IEnumerator Start()
         {
             unit = GetComponent<Building>();
-            anim = GetComponentInChildren<Animator>();
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("muzzle_")) mouths.Add(t);
             if (mouths.Count == 0) { Plugin.Log.LogError(Key + " has no muzzles"); yield break; }
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) yield break;
             var s = HiveSettings.Read(unit.SavedUnit as SavedBuilding) ?? HiveSettings.Default(Key);
+            var told = WaveSwitch.Of(unit);
+            if (s["hold"] != 0) told.On = false;
+            told.Finished = true; // it sends no animals
             yield return new WaitForSeconds(s["first"] + Random.Range(0f, 4f));
             while (unit != null && !unit.disabled)
             {
+                if (!told.On && told.Extra == 0) { yield return new WaitForSeconds(1f); continue; }
                 var prey = Pick(s["range"] * 1000f);
                 if (prey == null) { yield return new WaitForSeconds(5f); continue; }
+                if (told.Extra > 0) told.Extra--;
                 yield return Salvo(prey, s["shots"]);
                 yield return new WaitForSeconds(s["every"] * Random.Range(0.9f, 1.15f));
             }
@@ -55,6 +58,8 @@ namespace TheBloom
             foreach (var u in seen)
             {
                 float score = u is Building ? 0.6f : 1f;
+                // the throats lean forward, so it would rather fire that way
+                if (Vector3.Dot(Flat(u.transform.position - transform.position), transform.forward) < 0f) score *= 0.5f;
                 foreach (var o in seen) if (o != u && (o.transform.position - u.transform.position).sqrMagnitude < 70f * 70f) score += 0.5f;
                 foreach (var a in aimed) if ((a - u.GlobalPosition().AsVector3()).sqrMagnitude < 150f * 150f) score *= 0.45f;
                 score *= Random.Range(0.8f, 1.2f);
@@ -72,24 +77,32 @@ namespace TheBloom
             float far = Flat(spot.ToLocalPosition() - transform.position).magnitude, scatter = Mathf.Lerp(14f, 55f, far / MostRange);
             for (int i = 0; i < count && unit != null && !unit.disabled; i++)
             {
-                var mouth = mouths[i % mouths.Count];
-                if (mouth == null) continue;
-                if (anim != null) anim.SetTrigger("cough");
-                Gore.Puff(mouth.position, 1.5f);
-                yield return new WaitForSeconds(i == 0 ? Swell : 0.7f);
-                if (unit == null || unit.disabled || mouth == null) yield break;
-                if (prey != null && !prey.disabled) spot = prey.GlobalPosition();
-                Vector2 off = Random.insideUnitCircle * scatter;
-                Vector3 p = mouth.position, goal = spot.ToLocalPosition() + new Vector3(off.x, 0f, off.y);
-                if (!Arc(p, goal, out var speed, out float time)) continue;
-                // half the way it would need to lead a moving target, so that a driver who changes direction gets away
-                if (prey != null && !prey.disabled && prey.rb != null) Arc(p, goal + Flat(prey.rb.linearVelocity) * time * 0.5f, out speed, out time);
-                var m = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, p, Quaternion.LookRotation(speed), speed, null, unit);
-                m.gameObject.AddComponent<BoulderFlight>().Begin(m, speed, null);
-                Gore.Splat(p, 5f);
-                Gore.Puff(p + speed.normalized * 4f, 2.2f);
-                if (i == 0) Plugin.Log.LogInfo($"{unit.unitName} fires {count} globs at {prey.unitName}, {far:0} m, {speed.magnitude:0} m/s, {time:0} s of flight");
+                StartCoroutine(Cough(prefab, mouths[i % mouths.Count], prey, spot, scatter, i == 0 ? count : 0));
+                yield return new WaitForSeconds(0.7f);
             }
+            yield return new WaitForSeconds(Swell);
+        }
+
+        // one throat swells and lets go of a glob
+        private IEnumerator Cough(GameObject prefab, Transform mouth, Unit prey, GlobalPosition spot, float scatter, int tell)
+        {
+            if (mouth == null) yield break;
+            var anim = mouth.parent.GetComponentInChildren<Animator>();
+            if (anim != null) anim.SetTrigger("cough");
+            yield return new WaitForSeconds(Swell);
+            // a broken heart takes its mouths with it
+            if (unit == null || unit.disabled || mouth == null || !mouth.gameObject.activeInHierarchy) yield break;
+            if (prey != null && !prey.disabled) spot = prey.GlobalPosition();
+            Vector2 off = Random.insideUnitCircle * scatter;
+            Vector3 p = mouth.position, goal = spot.ToLocalPosition() + new Vector3(off.x, 0f, off.y);
+            if (!Arc(p, goal, out var speed, out float time)) yield break;
+            // half the way it would need to lead a moving target, so that a driver who changes direction gets away
+            if (prey != null && !prey.disabled && prey.rb != null) Arc(p, goal + Flat(prey.rb.linearVelocity) * time * 0.5f, out speed, out time);
+            var m = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, p, Quaternion.LookRotation(speed), speed, null, unit);
+            m.gameObject.AddComponent<BoulderFlight>().Begin(m, speed, null);
+            Gore.Splat(p, 5f);
+            Gore.Puff(p + speed.normalized * 4f, 2.2f);
+            if (tell > 0) Plugin.Log.LogInfo($"{unit.unitName} fires {tell} globs, {Flat(goal - p).magnitude:0} m, {speed.magnitude:0} m/s, {time:0} s of flight");
         }
 
         // the speed that carries a glob to a place at the steep angle

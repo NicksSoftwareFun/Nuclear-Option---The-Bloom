@@ -260,8 +260,12 @@ public static class BloomBuild
         // stock parts name meshes that a Bloom unit no longer has, and the game trips over the empty entries when the unit breaks
         foreach (var c in g.GetComponentsInChildren<Component>(true))
         {
-            if (c == null) continue; var so = new SerializedObject(c); var l = so.FindProperty("disintegrateObjects"); if (l == null || !l.isArray) continue; bool cut = false;
-            for (int i = l.arraySize - 1; i >= 0; i--) if (l.GetArrayElementAtIndex(i).objectReferenceValue == null) { l.DeleteArrayElementAtIndex(i); cut = true; }
+            if (c == null) continue; var so = new SerializedObject(c); bool cut = false;
+            foreach (var path in new[] { "disintegrateObjects", "damageMaterial.renderers", c.GetType().Name == "SetGlobalParticles" ? "systems" : null })
+            {
+                var l = path == null ? null : so.FindProperty(path); if (l == null || !l.isArray) continue;
+                for (int i = l.arraySize - 1; i >= 0; i--) if (l.GetArrayElementAtIndex(i).objectReferenceValue == null) { l.DeleteArrayElementAtIndex(i); cut = true; }
+            }
             if (cut) so.ApplyModifiedPropertiesWithoutUndo();
         }
         var p = PrefabUtility.SaveAsPrefabAsset(g, M + rel, out bool ok); UnityEngine.Object.DestroyImmediate(g); if (!ok) throw new Exception("save failed " + rel); return p;
@@ -641,7 +645,7 @@ public static class BloomBuild
         // the falling sac: a stock 500 kg bomb with its own body
         var b = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb500")); b.name = "Bloom_AcidSac"; b.transform.position = Vector3.zero; Kill(b, "MeshRenderer", "MeshFilter"); var s = Sac("sac"); s.transform.SetParent(b.transform, false); var info = CloneData("info_blastFrag500", M + "Weapons/Bloom_AcidSac_Info.asset", "weaponName", "Acid sac", "shortName", "ACID SAC", "description", "A sac of acid that bursts where it lands.", "costPerRound", 0f, "targetRequirements.maxSpeed", 30f);
         // the 500 kg bomb's own effects carry a shockwave that wrecks every vehicle near them, whatever the yield says
-        var mis = Need(b, "Missile"); Edit(mis, "blastYield", 70f, "pierceDamage", 300f, "warhead.airEffect", StockPrefab("explosion_100kg"), "warhead.armorEffect", StockPrefab("explosion_100kg"), "warhead.terrainEffect", StockPrefab("explosion_100kg_dusty"), "warhead.waterSurfaceEffect", StockPrefab("WaterSurfaceExplosion_100kg"), "warhead.underwaterEffect", StockPrefab("WaterSurfaceExplosion_100kg"), "info", info); var bd = CloneData("Bomb500", M + "Definitions/Bloom_AcidSac.asset", "jsonKey", "Bloom_AcidSac", "unitName", "Bloom Acid Sac", "code", "SAC", "description", "A sac of acid dropped by a Great Skate."); Edit(mis, "definition", bd); var bp = Save(b, "Prefabs/Units/Bloom_AcidSac.prefab"); Edit(bd, "unitPrefab", bp); Edit(info, "weaponPrefab", bp);
+        var mis = Need(b, "Missile"); Edit(mis, "blastYield", 45f, "pierceDamage", 300f, "warhead.airEffect", StockPrefab("explosion_100kg"), "warhead.armorEffect", StockPrefab("explosion_100kg"), "warhead.terrainEffect", StockPrefab("explosion_100kg_dusty"), "warhead.waterSurfaceEffect", StockPrefab("WaterSurfaceExplosion_100kg"), "warhead.underwaterEffect", StockPrefab("WaterSurfaceExplosion_100kg"), "info", info); var bd = CloneData("Bomb500", M + "Definitions/Bloom_AcidSac.asset", "jsonKey", "Bloom_AcidSac", "unitName", "Bloom Acid Sac", "code", "SAC", "description", "A sac of acid dropped by a Great Skate."); Edit(mis, "definition", bd); var bp = Save(b, "Prefabs/Units/Bloom_AcidSac.prefab"); Edit(bd, "unitPrefab", bp); Edit(info, "weaponPrefab", bp);
         // the same sac while it still hangs under the belly
         var hang = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb_500_internal")); hang.name = "Bloom_AcidSac_hung"; var one = hang.transform.Find("bomb_500"); one.localPosition = Vector3.zero; one.GetComponent<MeshFilter>().sharedMesh = null; var hs = Sac("sac"); hs.transform.SetParent(one, false); var lg = one.GetComponent<LODGroup>(); if (lg != null) UnityEngine.Object.DestroyImmediate(lg); Edit(Need(one.gameObject, "MountedMissile"), "info", info, "railLength", 1f, "deploySound", AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/lob.wav")); var hp = Save(hang, "Prefabs/Units/Bloom_AcidSac_hung.prefab");
         var f = skate; Component unit; var g = FlyerBody(f, out unit); var sacs = Mount("bomb_500_internal", "AcidSacs", "Acid sacs", info, 1, hp); Edit(sacs, "missileBay", false);

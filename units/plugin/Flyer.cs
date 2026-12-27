@@ -178,7 +178,7 @@ namespace TheBloom
     [HarmonyPatch(typeof(Missile), nameof(Missile.SetAimpoint))]
     internal static class ScatterPatch
     {
-        private const float Spread = 32f;
+        private const float Spread = 42f;
 
         private static void Prefix(Missile __instance, ref GlobalPosition __0)
         {

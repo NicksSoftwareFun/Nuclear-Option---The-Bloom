@@ -24,6 +24,14 @@ namespace TheBloom.Swarm
         public readonly Dictionary<int, float> SkipUntil = new Dictionary<int, float>();
         public readonly HashSet<int> Skip = new HashSet<int>();
         public bool Dead;
+        // Hidden stand-in vehicle the game targets.
+        public Unit Carrier;
+        public List<UnityEngine.Rigidbody> Bodies;
+        public float NextHide, CarrierBorn;
+        public Vector3 Heading;
+        // Set by the assault demo: where the pack goes when nothing is in reach.
+        public bool HasGoal;
+        public Vector3 Goal;
     }
 
     /// <summary>
@@ -96,7 +104,22 @@ namespace TheBloom.Swarm
                 }
             }
 
-            foreach (Pack pack in Packs) UpdatePack(pack, dt);
+            foreach (Pack pack in Packs)
+            {
+                UpdatePack(pack, dt);
+                if (pack.Carrier == null && now - pack.CarrierBorn > 3f && Settings.PackCarriers.Value)
+                {
+                    pack.CarrierBorn = now;
+                    Carriers.SpawnForPack(pack);
+                }
+                Carriers.MovePackCarrier(pack, now);
+                // A little dust from the moving crowd: about one puff per 8 creatures per second.
+                if (!pack.Engaged && pack.Members.Count > 0 && Random.value < pack.Members.Count * dt / 8f)
+                {
+                    int i = pack.Members[Random.Range(0, pack.Members.Count)];
+                    if (Swarm.Vel[i].sqrMagnitude > 4f && !Swarm.InWater[i]) BloomFx.Dust(Swarm.Pos[i], Swarm.Vel[i]);
+                }
+            }
 
             Swarm.Step(dt);
             Flocks.Tick(dt);
@@ -120,6 +143,7 @@ namespace TheBloom.Swarm
         {
             Swarm.ClearAll();
             Flocks.Clear();
+            Carriers.Clear();
             foreach (Pack p in Packs) Roads.Use(p.Route, -1);
             Packs.Clear();
             Targets.Clear();
@@ -143,7 +167,7 @@ namespace TheBloom.Swarm
         private static void Prune(Pack pack)
         {
             List<int> m = pack.Members;
-            Vector3 sum = Vector3.zero;
+            Vector3 sum = Vector3.zero, vsum = Vector3.zero;
             int w = 0;
             for (int k = 0; k < m.Count; k++)
             {
@@ -151,14 +175,22 @@ namespace TheBloom.Swarm
                 if (!Swarm.IsAlive(i) || Swarm.PackId[i] != pack.Id) continue;
                 m[w++] = i;
                 sum += Swarm.Pos[i];
+                vsum += Swarm.Vel[i];
             }
             if (w < m.Count) m.RemoveRange(w, m.Count - w);
-            if (w > 0) pack.Centroid = sum / w;
+            if (w > 0)
+            {
+                pack.Centroid = sum / w;
+                Vector3 hv = vsum / w; hv.y = 0f;
+                if (hv.sqrMagnitude > 0.5f) pack.Heading = hv.normalized;
+            }
         }
 
         private static void RemovePack(int index)
         {
             Pack pack = Packs[index];
+            Carriers.Destroy(pack.Carrier);
+            pack.Carrier = null;
             Roads.Use(pack.Route, -1);
             pack.Route = null;
             Packs.RemoveAt(index);
@@ -234,7 +266,13 @@ namespace TheBloom.Swarm
             {
                 pack.Target = -1;
                 int objective = Targets.Nearest(pack.Centroid, 1e7f, pack.Skip);
-                if (objective >= 0)
+                if (pack.HasGoal && Flat(pack.Goal - pack.Centroid) > 150f)
+                {
+                    if (pack.Route == null || (pack.Goal - pack.RouteGoal).sqrMagnitude > 50f * 50f || now - pack.LastRouteTime > 45f)
+                        Replan(pack, pack.Goal, now);
+                    pack.IdleSince = now;
+                }
+                else if (objective >= 0)
                 {
                     Vector3 goal = Targets.Entries[objective].Pos;
                     if (pack.Route == null || (goal - pack.RouteGoal).sqrMagnitude > 200f * 200f || now - pack.LastRouteTime > 30f)
@@ -430,6 +468,35 @@ namespace TheBloom.Swarm
             if (!Physics.Raycast(ray, out RaycastHit hit, 30000f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)) return false;
             globalPoint = hit.point - Datum.originPosition;
             return true;
+        }
+
+        /// <summary>Spawns packs around a point; with a goal they march there when nothing is in reach.</summary>
+        public static int SpawnPacks(Vector3 center, int packs, int size, bool hasGoal, Vector3 goal, float speed)
+        {
+            int spawned = 0;
+            float now = Time.time;
+            for (int p = 0; p < packs; p++)
+            {
+                int budget = Settings.Cap - Swarm.AliveCount;
+                if (budget <= 0) break;
+                int count = Mathf.Min(size, budget);
+                var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f };
+                float ang = p * 2.39996f + Random.value;
+                Vector3 pc = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * (p == 0 ? 0f : 12f + 6f * Mathf.Sqrt(p) * 4f);
+                float discR = Mathf.Sqrt(count) * 1.3f;
+                for (int k = 0; k < count; k++)
+                {
+                    Vector2 off = Random.insideUnitCircle * discR;
+                    int i = Swarm.Spawn(pc + new Vector3(off.x, 0f, off.y), pack.Id, speed);
+                    if (i < 0) break;
+                    pack.Members.Add(i);
+                    spawned++;
+                }
+                if (pack.Members.Count == 0) break;
+                pack.Centroid = pc;
+                Packs.Add(pack);
+            }
+            return spawned;
         }
 
         public static void SpawnWave(Vector3 center, bool auto)

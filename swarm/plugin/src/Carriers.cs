@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// Hidden stock units that stand in for a flock or a ground pack, so the game's
+    /// detection, HUD, turrets, missiles and AI pilots can see and lock the swarm.
+    /// Carriers are invisible, have no colliders, take no damage, never fire and are
+    /// moved by the plugin. They are removed when their flock or pack dies.
+    /// </summary>
+    internal static class Carriers
+    {
+        private static readonly HashSet<Unit> all = new HashSet<Unit>();
+        public static readonly Dictionary<Unit, Pack> ByPack = new Dictionary<Unit, Pack>();
+
+        public static bool Is(Unit u) => u != null && all.Contains(u);
+        public static int Count => all.Count;
+
+        public static void Register(Unit u) { if (u != null) all.Add(u); }
+        public static void Unregister(Unit u) { if (u != null) { all.Remove(u); ByPack.Remove(u); } }
+
+        /// <summary>Makes a unit invisible, silent and inert. Safe to repeat.</summary>
+        public static void Hide(Unit a, List<Rigidbody> bodies)
+        {
+            bodies.Clear();
+            bodies.AddRange(a.GetComponentsInChildren<Rigidbody>(true));
+            foreach (Rigidbody rb in bodies) { rb.isKinematic = true; rb.useGravity = false; rb.detectCollisions = false; }
+            foreach (Collider c in a.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            foreach (Renderer r in a.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; r.forceRenderingOff = true; }
+            foreach (AudioSource s in a.GetComponentsInChildren<AudioSource>(true)) s.mute = true;
+            foreach (ParticleSystem ps in a.GetComponentsInChildren<ParticleSystem>(true)) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            foreach (Light l in a.GetComponentsInChildren<Light>(true)) l.enabled = false;
+            foreach (TrailRenderer t in a.GetComponentsInChildren<TrailRenderer>(true)) t.enabled = false;
+            if (a is Aircraft ac && ac.pilots != null)
+                foreach (Pilot p in ac.pilots)
+                    if (p != null && p.currentState != null) p.SwitchState(null);
+        }
+
+        public static void Destroy(Unit u)
+        {
+            if (u == null) return;
+            Unregister(u);
+            try
+            {
+                var nm = NuclearOption.Networking.NetworkManagerNuclearOption.i;
+                if (nm != null && nm.Server.Active) nm.ServerObjectManager.Destroy(u.Identity, true);
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Carrier removal failed: " + ex.Message); }
+        }
+
+        // ---- Ground packs ----
+
+        private static UnitDefinition packDef;
+        private static bool packDefMissing;
+
+        private static UnitDefinition PackDefinition()
+        {
+            if (packDef != null || packDefMissing) return packDef;
+            string key = Settings.PackCarrierVehicle.Value;
+            if (Encyclopedia.Lookup != null && Encyclopedia.Lookup.TryGetValue(key, out UnitDefinition d) && d != null && d.unitPrefab != null)
+                packDef = d;
+            else
+            {
+                packDefMissing = true;
+                BloomLog.Add($"Pack carrier vehicle {key} not found: defenders cannot lock ground packs", true);
+            }
+            return packDef;
+        }
+
+        public static void SpawnForPack(Pack p)
+        {
+            if (p.Carrier != null || p.Members.Count == 0) return;
+            UnitDefinition def = PackDefinition();
+            if (def == null) return;
+            FactionHQ hq = Flocks.BloomHQ();
+            if (hq == null) return;
+            try
+            {
+                Spawner sp = NetworkSceneSingleton<Spawner>.i;
+                Vector3 pos = p.Centroid;
+                GroundVehicle v = sp.SpawnVehicle(def.unitPrefab, new GlobalPosition(pos), Quaternion.identity, Vector3.zero, hq,
+                    "Bloom Pack " + p.Id, 0.5f, true, null);
+                if (v == null) return;
+                p.Carrier = v;
+                Register(v);
+                ByPack[v] = p;
+                p.Bodies = new List<Rigidbody>();
+                Hide(v, p.Bodies);
+                p.NextHide = Time.time + 1f;
+                p.CarrierBorn = Time.time;
+            }
+            catch (System.Exception ex)
+            {
+                SwarmPlugin.Log.LogError("Pack carrier spawn failed: " + ex.Message);
+                packDefMissing = true;
+            }
+        }
+
+        public static void MovePackCarrier(Pack p, float now)
+        {
+            Unit c = p.Carrier;
+            if (c == null) return;
+            if (c.disabled) { Unregister(c); p.Carrier = null; return; }
+            if (now < p.CarrierBorn + 5f || now > p.NextHide)
+            {
+                p.NextHide = now + 2f;
+                Hide(c, p.Bodies);
+            }
+            Vector3 fwd = p.Heading.sqrMagnitude > 0.01f ? p.Heading : Vector3.forward;
+            c.transform.SetPositionAndRotation(p.Centroid + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+        }
+
+        public static void Clear()
+        {
+            foreach (Unit u in new List<Unit>(all)) Destroy(u);
+            all.Clear();
+            ByPack.Clear();
+            packDef = null;
+            packDefMissing = false;
+        }
+    }
+}

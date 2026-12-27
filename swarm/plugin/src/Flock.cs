@@ -131,7 +131,9 @@ namespace TheBloom.Swarm
                 if (a == null) return null;
                 SwarmPlugin.Log.LogInfo($"Flock {f.Id} carrier {def.jsonKey} owned by {Name(hq)}, attacking {Name(Targets.TargetHQ)}");
                 ByCarrier[a] = f;
-                Hide(f, a);
+                Carriers.Register(a);
+                f.Bodies = new List<Rigidbody>();
+                Carriers.Hide(a, f.Bodies);
                 return a;
             }
             catch (System.Exception ex)
@@ -156,23 +158,6 @@ namespace TheBloom.Swarm
             return lightest;
         }
 
-        /// <summary>The carrier is invisible, silent, has no colliders and is moved by the flock.</summary>
-        private static void Hide(Flock f, Aircraft a)
-        {
-            f.Bodies = new List<Rigidbody>(a.GetComponentsInChildren<Rigidbody>(true));
-            foreach (Rigidbody rb in f.Bodies) { rb.isKinematic = true; rb.useGravity = false; rb.detectCollisions = false; }
-            foreach (Collider c in a.GetComponentsInChildren<Collider>(true)) c.enabled = false;
-            foreach (Renderer r in a.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; r.forceRenderingOff = true; }
-            foreach (AudioSource s in a.GetComponentsInChildren<AudioSource>(true)) s.mute = true;
-            foreach (ParticleSystem ps in a.GetComponentsInChildren<ParticleSystem>(true)) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            foreach (Light l in a.GetComponentsInChildren<Light>(true)) l.enabled = false;
-            foreach (TrailRenderer t in a.GetComponentsInChildren<TrailRenderer>(true)) t.enabled = false;
-            // No AI pilot: the flock steers the carrier.
-            if (a.pilots != null)
-                foreach (Pilot p in a.pilots)
-                    if (p != null && p.currentState != null) p.SwitchState(null);
-        }
-
         public static void Clear()
         {
             foreach (Flock f in All) DestroyCarrier(f);
@@ -193,12 +178,7 @@ namespace TheBloom.Swarm
         {
             if (f.Carrier == null) return;
             ByCarrier.Remove(f.Carrier);
-            try
-            {
-                var nm = NetworkManagerNuclearOption.i;
-                if (nm != null && nm.Server.Active) nm.ServerObjectManager.Destroy(f.Carrier.Identity, true);
-            }
-            catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Carrier removal failed: " + ex.Message); }
+            Carriers.Destroy(f.Carrier);
             f.Carrier = null;
         }
 
@@ -340,7 +320,7 @@ namespace TheBloom.Swarm
             if (f.Carrier.disabled)
             {
                 SwarmPlugin.Log.LogWarning($"Flock {f.Id} carrier was disabled (state {f.Carrier.unitState})");
-                ByCarrier.Remove(f.Carrier); f.Carrier = null; return;
+                ByCarrier.Remove(f.Carrier); Carriers.Unregister(f.Carrier); f.Carrier = null; return;
             }
             Vector3 local = f.Center + Datum.originPosition;
             Quaternion rot = f.AnchorVel.sqrMagnitude > 1f ? Quaternion.LookRotation(f.AnchorVel) : Quaternion.identity;
@@ -348,7 +328,7 @@ namespace TheBloom.Swarm
             {
                 // Parts can be set up after spawn, so keep them hidden and inert.
                 f.NextHide = now + 2f;
-                Hide(f, f.Carrier);
+                Carriers.Hide(f.Carrier, f.Bodies);
             }
             f.Carrier.transform.SetPositionAndRotation(local, rot);
         }

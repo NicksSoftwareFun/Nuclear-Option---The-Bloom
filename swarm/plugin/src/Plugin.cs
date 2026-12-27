@@ -37,11 +37,13 @@ namespace TheBloom.Swarm
             BloomLog.CheckKeys();
             Director.Tick(Time.deltaTime);
             Demo.Tick();
+            Assault.Tick();
         }
 
         private void LateUpdate()
         {
             Demo.LateTick();
+            Assault.LateTick();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             SwarmRenderer.Draw();
             FlockRenderer.Draw();
@@ -106,6 +108,8 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> FlockAltitude;
         public static ConfigEntry<float> FlockOrbitRadius;
         public static ConfigEntry<float> FlyerHitPoints;
+        public static ConfigEntry<bool> PackCarriers;
+        public static ConfigEntry<string> PackCarrierVehicle;
         public static ConfigEntry<float> FlyerBlastTolerance;
         public static ConfigEntry<string> CarrierAircraft;
 
@@ -158,6 +162,8 @@ namespace TheBloom.Swarm
             FlockAltitude = cfg.Bind("Flock", "Altitude", 220f, "Flock height above ground on the way in, m.");
             FlockOrbitRadius = cfg.Bind("Flock", "OrbitRadius", 550f, "Flocks circle their target at this radius, m.");
             FlyerHitPoints = cfg.Bind("Flock", "HitPoints", 30f, "Skate hit points. One 30 mm hit is about 260.");
+            PackCarriers = cfg.Bind("Pack", "Carriers", true, "Give each ground pack a hidden stand-in vehicle so defenders, artillery and aircraft can target it.");
+            PackCarrierVehicle = cfg.Bind("Pack", "CarrierVehicle", "Truck2-L", "jsonKey of the unarmed vehicle that stands in for a ground pack.");
             FlyerBlastTolerance = cfg.Bind("Flock", "BlastTolerance", 0.12f, "Blast damage to Skates is divided by this. 0.12 lets an AeroSentry flak burst kill Skates within about 8 m.");
             CarrierAircraft = cfg.Bind("Flock", "CarrierAircraft", "COIN", "jsonKey of the hidden stock aircraft (COIN is the CI-22 Cricket) that stands in for a flock so air defences can lock it.");
 

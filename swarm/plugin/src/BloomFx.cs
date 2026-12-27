@@ -175,6 +175,34 @@ namespace TheBloom.Swarm
             }
         }
 
+        /// <summary>A ground creature dies: a smaller splash of amber and purple goo.</summary>
+        public static void GroundGoo(Vector3 localPos, Vector3 push)
+        {
+            if (!Ready()) return;
+            if (!drops.isPlaying) drops.Play();
+            if (!mist.isPlaying) mist.Play();
+            for (int k = 0; k < 22; k++)
+            {
+                bool purple = k % 5 >= 3;
+                Color32 c = purple ? (Random.value < 0.5f ? Purple : PurpleDark) : (Random.value < 0.6f ? Amber : AmberDark);
+                Vector3 v = push * 0.5f + new Vector3(Random.Range(-4f, 4f), Random.Range(2f, 8f), Random.Range(-4f, 4f));
+                Emit(drops, localPos + Vector3.up * 0.6f + Random.insideUnitSphere * 0.5f, v, Random.Range(0.15f, 0.45f), Random.Range(0.8f, 1.6f), c);
+            }
+            Emit(mist, localPos + Vector3.up * 0.8f, Vector3.up * 1.5f, Random.Range(1.8f, 2.8f), Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 140, 30, 150));
+        }
+
+        // Dust kicked up by the crowd, from the game's own pooled ground dust.
+        private static int dustId = -2;
+
+        public static void Dust(Vector3 globalPos, Vector3 vel)
+        {
+            var pem = SceneSingleton<ParticleEffectManager>.i;
+            if (pem == null) return;
+            if (dustId == -2) { try { dustId = pem.GetSystemID("ContactDust"); } catch { dustId = -1; } }
+            if (dustId < 0) return;
+            pem.EmitParticles(dustId, 1, new GlobalPosition(globalPos), vel * 0.3f, 2f, 3f, 0.5f, 6f, 0.4f, 1f, 0.25f, 0.1f);
+        }
+
         public static void Clear()
         {
             if (drops != null) drops.Clear();

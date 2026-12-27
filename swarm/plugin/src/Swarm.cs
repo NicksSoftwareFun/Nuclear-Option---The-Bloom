@@ -158,6 +158,7 @@ namespace TheBloom.Swarm
             Hp[i] -= amount;
             if (Hp[i] <= 0f)
             {
+                BloomFx.GroundGoo(Pos[i] + Datum.originPosition, Vector3.zero);
                 Kill(i);
                 return true;
             }

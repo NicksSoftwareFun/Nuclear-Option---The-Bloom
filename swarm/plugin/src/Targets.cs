@@ -94,7 +94,7 @@ namespace TheBloom.Swarm
             int bestCount = 0;
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || u.NetworkHQ == null) continue;
+                if (u == null || u.disabled || u.NetworkHQ == null || Carriers.Is(u)) continue;
                 counts.TryGetValue(u.NetworkHQ, out int c);
                 counts[u.NetworkHQ] = ++c;
                 if (c > bestCount) { bestCount = c; best = u.NetworkHQ; }
@@ -411,6 +411,7 @@ namespace TheBloom.Swarm
                     if (crushing && Mathf.Abs(lx) < e.HalfWidth && Mathf.Abs(lz) < e.HalfLength)
                     {
                         Swarm.KilledByCrush++;
+                        BloomFx.GroundGoo(p[i] + Datum.originPosition, Vector3.zero);
                         Swarm.Kill(i);
                         continue;
                     }

@@ -156,7 +156,7 @@ namespace TheBloom.Swarm
             }
         }
 
-        private static Texture2D LoadTex(string name, bool linear)
+        public static Texture2D LoadTex(string name, bool linear)
         {
             byte[] png = Resource(name);
             if (png == null) return null;
@@ -167,7 +167,7 @@ namespace TheBloom.Swarm
             return t;
         }
 
-        private static Mesh[] LoadFrames(string file)
+        public static Mesh[] LoadFrames(string file)
         {
             byte[] gz = Resource(file);
             if (gz == null) return null;
@@ -188,7 +188,7 @@ namespace TheBloom.Swarm
                 var nor = new Vector3[v];
                 for (int i = 0; i < v; i++) pos[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                 for (int i = 0; i < v; i++) nor[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()) / 127f;
-                var m = new Mesh { name = "BloomSkate_" + f };
+                var m = new Mesh { name = file + "_" + f };
                 m.vertices = pos;
                 m.normals = nor;
                 m.uv = uv;

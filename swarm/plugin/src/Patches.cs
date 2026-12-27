@@ -54,9 +54,8 @@ namespace TheBloom.Swarm
             }
             else
             {
-                int fx = (int)ImpactType.GroundHits;
-                if (impactEffects != null && impactEffects.Length > fx && __instance.velocity.sqrMagnitude > 1f)
-                    impactEffects[fx]?.Play(localHit, Quaternion.LookRotation(-__instance.velocity.normalized, Vector3.up));
+                Vector3 n = hitG - (Swarm.Pos[idx] + Vector3.up * 0.6f);
+                BloomFx.Blood(localHit, n.sqrMagnitude > 1e-4f ? n.normalized : Vector3.up, Swarm.Vel[idx], __instance.velocity);
             }
 
             if (!visualOnly)

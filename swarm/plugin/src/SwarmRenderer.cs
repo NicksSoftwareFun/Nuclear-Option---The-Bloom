@@ -23,22 +23,34 @@ namespace TheBloom.Swarm
         public static float RenderMs;
         public static string ShaderName = "none";
 
+        // Baked Skitter clips (LOD1 mesh): run while moving, attack while clawing.
+        private static Mesh[] run, attack;
+        private static Material skin;
+        private static bool baked;
+        public const float ModelScale = 0.42f;
+        private static Matrix4x4[][] buckets;
+        private static int[] bucketCount;
+
         public static void Draw()
         {
             if (Swarm.HighWater == 0 || (Swarm.AliveCount == 0 && Swarm.CorpseCount == 0)) return;
             if (!triedSetup) Setup();
             if (!ready) return;
+            if (!baked) { DrawPlaceholder(); return; }
 
             watch.Reset();
             watch.Start();
             Vector3 origin = Datum.originPosition;
             Camera cam = Camera.main;
+            CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
+            if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
-            float maxDist = 6000f;
-            float maxDistSq = maxDist * maxDist;
+            float maxDistSq = 6000f * 6000f;
             float now = Time.time;
-            int n = 0;
+            int nr = run.Length, na = attack.Length;
+            for (int b = 0; b < bucketCount.Length; b++) bucketCount[b] = 0;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
+            Vector3 scale = Vector3.one * ModelScale;
 
             for (int i = 0; i < Swarm.HighWater; i++)
             {
@@ -46,72 +58,89 @@ namespace TheBloom.Swarm
                 if (s == CreatureState.Free) continue;
                 Vector3 p = Swarm.Pos[i] + origin;
                 if (cam != null && (p - camPos).sqrMagnitude > maxDistSq) continue;
-
                 float yaw = Swarm.Yaw[i];
-                float pitch = 0f, roll = 0f;
                 float ph = Swarm.Phase[i];
+                int bk;
+                Quaternion rot;
                 switch (s)
                 {
-                    case CreatureState.Moving:
-                    {
-                        Vector3 v = Swarm.Vel[i];
-                        float spd = Mathf.Sqrt(v.x * v.x + v.z * v.z);
-                        float gait = Mathf.Clamp01(spd / 6f);
-                        p.y += Mathf.Abs(Mathf.Sin(ph)) * 0.12f * gait;
-                        pitch = Mathf.Sin(ph * 2f) * 4f * gait;
-                        roll = Mathf.Sin(ph) * 3f * gait;
-                        break;
-                    }
                     case CreatureState.Clinging:
                     {
-                        // Lunge and claw at the target from the ground. Feet stay down: no creature climbs onto a vehicle.
-                        float lunge = Mathf.Sin(ph);
-                        float yr = yaw * Mathf.Deg2Rad;
-                        p += new Vector3(Mathf.Sin(yr), 0f, Mathf.Cos(yr)) * (0.15f * lunge);
-                        p.y += 0.04f * Mathf.Max(0f, lunge);
-                        pitch = -6f * Mathf.Max(0f, lunge);
+                        int f = Mathf.FloorToInt(ph * 1.667f) % na; if (f < 0) f += na;
+                        bk = nr + f;
+                        rot = Quaternion.Euler(0f, yaw, 0f);
                         break;
                     }
                     case CreatureState.Corpse:
                     {
                         float age = now - Swarm.DeathTime[i];
-                        roll = 85f;
-                        p.y += 0.1f - Mathf.Clamp01((age - 15f) / 10f) * 0.9f;
+                        p.y += -Mathf.Clamp01((age - 15f) / 10f) * 1.2f;
+                        bk = nr + na / 2;
+                        rot = Quaternion.Euler(0f, yaw, 80f + (i % 3) * 5f);
+                        p.y += 0.35f;
+                        break;
+                    }
+                    default:
+                    {
+                        Vector3 v = Swarm.Vel[i];
+                        float spd = v.x * v.x + v.z * v.z;
+                        int f = spd > 0.3f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
+                        if (f < 0) f += nr;
+                        bk = f;
+                        rot = Quaternion.Euler(0f, yaw, 0f);
                         break;
                     }
                 }
-                matrices[n++] = Matrix4x4.TRS(p, Quaternion.Euler(pitch, yaw, roll), Vector3.one);
+                buckets[bk][bucketCount[bk]++] = Matrix4x4.TRS(p, rot, scale);
                 mn = Vector3.Min(mn, p);
                 mx = Vector3.Max(mx, p);
             }
 
-            if (n > 0)
+            var bounds = new Bounds((mn + mx) * 0.5f, (mx - mn) + new Vector3(8f, 8f, 8f));
+            var rp = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
+            for (int b = 0; b < bucketCount.Length; b++)
             {
-                var bounds = new Bounds((mn + mx) * 0.5f, (mx - mn) + new Vector3(6f, 6f, 6f));
-                var rpBody = new RenderParams(bodyMat)
+                int c = bucketCount[b];
+                if (c == 0) continue;
+                Mesh mesh = b < nr ? run[b] : attack[b - nr];
+                for (int st = 0; st < c; st += Batch)
                 {
-                    worldBounds = bounds,
-                    shadowCastingMode = ShadowCastingMode.On,
-                    receiveShadows = true,
-                    layer = 0,
-                };
-                var rpGlow = new RenderParams(glowMat)
-                {
-                    worldBounds = bounds,
-                    shadowCastingMode = ShadowCastingMode.Off,
-                    receiveShadows = false,
-                    layer = 0,
-                };
-                for (int start = 0; start < n; start += Batch)
-                {
-                    int count = Mathf.Min(Batch, n - start);
-                    System.Array.Copy(matrices, start, chunk, 0, count);
-                    Graphics.RenderMeshInstanced(rpBody, body, 0, chunk, count, 0);
-                    Graphics.RenderMeshInstanced(rpGlow, glow, 0, chunk, count, 0);
+                    int n = Mathf.Min(Batch, c - st);
+                    System.Array.Copy(buckets[b], st, chunk, 0, n);
+                    Graphics.RenderMeshInstanced(rp, mesh, 0, chunk, n, 0);
                 }
             }
             watch.Stop();
             RenderMs = Mathf.Lerp(RenderMs, (float)watch.Elapsed.TotalMilliseconds, 0.05f);
+        }
+
+        private static void DrawPlaceholder()
+        {
+            Vector3 origin = Datum.originPosition;
+            float now = Time.time;
+            int n = 0;
+            Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
+            for (int i = 0; i < Swarm.HighWater; i++)
+            {
+                CreatureState s = Swarm.State[i];
+                if (s == CreatureState.Free) continue;
+                Vector3 p = Swarm.Pos[i] + origin;
+                float roll = 0f;
+                if (s == CreatureState.Corpse) { roll = 85f; p.y += 0.1f - Mathf.Clamp01((now - Swarm.DeathTime[i] - 15f) / 10f) * 0.9f; }
+                matrices[n++] = Matrix4x4.TRS(p, Quaternion.Euler(0f, Swarm.Yaw[i], roll), Vector3.one);
+                mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
+            }
+            if (n == 0) return;
+            var bounds = new Bounds((mn + mx) * 0.5f, (mx - mn) + new Vector3(6f, 6f, 6f));
+            var rpBody = new RenderParams(bodyMat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
+            var rpGlow = new RenderParams(glowMat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off };
+            for (int start = 0; start < n; start += Batch)
+            {
+                int count = Mathf.Min(Batch, n - start);
+                System.Array.Copy(matrices, start, chunk, 0, count);
+                Graphics.RenderMeshInstanced(rpBody, body, 0, chunk, count, 0);
+                Graphics.RenderMeshInstanced(rpGlow, glow, 0, chunk, count, 0);
+            }
         }
 
         private static void Setup()
@@ -131,8 +160,36 @@ namespace TheBloom.Swarm
             glowMat = MakeMaterial(shader, new Color(1f, 0.62f, 0.18f), new Color(1f, 0.55f, 0.12f) * 4f, 0.2f);
             body = CreatureMesh.BuildBody();
             glow = CreatureMesh.BuildGlow();
+            try
+            {
+                run = FlockRenderer.LoadFrames("skitter_run.bin.gz");
+                attack = FlockRenderer.LoadFrames("skitter_attack.bin.gz");
+                if (run != null && attack != null)
+                {
+                    skin = new Material(shader) { enableInstancing = true, name = "BloomSkitter" };
+                    skin.SetColor("_BaseColor", Color.white);
+                    Texture2D albedo = FlockRenderer.LoadTex("Skitter_albedo.png", false);
+                    Texture2D glowTex = FlockRenderer.LoadTex("Skitter_glow.png", false);
+                    if (albedo != null) { skin.SetTexture("_BaseMap", albedo); skin.SetTexture("_MainTex", albedo); }
+                    skin.SetFloat("_Smoothness", 0.4f);
+                    skin.SetFloat("_Metallic", 0f);
+                    if (glowTex != null)
+                    {
+                        skin.EnableKeyword("_EMISSION");
+                        skin.SetTexture("_EmissionMap", glowTex);
+                        skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
+                        skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                    }
+                    int nb = run.Length + attack.Length;
+                    buckets = new Matrix4x4[nb][];
+                    for (int b = 0; b < nb; b++) buckets[b] = new Matrix4x4[Swarm.Capacity];
+                    bucketCount = new int[nb];
+                    baked = true;
+                }
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogError("Skitter mesh load failed: " + ex.Message); }
             ready = true;
-            SwarmPlugin.Log.LogInfo($"Swarm renderer using {shader.name}");
+            SwarmPlugin.Log.LogInfo(baked ? $"Swarm renderer using {shader.name}, Skitter {run.Length}+{attack.Length} frames, {run[0].vertexCount} verts" : $"Swarm renderer using {shader.name}, placeholder body");
         }
 
         public static Shader FindLit() => FindShader("Universal Render Pipeline/Lit") ?? FindShader("Universal Render Pipeline/Simple Lit");

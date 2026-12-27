@@ -1,0 +1,836 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "None",
+  "Path": ""
+ },
+ "missionSettings": {
+  "description": "Test: the Bloom swarm pours through the pass and over the long bridge toward South Boscali airport. Spectator only.",
+  "allowEventContent": false,
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 1,
+  "rankMultiplier": 1.0,
+  "successfulSortieBonus": 0.25,
+  "nuclearEscalationThreshold": 0.0,
+  "strategicEscalationThreshold": 0.0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0,
+  "cameraStartPosition": {
+   "IsOverride": false,
+   "Value": {
+    "Position": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "Rotation": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "w": 0.0
+    }
+   }
+  },
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "wrecksMaxNumber": 0,
+  "wrecksDecayTime": 0.0
+ },
+ "environment": {
+  "timeOfDay": 15.5,
+  "timeFactor": 0.0,
+  "weatherIntensity": 0.2,
+  "cloudAltitude": 2000.0,
+  "windSpeed": 0.0,
+  "windTurbulence": 0.0,
+  "windHeading": 0.0,
+  "windRandomHeading": 0.0,
+  "moonPhase": 14.0
+ },
+ "aircraft": [
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9500.0,
+    "y": 300.0,
+    "z": -6800.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 1.0,
+   "bravery": 1.0,
+   "startingSpeed": 50.0
+  },
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9350.0,
+    "y": 320.0,
+    "z": -6920.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 1.0,
+   "bravery": 1.0,
+   "startingSpeed": 50.0
+  },
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9200.0,
+    "y": 340.0,
+    "z": -7040.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 1.0,
+   "bravery": 1.0,
+   "startingSpeed": 50.0
+  }
+ ],
+ "vehicles": [
+  {
+   "type": "SPAAG1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -8430,
+    "y": 87.0,
+    "z": -7519
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.979404681547016,
+    "z": 0.0,
+    "w": 0.20190708200503557
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Bridge SPAAG1 1",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -8379,
+    "y": 84.0,
+    "z": -7613
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.979404681547016,
+    "z": 0.0,
+    "w": 0.20190708200503557
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Bridge MBT 2",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -8318,
+    "y": 79.0,
+    "z": -7693
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.979404681547016,
+    "z": 0.0,
+    "w": 0.20190708200503557
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Bridge MBT 3",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -8478,
+    "y": 92.0,
+    "z": -7398
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.979404681547016,
+    "z": 0.0,
+    "w": 0.20190708200503557
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Bridge AFV8_IFV 4",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -8510,
+    "y": 98.0,
+    "z": -7272
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.979404681547016,
+    "z": 0.0,
+    "w": 0.20190708200503557
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Bridge Linebreaker_IFV 5",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "SPAAG2",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -8545,
+    "y": 107.0,
+    "z": -7085
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.979404681547016,
+    "z": 0.0,
+    "w": 0.20190708200503557
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Bridge SPAAG2 6",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Truck2-MLRS",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9852,
+    "y": 137.0,
+    "z": -6344
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport Truck2-MLRS 1",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Truck2-MLRS",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9586,
+    "y": 138.0,
+    "z": -6298
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport Truck2-MLRS 2",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "HLT-MART",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9782,
+    "y": 136.0,
+    "z": -6665
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport HLT-MART 3",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9950,
+    "y": 136.0,
+    "z": -6694
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport MBT 4",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -10131,
+    "y": 137.0,
+    "z": -6393
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport MBT 5",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "SPAAG1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9743,
+    "y": 138.0,
+    "z": -6053
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport SPAAG1 6",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Truck2-M",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -9934,
+    "y": 139.0,
+    "z": -6086
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9659258262890683,
+    "z": 0.0,
+    "w": 0.25881904510252074
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Airport Truck2-M 7",
+   "holdPosition": true,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Matron",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -6179,
+    "y": 112.0,
+    "z": -14262
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Bloom Bloom_Matron 1",
+   "holdPosition": false,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Ironback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -6230,
+    "y": 111.0,
+    "z": -14200
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Bloom Bloom_Ironback 2",
+   "holdPosition": false,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Ironback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -6130,
+    "y": 113.0,
+    "z": -14320
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Bloom Bloom_Ironback 3",
+   "holdPosition": false,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Lobber",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -6280,
+    "y": 110.0,
+    "z": -14150
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Bloom Bloom_Lobber 4",
+   "holdPosition": false,
+   "skill": 1.0,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Lobber",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -6100,
+    "y": 114.0,
+    "z": -14380
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Bloom Bloom_Lobber 5",
+   "holdPosition": false,
+   "skill": 1.0,
+   "waypoints": []
+  }
+ ],
+ "ships": [],
+ "buildings": [
+  {
+   "type": "Bloom_Hive",
+   "faction": "Primeva",
+   "UniqueName": "Bloom Hive",
+   "globalPosition": {
+    "x": -5300.0,
+    "y": 95.0,
+    "z": -15800.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.25881904510252074,
+    "z": 0.0,
+    "w": 0.9659258262890683
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  }
+ ],
+ "scenery": [],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  }
+ ],
+ "airbases": [],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": []
+  }
+ ],
+ "outcomes": []
+}

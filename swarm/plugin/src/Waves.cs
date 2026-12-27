@@ -35,7 +35,7 @@ namespace TheBloom.Swarm
             public Vector2 ReinforceAt;
             public float Expand;            // swarmexpand=s: every s seconds a hive flings a hive rock toward the front
             public int ExpandMax = 16;      // swarmexpandmax: no more flinging once this many hives stand
-            public int Grow;                // swarmgrow=n: after the listed waves, keep coming, each n bigger (up to 8000)
+            public int Grow;                // swarmgrow=n: after the listed waves, keep coming, each n bigger (up to Swarm.MaxAlive)
             public bool Held;               // hold=1: waits for a start order from a mission editor node
             public bool Stopped;            // a stop order ended it
         }
@@ -190,7 +190,7 @@ namespace TheBloom.Swarm
                         for (int w = Wave; w < sizes.Count; w++) sizes[w] = given.Length > 1 && w - Wave < given.Length ? given[w - Wave] : per;
                     plan.Sizes = sizes.ToArray();
                     int peak = 0; foreach (int z in plan.Sizes) peak = Mathf.Max(peak, z);
-                    Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
+                    Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(Swarm.MaxAlive, peak + 200));
                 }
 
                 switch (act)
@@ -310,7 +310,7 @@ namespace TheBloom.Swarm
                     case "swarmfirst": p.First = F(v, p.First); break;
                     case "swarmrest": p.Rest = F(v, p.Rest); break;
                     case "swarmmax": p.Max = F(v, p.Max); break;
-                    case "swarmstart": p.Start = Mathf.Clamp((int)F(v, 0f), 0, 8000); break;
+                    case "swarmstart": p.Start = Mathf.Clamp((int)F(v, 0f), 0, Swarm.MaxAlive); break;
                     case "swarmspread": p.Spread = Mathf.Clamp(F(v, p.Spread), 50f, 5000f); break;
                     case "swarmhold": p.Hold = Mathf.Clamp(F(v, 0f), 0f, 3600f); break;
                     case "swarmline":
@@ -384,7 +384,7 @@ namespace TheBloom.Swarm
                     if (hq != null && hq != bloom) { defenders = hq; break; }
                 if (defenders != null) { Targets.ForcedHQ = defenders; Targets.Refresh(); }
                 int peak = plan.Start; foreach (int s in plan.Sizes) peak = Mathf.Max(peak, s);
-                Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, peak + 200));
+                Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(Swarm.MaxAlive, peak + 200));
                 if (plan.Held) { BloomLog.Add($"WAVES from {plan.Source.definition.jsonKey} held until a start order"); return; }
                 Begin(now);
         }
@@ -405,9 +405,9 @@ namespace TheBloom.Swarm
             if (plan.Grow > 0 && !plan.Stopped && Wave > 0 && Wave >= plan.Sizes.Length && toSpawn == 0)
             {
                 var l = new List<int>(plan.Sizes);
-                l.Add(Mathf.Min(8000, (l.Count > 0 ? l[l.Count - 1] : 400) + plan.Grow));
+                l.Add(Mathf.Min(Swarm.MaxAlive, (l.Count > 0 ? l[l.Count - 1] : 400) + plan.Grow));
                 plan.Sizes = l.ToArray();
-                Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, plan.Sizes[plan.Sizes.Length - 1] + 200));
+                Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(Swarm.MaxAlive, plan.Sizes[plan.Sizes.Length - 1] + 200));
             }
             // Waves keep coming out of the ground where the hive stood even if the player destroys it.
             if (plan.Source != null && !plan.Source.disabled) sourcePos = G(plan.Source);
@@ -415,7 +415,7 @@ namespace TheBloom.Swarm
             // Release the current wave in packs from the source, a few seconds apart.
             if (toSpawn > 0 && now >= nextRelease)
             {
-                int size = Mathf.Clamp(Settings.PackSize.Value, 20, 200);
+                int size = Mathf.Clamp(Settings.PackUnit, 20, 1000);
                 int n = Mathf.Min(size, toSpawn);
                 // Packs burst out of the ground at the hive and at two points along the way to the defenders,
                 // so the bulk of a wave is on the move within a minute instead of trickling out of one spot.
@@ -460,7 +460,7 @@ namespace TheBloom.Swarm
         private static void PreSpawn(float now)
         {
             int left = plan.Start, made = 0;
-            int size = Mathf.Clamp(Settings.PackSize.Value, 20, 200);
+            int size = Mathf.Clamp(Settings.PackUnit, 20, 1000);
             bool burrow = Settings.BurrowSpawn.Value;
             Settings.BurrowSpawn.Value = false; // they are already out, not digging up
             try
@@ -507,7 +507,7 @@ namespace TheBloom.Swarm
                 if (u == null || u.disabled || defenders == null || u.NetworkHQ != defenders) continue;
                 if (u is GroundVehicle) dv++; else if (u is Aircraft) da++; else if (u is Building) db++;
             }
-            SwarmPlugin.Log.LogInfo($"WAVES perf fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.0} ms draw={Director.DrawMs:0.0} ms cap={Settings.Cap} hives={hives.Count} defenders vehicles={dv} aircraft={da} buildings={db} killed={Swarm.TotalKilled}");
+            SwarmPlugin.Log.LogInfo($"WAVES perf fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.0} ms draw={Director.DrawMs:0.0} ms (packs {Director.PacksMs:0.0} step {Director.StepMs:0.0} crowd {SwarmRenderer.RenderMs:0.0}) alive={Swarm.AliveCount} corpses={Swarm.CorpseCount} packs={Director.Packs.Count} packSize={Settings.PackUnit} drawn full/mid/far/culled={SwarmRenderer.DrawnFull}/{SwarmRenderer.DrawnMid}/{SwarmRenderer.DrawnFar}/{SwarmRenderer.Culled} threads={Par.Workers} cap={Settings.Cap} hives={hives.Count} defenders vehicles={dv} aircraft={da} buildings={db} killed={Swarm.TotalKilled}");
             if (lead != null)
             {
                 // Why the front pack is where it is: its route, anchor speed, how spread out it is, and what it is after.

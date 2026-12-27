@@ -28,6 +28,7 @@ namespace TheBloom.Swarm
         public readonly Dictionary<int, float> SkipUntil = new Dictionary<int, float>();
         public readonly HashSet<int> Skip = new HashSet<int>();
         public bool Dead;
+        public bool Far;            // far from every camera and not fighting: moved every few frames
         // Hidden stand-in vehicle the game targets.
         public Unit Carrier;
         public List<UnityEngine.Rigidbody> Bodies;
@@ -113,9 +114,26 @@ namespace TheBloom.Swarm
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
 
             double tPacks = watch.Elapsed.TotalMilliseconds;
+            int ncam = CameraPoints(camPts);
+            float farSq = Settings.FarSimDistance.Value * Settings.FarSimDistance.Value;
+            int frame = Par.Frame;
             foreach (Pack pack in Packs)
             {
-                UpdatePack(pack, dt);
+                // Packs nobody is looking at closely and that are not fighting move every few frames.
+                bool far = !pack.Engaged && farSq > 0f && ncam > 0;
+                for (int c = 0; c < ncam && far; c++)
+                {
+                    float dx = pack.Centroid.x - camPts[c].x, dz = pack.Centroid.z - camPts[c].z;
+                    if (dx * dx + dz * dz < farSq) far = false;
+                }
+                pack.Far = far;
+                if (far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0) { Carriers.MovePackCarrier(pack, now); continue; }
+                {
+                    // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
+                    List<int> pm = pack.Members;
+                    for (int k = 0; k < pm.Count; k++) Swarm.Far[pm[k]] = far;
+                }
+                UpdatePack(pack, far ? dt * Swarm.FarStride : dt);
                 if (pack.Carrier == null && now - pack.CarrierBorn > 3f && Settings.PackCarriers.Value)
                 {
                     pack.CarrierBorn = now;
@@ -154,6 +172,19 @@ namespace TheBloom.Swarm
         }
 
         public static float PacksMs, StepMs;
+        private static readonly Vector3[] camPts = new Vector3[4];
+
+        /// <summary>Global positions of the cameras that are drawing (main view, targeting camera...).</summary>
+        internal static int CameraPoints(Vector3[] pts)
+        {
+            Vector3 o = Datum.originPosition;
+            int n = 0;
+            Camera main = Camera.main;
+            if (main != null) pts[n++] = main.transform.position - o;
+            foreach (Camera c in Camera.allCameras)
+                if (n < pts.Length && c != main) pts[n++] = c.transform.position - o;
+            return n;
+        }
 
         public static void ResetAll()
         {
@@ -237,8 +268,8 @@ namespace TheBloom.Swarm
             int n = pack.Members.Count;
             if (pack.Engaged || now < pack.NextRegroup) return false;
             pack.NextRegroup = now + 4f;
-            int unit = Mathf.Clamp(Settings.PackSize.Value, 10, 200);
-            int max = Mathf.Clamp(Settings.MaxPack.Value, unit, 1000);
+            int unit = Mathf.Clamp(Settings.PackUnit, 10, 1000);
+            int max = Mathf.Clamp(Settings.PackMax, unit, 2500);
             bool enemyNear = Targets.Nearest(pack.Centroid, Settings.SplitRange.Value, pack.Skip) >= 0;
             bool choke = Roads.DeckHeight(pack.Centroid, out _);
             if ((enemyNear || choke) && n > unit * 3 / 2)
@@ -298,13 +329,13 @@ namespace TheBloom.Swarm
             int n = pack.Members.Count;
 
             // Worn-down packs join a neighbour.
-            if (n < 8 || n < Settings.PackSize.Value / 6)
+            if (n < 8 || n < Settings.PackUnit / 6)
             {
                 Pack other = null;
                 float best = 250f * 250f;
                 foreach (Pack q in Packs)
                 {
-                    if (q == pack || q.Dead || q.Members.Count + n > Settings.PackSize.Value * 5 / 4) continue;
+                    if (q == pack || q.Dead || q.Members.Count + n > Settings.PackUnit * 5 / 4) continue;
                     float d = (q.Centroid - pack.Centroid).sqrMagnitude;
                     if (d < best) { best = d; other = q; }
                 }
@@ -511,7 +542,7 @@ namespace TheBloom.Swarm
                     uint h = (uint)i * 2654435761u;
                     float j1 = ((h >> 8) & 1023) / 1023f - 0.5f;
                     float j2 = ((h >> 18) & 1023) / 1023f - 0.5f;
-                    float sway = Mathf.Sin(Time.time * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
+                    float sway = Mathf.Sin(tnow * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
                     // Each creature keeps its own spot across the lane (hashed from its id), so there are
                     // no columns; separation spaces them out. Nick 12-27: no straight rows.
                     float j3 = ((((uint)i * 2246822519u + 374761393u) >> 20) & 1023) / 1023f - 0.5f;
@@ -705,7 +736,7 @@ namespace TheBloom.Swarm
             }
             WaveIndex++;
             int packs = Settings.PacksPerWave.Value + (auto ? (WaveIndex - 1) / 3 : 0);
-            int size = Mathf.Clamp(Settings.PackSize.Value, 4, 200);
+            int size = Mathf.Clamp(Settings.PackUnit, 4, 1000);
             int spawned = 0, made = 0;
             float now = Time.time;
             for (int p = 0; p < packs && budget > 0; p++)

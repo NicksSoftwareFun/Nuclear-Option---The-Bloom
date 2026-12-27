@@ -19,7 +19,17 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Swarm
     {
-        public const int Capacity = 8192;
+        public const int Capacity = 102400;
+        /// <summary>Most creatures the plugin will keep alive (Nick 12-27: 10x the old 8000).</summary>
+        public const int MaxAlive = 100000;
+        /// <summary>Creatures far from every camera and not fighting move every FarStride-th frame with a longer step.</summary>
+        public const int FarStride = 4;
+        public static readonly bool[] Far = new bool[Capacity];
+        /// <summary>Plugin frame of the last step, for drawing in-between positions of far creatures.</summary>
+        public static readonly int[] StepFrame = new int[Capacity];
+        internal static readonly float[] StepDt = new float[Capacity];
+        private static readonly byte[] act = new byte[Capacity];
+        private static readonly Vector3[] actVel = new Vector3[Capacity];
         /// <summary>Overall size of the land swarm creatures. Nick 12-27: crowd Skitters match the full-unit Skitter at 9.9 m long (model is 7.0 m at scale 0.42).</summary>
         public const float SizeScale = 9.9f / (7.0f * 0.42f);
         public const float BodyHeight = 0.6f * SizeScale;
@@ -80,11 +90,11 @@ namespace TheBloom.Swarm
         public static readonly float[] TunnelSecs = new float[Capacity];
 
         /// <summary>-1 waiting inside, 0..1 running out, 1 out (or never in a tunnel).</summary>
-        public static float Tunnel01(int i)
+        public static float Tunnel01(int i) => Tunnel01(i, Time.time);
+        public static float Tunnel01(int i, float now)
         {
             float st = TunnelStart[i];
             if (st < 0f) return 1f;
-            float now = Time.time;
             if (now < st) return -1f;
             float t = (now - st) / TunnelSecs[i];
             if (t >= 1f) { TunnelStart[i] = -1f; return 1f; }
@@ -93,11 +103,12 @@ namespace TheBloom.Swarm
         public const float EmergeSeconds = 40f / 30f; // the Emerge clip's length
 
         /// <summary>0 while still under ground, 1 once fully out (or not emerging).</summary>
-        public static float Emerge01(int i)
+        public static float Emerge01(int i) => Emerge01(i, Time.time);
+        public static float Emerge01(int i, float now)
         {
             float st = EmergeStart[i];
             if (st < 0f) return 1f;
-            float t = (Time.time - st) / EmergeSeconds;
+            float t = (now - st) / EmergeSeconds;
             if (t >= 1f) { EmergeStart[i] = -1f; return 1f; }
             return Mathf.Max(0f, t);
         }
@@ -137,6 +148,8 @@ namespace TheBloom.Swarm
             Init();
             if (freeTop == 0) return -1;
             int i = freeStack[--freeTop];
+            Far[i] = false;
+            StepFrame[i] = Par.Frame;
             if (i >= HighWater) HighWater = i + 1;
             Pos[i] = globalPos;
             Pred[i] = globalPos;
@@ -381,27 +394,46 @@ namespace TheBloom.Swarm
             if (dt <= 0f) return;
             float r = Swarm.Radius;
             float minDist = 2f * r;
-            float accel = Mathf.Clamp01(4f * dt);
+            int frame = Par.Frame;
+            float now = Time.time;
+            int hw = HighWater;
+            Roads.Prepare(); // deck lookups below run on worker threads
 
-            for (int i = 0; i < HighWater; i++)
+            // Steer. Far creatures only take every FarStride-th frame, with a longer step.
+            Par.For(hw, 2048, (a, b) =>
             {
-                switch (State[i])
+                for (int i = a; i < b; i++)
                 {
-                    case CreatureState.Moving:
+                    switch (State[i])
                     {
-                        Vector3 v = Vel[i];
-                        Vector3 d = Desired[i];
-                        v.x += (d.x - v.x) * accel;
-                        v.z += (d.z - v.z) * accel;
-                        Vel[i] = v;
-                        Pred[i] = new Vector3(Pos[i].x + v.x * dt, Pos[i].y, Pos[i].z + v.z * dt);
-                        break;
+                        case CreatureState.Moving:
+                        {
+                            float sd = dt;
+                            if (Far[i])
+                            {
+                                if (((i + frame) & (FarStride - 1)) != 0) { StepDt[i] = 0f; Pred[i] = Pos[i]; continue; }
+                                sd = Mathf.Min(dt * FarStride, 0.25f);
+                            }
+                            StepDt[i] = sd;
+                            float accel = Mathf.Clamp01(4f * sd);
+                            Vector3 v = Vel[i];
+                            Vector3 d = Desired[i];
+                            v.x += (d.x - v.x) * accel;
+                            v.z += (d.z - v.z) * accel;
+                            Vel[i] = v;
+                            Pred[i] = new Vector3(Pos[i].x + v.x * sd, Pos[i].y, Pos[i].z + v.z * sd);
+                            break;
+                        }
+                        case CreatureState.Clinging:
+                            StepDt[i] = dt;
+                            Pred[i] = ClingPos[i];
+                            break;
+                        default:
+                            StepDt[i] = 0f;
+                            break;
                     }
-                    case CreatureState.Clinging:
-                        Pred[i] = ClingPos[i];
-                        break;
                 }
-            }
+            });
 
             SpatialHash.Build(Pred, minDist);
             int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
@@ -411,111 +443,131 @@ namespace TheBloom.Swarm
                 Targets.PushOutOfFootprints(Pred, r);
             }
 
-            float invDt = 1f / dt;
+            bool emergeClip = SwarmRenderer.HasEmergeClip;
+            Par.For(hw, 2048, (a, b) =>
+            {
+                for (int i = a; i < b; i++) act[i] = 0;
+                for (int i = a; i < b; i++)
+                {
+                    CreatureState s = State[i];
+                    if (s != CreatureState.Moving && s != CreatureState.Clinging) continue;
+                    float sd = StepDt[i];
+                    if (sd <= 0f) continue;
+                    StepFrame[i] = frame;
+                    float invDt = 1f / sd;
+
+                    Vector3 np = Pred[i];
+                    // Smooth the solver's push-back so creatures packed into a jam settle instead of
+                    // shaking back and forth every frame.
+                    if (s == CreatureState.Moving)
+                    {
+                        Vector3 step = np - Pos[i];
+                        Vector3 prevStep = Vel[i] * sd;
+                        Vector3 smooth = Vector3.Lerp(prevStep, step, 0.35f);
+                        if (Vector3.Dot(step, prevStep) < 0f) smooth *= 0.5f; // direction flip = jitter
+                        np = new Vector3(Pos[i].x + smooth.x, np.y, Pos[i].z + smooth.z);
+                    }
+                    Vector3 nv = (np - Pos[i]) * invDt;
+                    nv.y = 0f;
+                    float cap = MaxSpeed[i] * 1.6f;
+                    if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
+                    if (s == CreatureState.Moving) Vel[i] = nv;
+
+                    // Running out of a warren tunnel: follow it, ignoring the pack until outside.
+                    if (s == CreatureState.Moving && TunnelStart[i] >= 0f)
+                    {
+                        float t01 = Tunnel01(i, now);
+                        if (t01 < 1f)
+                        {
+                            Vector3 ta = TunnelA[i], tb = TunnelB[i];
+                            Pos[i] = t01 < 0f ? ta : Vector3.Lerp(ta, tb, t01);
+                            if (t01 >= 0.98f) GroundY[i] = tb.y;
+                            Pred[i] = Pos[i];
+                            Vector3 d = tb - ta;
+                            Yaw[i] = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                            Vel[i] = t01 < 0f ? Vector3.zero : new Vector3(d.x, 0f, d.z) / TunnelSecs[i];
+                            Phase[i] += (t01 < 0f ? 0f : 9f) * sd;
+                            if (t01 > 0.85f && ((i + frame) & 7) == 0) act[i] = 1;
+                            continue;
+                        }
+                        GroundY[i] = TunnelB[i].y;
+                        Terrain.MarkFresh(i);
+                    }
+
+                    // Still digging out: hold position and rise out of the ground.
+                    if (s == CreatureState.Moving && EmergeStart[i] >= 0f)
+                    {
+                        float e01 = Emerge01(i, now);
+                        if (e01 < 1f)
+                        {
+                            float gy0 = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                            Pos[i] = new Vector3(Pos[i].x, emergeClip ? gy0 : gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
+                            Pred[i] = Pos[i];
+                            Vel[i] = Vector3.zero;
+                            Phase[i] += 6f * sd;
+                            if (((i + frame) & 15) == 0) act[i] = 2;
+                            continue;
+                        }
+                    }
+
+                    // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
+                    if (s == CreatureState.Moving && ((i + frame) & 3) == 0 && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
+
+                    // Height follows the terrain samples, smoothed.
+                    float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                    if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i] && Roads.NearDeck(Pos[i]))
+                    {
+                        // Pushed to a deck edge by the crowd: stay on the deck. Only blasts throw creatures off.
+                        Vector3 keep = Pos[i];
+                        Roads.ClampToDeck(ref keep, Pos[i].y, DeckHalfWidth - 1f);
+                        Pos[i] = keep; Pred[i] = keep; Vel[i] *= 0.3f;
+                        continue;
+                    }
+                    if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i])
+                    {
+                        // Ground fell away (stepped off a ledge, deck edge or cliff): fall instead of snapping down.
+                        Pos[i] = new Vector3(np.x, Pos[i].y, np.z);
+                        act[i] = 3;
+                        actVel[i] = new Vector3(nv.x, 1.5f, nv.z);
+                        continue;
+                    }
+                    np.y = Mathf.Lerp(Pos[i].y, gy, Mathf.Clamp01(10f * sd));
+                    if (np.y - gy < -8f) np.y = gy;
+                    Pos[i] = np;
+
+                    float speed = Mathf.Sqrt(nv.x * nv.x + nv.z * nv.z);
+                    if (s == CreatureState.Moving && speed > 1.5f)
+                    {
+                        float targetYaw = Mathf.Atan2(nv.x, nv.z) * Mathf.Rad2Deg;
+                        if (StrafeUntil[i] > now) { Vector3 lk = StrafeLook[i] - np; targetYaw = Mathf.Atan2(lk.x, lk.z) * Mathf.Rad2Deg; }
+                        Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * sd);
+                    }
+                    Phase[i] += (s == CreatureState.Clinging ? 9f : (speed > 1f ? speed : 0f) * 1.9f / SizeScale) * sd;
+                }
+            });
+
+            // Main-thread follow-ups (effects, falls) and the swarm bounds.
             bool any = false;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
             Vector3 mx = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-            for (int i = 0; i < HighWater; i++)
+            for (int i = 0; i < hw; i++)
             {
                 CreatureState s = State[i];
                 if (s != CreatureState.Moving && s != CreatureState.Clinging) continue;
-
-                Vector3 np = Pred[i];
-                // Smooth the solver's push-back so creatures packed into a jam settle instead of
-                // shaking back and forth every frame.
-                if (s == CreatureState.Moving)
+                byte ac = act[i];
+                if (ac != 0)
                 {
-                    Vector3 step = np - Pos[i];
-                    Vector3 prevStep = Vel[i] * dt;
-                    Vector3 smooth = Vector3.Lerp(prevStep, step, 0.35f);
-                    if (Vector3.Dot(step, prevStep) < 0f) smooth *= 0.5f; // direction flip = jitter
-                    np = new Vector3(Pos[i].x + smooth.x, np.y, Pos[i].z + smooth.z);
+                    if (ac == 1) BloomFx.Dust(Pos[i], Vector3.up * 4f);
+                    else if (ac == 2) BloomFx.Dust(Pos[i] + Vector3.up * BodyHeight, Vector3.up * 3f);
+                    else if (ac == 3) { Launch(i, actVel[i]); continue; }
                 }
-                Vector3 nv = (np - Pos[i]) * invDt;
-                nv.y = 0f;
-                float cap = MaxSpeed[i] * 1.6f;
-                if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
-                if (s == CreatureState.Moving) Vel[i] = nv;
-
-                // Running out of a warren tunnel: follow it, ignoring the pack until outside.
-                if (s == CreatureState.Moving && TunnelStart[i] >= 0f)
-                {
-                    float t01 = Tunnel01(i);
-                    if (t01 < 1f)
-                    {
-                        Vector3 a = TunnelA[i], b = TunnelB[i];
-                        Pos[i] = t01 < 0f ? a : Vector3.Lerp(a, b, t01);
-                        if (t01 >= 0.98f) GroundY[i] = b.y;
-                        Pred[i] = Pos[i];
-                        Vector3 d = b - a;
-                        Yaw[i] = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                        Vel[i] = t01 < 0f ? Vector3.zero : new Vector3(d.x, 0f, d.z) / TunnelSecs[i];
-                        Phase[i] += (t01 < 0f ? 0f : 9f) * dt;
-                        if (t01 > 0.85f && ((i + Time.frameCount) & 7) == 0) BloomFx.Dust(Pos[i], Vector3.up * 4f);
-                        continue;
-                    }
-                    GroundY[i] = TunnelB[i].y;
-                    Terrain.MarkFresh(i);
-                }
-
-                // Still digging out: hold position and rise out of the ground.
-                if (s == CreatureState.Moving && EmergeStart[i] >= 0f)
-                {
-                    float e01 = Emerge01(i);
-                    if (e01 < 1f)
-                    {
-                        float gy0 = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
-                        Pos[i] = new Vector3(Pos[i].x, SwarmRenderer.HasEmergeClip ? gy0 : gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
-                        Pred[i] = Pos[i];
-                        Vel[i] = Vector3.zero;
-                        Phase[i] += 6f * dt;
-                        if (((i + Time.frameCount) & 15) == 0) BloomFx.Dust(Pos[i] + Vector3.up * BodyHeight, Vector3.up * 3f);
-                        if (Pos[i].x < mn.x) mn.x = Pos[i].x; if (Pos[i].y < mn.y) mn.y = Pos[i].y; if (Pos[i].z < mn.z) mn.z = Pos[i].z;
-                        if (Pos[i].x > mx.x) mx.x = Pos[i].x; if (Pos[i].y > mx.y) mx.y = Pos[i].y; if (Pos[i].z > mx.z) mx.z = Pos[i].z;
-                        any = true;
-                        continue;
-                    }
-                }
-
-                // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
-                if (s == CreatureState.Moving && ((i + Time.frameCount) & 3) == 0 && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
-
-                // Height follows the terrain samples, smoothed.
-                float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
-                if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i] && Roads.NearDeck(Pos[i]))
-                {
-                    // Pushed to a deck edge by the crowd: stay on the deck. Only blasts throw creatures off.
-                    Vector3 keep = Pos[i];
-                    Roads.ClampToDeck(ref keep, Pos[i].y, DeckHalfWidth - 1f);
-                    Pos[i] = keep; Pred[i] = keep; Vel[i] *= 0.3f;
-                    continue;
-                }
-                if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i])
-                {
-                    // Ground fell away (stepped off a ledge, deck edge or cliff): fall instead of snapping down.
-                    Pos[i] = new Vector3(np.x, Pos[i].y, np.z);
-                    Launch(i, new Vector3(nv.x, 1.5f, nv.z));
-                    continue;
-                }
-                np.y = Mathf.Lerp(Pos[i].y, gy, Mathf.Clamp01(10f * dt));
-                if (np.y - gy < -8f) np.y = gy;
-                Pos[i] = np;
-
-                float speed = Mathf.Sqrt(nv.x * nv.x + nv.z * nv.z);
-                if (s == CreatureState.Moving && speed > 1.5f)
-                {
-                    float targetYaw = Mathf.Atan2(nv.x, nv.z) * Mathf.Rad2Deg;
-                    if (StrafeUntil[i] > Time.time) { Vector3 lk = StrafeLook[i] - np; targetYaw = Mathf.Atan2(lk.x, lk.z) * Mathf.Rad2Deg; }
-                    Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * dt);
-                }
-                Phase[i] += (s == CreatureState.Clinging ? 9f : (speed > 1f ? speed : 0f) * 1.9f / SizeScale) * dt;
-
-                if (np.x < mn.x) mn.x = np.x;
-                if (np.y < mn.y) mn.y = np.y;
-                if (np.z < mn.z) mn.z = np.z;
-                if (np.x > mx.x) mx.x = np.x;
-                if (np.y > mx.y) mx.y = np.y;
-                if (np.z > mx.z) mx.z = np.z;
+                Vector3 q = Pos[i];
+                if (q.x < mn.x) mn.x = q.x;
+                if (q.y < mn.y) mn.y = q.y;
+                if (q.z < mn.z) mn.z = q.z;
+                if (q.x > mx.x) mx.x = q.x;
+                if (q.y > mx.y) mx.y = q.y;
+                if (q.z > mx.z) mx.z = q.z;
                 any = true;
             }
 

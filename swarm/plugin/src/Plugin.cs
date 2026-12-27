@@ -71,6 +71,7 @@ namespace TheBloom.Swarm
     {
         private void Update()
         {
+            Par.Frame++;
             BloomLog.CheckKeys();
             Director.Tick(Time.deltaTime);
             Demo.Tick();
@@ -121,6 +122,9 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> WaiterDamageShare;
         public static ConfigEntry<float> FxDensity;
         public static ConfigEntry<float> CrowdDrawDistance;
+        public static ConfigEntry<float> FarSimDistance;
+        public static ConfigEntry<float> FullDetailDistance;
+        public static ConfigEntry<float> MidDetailDistance;
         public static ConfigEntry<int> ScatterPerCell;
         public static ConfigEntry<float> ScatterRange;
         public static ConfigEntry<float> LethalFall;
@@ -186,6 +190,10 @@ namespace TheBloom.Swarm
         /// <summary>Set by the assault demo for one session; not saved to the config.</summary>
         public static int CapOverride;
         public static int Cap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
+        /// <summary>Creatures per pack, grown with the cap so tens of thousands of creatures still make
+        /// a few hundred packs (each pack has one hidden carrier unit the game has to run).</summary>
+        public static int PackUnit => Mathf.Clamp(Mathf.Max(PackSize.Value, Cap / 160), 4, 1000);
+        public static int PackMax => Mathf.Clamp(Mathf.Max(MaxPack.Value, PackUnit * 2), PackUnit, 2500);
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
@@ -204,6 +212,9 @@ namespace TheBloom.Swarm
             WaiterDamageShare = cfg.Bind(prefix + "Combat", "SecondRingDamageShare", 0.35f, "Creatures crowding round a target in the second ring claw at this fraction of a clinging creature's rate.");
             MenuVisible = cfg.Bind(prefix + "Menu", "ShowBloomMenu", false, "Show the Bloom menu (also switched in the game's gameplay settings).");
             FxDensity = cfg.Bind(prefix + "Effects", "GooAndDustAmount", 1f, "Amount of goo, blood and dust particles (0 to 1). Lower it to protect the frame rate.");
+            FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
+            FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
+            MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");
             CrowdDrawDistance = cfg.Bind(prefix + "Swarm", "CrowdDrawDistance", 6000f, "Crowd creatures are drawn out to this distance from the camera, in metres.");
             ScatterEnabled = cfg.Bind(prefix + "Creep", "Scatter", true, "Coral and Bloom rock grow on creep that has been there a while, denser the older it is. Decoration only, no collision.");
             ScatterPerCell = cfg.Bind(prefix + "Creep", "ScatterPerCell", 8, "Most coral and rock pieces on each 20 m creep cell once it is old.");

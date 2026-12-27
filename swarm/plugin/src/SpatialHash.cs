@@ -7,7 +7,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class SpatialHash
     {
-        private const int TableSize = 32768;
+        private const int TableSize = 262144;
         private const int Mask = TableSize - 1;
 
         private static readonly int[] head = new int[TableSize];
@@ -45,58 +45,66 @@ namespace TheBloom.Swarm
             }
         }
 
-        /// <summary>One Jacobi pass of sphere separation on the x/z plane.</summary>
+        /// <summary>One Jacobi pass of sphere separation on the x/z plane, split over worker threads.
+        /// Only creatures taking a step this frame move; the rest still push as neighbours.</summary>
         public static void Separate(Vector3[] p, float minDist)
         {
             int hw = Swarm.HighWater;
             CreatureState[] st = Swarm.State;
+            float[] sdt = Swarm.StepDt;
             float minSq = minDist * minDist;
-            for (int i = 0; i < hw; i++) delta[i] = Vector3.zero;
-
-            for (int i = 0; i < hw; i++)
+            float ic = invCell;
+            Par.For(hw, 2048, (a, b) =>
             {
-                if (st[i] != CreatureState.Moving) continue;
-                float px = p[i].x, pz = p[i].z;
-                int cx = Mathf.FloorToInt(px * invCell), cz = Mathf.FloorToInt(pz * invCell);
-                float dx = 0f, dz = 0f;
-                for (int ox = -1; ox <= 1; ox++)
+                for (int i = a; i < b; i++)
                 {
-                    for (int oz = -1; oz <= 1; oz++)
+                    if (st[i] != CreatureState.Moving || sdt[i] <= 0f) { delta[i] = Vector3.zero; continue; }
+                    float px = p[i].x, pz = p[i].z;
+                    int cx = (int)System.Math.Floor(px * ic), cz = (int)System.Math.Floor(pz * ic);
+                    float dx = 0f, dz = 0f;
+                    for (int ox = -1; ox <= 1; ox++)
                     {
-                        for (int j = head[Hash(cx + ox, cz + oz)]; j >= 0; j = next[j])
+                        for (int oz = -1; oz <= 1; oz++)
                         {
-                            if (j == i) continue;
-                            float ex = px - p[j].x, ez = pz - p[j].z;
-                            float d2 = ex * ex + ez * ez;
-                            if (d2 >= minSq) continue;
-                            if (d2 < 1e-6f)
+                            for (int j = head[Hash(cx + ox, cz + oz)]; j >= 0; j = next[j])
                             {
-                                // Exactly on top of each other: split on a stable axis.
-                                dx += (i < j ? 0.5f : -0.5f) * minDist;
-                                continue;
+                                if (j == i) continue;
+                                float ex = px - p[j].x, ez = pz - p[j].z;
+                                float d2 = ex * ex + ez * ez;
+                                if (d2 >= minSq) continue;
+                                if (d2 < 1e-6f)
+                                {
+                                    // Exactly on top of each other: split on a stable axis.
+                                    dx += (i < j ? 0.5f : -0.5f) * minDist;
+                                    continue;
+                                }
+                                float d = (float)System.Math.Sqrt(d2);
+                                // Clinging creatures do not move, so the mover takes the whole correction.
+                                float share = st[j] == CreatureState.Clinging ? 1f : 0.5f;
+                                float k = (minDist - d) * share / d;
+                                dx += ex * k;
+                                dz += ez * k;
                             }
-                            float d = Mathf.Sqrt(d2);
-                            // Clinging creatures do not move, so the mover takes the whole correction.
-                            float share = st[j] == CreatureState.Clinging ? 1f : 0.5f;
-                            float k = (minDist - d) * share / d;
-                            dx += ex * k;
-                            dz += ez * k;
                         }
                     }
+                    delta[i] = new Vector3(dx, 0f, dz);
                 }
-                delta[i] = new Vector3(dx, 0f, dz);
-            }
+            });
 
-            for (int i = 0; i < hw; i++)
+            Par.For(hw, 4096, (a, b) =>
             {
-                if (st[i] != CreatureState.Moving) continue;
-                Vector3 d = delta[i];
-                // Limit how far one pass can shove a creature, which keeps dense crowds stable.
-                float m2 = d.x * d.x + d.z * d.z;
-                if (m2 > 0.36f) d *= 0.6f / Mathf.Sqrt(m2);
-                p[i].x += d.x;
-                p[i].z += d.z;
-            }
+                for (int i = a; i < b; i++)
+                {
+                    if (st[i] != CreatureState.Moving) continue;
+                    Vector3 d = delta[i];
+                    float m2 = d.x * d.x + d.z * d.z;
+                    if (m2 == 0f) continue;
+                    // Limit how far one pass can shove a creature, which keeps dense crowds stable.
+                    if (m2 > 0.36f) d *= 0.6f / (float)System.Math.Sqrt(m2);
+                    p[i].x += d.x;
+                    p[i].z += d.z;
+                }
+            });
         }
 
         public static readonly int[] QueryBuffer = new int[Swarm.Capacity];

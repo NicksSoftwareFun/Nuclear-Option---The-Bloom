@@ -24,6 +24,8 @@ namespace TheBloom.Swarm
         private static Vector3 originAtSchedule;
         private static int frame;
 
+        private static readonly System.Collections.Generic.Dictionary<int, bool> waterById = new System.Collections.Generic.Dictionary<int, bool>();
+
         public static void MarkFresh(int i) => fresh[i] = true;
 
         private static void Ensure()
@@ -44,8 +46,11 @@ namespace TheBloom.Swarm
                 int i = rayOwner[k];
                 if (Swarm.State[i] == CreatureState.Free) continue;
                 RaycastHit h = hits[k];
-                Collider c = h.collider;
-                if (c == null)
+                // Reading h.collider is a Unity call per creature; the collider id is plain data.
+#pragma warning disable 618
+                int cid = h.colliderInstanceID;
+#pragma warning restore 618
+                if (cid == 0)
                 {
                     // Nothing below within reach: open deep water (the sea has no collider) or past a broken edge.
                     // Fall instead of walking on at the old height (Nick 12-27: a pack ran in mid-air over the bay).
@@ -58,7 +63,14 @@ namespace TheBloom.Swarm
                     else if (st == CreatureState.Corpse) Swarm.GroundY[i] = 0f;
                     continue;
                 }
-                Swarm.InWater[i] = c.gameObject.layer == WaterLayer;
+                if (!waterById.TryGetValue(cid, out bool wet))
+                {
+                    Collider c = h.collider;
+                    wet = c != null && c.gameObject.layer == WaterLayer;
+                    if (waterById.Count > 20000) waterById.Clear();
+                    waterById[cid] = wet;
+                }
+                Swarm.InWater[i] = wet;
                 float y = h.point.y - oy;
                 // Global sea level is y = 0.
                 if (y < 0f) { y = 0f; Swarm.InWater[i] = true; }
@@ -101,6 +113,8 @@ namespace TheBloom.Swarm
                 if (s == CreatureState.Free) continue;
                 // Corpses and clinging creatures only need an occasional sample.
                 if (!fresh[i] && s != CreatureState.Moving && ((i + frame) & 7) != 0) continue;
+                // Far creatures move every few frames, so they need ground only as often.
+                if (!fresh[i] && s == CreatureState.Moving && Swarm.Far[i] && ((i + frame) & (Swarm.FarStride - 1)) != 0) continue;
                 Vector3 p = Swarm.Pos[i] + origin;
                 p.y = Mathf.Max(p.y, Swarm.GroundY[i] + origin.y) + RayStart;
                 commands[n] = new RaycastCommand(p, Vector3.down, query, RayLength);

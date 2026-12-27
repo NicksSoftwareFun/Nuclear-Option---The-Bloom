@@ -40,6 +40,7 @@ namespace TheBloom.Swarm
             Assault.Tick();
             Creep.Tick();
             CreepRenderer.Tick();
+            LockWatch.Tick();
         }
 
         private void LateUpdate()

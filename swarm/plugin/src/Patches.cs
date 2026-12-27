@@ -16,8 +16,21 @@ namespace TheBloom.Swarm
         private static readonly int occluders =
             ~((1 << PhysicsLayers.ExclusionZones) | (1 << PhysicsLayers.IgnoreCollisions) | (1 << PhysicsLayers.MusicArea));
 
+        private static int errors;
+
         private static bool Prefix(BulletSim.Bullet __instance, WeaponInfo info, Unit owner,
             ParticleEffectManager.PrefabEffect[] impactEffects, bool visualOnly, float deltaTime, ref GlobalPosition targetPos)
+        {
+            try { return Run(__instance, info, visualOnly, deltaTime, ref targetPos); }
+            catch (System.Exception ex)
+            {
+                // A bullet whose shooter or target is gone: leave it to the game. Log the first few only.
+                if (errors++ < 3) SwarmPlugin.Log.LogWarning("Bullet trace skipped: " + ex);
+                return true;
+            }
+        }
+
+        private static bool Run(BulletSim.Bullet __instance, WeaponInfo info, bool visualOnly, float deltaTime, ref GlobalPosition targetPos)
         {
             if (info == null) return true;
             bool flyers = Flocks.AliveCount > 0;
@@ -26,7 +39,7 @@ namespace TheBloom.Swarm
             Vector3 seg = __instance.velocity * (1.5f * deltaTime);
 
             // Proximity fuses on rounds fired at a flock work off the nearest flyer.
-            if (flyers && __instance.target != null && Flocks.ByCarrier.TryGetValue(__instance.target, out Flock fl))
+            if (flyers && __instance.target is Unit tu && tu != null && Flocks.ByCarrier.TryGetValue(__instance.target, out Flock fl))
             {
                 int near = Flocks.NearestMember(fl, start);
                 if (near >= 0) targetPos = new GlobalPosition(Flocks.Pos[near]);

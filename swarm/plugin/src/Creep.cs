@@ -31,7 +31,7 @@ namespace TheBloom.Swarm
         {
             long k = Key(g);
             Cells.TryGetValue(k, out CreepCell c);
-            c.Strength = Mathf.Min(1f, c.Strength + 0.05f);
+            c.Strength = Mathf.Min(1f, c.Strength + 0.08f);
             c.LastFed = Time.time;
             Cells[k] = c;
         }
@@ -84,7 +84,7 @@ namespace TheBloom.Swarm
 
             // Creatures: a sample of the living feeds the ground under them.
             for (int i = 0; i < Swarm.HighWater; i += 4)
-                if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], 0.004f);
+                if (Swarm.IsAlive(i)) Feed(Swarm.Pos[i], 0.012f);
 
             // Hives: any unit whose key starts with Bloom_Hive or Bloom_Nest.
             Hives = 0;
@@ -100,6 +100,28 @@ namespace TheBloom.Swarm
                 if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
                 float radius = Mathf.Min(Settings.CreepHiveMaxRadius.Value, 40f + (now - born) * Settings.CreepHiveGrowth.Value);
                 FeedDisc(u.transform.position - origin, radius, 0.08f);
+            }
+
+            scratch.Clear();
+            foreach (var kv in Cells) scratch.Add(kv.Key);
+
+            // Spread: thick, fed creep creeps into its neighbours, a little faster downhill of noise.
+            foreach (long k in scratch)
+            {
+                CreepCell c = Cells[k];
+                if (c.Strength < 0.8f || now - c.LastFed > FreshSeconds) continue;
+                int cx = (int)(k >> 32), cz = (int)(uint)k;
+                for (int n = 0; n < 4; n++)
+                {
+                    int nx = cx + (n == 0 ? 1 : n == 1 ? -1 : 0), nz = cz + (n == 2 ? 1 : n == 3 ? -1 : 0);
+                    float rate = 0.01f * (0.4f + Mathf.PerlinNoise(nx * 0.29f + 7.7f, nz * 0.29f + 1.3f));
+                    long nk = Key(nx, nz);
+                    Cells.TryGetValue(nk, out CreepCell m);
+                    if (m.Strength >= c.Strength - 0.1f) continue;
+                    m.Strength = Mathf.Min(1f, m.Strength + rate);
+                    if (m.LastFed < c.LastFed - 30f) m.LastFed = c.LastFed - 30f;
+                    Cells[nk] = m;
+                }
             }
 
             // Decay: unfed cells recede, then vanish.

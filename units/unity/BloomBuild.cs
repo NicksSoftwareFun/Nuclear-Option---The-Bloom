@@ -111,7 +111,7 @@ public static class BloomBuild
         foreach (var p in Directory.GetFiles(M + "Meshes", "*.fbx"))
         {
             var path = p.Replace('\\', '/'); var mi = (ModelImporter)AssetImporter.GetAtPath(path); var takes = mi.defaultClipAnimations; bool rig = takes.Length > 0;
-            mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.Import; mi.isReadable = path.Contains("BloomGrowth") || path.Contains("HiveRock"); mi.importCameras = false; mi.importLights = false;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.Import; mi.isReadable = !rig && !path.Contains("_Ruin") || path.Contains("BloomGrowth") || path.Contains("HiveRock") || path.Contains("MortarThroat"); // the plugin cuts buildings into stones mi.importCameras = false; mi.importLights = false;
             mi.animationType = rig ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None; mi.importAnimation = rig; mi.animationCompression = ModelImporterAnimationCompression.Optimal; mi.maxBonesPerVertex = 4;
             if (rig)
             {

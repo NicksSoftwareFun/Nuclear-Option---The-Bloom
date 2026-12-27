@@ -32,7 +32,7 @@ namespace TheBloom
                     mistMat = kit.transform.Find("goreMist").GetComponent<MeshRenderer>().sharedMaterial;
                 }
                 drops = Make("BloomDrops", dropMat, 5000, 1.6f);
-                mist = Make("BloomMist", mistMat, 600, 0.12f);
+                mist = Make("BloomMist", mistMat, 2000, 0.12f);
                 return true;
             }
             catch (Exception e)
@@ -89,7 +89,7 @@ namespace TheBloom
             ps.Emit(new ParticleSystem.EmitParams { position = Datum.origin.InverseTransformPoint(at), velocity = vel, startSize = size, startLifetime = life, startColor = c, rotation = ps == mist ? UnityEngine.Random.Range(0f, 360f) : 0f }, 1);
         }
 
-        private static bool Seen(Vector3 at, float far)
+        internal static bool Seen(Vector3 at, float far)
         {
             var c = CameraStateManager.i != null ? CameraStateManager.i.mainCamera : null;
             return c == null || (c.transform.position - at).sqrMagnitude < far * far;
@@ -118,8 +118,11 @@ namespace TheBloom
             for (int i = 0; i < 3; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * 0.5f * size, Vector3.up * 2f, UnityEngine.Random.Range(1.5f, 2.6f) * size, UnityEngine.Random.Range(0.6f, 1.2f), new Color32(255, 150, 50, 110));
         }
 
+        // the coral that spreads over the creep belongs to the swarm plugin, which calls this by name when a piece dies. size is its height
+        internal static void Puff(Vector3 at, float size) => Poof(at + Vector3.up * size * 0.4f, Mathf.Clamp(size * 0.55f, 1f, 9f), UnityEngine.Random.Range(0, 5));
+
         // a spore cluster that bursts in the air
-        internal static void Puff(Vector3 at, float size)
+        internal static void Spores(Vector3 at, float size)
         {
             if (!Seen(at, 6000f) || !Ready()) return;
             for (int i = 0; i < 7; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * size, UnityEngine.Random.insideUnitSphere * 5f, UnityEngine.Random.Range(2.5f, 4.5f) * size, UnityEngine.Random.Range(1f, 2.2f), (i & 1) == 1 ? new Color32(110, 40, 160, 170) : new Color32(150, 70, 190, 150));
@@ -154,6 +157,29 @@ namespace TheBloom
         {
             if (!Seen(at, 3000f) || !Ready()) return;
             Emit(mist, at + Vector3.up * 0.3f * size, UnityEngine.Random.insideUnitSphere * 1.5f + Vector3.up * 1.2f, size * UnityEngine.Random.Range(0.6f, 1f), UnityEngine.Random.Range(1f, 2f), new Color32(92, 74, 56, 130));
+        }
+
+        // a growth goes up in smoke: purple, amber or teal, with a few glowing sparks
+        internal static void Poof(Vector3 at, float size, int hue)
+        {
+            if (!Seen(at, 9000f) || !Ready()) return;
+            hue = Mathf.Abs(hue) % 5;
+            Color32 a = hue < 3 ? new Color32(140, 55, 190, 175) : hue == 3 ? new Color32(255, 160, 50, 160) : new Color32(40, 150, 150, 165), b = hue < 3 ? new Color32(95, 35, 150, 160) : hue == 3 ? new Color32(200, 90, 40, 150) : new Color32(70, 60, 160, 150);
+            for (int i = 0; i < 5; i++) Emit(mist, at + UnityEngine.Random.insideUnitSphere * size * 0.5f, UnityEngine.Random.insideUnitSphere * size * 0.45f + Vector3.up * (1f + size * 0.25f), size * UnityEngine.Random.Range(1f, 1.9f), UnityEngine.Random.Range(1.8f, 3.6f), (i & 1) == 0 ? a : b);
+            for (int i = 0; i < 6; i++) Emit(drops, at, UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(2f, 6f) + Vector3.up * 3f, UnityEngine.Random.Range(0.06f, 0.14f) * size, UnityEngine.Random.Range(0.6f, 1.4f), hue < 3 ? Purple : Amber);
+        }
+
+        // stone dust that rolls away from a falling boulder
+        internal static void Rockdust(Vector3 at, float size, float power)
+        {
+            if (!Seen(at, 9000f) || !Ready()) return;
+            for (int i = 0; i < 2; i++)
+            {
+                Vector3 way = UnityEngine.Random.insideUnitSphere;
+                way.y = Mathf.Abs(way.y) * 0.5f;
+                Emit(mist, at + way * size * 0.4f, way * 5f * power + Vector3.up * 1.2f, size * UnityEngine.Random.Range(0.9f, 1.7f), UnityEngine.Random.Range(2.5f, 5f), i == 0 ? new Color32(96, 84, 88, 150) : new Color32(74, 62, 72, 150));
+            }
+            for (int i = 0; i < 3; i++) Emit(drops, at, UnityEngine.Random.onUnitSphere * 5f * power + Vector3.up * 4f, UnityEngine.Random.Range(0.05f, 0.13f) * size, UnityEngine.Random.Range(0.8f, 1.6f), new Color32(52, 46, 54, 255));
         }
 
         // white water around something that comes up from the deep
@@ -247,9 +273,12 @@ namespace TheBloom
         {
             if (!nowDisabled || !Plugin.InGame || __instance.definition == null) return;
             string key = __instance.definition.jsonKey;
-            if (key == null || !key.StartsWith("Bloom_") || key == "Bloom_HiveBoulder" || key == Mortar.Glob || key.EndsWith("Carrier") || key.StartsWith("Bloom_ReefWall")) return;
+            if (key == null || !key.StartsWith("Bloom_") || key == "Bloom_HiveBoulder" || key == Mortar.Glob || key.EndsWith("Carrier")) return;
+            if (key.StartsWith("Bloom_ReefWall")) { Crumble.Building(__instance); return; }
             WaveControl.Died(__instance);
             bool building = __instance is Building;
+            if (__instance is Scenery) { Crumble.Coral(__instance); return; }
+            if (building && __instance.GetComponent<Sprawl>() == null) Crumble.Building(__instance);
             Gore.Burst(__instance.transform.position + Vector3.up * (building ? __instance.definition.height * 0.35f : 0.5f), __instance.rb != null && !building ? __instance.rb.linearVelocity : Vector3.zero, __instance.definition.length);
         }
     }

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.36")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.37")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -293,7 +293,7 @@ namespace TheBloom
             if (Plugin.Is(__instance, Mortar.Glob))
             {
                 Gore.Burst(__instance.transform.position, Vector3.zero, 30f); // a splash of acid as high as a house
-                Gore.Puff(__instance.transform.position + Vector3.up * 2f, 3f);
+                Gore.Spores(__instance.transform.position + Vector3.up * 2f, 3f);
                 if (hitTerrain) AcidPool.Make(__instance.transform.position, __instance);
                 return;
             }

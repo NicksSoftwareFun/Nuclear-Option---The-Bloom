@@ -87,7 +87,7 @@ namespace TheBloom
                 if (!s.live)
                 {
                     shots.RemoveAt(i);
-                    if (look.kind == Kind.Spore) Gore.Puff(at, look.size);
+                    if (look.kind == Kind.Spore) Gore.Spores(at, look.size);
                     else if (s.bullet.impacted) Gore.Splat(at, look.kind == Kind.Spine ? look.size * 0.25f : look.size);
                     continue;
                 }

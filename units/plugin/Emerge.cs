@@ -75,7 +75,7 @@ namespace TheBloom
                     deep = unit.definition.height * 1.15f + 0.5f;
                     if (way == Way.Dig && Hole()) { Show(0f); return; }
                 }
-                if (way == Way.Fly) for (int i = 0; i < 3; i++) Gore.Puff(transform.position + Random.insideUnitSphere * len * 0.3f, len * 0.16f);
+                if (way == Way.Fly) for (int i = 0; i < 3; i++) Gore.Spores(transform.position + Random.insideUnitSphere * len * 0.3f, len * 0.16f);
             }
             if (pieces.Count == 0) { Release(); return; }
             Show(0f);
@@ -292,7 +292,7 @@ namespace TheBloom
             if (way == Way.Launch)
             {
                 if (hive == null || k > 0.5f) return;
-                Gore.Puff(hive.position + Random.insideUnitSphere * wide * 0.4f, wide * 0.35f);
+                Gore.Spores(hive.position + Random.insideUnitSphere * wide * 0.4f, wide * 0.35f);
                 Gore.Drip(hive.position, hive.forward * 9f, 2.5f, k < 0.25f);
                 return;
             }

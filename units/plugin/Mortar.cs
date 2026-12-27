@@ -101,7 +101,7 @@ namespace TheBloom
             var m = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, p, Quaternion.LookRotation(speed), speed, null, unit);
             m.gameObject.AddComponent<BoulderFlight>().Begin(m, speed, null);
             Gore.Splat(p, 5f);
-            Gore.Puff(p + speed.normalized * 4f, 2.2f);
+            Gore.Spores(p + speed.normalized * 4f, 2.2f);
             if (tell > 0) Plugin.Log.LogInfo($"{unit.unitName} fires {tell} globs, {Flat(goal - p).magnitude:0} m, {speed.magnitude:0} m/s, {time:0} s of flight");
         }
 

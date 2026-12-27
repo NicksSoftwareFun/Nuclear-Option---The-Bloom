@@ -18,7 +18,7 @@ namespace TheBloom
             public readonly List<Transform> marks = new List<Transform>(); // points on the rock
         }
 
-        private const float MostTilt = 12f, Skirt = 9f, WaveSpeed = 95f;
+        private const float MostTilt = 12f, Skirt = 9f, WaveSpeed = 60f;
         private readonly List<Rock> rocks = new List<Rock>();
         private readonly Dictionary<string, Transform> doors = new Dictionary<string, Transform>();
         private readonly List<Transform> vents = new List<Transform>();
@@ -127,14 +127,20 @@ namespace TheBloom
             foreach (Transform t in rock) if (t.name.StartsWith("smoke_") || t.name == "glow") Destroy(t.gameObject);
             var col = rock.GetComponent<MeshCollider>();
             Vector3 mid = col != null ? col.bounds.center : rock.position, half = col != null ? col.bounds.extents : Vector3.one * 20f;
-            for (int i = 0; i < 5; i++)
+            var alive = rock.Find("living");
+            var rest = rock.Find("ruin");
+            bool cut = false;
+            if (alive != null && Crumble.Worth(mid))
+                try { cut = Crumble.Start(alive.GetComponentsInChildren<Renderer>(), new Vector3(mid.x, mid.y - half.y, mid.z), reach, rest != null ? rest.gameObject : null, 1.9f); }
+                catch (System.Exception e) { Plugin.Log.LogError("Crumble: " + e); }
+            for (int i = 0; i < (cut ? 1 : 5); i++)
             {
                 Vector3 at = i == 0 ? mid : mid + new Vector3(Random.Range(-0.6f, 0.6f) * half.x, Random.Range(-0.3f, 0.4f) * half.y, Random.Range(-0.6f, 0.6f) * half.z);
                 Gore.Burst(at, Vector3.zero, 24f + i * 3f);
                 Gore.Dust(at, 26f);
             }
             // loose boulders have no ruin and stay
-            if (rock.Find("ruin") == null) return;
+            if (rest == null && !cut) return;
             foreach (var c in rock.GetComponents<Collider>()) c.enabled = false;
             var living = rock.Find("living");
             var ruin = rock.Find("ruin");
@@ -152,7 +158,7 @@ namespace TheBloom
                 }
                 Destroy(living.gameObject);
             }
-            if (ruin != null) ruin.gameObject.SetActive(true);
+            if (ruin != null && !cut) ruin.gameObject.SetActive(true);
         }
 
         // the building is removed at once, so its rocks are handed to a wreck that lives on

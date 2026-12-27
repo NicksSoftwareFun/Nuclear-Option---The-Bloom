@@ -140,7 +140,7 @@ namespace TheBloom
                     want = 130f;
                     turn = 80f;
                     // it snaps at the flare and swallows it
-                    if ((goal - at).magnitude < 12f) { Gore.Puff(goal, 1.2f); found = 0f; Turn(Mood.Search); }
+                    if ((goal - at).magnitude < 12f) { Gore.Spores(goal, 1.2f); found = 0f; Turn(Mood.Search); }
                     break;
                 case Mood.Search:
                 {

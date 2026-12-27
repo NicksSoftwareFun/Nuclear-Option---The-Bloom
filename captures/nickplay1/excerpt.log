@@ -1,0 +1,495 @@
+[Error  :   BepInEx] Unable to start Unity log writer
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :   Console] Rewired: [WARNING] Error creating CalibrationMap from XML! Object reference not set to an instance of an object
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (-8399,-7510) flood=0 creepCells=57 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=14 sim=0.3 ms draw=0.0 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (-8399,-7510) flood=0 creepCells=99 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=88 sim=0.4 ms draw=0.0 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (-8399,-7510) flood=0 creepCells=149 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=63 sim=0.3 ms draw=0.0 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (-8399,-7510) flood=0 creepCells=202 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=64 sim=0.4 ms draw=0.0 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (-8399,-7510) flood=0 creepCells=275 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=92 sim=0.4 ms draw=0.0 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (-8399,-7510) flood=0 creepCells=339 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=77 sim=0.3 ms draw=0.0 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVE 1: 1000 creatures, 1 flocks
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=100 toSpawn=900 packs engaged=0 moving=0 routeEnd=0 noRoute=1 nearestPack=21233 m meanDist=21233 m from (-8399,-7510) flood=0 creepCells=408 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=83 sim=0.5 ms draw=2.9 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=0
+[Info   :The Bloom Swarm] WAVES lead pack 1 n=100 at (12422,94,-11673) S=0/0 anchorSpeed=0.0 cohesion=1.00 memberSpeed=0.0 anchorGap=0 routeEnd=(12422,-11673) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=988 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=2206 m meanDist=17658 m from (-8399,-7510) flood=0 creepCells=695 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=60 sim=1.6 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=12
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=100 at (-7982,178,-9676) S=419/2412 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=376 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=942 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=2116 m meanDist=18247 m from (-8399,-7510) flood=0 creepCells=973 scatter=4
+[Info   :The Bloom Swarm] WAVES perf fps=47 sim=1.7 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=58
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=66 at (-7957,172,-9580) S=470/2412 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=329 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=925 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=2040 m meanDist=18521 m from (-8399,-7510) flood=0 creepCells=1278 scatter=6
+[Info   :The Bloom Swarm] WAVES perf fps=50 sim=1.7 ms draw=0.2 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=75
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=49 at (-7935,164,-9496) S=520/2412 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.9 anchorGap=292 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=913 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1971 m meanDist=18726 m from (-8399,-7510) flood=0 creepCells=1613 scatter=9
+[Info   :The Bloom Swarm] WAVES perf fps=43 sim=1.6 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=87
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=37 at (-7915,140,-9421) S=210/2153 anchorSpeed=5.0 cohesion=0.00 memberSpeed=8.8 anchorGap=160 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=876 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1902 m meanDist=18748 m from (-8399,-7510) flood=0 creepCells=1939 scatter=15
+[Info   :The Bloom Swarm] WAVES perf fps=50 sim=1.5 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=124
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=33 at (-7896,135,-9345) S=260/2153 anchorSpeed=5.0 cohesion=0.09 memberSpeed=8.6 anchorGap=132 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=868 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1851 m meanDist=18888 m from (-8399,-7510) flood=0 creepCells=2281 scatter=496
+[Info   :The Bloom Swarm] WAVES perf fps=48 sim=1.4 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=132
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=25 at (-7881,121,-9287) S=313/2153 anchorSpeed=6.1 cohesion=0.24 memberSpeed=7.7 anchorGap=125 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=859 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1802 m meanDist=19046 m from (-8399,-7510) flood=0 creepCells=2607 scatter=617
+[Info   :The Bloom Swarm] WAVES perf fps=43 sim=1.4 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=141
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=20 at (-7867,108,-9232) S=141/1934 anchorSpeed=7.2 cohesion=0.60 memberSpeed=8.3 anchorGap=115 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=821 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1865 m meanDist=19271 m from (-8399,-7510) flood=0 creepCells=2938 scatter=47
+[Info   :The Bloom Swarm] WAVES perf fps=58 sim=1.3 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=16 buildings=176 killed=179
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=7 at (-7884,28,-9303) S=203/1934 anchorSpeed=5.0 cohesion=0.14 memberSpeed=6.7 anchorGap=259 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=802 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=387 m meanDist=19198 m from (-7990,-9625) flood=0 creepCells=3310 scatter=62
+[Info   :The Bloom Swarm] WAVES perf fps=50 sim=1.6 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=15 buildings=176 killed=198
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=5 at (-7867,4,-9258) S=21/380 anchorSpeed=5.0 cohesion=0.00 memberSpeed=6.6 anchorGap=23 routeEnd=(-7976,-9622) target=-7993,-9614 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=769 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=259 m meanDist=19523 m from (-7955,-9623) flood=0 creepCells=3635 scatter=1081
+[Info   :The Bloom Swarm] WAVES perf fps=51 sim=1.3 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=15 buildings=176 killed=231
+[Info   :The Bloom Swarm] WAVES lead pack 9 n=1 at (-7902,2,-9369) S=51/344 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.9 anchorGap=40 routeEnd=(-8004,-9605) target=-7976,-9604 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=737 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=1319 m meanDist=19414 m from (-7913,-9620) flood=0 creepCells=3954 scatter=1311
+[Info   :The Bloom Swarm] WAVES perf fps=69 sim=1.2 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=15 buildings=176 killed=263
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7077,72,-10640) S=429/3126 anchorSpeed=7.2 cohesion=1.00 memberSpeed=8.0 anchorGap=114 routeEnd=(-7982,-9629) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=737 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=3413 m meanDist=19898 m from (-8399,-7510) flood=0 creepCells=4312 scatter=1567
+[Info   :The Bloom Swarm] WAVES perf fps=69 sim=1.2 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=15 buildings=176 killed=263
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7072,72,-10654) S=267/3821 anchorSpeed=6.1 cohesion=0.24 memberSpeed=8.1 anchorGap=122 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=737 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=3450 m meanDist=19880 m from (-8399,-7510) flood=0 creepCells=4655 scatter=1829
+[Info   :The Bloom Swarm] WAVES perf fps=93 sim=0.9 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=15 buildings=176 killed=263
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7059,73,-10690) S=321/3821 anchorSpeed=5.0 cohesion=0.17 memberSpeed=7.8 anchorGap=31 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=737 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=3492 m meanDist=19868 m from (-8399,-7510) flood=0 creepCells=5052 scatter=2096
+[Info   :The Bloom Swarm] WAVES perf fps=87 sim=1.2 ms draw=0.1 ms cap=2200 hives=5 defenders vehicles=301 aircraft=15 buildings=176 killed=263
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7045,74,-10729) S=377/3821 anchorSpeed=7.2 cohesion=0.61 memberSpeed=7.2 anchorGap=67 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=728 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=3510 m meanDist=19834 m from (-8399,-7510) flood=0 creepCells=5367 scatter=2443
+[Info   :The Bloom Swarm] WAVES perf fps=95 sim=1.2 ms draw=0.1 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=272
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7038,75,-10746) S=269/3700 anchorSpeed=7.2 cohesion=0.97 memberSpeed=6.6 anchorGap=98 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=726 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=3453 m meanDist=19818 m from (-8399,-7510) flood=0 creepCells=5726 scatter=2818
+[Info   :The Bloom Swarm] WAVES perf fps=79 sim=1.2 ms draw=0.1 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=274
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7058,73,-10692) S=341/3700 anchorSpeed=7.2 cohesion=1.00 memberSpeed=7.6 anchorGap=113 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=726 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=3381 m meanDist=19791 m from (-8399,-7510) flood=0 creepCells=6082 scatter=3196
+[Info   :The Bloom Swarm] WAVES perf fps=50 sim=1.2 ms draw=0.1 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=274
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7083,72,-10624) S=413/3700 anchorSpeed=7.2 cohesion=1.00 memberSpeed=7.5 anchorGap=112 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVE 2: 1500 creatures, 1 flocks
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=807 toSpawn=1400 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=3382 m meanDist=19889 m from (-8399,-7510) flood=0 creepCells=6332 scatter=98
+[Info   :The Bloom Swarm] WAVES perf fps=43 sim=1.3 ms draw=0.1 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=293
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=59 at (-7083,72,-10626) S=254/3853 anchorSpeed=6.1 cohesion=0.20 memberSpeed=8.7 anchorGap=198 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2177 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1834 m meanDist=16729 m from (-8399,-7510) flood=0 creepCells=6902 scatter=84
+[Info   :The Bloom Swarm] WAVES perf fps=37 sim=3.0 ms draw=0.2 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=320
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=100 at (-8278,206,-9340) S=423/2272 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=377 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2013 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1770 m meanDist=16790 m from (-8399,-7510) flood=0 creepCells=7338 scatter=8
+[Info   :The Bloom Swarm] WAVES perf fps=37 sim=3.2 ms draw=0.3 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=484
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=75 at (-8204,206,-9269) S=473/2272 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=328 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1879 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1705 m meanDist=16839 m from (-8399,-7510) flood=0 creepCells=7818 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=2.8 ms draw=0.2 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=618
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=47 at (-8126,206,-9193) S=524/2272 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=275 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1706 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1643 m meanDist=16836 m from (-8399,-7510) flood=0 creepCells=8280 scatter=98
+[Info   :The Bloom Swarm] WAVES perf fps=39 sim=2.5 ms draw=0.2 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=791
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=23 at (-8044,206,-9114) S=168/1971 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.5 anchorGap=103 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1668 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1588 m meanDist=16699 m from (-8399,-7510) flood=0 creepCells=8704 scatter=127
+[Info   :The Bloom Swarm] WAVES perf fps=41 sim=2.4 ms draw=0.2 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=829
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=16 at (-7963,206,-9037) S=227/1971 anchorSpeed=7.2 cohesion=0.63 memberSpeed=10.3 anchorGap=73 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1661 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1542 m meanDist=16739 m from (-8399,-7510) flood=0 creepCells=9196 scatter=120
+[Info   :The Bloom Swarm] WAVES perf fps=40 sim=2.4 ms draw=0.2 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=836
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=9 at (-7894,206,-8967) S=299/1971 anchorSpeed=7.2 cohesion=1.00 memberSpeed=8.6 anchorGap=82 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1654 toSpawn=0 packs engaged=0 moving=24 routeEnd=0 noRoute=0 nearestPack=1512 m meanDist=16794 m from (-8399,-7510) flood=0 creepCells=9715 scatter=281
+[Info   :The Bloom Swarm] WAVES perf fps=42 sim=2.4 ms draw=0.2 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=843
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=3 at (-7816,206,-8905) S=78/1655 anchorSpeed=7.2 cohesion=1.00 memberSpeed=10.3 anchorGap=58 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1611 toSpawn=0 packs engaged=0 moving=22 routeEnd=0 noRoute=0 nearestPack=1485 m meanDist=16731 m from (-8399,-7510) flood=0 creepCells=10226 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=2.4 ms draw=0.1 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=886
+[Info   :The Bloom Swarm] WAVES lead pack 18 n=1 at (-7766,206,-8853) S=150/1655 anchorSpeed=7.2 cohesion=1.00 memberSpeed=7.6 anchorGap=109 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1600 toSpawn=0 packs engaged=0 moving=20 routeEnd=0 noRoute=0 nearestPack=1733 m meanDist=16714 m from (-8399,-7510) flood=0 creepCells=10751 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=39 sim=2.3 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=897
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=100 at (-7858,206,-9157) S=523/2108 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.2 anchorGap=272 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1571 toSpawn=0 packs engaged=0 moving=18 routeEnd=0 noRoute=0 nearestPack=1653 m meanDist=16726 m from (-8399,-7510) flood=0 creepCells=11201 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=42 sim=2.2 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=14 buildings=176 killed=926
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=97 at (-7828,206,-9062) S=417/1791 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.2 anchorGap=372 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1568 toSpawn=0 packs engaged=0 moving=18 routeEnd=0 noRoute=0 nearestPack=1575 m meanDist=16721 m from (-8399,-7510) flood=0 creepCells=11746 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=41 sim=2.2 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=14 buildings=176 killed=929
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=94 at (-7801,206,-8967) S=467/1791 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.2 anchorGap=324 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1537 toSpawn=0 packs engaged=0 moving=18 routeEnd=0 noRoute=0 nearestPack=1500 m meanDist=16884 m from (-8399,-7510) flood=0 creepCells=12262 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=41 sim=2.2 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=14 buildings=176 killed=960
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=84 at (-7778,202,-8876) S=518/1791 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.1 anchorGap=285 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1518 toSpawn=0 packs engaged=0 moving=18 routeEnd=0 noRoute=0 nearestPack=1419 m meanDist=17047 m from (-8399,-7510) flood=0 creepCells=12757 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=2.2 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=979
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=72 at (-7778,178,-8786) S=338/1507 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.1 anchorGap=289 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1498 toSpawn=0 packs engaged=0 moving=18 routeEnd=0 noRoute=0 nearestPack=1337 m meanDist=17241 m from (-8399,-7510) flood=0 creepCells=13306 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=2.2 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=999
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=58 at (-7792,131,-8702) S=389/1507 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.9 anchorGap=241 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1465 toSpawn=0 packs engaged=0 moving=18 routeEnd=0 noRoute=0 nearestPack=1264 m meanDist=17486 m from (-8399,-7510) flood=0 creepCells=13866 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=2.2 ms draw=0.0 ms cap=2200 hives=7 defenders vehicles=301 aircraft=15 buildings=176 killed=1032
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=33 at (-7811,85,-8629) S=439/1507 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.7 anchorGap=209 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1425 toSpawn=0 packs engaged=0 moving=17 routeEnd=0 noRoute=0 nearestPack=1294 m meanDist=17766 m from (-8399,-7510) flood=0 creepCells=14273 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=2.2 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=1072
+[Info   :The Bloom Swarm] WAVES lead pack 17 n=6 at (-7801,69,-8657) S=94/1663 anchorSpeed=6.1 cohesion=0.50 memberSpeed=8.3 anchorGap=53 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1375 toSpawn=0 packs engaged=0 moving=17 routeEnd=0 noRoute=0 nearestPack=3463 m meanDist=18237 m from (-8399,-7510) flood=0 creepCells=13926 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=2.0 ms draw=0.0 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=1122
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=43 at (-7053,73,-10701) S=315/3712 anchorSpeed=7.2 cohesion=1.00 memberSpeed=5.7 anchorGap=85 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVE 3: 2000 creatures, 2 flocks
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1520 toSpawn=1800 packs engaged=0 moving=19 routeEnd=0 noRoute=0 nearestPack=3430 m meanDist=19495 m from (-8399,-7510) flood=0 creepCells=14282 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=2.3 ms draw=0.1 ms cap=2200 hives=6 defenders vehicles=301 aircraft=15 buildings=176 killed=1177
+[Info   :The Bloom Swarm] WAVES lead pack 8 n=43 at (-7067,72,-10671) S=180/3774 anchorSpeed=6.1 cohesion=0.26 memberSpeed=7.0 anchorGap=145 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2197 toSpawn=0 packs engaged=0 moving=30 routeEnd=0 noRoute=0 nearestPack=1731 m meanDist=15161 m from (-8399,-7510) flood=0 creepCells=14725 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=17 sim=4.1 ms draw=0.1 ms cap=2800 hives=6 defenders vehicles=301 aircraft=14 buildings=176 killed=1209
+[Info   :The Bloom Swarm] WAVES lead pack 34 n=100 at (-7950,206,-9181) S=424/1948 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=388 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2182 toSpawn=0 packs engaged=0 moving=30 routeEnd=0 noRoute=0 nearestPack=1638 m meanDist=15196 m from (-8399,-7510) flood=0 creepCells=15249 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=3.3 ms draw=0.1 ms cap=2800 hives=6 defenders vehicles=301 aircraft=12 buildings=176 killed=1224
+[Info   :The Bloom Swarm] WAVES lead pack 35 n=95 at (-7624,13,-8953) S=453/1809 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.2 anchorGap=301 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2166 toSpawn=0 packs engaged=0 moving=29 routeEnd=0 noRoute=0 nearestPack=1538 m meanDist=15266 m from (-8399,-7510) flood=0 creepCells=15674 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=3.3 ms draw=0.1 ms cap=2800 hives=6 defenders vehicles=301 aircraft=12 buildings=176 killed=1240
+[Info   :The Bloom Swarm] WAVES lead pack 35 n=87 at (-7683,21,-8871) S=503/1809 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=249 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2127 toSpawn=0 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=1436 m meanDist=15204 m from (-8399,-7510) flood=0 creepCells=16154 scatter=258
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=3.1 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=301 aircraft=11 buildings=176 killed=1279
+[Info   :The Bloom Swarm] WAVES lead pack 35 n=79 at (-7736,40,-8784) S=355/1519 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=285 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2083 toSpawn=0 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=1333 m meanDist=15113 m from (-8399,-7510) flood=0 creepCells=16514 scatter=258
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=3.0 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=301 aircraft=11 buildings=176 killed=1323
+[Info   :The Bloom Swarm] WAVES lead pack 35 n=74 at (-7780,57,-8691) S=406/1519 anchorSpeed=5.0 cohesion=0.15 memberSpeed=10.5 anchorGap=231 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2012 toSpawn=0 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=1238 m meanDist=14960 m from (-8399,-7510) flood=0 creepCells=17006 scatter=300
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=3.0 ms draw=0.3 ms cap=2800 hives=6 defenders vehicles=301 aircraft=11 buildings=176 killed=1394
+[Info   :The Bloom Swarm] WAVES lead pack 35 n=72 at (-7815,65,-8602) S=465/1519 anchorSpeed=6.1 cohesion=0.35 memberSpeed=9.6 anchorGap=195 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1944 toSpawn=0 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=1261 m meanDist=15040 m from (-8399,-7510) flood=0 creepCells=17462 scatter=153
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=2.8 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=301 aircraft=11 buildings=176 killed=1462
+[Info   :The Bloom Swarm] WAVES lead pack 35 n=53 at (-7808,69,-8624) S=257/1702 anchorSpeed=6.1 cohesion=0.21 memberSpeed=6.6 anchorGap=172 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1862 toSpawn=0 packs engaged=1 moving=25 routeEnd=0 noRoute=0 nearestPack=1339 m meanDist=15595 m from (-8399,-7510) flood=0 creepCells=17950 scatter=237
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=2.7 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=301 aircraft=11 buildings=176 killed=1544
+[Info   :The Bloom Swarm] WAVES lead pack 34 n=52 at (-7782,69,-8699) S=392/1592 anchorSpeed=5.0 cohesion=0.10 memberSpeed=9.8 anchorGap=150 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1827 toSpawn=0 packs engaged=0 moving=26 routeEnd=0 noRoute=0 nearestPack=1276 m meanDist=15645 m from (-8399,-7510) flood=0 creepCells=18406 scatter=160
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=2.7 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1579
+[Info   :The Bloom Swarm] WAVES lead pack 34 n=33 at (-7804,69,-8639) S=447/1592 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.5 anchorGap=143 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1805 toSpawn=0 packs engaged=0 moving=25 routeEnd=0 noRoute=0 nearestPack=1310 m meanDist=15782 m from (-8399,-7510) flood=0 creepCells=18069 scatter=19
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=2.6 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1601
+[Info   :The Bloom Swarm] WAVES lead pack 34 n=13 at (-7794,69,-8672) S=95/1656 anchorSpeed=7.2 cohesion=0.92 memberSpeed=9.0 anchorGap=44 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1772 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1414 m meanDist=15811 m from (-8399,-7510) flood=0 creepCells=18423 scatter=6458
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=2.6 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1634
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=100 at (-7775,159,-8779) S=474/1617 anchorSpeed=5.0 cohesion=0.07 memberSpeed=10.2 anchorGap=301 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1723 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1326 m meanDist=15905 m from (-8399,-7510) flood=0 creepCells=18801 scatter=10389
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=3.0 ms draw=0.3 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1683
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=90 at (-7791,89,-8689) S=531/1617 anchorSpeed=5.0 cohesion=0.06 memberSpeed=10.0 anchorGap=254 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1675 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1353 m meanDist=16285 m from (-8399,-7510) flood=0 creepCells=19100 scatter=7
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=2.5 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1731
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=69 at (-7779,69,-8712) S=352/1614 anchorSpeed=7.2 cohesion=0.78 memberSpeed=7.7 anchorGap=104 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1653 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1338 m meanDist=16458 m from (-8399,-7510) flood=0 creepCells=19515 scatter=18456
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=2.6 ms draw=0.3 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1753
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=52 at (-7784,69,-8698) S=423/1614 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.7 anchorGap=160 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1635 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1251 m meanDist=16542 m from (-8399,-7510) flood=0 creepCells=19917 scatter=21389
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=2.5 ms draw=0.4 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1771
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=48 at (-7814,69,-8615) S=476/1614 anchorSpeed=7.2 cohesion=0.60 memberSpeed=9.6 anchorGap=125 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1617 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1305 m meanDist=16705 m from (-8399,-7510) flood=0 creepCells=20194 scatter=29
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=2.5 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1789
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=32 at (-7795,69,-8667) S=180/1680 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.2 anchorGap=111 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=1608 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=1385 m meanDist=16834 m from (-8399,-7510) flood=0 creepCells=20320 scatter=5
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=2.5 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=11 buildings=176 killed=1798
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=23 at (-7769,69,-8744) S=239/1680 anchorSpeed=6.1 cohesion=0.35 memberSpeed=7.8 anchorGap=43 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVE 4: 2600 creatures, 2 flocks
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=1782 toSpawn=2400 packs engaged=0 moving=25 routeEnd=0 noRoute=0 nearestPack=1392 m meanDist=16321 m from (-8399,-7510) flood=0 creepCells=20381 scatter=5851
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=3.0 ms draw=0.2 ms cap=2800 hives=6 defenders vehicles=299 aircraft=10 buildings=176 killed=1824
+[Info   :The Bloom Swarm] WAVES lead pack 33 n=3 at (-7770,70,-8752) S=303/1680 anchorSpeed=7.2 cohesion=0.67 memberSpeed=3.1 anchorGap=29 routeEnd=(-8399,-7510) target=none goal=-
+[Warning:Blueprinter] Blueprinter: Error flood detected (1.4 errors/frame)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2800 toSpawn=200 packs engaged=0 moving=33 routeEnd=0 noRoute=0 nearestPack=1721 m meanDist=14005 m from (-8399,-7510) flood=0 creepCells=20327 scatter=18152
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=4.1 ms draw=0.4 ms cap=2800 hives=5 defenders vehicles=299 aircraft=10 buildings=176 killed=1845
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=100 at (-8153,206,-9213) S=416/2080 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=388 routeEnd=(-8399,-7510) target=none goal=-
+[Warning:Blueprinter] Blueprinter: Error flood detected (2.2 errors/frame)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2798 toSpawn=0 packs engaged=0 moving=32 routeEnd=0 noRoute=0 nearestPack=1661 m meanDist=13991 m from (-8399,-7510) flood=0 creepCells=19253 scatter=639
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=4.2 ms draw=0.2 ms cap=3400 hives=5 defenders vehicles=299 aircraft=10 buildings=176 killed=1847
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=100 at (-8079,206,-9140) S=466/2080 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=341 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2797 toSpawn=0 packs engaged=0 moving=32 routeEnd=0 noRoute=0 nearestPack=1601 m meanDist=13965 m from (-8399,-7510) flood=0 creepCells=19411 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=4.1 ms draw=0.3 ms cap=3400 hives=5 defenders vehicles=299 aircraft=10 buildings=176 killed=1848
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=31 at (-7621,14,-8910) S=265/1858 anchorSpeed=7.2 cohesion=0.90 memberSpeed=9.7 anchorGap=48 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2794 toSpawn=0 packs engaged=0 moving=32 routeEnd=0 noRoute=0 nearestPack=1513 m meanDist=13919 m from (-8399,-7510) flood=0 creepCells=19678 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=4.0 ms draw=0.2 ms cap=3400 hives=5 defenders vehicles=299 aircraft=9 buildings=176 killed=1851
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=31 at (-7694,24,-8848) S=146/1582 anchorSpeed=5.0 cohesion=0.13 memberSpeed=10.3 anchorGap=102 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2787 toSpawn=0 packs engaged=0 moving=31 routeEnd=0 noRoute=0 nearestPack=1420 m meanDist=13888 m from (-8399,-7510) flood=0 creepCells=20002 scatter=5057
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=4.0 ms draw=0.2 ms cap=3400 hives=5 defenders vehicles=299 aircraft=9 buildings=176 killed=1858
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=30 at (-7753,68,-8775) S=215/1582 anchorSpeed=7.2 cohesion=1.00 memberSpeed=9.3 anchorGap=65 routeEnd=(-8399,-7510) target=none goal=-
+[Warning:Blueprinter] Blueprinter: Error flood detected (1.1 errors/frame)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2783 toSpawn=0 packs engaged=0 moving=31 routeEnd=0 noRoute=0 nearestPack=1339 m meanDist=13843 m from (-8399,-7510) flood=0 creepCells=20419 scatter=2652
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=4.0 ms draw=0.3 ms cap=3400 hives=5 defenders vehicles=299 aircraft=9 buildings=176 killed=1862
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=29 at (-7782,69,-8699) S=287/1582 anchorSpeed=7.2 cohesion=1.00 memberSpeed=7.6 anchorGap=55 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2777 toSpawn=0 packs engaged=0 moving=32 routeEnd=0 noRoute=0 nearestPack=1326 m meanDist=13799 m from (-8399,-7510) flood=0 creepCells=19902 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=4.1 ms draw=0.3 ms cap=3400 hives=4 defenders vehicles=299 aircraft=9 buildings=176 killed=1868
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=29 at (-7787,69,-8686) S=133/1620 anchorSpeed=5.0 cohesion=0.03 memberSpeed=8.3 anchorGap=103 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2732 toSpawn=0 packs engaged=0 moving=31 routeEnd=0 noRoute=0 nearestPack=1310 m meanDist=13913 m from (-8399,-7510) flood=0 creepCells=19679 scatter=107
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=4.1 ms draw=0.3 ms cap=3400 hives=4 defenders vehicles=299 aircraft=9 buildings=176 killed=1913
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7801,129,-8675) S=464/1503 anchorSpeed=5.0 cohesion=0.07 memberSpeed=8.7 anchorGap=290 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2680 toSpawn=0 packs engaged=1 moving=29 routeEnd=0 noRoute=0 nearestPack=1249 m meanDist=14006 m from (-8399,-7510) flood=0 creepCells=20041 scatter=334
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=4.0 ms draw=0.3 ms cap=3400 hives=4 defenders vehicles=299 aircraft=9 buildings=176 killed=1965
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7816,76,-8614) S=514/1503 anchorSpeed=5.0 cohesion=0.00 memberSpeed=8.6 anchorGap=272 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2608 toSpawn=0 packs engaged=1 moving=29 routeEnd=0 noRoute=0 nearestPack=1246 m meanDist=13913 m from (-8399,-7510) flood=0 creepCells=20294 scatter=198
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=4.0 ms draw=0.3 ms cap=3400 hives=4 defenders vehicles=299 aircraft=9 buildings=176 killed=2037
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7816,68,-8611) S=405/1699 anchorSpeed=5.0 cohesion=0.13 memberSpeed=8.7 anchorGap=37 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2555 toSpawn=0 packs engaged=3 moving=27 routeEnd=0 noRoute=0 nearestPack=1309 m meanDist=13777 m from (-8399,-7510) flood=0 creepCells=20521 scatter=8
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=3.9 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=299 aircraft=9 buildings=176 killed=2090
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7794,69,-8671) S=455/1699 anchorSpeed=5.0 cohesion=0.12 memberSpeed=8.7 anchorGap=77 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2506 toSpawn=0 packs engaged=3 moving=27 routeEnd=0 noRoute=0 nearestPack=1335 m meanDist=13676 m from (-8399,-7510) flood=0 creepCells=20195 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=3.9 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=299 aircraft=9 buildings=176 killed=2139
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7785,69,-8696) S=519/1699 anchorSpeed=7.2 cohesion=0.86 memberSpeed=6.6 anchorGap=168 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2427 toSpawn=0 packs engaged=2 moving=27 routeEnd=0 noRoute=0 nearestPack=1334 m meanDist=13535 m from (-8399,-7510) flood=0 creepCells=19425 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=3.8 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=295 aircraft=9 buildings=176 killed=2218
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7785,69,-8694) S=408/1600 anchorSpeed=7.2 cohesion=0.71 memberSpeed=6.9 anchorGap=153 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2395 toSpawn=0 packs engaged=2 moving=27 routeEnd=0 noRoute=0 nearestPack=1304 m meanDist=13512 m from (-8399,-7510) flood=0 creepCells=19650 scatter=432
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=3.8 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2250
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7795,69,-8666) S=480/1600 anchorSpeed=7.2 cohesion=0.87 memberSpeed=6.8 anchorGap=195 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2369 toSpawn=0 packs engaged=2 moving=26 routeEnd=0 noRoute=0 nearestPack=1253 m meanDist=13463 m from (-8399,-7510) flood=0 creepCells=19768 scatter=948
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=3.9 ms draw=0.2 ms cap=3400 hives=5 defenders vehicles=296 aircraft=9 buildings=176 killed=2276
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7813,69,-8618) S=552/1600 anchorSpeed=7.2 cohesion=0.65 memberSpeed=7.6 anchorGap=216 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2297 toSpawn=0 packs engaged=2 moving=25 routeEnd=0 noRoute=0 nearestPack=1230 m meanDist=13305 m from (-8399,-7510) flood=0 creepCells=19600 scatter=795
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=3.9 ms draw=0.3 ms cap=3400 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2348
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7820,68,-8595) S=398/1703 anchorSpeed=5.0 cohesion=0.12 memberSpeed=8.8 anchorGap=64 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=2205 toSpawn=0 packs engaged=2 moving=25 routeEnd=0 noRoute=0 nearestPack=1279 m meanDist=13408 m from (-8399,-7510) flood=0 creepCells=18459 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=3.8 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2440
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7802,69,-8642) S=449/1703 anchorSpeed=5.0 cohesion=0.14 memberSpeed=8.4 anchorGap=36 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVE 5: 3200 creatures, 0 flocks
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=2435 toSpawn=2900 packs engaged=1 moving=28 routeEnd=0 noRoute=0 nearestPack=1309 m meanDist=12847 m from (-8399,-7510) flood=0 creepCells=17018 scatter=533
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=3.9 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2510
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7792,69,-8670) S=504/1703 anchorSpeed=6.1 cohesion=0.35 memberSpeed=6.5 anchorGap=121 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3399 toSpawn=800 packs engaged=1 moving=36 routeEnd=0 noRoute=0 nearestPack=1326 m meanDist=9941 m from (-8399,-7510) flood=0 creepCells=17126 scatter=1193
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=5.3 ms draw=0.2 ms cap=3400 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2550
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7787,69,-8686) S=396/1604 anchorSpeed=6.1 cohesion=0.42 memberSpeed=8.0 anchorGap=129 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3379 toSpawn=0 packs engaged=2 moving=34 routeEnd=0 noRoute=0 nearestPack=1313 m meanDist=9961 m from (-8399,-7510) flood=0 creepCells=17177 scatter=1156
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=5.2 ms draw=0.2 ms cap=4000 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2591
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7792,69,-8674) S=468/1604 anchorSpeed=7.2 cohesion=0.87 memberSpeed=7.3 anchorGap=188 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3355 toSpawn=0 packs engaged=2 moving=33 routeEnd=0 noRoute=0 nearestPack=1261 m meanDist=9985 m from (-8399,-7510) flood=0 creepCells=17195 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=5.2 ms draw=0.1 ms cap=4000 hives=4 defenders vehicles=296 aircraft=9 buildings=176 killed=2615
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7810,69,-8625) S=540/1604 anchorSpeed=7.2 cohesion=0.73 memberSpeed=8.0 anchorGap=208 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3338 toSpawn=0 packs engaged=2 moving=32 routeEnd=0 noRoute=1 nearestPack=1222 m meanDist=9981 m from (-8399,-7510) flood=0 creepCells=16838 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=5.2 ms draw=0.1 ms cap=4000 hives=3 defenders vehicles=296 aircraft=9 buildings=176 killed=2632
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7823,68,-8588) S=393/1704 anchorSpeed=5.0 cohesion=0.12 memberSpeed=8.6 anchorGap=78 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3315 toSpawn=0 packs engaged=1 moving=35 routeEnd=0 noRoute=0 nearestPack=1264 m meanDist=9865 m from (-8399,-7510) flood=0 creepCells=15384 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=5.1 ms draw=0.1 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2655
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=98 at (-7809,69,-8627) S=443/1704 anchorSpeed=5.0 cohesion=0.13 memberSpeed=7.0 anchorGap=14 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3304 toSpawn=0 packs engaged=1 moving=37 routeEnd=0 noRoute=0 nearestPack=1280 m meanDist=9790 m from (-8399,-7510) flood=0 creepCells=15231 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=5.2 ms draw=0.1 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2666
+[Info   :The Bloom Swarm] WAVES lead pack 72 n=82 at (-7795,39,-8639) S=492/1482 anchorSpeed=5.0 cohesion=0.00 memberSpeed=8.2 anchorGap=302 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3298 toSpawn=0 packs engaged=1 moving=37 routeEnd=0 noRoute=0 nearestPack=1291 m meanDist=9758 m from (-8399,-7510) flood=0 creepCells=15066 scatter=3075
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=5.3 ms draw=0.7 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2672
+[Info   :The Bloom Swarm] WAVES lead pack 72 n=82 at (-7794,49,-8650) S=352/1654 anchorSpeed=5.0 cohesion=0.16 memberSpeed=6.8 anchorGap=20 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3229 toSpawn=0 packs engaged=1 moving=37 routeEnd=0 noRoute=0 nearestPack=1205 m meanDist=9670 m from (-8396,-7585) flood=0 creepCells=14961 scatter=5686
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=5.2 ms draw=0.7 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2741
+[Info   :The Bloom Swarm] WAVES lead pack 74 n=66 at (-7792,31,-8628) S=260/1605 anchorSpeed=5.0 cohesion=0.06 memberSpeed=5.2 anchorGap=115 routeEnd=(-8404,-7570) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3189 toSpawn=0 packs engaged=1 moving=36 routeEnd=0 noRoute=0 nearestPack=1031 m meanDist=9343 m from (-8260,-7749) flood=0 creepCells=14356 scatter=8371
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=5.3 ms draw=0.7 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2781
+[Info   :The Bloom Swarm] WAVES lead pack 74 n=66 at (-7779,41,-8661) S=259/1354 anchorSpeed=5.0 cohesion=0.08 memberSpeed=4.5 anchorGap=50 routeEnd=(-8270,-7740) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3165 toSpawn=0 packs engaged=1 moving=36 routeEnd=0 noRoute=0 nearestPack=840 m meanDist=9071 m from (-8113,-7907) flood=0 creepCells=13327 scatter=9525
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=5.4 ms draw=0.6 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2805
+[Info   :The Bloom Swarm] WAVES lead pack 74 n=66 at (-7774,41,-8675) S=259/1141 anchorSpeed=5.0 cohesion=0.11 memberSpeed=3.5 anchorGap=33 routeEnd=(-8122,-7895) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3146 toSpawn=0 packs engaged=1 moving=35 routeEnd=0 noRoute=0 nearestPack=697 m meanDist=8950 m from (-8036,-8029) flood=0 creepCells=13311 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=5.4 ms draw=0.5 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2824
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7790,69,-8681) S=465/1167 anchorSpeed=7.2 cohesion=0.60 memberSpeed=6.6 anchorGap=201 routeEnd=(-8151,-7861) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=3060 toSpawn=0 packs engaged=1 moving=35 routeEnd=0 noRoute=0 nearestPack=689 m meanDist=8957 m from (-8019,-8034) flood=0 creepCells=13209 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=36 sim=5.3 ms draw=0.5 ms cap=4000 hives=3 defenders vehicles=296 aircraft=8 buildings=176 killed=2910
+[Info   :The Bloom Swarm] WAVES lead pack 74 n=66 at (-7773,42,-8677) S=362/1141 anchorSpeed=6.1 cohesion=0.27 memberSpeed=4.3 anchorGap=103 routeEnd=(-8122,-7895) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=2960 toSpawn=0 packs engaged=1 moving=34 routeEnd=0 noRoute=0 nearestPack=636 m meanDist=8596 m from (-8023,-8047) flood=0 creepCells=13126 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=41 sim=5.0 ms draw=0.5 ms cap=4000 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3010
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7830,190,-8653) S=480/1273 anchorSpeed=6.1 cohesion=0.29 memberSpeed=6.3 anchorGap=223 routeEnd=(-8042,-8014) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=2937 toSpawn=0 packs engaged=1 moving=33 routeEnd=0 noRoute=0 nearestPack=574 m meanDist=8551 m from (-8009,-8099) flood=0 creepCells=13081 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=37 sim=5.1 ms draw=0.5 ms cap=4000 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3033
+[Info   :The Bloom Swarm] WAVES lead pack 96 n=81 at (-7826,148,-8643) S=347/1400 anchorSpeed=5.0 cohesion=0.20 memberSpeed=4.6 anchorGap=85 routeEnd=(-8015,-8067) target=-8009,-8099 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=2882 toSpawn=0 packs engaged=1 moving=32 routeEnd=0 noRoute=0 nearestPack=578 m meanDist=8497 m from (-7997,-8119) flood=0 creepCells=13038 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=36 sim=5.1 ms draw=0.5 ms cap=4000 hives=4 defenders vehicles=296 aircraft=7 buildings=176 killed=3088
+[Info   :The Bloom Swarm] WAVES lead pack 96 n=81 at (-7817,148,-8668) S=397/1400 anchorSpeed=5.0 cohesion=0.12 memberSpeed=2.8 anchorGap=98 routeEnd=(-8015,-8067) target=-7997,-8119 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=2867 toSpawn=0 packs engaged=1 moving=32 routeEnd=0 noRoute=0 nearestPack=586 m meanDist=8546 m from (-7996,-8117) flood=0 creepCells=11431 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=5.1 ms draw=0.5 ms cap=4000 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3103
+[Info   :The Bloom Swarm] WAVES lead pack 96 n=81 at (-7814,148,-8674) S=450/1400 anchorSpeed=6.1 cohesion=0.38 memberSpeed=2.2 anchorGap=139 routeEnd=(-8015,-8067) target=-7996,-8117 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=5 alive=2855 toSpawn=0 packs engaged=1 moving=32 routeEnd=0 noRoute=0 nearestPack=573 m meanDist=8552 m from (-7996,-8115) flood=0 creepCells=9879 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=38 sim=5.0 ms draw=0.4 ms cap=4000 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3115
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7829,188,-8663) S=535/1400 anchorSpeed=6.1 cohesion=0.22 memberSpeed=4.4 anchorGap=219 routeEnd=(-8018,-8067) target=-7996,-8115 goal=-
+[Info   :The Bloom Swarm] WAVE 6: 3800 creatures, 0 flocks
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3255 toSpawn=3400 packs engaged=1 moving=35 routeEnd=0 noRoute=1 nearestPack=550 m meanDist=7748 m from (-7995,-8111) flood=0 creepCells=9637 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=48 sim=5.4 ms draw=0.5 ms cap=4000 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3115
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7836,188,-8638) S=587/1400 anchorSpeed=5.0 cohesion=0.07 memberSpeed=3.5 anchorGap=240 routeEnd=(-8018,-8067) target=-7995,-8111 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=4000 toSpawn=1300 packs engaged=1 moving=41 routeEnd=0 noRoute=0 nearestPack=509 m meanDist=6652 m from (-7995,-8109) flood=0 creepCells=9677 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=36 sim=6.3 ms draw=0.7 ms cap=4000 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3127
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7848,184,-8596) S=637/1400 anchorSpeed=5.0 cohesion=0.11 memberSpeed=3.2 anchorGap=244 routeEnd=(-8018,-8067) target=-7995,-8109 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3971 toSpawn=0 packs engaged=1 moving=39 routeEnd=0 noRoute=1 nearestPack=514 m meanDist=6576 m from (-7996,-8107) flood=0 creepCells=9678 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=6.4 ms draw=0.8 ms cap=4600 hives=3 defenders vehicles=296 aircraft=7 buildings=176 killed=3165
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7847,180,-8599) S=358/1711 anchorSpeed=5.0 cohesion=0.14 memberSpeed=3.8 anchorGap=164 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3928 toSpawn=0 packs engaged=0 moving=40 routeEnd=0 noRoute=0 nearestPack=542 m meanDist=6537 m from (-7994,-8104) flood=0 creepCells=9656 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=37 sim=6.4 ms draw=0.7 ms cap=4600 hives=3 defenders vehicles=295 aircraft=6 buildings=176 killed=3208
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7814,69,-8614) S=431/1690 anchorSpeed=5.0 cohesion=0.14 memberSpeed=6.8 anchorGap=2 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3919 toSpawn=0 packs engaged=0 moving=41 routeEnd=0 noRoute=2 nearestPack=558 m meanDist=6560 m from (-7994,-8101) flood=0 creepCells=9672 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=36 sim=6.3 ms draw=0.7 ms cap=4600 hives=3 defenders vehicles=295 aircraft=6 buildings=176 killed=3217
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7809,69,-8627) S=481/1690 anchorSpeed=5.0 cohesion=0.11 memberSpeed=6.3 anchorGap=66 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3919 toSpawn=0 packs engaged=0 moving=43 routeEnd=0 noRoute=0 nearestPack=571 m meanDist=6554 m from (-7996,-8098) flood=0 creepCells=9634 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=38 sim=6.4 ms draw=0.7 ms cap=4600 hives=3 defenders vehicles=295 aircraft=6 buildings=176 killed=3217
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7805,69,-8637) S=376/1643 anchorSpeed=5.0 cohesion=0.15 memberSpeed=6.6 anchorGap=18 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3919 toSpawn=0 packs engaged=0 moving=43 routeEnd=0 noRoute=0 nearestPack=583 m meanDist=6534 m from (-7994,-8096) flood=0 creepCells=9624 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=39 sim=6.3 ms draw=0.7 ms cap=4600 hives=3 defenders vehicles=295 aircraft=6 buildings=176 killed=3217
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7802,69,-8646) S=426/1643 anchorSpeed=5.0 cohesion=0.14 memberSpeed=6.8 anchorGap=78 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3919 toSpawn=0 packs engaged=0 moving=43 routeEnd=0 noRoute=0 nearestPack=605 m meanDist=6505 m from (-7994,-8093) flood=0 creepCells=9629 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=6.5 ms draw=0.7 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3217
+[Info   :The Bloom Swarm] WAVES lead pack 96 n=81 at (-7816,139,-8672) S=448/1635 anchorSpeed=6.1 cohesion=0.44 memberSpeed=3.2 anchorGap=148 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3917 toSpawn=0 packs engaged=0 moving=43 routeEnd=0 noRoute=0 nearestPack=599 m meanDist=6469 m from (-7993,-8092) flood=0 creepCells=9636 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=6.5 ms draw=0.7 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3219
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7797,69,-8658) S=373/1620 anchorSpeed=5.0 cohesion=0.16 memberSpeed=6.5 anchorGap=60 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3917 toSpawn=0 packs engaged=0 moving=43 routeEnd=0 noRoute=0 nearestPack=617 m meanDist=6474 m from (-7994,-8092) flood=0 creepCells=9681 scatter=342
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=6.4 ms draw=0.8 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3219
+[Info   :The Bloom Swarm] WAVES lead pack 96 n=81 at (-7813,139,-8682) S=390/1617 anchorSpeed=6.1 cohesion=0.23 memberSpeed=2.4 anchorGap=123 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3914 toSpawn=0 packs engaged=0 moving=42 routeEnd=0 noRoute=0 nearestPack=613 m meanDist=6479 m from (-7994,-8091) flood=0 creepCells=8502 scatter=1396
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=6.4 ms draw=0.8 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3222
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7823,181,-8679) S=473/1619 anchorSpeed=6.1 cohesion=0.29 memberSpeed=3.1 anchorGap=209 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3912 toSpawn=0 packs engaged=0 moving=42 routeEnd=0 noRoute=0 nearestPack=603 m meanDist=6476 m from (-7995,-8090) flood=0 creepCells=8575 scatter=1938
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=6.5 ms draw=0.8 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3224
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=96 at (-7797,69,-8660) S=386/1395 anchorSpeed=5.0 cohesion=0.17 memberSpeed=7.2 anchorGap=76 routeEnd=(-7995,-8090) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3874 toSpawn=0 packs engaged=0 moving=42 routeEnd=0 noRoute=0 nearestPack=592 m meanDist=6475 m from (-8000,-8115) flood=0 creepCells=8703 scatter=3772
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=6.6 ms draw=0.9 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3262
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7825,181,-8680) S=342/1403 anchorSpeed=5.0 cohesion=0.14 memberSpeed=2.7 anchorGap=126 routeEnd=(-8000,-8110) target=-8000,-8115 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3832 toSpawn=0 packs engaged=0 moving=42 routeEnd=0 noRoute=0 nearestPack=495 m meanDist=6368 m from (-7965,-8212) flood=0 creepCells=8798 scatter=11200
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=6.7 ms draw=1.0 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3304
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7825,181,-8687) S=353/1473 anchorSpeed=5.0 cohesion=0.12 memberSpeed=1.8 anchorGap=136 routeEnd=(-7976,-8180) target=-7965,-8212 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3762 toSpawn=0 packs engaged=0 moving=41 routeEnd=0 noRoute=0 nearestPack=335 m meanDist=6178 m from (-7920,-8326) flood=0 creepCells=8889 scatter=16324
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=6.2 ms draw=1.0 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3374
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7839,180,-8652) S=335/367 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.7 anchorGap=341 routeEnd=(-7929,-8306) target=-7920,-8326 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3668 toSpawn=0 packs engaged=15 moving=26 routeEnd=0 noRoute=0 nearestPack=60 m meanDist=5837 m from (-7848,-8522) flood=0 creepCells=9020 scatter=9089
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=6.5 ms draw=1.1 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3468
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=85 at (-7862,180,-8580) S=269/269 anchorSpeed=5.0 cohesion=0.00 memberSpeed=4.8 anchorGap=242 routeEnd=(-7905,-8370) target=-7848,-8522 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3617 toSpawn=0 packs engaged=20 moving=20 routeEnd=0 noRoute=0 nearestPack=5 m meanDist=5800 m from (-7801,-8654) flood=0 creepCells=9137 scatter=10121
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=6.7 ms draw=1.1 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3519
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=29 at (-7798,69,-8650) S=118/130 anchorSpeed=5.0 cohesion=0.07 memberSpeed=9.2 anchorGap=113 routeEnd=(-7844,-8534) target=-7801,-8654 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=6 alive=3561 toSpawn=0 packs engaged=20 moving=19 routeEnd=0 noRoute=0 nearestPack=67 m meanDist=5844 m from (-7779,-8736) flood=0 creepCells=9132 scatter=21581
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=6.4 ms draw=1.2 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3575
+[Info   :The Bloom Swarm] WAVES lead pack 102 n=66 at (-7752,11,-8674) S=206/206 anchorSpeed=5.0 cohesion=0.00 memberSpeed=4.7 anchorGap=187 routeEnd=(-7847,-8524) target=-7779,-8736 goal=-
+[Info   :The Bloom Swarm] WAVE 7: 4400 creatures, 0 flocks
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=3910 toSpawn=4000 packs engaged=18 moving=24 routeEnd=0 noRoute=0 nearestPack=37 m meanDist=5448 m from (-7776,-8721) flood=0 creepCells=9126 scatter=27908
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=6.9 ms draw=1.3 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3626
+[Info   :The Bloom Swarm] WAVES lead pack 58 n=29 at (-7786,69,-8686) S=118/130 anchorSpeed=5.0 cohesion=0.07 memberSpeed=7.4 anchorGap=151 routeEnd=(-7844,-8534) target=-7776,-8721 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4598 toSpawn=1900 packs engaged=9 moving=37 routeEnd=0 noRoute=0 nearestPack=81 m meanDist=5013 m from (-7841,-8570) flood=0 creepCells=9266 scatter=31156
+[Info   :The Bloom Swarm] WAVES perf fps=23 sim=8.0 ms draw=1.5 ms cap=4600 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3711
+[Info   :The Bloom Swarm] WAVES lead pack 97 n=83 at (-7840,180,-8650) S=380/1668 anchorSpeed=5.0 cohesion=0.01 memberSpeed=3.4 anchorGap=118 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4594 toSpawn=0 packs engaged=5 moving=40 routeEnd=0 noRoute=1 nearestPack=307 m meanDist=5180 m from (-7913,-8372) flood=0 creepCells=9438 scatter=29299
+[Info   :The Bloom Swarm] WAVES perf fps=21 sim=8.4 ms draw=1.5 ms cap=5200 hives=3 defenders vehicles=295 aircraft=7 buildings=176 killed=3821
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=79 at (-7797,69,-8656) S=356/356 anchorSpeed=5.0 cohesion=0.00 memberSpeed=5.5 anchorGap=347 routeEnd=(-7919,-8330) target=-7913,-8372 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4458 toSpawn=0 packs engaged=2 moving=43 routeEnd=0 noRoute=0 nearestPack=465 m meanDist=5076 m from (-7986,-8170) flood=0 creepCells=9587 scatter=25438
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=7.7 ms draw=1.4 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=3957
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=139 at (-7710,14,-8544) S=527/527 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.0 anchorGap=137 routeEnd=(-7816,-8610) target=-7986,-8170 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4445 toSpawn=0 packs engaged=0 moving=45 routeEnd=0 noRoute=0 nearestPack=703 m meanDist=5275 m from (-8073,-7974) flood=0 creepCells=9751 scatter=25642
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=7.6 ms draw=1.4 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=3970
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=139 at (-7735,12,-8590) S=572/1744 anchorSpeed=5.0 cohesion=0.14 memberSpeed=8.3 anchorGap=136 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4443 toSpawn=0 packs engaged=0 moving=45 routeEnd=0 noRoute=2 nearestPack=821 m meanDist=5356 m from (-8123,-7906) flood=0 creepCells=9863 scatter=25869
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=7.7 ms draw=1.3 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=3972
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=139 at (-7745,13,-8634) S=628/1744 anchorSpeed=6.1 cohesion=0.24 memberSpeed=4.6 anchorGap=204 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4431 toSpawn=0 packs engaged=0 moving=47 routeEnd=0 noRoute=0 nearestPack=788 m meanDist=5316 m from (-8100,-7922) flood=0 creepCells=9971 scatter=26062
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=7.8 ms draw=1.3 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=3984
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=139 at (-7756,12,-8631) S=690/1744 anchorSpeed=6.1 cohesion=0.35 memberSpeed=3.2 anchorGap=253 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4412 toSpawn=0 packs engaged=0 moving=46 routeEnd=0 noRoute=0 nearestPack=624 m meanDist=5128 m from (-8024,-8066) flood=0 creepCells=10067 scatter=26218
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=7.7 ms draw=1.3 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=4003
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=139 at (-7759,14,-8632) S=575/1647 anchorSpeed=6.1 cohesion=0.42 memberSpeed=1.3 anchorGap=234 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4397 toSpawn=0 packs engaged=0 moving=51 routeEnd=0 noRoute=0 nearestPack=387 m meanDist=4928 m from (-7951,-8267) flood=0 creepCells=10237 scatter=26420
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=8.7 ms draw=1.4 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=4018
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=139 at (-7772,18,-8609) S=636/1647 anchorSpeed=6.1 cohesion=0.40 memberSpeed=5.3 anchorGap=267 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4358 toSpawn=0 packs engaged=2 moving=49 routeEnd=0 noRoute=0 nearestPack=156 m meanDist=4771 m from (-7879,-8464) flood=0 creepCells=10396 scatter=26589
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=7.7 ms draw=1.3 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=4057
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=133 at (-7783,21,-8587) S=697/1647 anchorSpeed=6.1 cohesion=0.27 memberSpeed=4.0 anchorGap=302 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4318 toSpawn=0 packs engaged=12 moving=39 routeEnd=0 noRoute=0 nearestPack=20 m meanDist=4637 m from (-7817,-8635) flood=0 creepCells=10535 scatter=26747
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=8.1 ms draw=1.5 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=4097
+[Info   :The Bloom Swarm] WAVES lead pack 57 n=69 at (-7801,69,-8646) S=304/304 anchorSpeed=5.0 cohesion=0.00 memberSpeed=5.8 anchorGap=273 routeEnd=(-7905,-8394) target=-7817,-8635 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4240 toSpawn=0 packs engaged=16 moving=35 routeEnd=0 noRoute=0 nearestPack=129 m meanDist=4597 m from (-7745,-8833) flood=0 creepCells=10635 scatter=27055
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=8.5 ms draw=1.5 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=4175
+[Info   :The Bloom Swarm] WAVES lead pack 70 n=45 at (-7812,191,-8723) S=152/152 anchorSpeed=5.0 cohesion=0.00 memberSpeed=7.1 anchorGap=197 routeEnd=(-7841,-8571) target=-7745,-8833 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4171 toSpawn=0 packs engaged=16 moving=34 routeEnd=0 noRoute=0 nearestPack=313 m meanDist=4545 m from (-7655,-9079) flood=0 creepCells=10758 scatter=27282
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=7.5 ms draw=1.4 ms cap=5200 hives=3 defenders vehicles=293 aircraft=6 buildings=176 killed=4244
+[Info   :The Bloom Swarm] WAVES lead pack 70 n=45 at (-7785,191,-8794) S=152/152 anchorSpeed=5.0 cohesion=0.00 memberSpeed=8.2 anchorGap=260 routeEnd=(-7841,-8571) target=-7655,-9079 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4100 toSpawn=0 packs engaged=0 moving=46 routeEnd=0 noRoute=0 nearestPack=1304 m meanDist=5934 m from (-8399,-7510) flood=0 creepCells=10868 scatter=27574
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=7.5 ms draw=1.3 ms cap=5200 hives=3 defenders vehicles=292 aircraft=6 buildings=176 killed=4315
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=133 at (-7766,28,-8650) S=547/1626 anchorSpeed=6.1 cohesion=0.44 memberSpeed=3.7 anchorGap=238 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=4012 toSpawn=0 packs engaged=0 moving=45 routeEnd=0 noRoute=0 nearestPack=1258 m meanDist=5973 m from (-8399,-7510) flood=0 creepCells=10960 scatter=27804
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=7.5 ms draw=1.3 ms cap=5200 hives=4 defenders vehicles=292 aircraft=6 buildings=176 killed=4403
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=133 at (-7785,28,-8608) S=616/1626 anchorSpeed=7.2 cohesion=0.50 memberSpeed=5.7 anchorGap=260 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=3922 toSpawn=0 packs engaged=0 moving=42 routeEnd=0 noRoute=0 nearestPack=1201 m meanDist=6005 m from (-8399,-7510) flood=0 creepCells=11036 scatter=28078
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=7.2 ms draw=1.2 ms cap=5200 hives=4 defenders vehicles=292 aircraft=6 buildings=176 killed=4493
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=133 at (-7808,29,-8555) S=683/1626 anchorSpeed=6.1 cohesion=0.49 memberSpeed=6.4 anchorGap=269 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=3847 toSpawn=0 packs engaged=0 moving=41 routeEnd=0 noRoute=0 nearestPack=1199 m meanDist=6005 m from (-8399,-7510) flood=0 creepCells=11118 scatter=28330
+[Info   :The Bloom Swarm] WAVES perf fps=35 sim=7.0 ms draw=1.2 ms cap=5200 hives=4 defenders vehicles=292 aircraft=6 buildings=176 killed=4568
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=133 at (-7807,29,-8553) S=542/1754 anchorSpeed=6.1 cohesion=0.22 memberSpeed=7.4 anchorGap=47 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=7 alive=3810 toSpawn=0 packs engaged=0 moving=43 routeEnd=0 noRoute=0 nearestPack=1251 m meanDist=6058 m from (-8399,-7510) flood=0 creepCells=11176 scatter=28533
+[Info   :The Bloom Swarm] WAVES perf fps=36 sim=7.0 ms draw=1.2 ms cap=5200 hives=4 defenders vehicles=292 aircraft=6 buildings=176 killed=4605
+[Info   :The Bloom Swarm] WAVES lead pack 100 n=133 at (-7785,30,-8600) S=596/1754 anchorSpeed=5.0 cohesion=0.12 memberSpeed=4.9 anchorGap=111 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVE 8: 5000 creatures, 0 flocks
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4271 toSpawn=4500 packs engaged=0 moving=49 routeEnd=0 noRoute=0 nearestPack=969 m meanDist=5610 m from (-8399,-7510) flood=0 creepCells=11249 scatter=28850
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=8.0 ms draw=1.4 ms cap=5200 hives=4 defenders vehicles=292 aircraft=6 buildings=176 killed=4644
+[Info   :The Bloom Swarm] WAVES lead pack 182 n=100 at (-7770,47,-6773) S=388/895 anchorSpeed=5.0 cohesion=0.00 memberSpeed=0.0 anchorGap=389 routeEnd=(-8627,-7031) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=5198 toSpawn=2400 packs engaged=0 moving=59 routeEnd=0 noRoute=0 nearestPack=851 m meanDist=4769 m from (-8399,-7510) flood=0 creepCells=11461 scatter=29076
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=9.0 ms draw=1.6 ms cap=5200 hives=4 defenders vehicles=292 aircraft=6 buildings=176 killed=4749
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=102 at (-7738,0,-6973) S=433/877 anchorSpeed=5.0 cohesion=0.00 memberSpeed=3.8 anchorGap=412 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=5197 toSpawn=300 packs engaged=0 moving=59 routeEnd=0 noRoute=0 nearestPack=814 m meanDist=4538 m from (-8399,-7510) flood=0 creepCells=11481 scatter=29274
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=9.3 ms draw=1.6 ms cap=5200 hives=3 defenders vehicles=292 aircraft=6 buildings=176 killed=4821
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=107 at (-7766,0,-6999) S=484/877 anchorSpeed=5.0 cohesion=0.00 memberSpeed=3.6 anchorGap=426 routeEnd=(-8399,-7510) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=5149 toSpawn=0 packs engaged=0 moving=59 routeEnd=0 noRoute=0 nearestPack=747 m meanDist=4454 m from (-8399,-7510) flood=0 creepCells=10721 scatter=299
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=8.9 ms draw=1.2 ms cap=5800 hives=3 defenders vehicles=292 aircraft=6 buildings=176 killed=4875
+[Info   :The Bloom Swarm] WAVES lead pack 182 n=100 at (-8041,64,-6854) S=539/895 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=258 routeEnd=(-8627,-7031) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=5047 toSpawn=0 packs engaged=0 moving=58 routeEnd=0 noRoute=0 nearestPack=677 m meanDist=4304 m from (-8399,-7510) flood=0 creepCells=10852 scatter=7023
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=8.8 ms draw=1.3 ms cap=5800 hives=3 defenders vehicles=292 aircraft=6 buildings=176 killed=4977
+[Info   :The Bloom Swarm] WAVES lead pack 182 n=100 at (-8140,91,-6885) S=429/595 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=343 routeEnd=(-8627,-7031) target=-8627,-7031 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=5013 toSpawn=0 packs engaged=0 moving=58 routeEnd=0 noRoute=0 nearestPack=616 m meanDist=4338 m from (-8399,-7510) flood=0 creepCells=10989 scatter=10316
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=8.7 ms draw=1.4 ms cap=5800 hives=3 defenders vehicles=292 aircraft=6 buildings=176 killed=5011
+[Info   :The Bloom Swarm] WAVES lead pack 182 n=100 at (-8239,104,-6915) S=480/595 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=290 routeEnd=(-8627,-7031) target=-8627,-7031 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4976 toSpawn=0 packs engaged=0 moving=57 routeEnd=0 noRoute=2 nearestPack=568 m meanDist=4364 m from (-8399,-7510) flood=0 creepCells=11098 scatter=10047
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=8.6 ms draw=1.3 ms cap=5800 hives=3 defenders vehicles=292 aircraft=6 buildings=176 killed=5048
+[Info   :The Bloom Swarm] WAVES lead pack 182 n=100 at (-8338,121,-6945) S=530/595 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=237 routeEnd=(-8627,-7031) target=-8627,-7031 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4933 toSpawn=0 packs engaged=0 moving=59 routeEnd=0 noRoute=0 nearestPack=490 m meanDist=4369 m from (-8399,-7510) flood=0 creepCells=11238 scatter=9983
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=9.2 ms draw=1.6 ms cap=5800 hives=3 defenders vehicles=291 aircraft=6 buildings=176 killed=5091
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=107 at (-8014,38,-7206) S=465/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=366 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4893 toSpawn=0 packs engaged=2 moving=59 routeEnd=0 noRoute=0 nearestPack=387 m meanDist=4358 m from (-8399,-7510) flood=0 creepCells=11321 scatter=0
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=8.7 ms draw=1.2 ms cap=5800 hives=3 defenders vehicles=290 aircraft=6 buildings=176 killed=5131
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=107 at (-8094,62,-7271) S=516/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=312 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4868 toSpawn=0 packs engaged=3 moving=58 routeEnd=0 noRoute=0 nearestPack=283 m meanDist=4342 m from (-8399,-7510) flood=0 creepCells=11374 scatter=6973
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=8.9 ms draw=1.3 ms cap=5800 hives=3 defenders vehicles=290 aircraft=6 buildings=176 killed=5156
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=107 at (-8174,87,-7337) S=566/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=258 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4819 toSpawn=0 packs engaged=2 moving=59 routeEnd=0 noRoute=0 nearestPack=185 m meanDist=4285 m from (-8399,-7510) flood=0 creepCells=11449 scatter=21305
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=8.8 ms draw=1.4 ms cap=5800 hives=3 defenders vehicles=290 aircraft=6 buildings=176 killed=5205
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=107 at (-8252,96,-7397) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.0 anchorGap=185 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4704 toSpawn=0 packs engaged=3 moving=57 routeEnd=0 noRoute=0 nearestPack=105 m meanDist=4346 m from (-8399,-7510) flood=0 creepCells=11507 scatter=21608
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=9.1 ms draw=1.5 ms cap=5800 hives=3 defenders vehicles=290 aircraft=6 buildings=176 killed=5320
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=103 at (-8316,93,-7446) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=8.3 anchorGap=105 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4645 toSpawn=0 packs engaged=2 moving=56 routeEnd=0 noRoute=0 nearestPack=38 m meanDist=4307 m from (-8399,-7510) flood=0 creepCells=11523 scatter=7887
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=8.8 ms draw=1.3 ms cap=5800 hives=3 defenders vehicles=290 aircraft=6 buildings=176 killed=5379
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=103 at (-8369,89,-7486) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=4.8 anchorGap=38 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4558 toSpawn=0 packs engaged=2 moving=57 routeEnd=0 noRoute=0 nearestPack=9 m meanDist=4256 m from (-8399,-7510) flood=0 creepCells=11488 scatter=8086
+[Info   :The Bloom Swarm] WAVES perf fps=33 sim=8.9 ms draw=1.2 ms cap=5800 hives=3 defenders vehicles=290 aircraft=6 buildings=176 killed=5466
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=103 at (-8393,87,-7502) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=2.7 anchorGap=9 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4451 toSpawn=0 packs engaged=2 moving=56 routeEnd=0 noRoute=0 nearestPack=4 m meanDist=4253 m from (-8399,-7510) flood=0 creepCells=10625 scatter=8470
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=8.7 ms draw=1.2 ms cap=5800 hives=4 defenders vehicles=289 aircraft=6 buildings=176 killed=5573
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=103 at (-8402,86,-7509) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=0.7 anchorGap=4 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4355 toSpawn=0 packs engaged=2 moving=55 routeEnd=0 noRoute=0 nearestPack=8 m meanDist=4278 m from (-8399,-7510) flood=0 creepCells=10590 scatter=8865
+[Info   :The Bloom Swarm] WAVES perf fps=32 sim=8.7 ms draw=1.2 ms cap=5800 hives=4 defenders vehicles=301 aircraft=6 buildings=176 killed=5669
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=100 at (-8406,86,-7511) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=0.7 anchorGap=8 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4313 toSpawn=0 packs engaged=1 moving=55 routeEnd=0 noRoute=0 nearestPack=10 m meanDist=4280 m from (-8399,-7510) flood=0 creepCells=10521 scatter=9312
+[Info   :The Bloom Swarm] WAVES perf fps=37 sim=8.6 ms draw=1.1 ms cap=5800 hives=4 defenders vehicles=302 aircraft=6 buildings=176 killed=5711
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=92 at (-8408,86,-7513) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=1.1 anchorGap=10 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=8 alive=4229 toSpawn=0 packs engaged=1 moving=55 routeEnd=0 noRoute=0 nearestPack=14 m meanDist=4369 m from (-8399,-7510) flood=0 creepCells=10437 scatter=9694
+[Info   :The Bloom Swarm] WAVES perf fps=34 sim=9.1 ms draw=1.2 ms cap=5800 hives=4 defenders vehicles=302 aircraft=6 buildings=176 killed=5795
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=41 at (-8408,86,-7519) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=2.8 anchorGap=14 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVE 9: 5600 creatures, 0 flocks
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=4790 toSpawn=5000 packs engaged=1 moving=61 routeEnd=0 noRoute=0 nearestPack=9 m meanDist=4084 m from (-8399,-7510) flood=0 creepCells=10329 scatter=10068
+[Info   :The Bloom Swarm] WAVES perf fps=31 sim=9.4 ms draw=1.3 ms cap=5800 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=5834
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=24 at (-8394,85,-7517) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=1.0 anchorGap=9 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5798 toSpawn=2900 packs engaged=1 moving=70 routeEnd=0 noRoute=0 nearestPack=12 m meanDist=3695 m from (-8399,-7510) flood=0 creepCells=10387 scatter=10493
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=11.1 ms draw=1.6 ms cap=5800 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=5942
+[Info   :The Bloom Swarm] WAVES lead pack 184 n=18 at (-8392,85,-7519) S=591/591 anchorSpeed=5.0 cohesion=0.00 memberSpeed=4.4 anchorGap=12 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5799 toSpawn=800 packs engaged=0 moving=71 routeEnd=0 noRoute=0 nearestPack=746 m meanDist=3667 m from (-8399,-7510) flood=0 creepCells=10404 scatter=10469
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=10.9 ms draw=1.5 ms cap=5800 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=6023
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=100 at (-7999,47,-6879) S=500/942 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=289 routeEnd=(-8503,-7408) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5767 toSpawn=0 packs engaged=0 moving=72 routeEnd=0 noRoute=2 nearestPack=646 m meanDist=3632 m from (-8399,-7510) flood=0 creepCells=10375 scatter=5587
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=11.1 ms draw=1.5 ms cap=6400 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=6066
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=100 at (-8073,63,-6952) S=398/649 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=376 routeEnd=(-8503,-7408) target=none goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5729 toSpawn=0 packs engaged=1 moving=73 routeEnd=0 noRoute=0 nearestPack=546 m meanDist=3604 m from (-8399,-7510) flood=0 creepCells=10387 scatter=38308
+[Info   :The Bloom Swarm] WAVES perf fps=26 sim=10.9 ms draw=1.8 ms cap=6400 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=6104
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=100 at (-8146,58,-7026) S=422/594 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=352 routeEnd=(-8503,-7408) target=-8503,-7408 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5659 toSpawn=0 packs engaged=1 moving=72 routeEnd=0 noRoute=0 nearestPack=448 m meanDist=3632 m from (-8399,-7510) flood=0 creepCells=10396 scatter=11359
+[Info   :The Bloom Swarm] WAVES perf fps=25 sim=11.1 ms draw=1.5 ms cap=6400 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=6174
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=100 at (-8220,91,-7100) S=473/594 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=297 routeEnd=(-8503,-7408) target=-8503,-7408 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5505 toSpawn=0 packs engaged=1 moving=71 routeEnd=0 noRoute=0 nearestPack=353 m meanDist=3671 m from (-8399,-7510) flood=0 creepCells=10408 scatter=10613
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=10.7 ms draw=1.5 ms cap=6400 hives=4 defenders vehicles=302 aircraft=6 buildings=175 killed=6328
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=100 at (-8292,110,-7174) S=523/594 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.4 anchorGap=245 routeEnd=(-8503,-7408) target=-8503,-7408 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5335 toSpawn=0 packs engaged=1 moving=71 routeEnd=0 noRoute=0 nearestPack=267 m meanDist=3700 m from (-8399,-7510) flood=0 creepCells=10407 scatter=11186
+[Info   :The Bloom Swarm] WAVES perf fps=29 sim=10.4 ms draw=1.5 ms cap=6400 hives=4 defenders vehicles=301 aircraft=6 buildings=175 killed=6498
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=96 at (-8362,113,-7246) S=574/594 anchorSpeed=5.0 cohesion=0.00 memberSpeed=10.3 anchorGap=196 routeEnd=(-8503,-7408) target=-8503,-7408 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=5137 toSpawn=0 packs engaged=2 moving=69 routeEnd=0 noRoute=0 nearestPack=196 m meanDist=3626 m from (-8399,-7510) flood=0 creepCells=10440 scatter=11966
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=10.0 ms draw=1.5 ms cap=6400 hives=4 defenders vehicles=301 aircraft=6 buildings=175 killed=6696
+[Info   :The Bloom Swarm] WAVES lead pack 230 n=94 at (-8426,104,-7315) S=594/594 anchorSpeed=5.0 cohesion=0.00 memberSpeed=9.1 anchorGap=121 routeEnd=(-8503,-7408) target=-8503,-7408 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=4971 toSpawn=0 packs engaged=2 moving=67 routeEnd=0 noRoute=0 nearestPack=146 m meanDist=3522 m from (-8399,-7510) flood=0 creepCells=10458 scatter=10907
+[Info   :The Bloom Swarm] WAVES perf fps=30 sim=9.4 ms draw=1.4 ms cap=6400 hives=4 defenders vehicles=301 aircraft=6 buildings=175 killed=6862
+[Info   :The Bloom Swarm] WAVES lead pack 243 n=66 at (-8304,103,-7399) S=493/589 anchorSpeed=7.2 cohesion=0.76 memberSpeed=9.2 anchorGap=56 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=4917 toSpawn=0 packs engaged=4 moving=64 routeEnd=0 noRoute=0 nearestPack=59 m meanDist=3475 m from (-8399,-7510) flood=0 creepCells=10484 scatter=42259
+[Info   :The Bloom Swarm] WAVES perf fps=28 sim=9.4 ms draw=1.8 ms cap=6400 hives=4 defenders vehicles=301 aircraft=6 buildings=175 killed=6916
+[Info   :The Bloom Swarm] WAVES lead pack 243 n=66 at (-8364,92,-7462) S=518/589 anchorSpeed=7.2 cohesion=0.82 memberSpeed=7.4 anchorGap=18 routeEnd=(-8399,-7510) target=-8399,-7510 goal=-
+[Info   :The Bloom Swarm] WAVES report wave=9 alive=4817 toSpawn=0 packs engaged=5 moving=61 routeEnd=0 noRoute=0 nearestPack=27 m meanDist=3461 m from (-8399,-7510) flood=0 creepCells=10537 scatter=42264
+[Info   :The Bloom Swarm] WAVES perf fps=27 sim=9.6 ms draw=1.8 ms cap=6400 hives=4 defenders vehicles=301 aircraft=6 buildings=175 killed=7016
+[Info   :The Bloom Swarm] WAVES lead pack 241 n=79 at (-8385,89,-7486) S=146/146 anchorSpeed=6.1 cohesion=0.34 memberSpeed=7.8 anchorGap=142 routeEnd=(-8503,-7408) target=-8503,-7408 goal=-

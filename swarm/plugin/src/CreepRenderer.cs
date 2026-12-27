@@ -17,7 +17,9 @@ namespace TheBloom.Swarm
         private const float Step = 2f;
         private const int N = (int)(ChunkSize / Step) + 1;
         private const float Lift = 0.22f;
-        private const float TexTile = 22f;
+        private const float TexTile = 26f;
+        // Low-frequency warp of the texture coordinates so the tile grid doesn't read as a repeating pattern from the air.
+        private const float WarpScale = 90f, WarpMetres = 16f;
 
         private sealed class Chunk
         {
@@ -55,9 +57,15 @@ namespace TheBloom.Swarm
             Texture2D albedo = FlockRenderer.LoadTex("Creep_albedo.png", false);
             Texture2D glow = FlockRenderer.LoadTex("Creep_glow.png", false);
             if (albedo != null) { mat.SetTexture("_BaseMap", albedo); mat.SetTexture("_MainTex", albedo); }
-            mat.SetColor("_BaseColor", Color.white);
-            mat.SetFloat("_Smoothness", 0.35f);
+            // Dull and slightly darker: at 0.35 smoothness the sheet caught the sky and read as wet grey plastic (Nick 12-27).
+            mat.SetColor("_BaseColor", new Color(0.78f, 0.76f, 0.8f, 1f));
+            mat.SetFloat("_Smoothness", 0.04f);
+            mat.SetFloat("_Glossiness", 0.04f);
             mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_SpecularHighlights", 0f);
+            mat.SetFloat("_EnvironmentReflections", 0f);
+            mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             if (glow != null)
             {
                 mat.EnableKeyword("_EMISSION");
@@ -167,7 +175,12 @@ namespace TheBloom.Swarm
                         verts[i] = new Vector3(x * Step, h.point.y - origin.y + Mathf.Lerp(-0.15f, Lift + 0.6f * (1f - h.normal.y), edge), z * Step);
                         norms[i] = h.normal;
                     }
-                    uvs[i] = new Vector2(gx / TexTile, gz / TexTile);
+                    float wx = (Mathf.PerlinNoise(gx / WarpScale + 13.1f, gz / WarpScale + 7.7f) - 0.5f) * 2f * WarpMetres;
+                    float wz = (Mathf.PerlinNoise(gx / WarpScale + 41.3f, gz / WarpScale + 29.9f) - 0.5f) * 2f * WarpMetres;
+                    // A second, slower warp breaks up the grid over whole fields.
+                    wx += (Mathf.PerlinNoise(gx / 350f + 3.3f, gz / 350f + 9.1f) - 0.5f) * 2f * 45f;
+                    wz += (Mathf.PerlinNoise(gx / 350f + 61.7f, gz / 350f + 17.5f) - 0.5f) * 2f * 45f;
+                    uvs[i] = new Vector2((gx + wx) / TexTile, (gz + wz) / TexTile);
                 }
             c.BuiltSum = 0f;
             // Track the chunk total in cell units for the change test.

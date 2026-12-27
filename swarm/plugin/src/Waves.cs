@@ -82,8 +82,21 @@ namespace TheBloom.Swarm
             float f = (k % 3) == 0 ? 0f : (k % 3) == 1 ? 0.35f : 0.6f;
             float along = Mathf.Min(len * f, Mathf.Max(0f, len - 1800f));
             float ang = Random.value * Mathf.PI * 2f;
-            Vector3 p = src + dir * along + right * Random.Range(-250f, 250f) * (f > 0f ? 1f : 0.3f);
-            return p + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(20f, 80f);
+            // Dry ground only: step back toward the hive until the spot is land (waves were coming out over the bay).
+            Vector3 o = Datum.originPosition;
+            for (int tryN = 0; tryN < 8; tryN++)
+            {
+                float a = along * (1f - tryN / 8f);
+                Vector3 p = src + dir * a + right * Random.Range(-250f, 250f) * (f > 0f ? 1f : 0.3f)
+                    + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(20f, 80f);
+                if (Physics.Raycast(new Vector3(p.x + o.x, 4000f + o.y, p.z + o.z), Vector3.down, out RaycastHit h, 8000f, (1 << PhysicsLayers.Statics) | (1 << 4), QueryTriggerInteraction.Ignore)
+                    && h.collider.gameObject.layer != 4 && h.point.y - o.y > 1f && h.normal.y > 0.7f)
+                {
+                    p.y = h.point.y - o.y;
+                    return p;
+                }
+            }
+            return src;
         }
         private static FactionHQ defenders;
         private static bool scanned;

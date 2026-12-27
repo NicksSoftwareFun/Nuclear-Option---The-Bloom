@@ -45,7 +45,19 @@ namespace TheBloom.Swarm
                 if (Swarm.State[i] == CreatureState.Free) continue;
                 RaycastHit h = hits[k];
                 Collider c = h.collider;
-                if (c == null) continue;
+                if (c == null)
+                {
+                    // Nothing below within reach: open deep water (the sea has no collider) or past a broken edge.
+                    // Fall instead of walking on at the old height (Nick 12-27: a pack ran in mid-air over the bay).
+                    CreatureState st = Swarm.State[i];
+                    if ((st == CreatureState.Moving || st == CreatureState.Clinging) && Swarm.Pos[i].y > 1f && !Roads.DeckHeight(Swarm.Pos[i], out _))
+                    {
+                        fresh[i] = false;
+                        Swarm.Launch(i, Swarm.Vel[i] * 0.5f);
+                    }
+                    else if (st == CreatureState.Corpse) Swarm.GroundY[i] = 0f;
+                    continue;
+                }
                 Swarm.InWater[i] = c.gameObject.layer == WaterLayer;
                 float y = h.point.y - oy;
                 // Global sea level is y = 0.

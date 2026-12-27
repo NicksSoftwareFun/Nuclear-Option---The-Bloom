@@ -134,9 +134,9 @@ namespace TheBloom.Swarm
                 Object.DontDestroyOnLoad(ring);
                 Shader sh = Shader.Find("Universal Render Pipeline/Unlit") ?? SwarmRenderer.FindLit();
                 var m = new Material(sh) { name = "BloomWarning" };
-                Color purple = new Color(0.7f, 0.25f, 1f, 1f);
+                Color purple = new Color(0.5f, 0.08f, 0.9f, 1f);
                 m.SetColor("_BaseColor", purple); m.color = purple;
-                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", purple * 3f);
+                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", purple * 1.3f);
                 outer = MakeLine(ring, m, 12f);
                 inner = MakeLine(ring, m, 6f);
             }

@@ -292,7 +292,7 @@ namespace TheBloom
         {
             if (Plugin.Is(__instance, Mortar.Glob))
             {
-                Gore.Splat(__instance.transform.position, 7f);
+                Gore.Burst(__instance.transform.position, Vector3.zero, 30f); // a splash of acid as high as a house
                 Gore.Puff(__instance.transform.position + Vector3.up * 2f, 3f);
                 if (hitTerrain) AcidPool.Make(__instance.transform.position, __instance);
                 return;

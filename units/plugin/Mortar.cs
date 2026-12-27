@@ -12,7 +12,7 @@ namespace TheBloom
     internal class Mortar : MonoBehaviour
     {
         internal const string Key = "Bloom_Mortar", Glob = "Bloom_MortarGlob";
-        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.2f;
+        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.2f, Feels = 5000f;
         private Building unit;
         private readonly List<Transform> mouths = new List<Transform>();
         private readonly List<Vector3> aimed = new List<Vector3>();
@@ -50,7 +50,7 @@ namespace TheBloom
             {
                 if (u == null || u.disabled || u.NetworkHQ == null || u.NetworkHQ == hq || !(u is GroundVehicle || u is Building || u is Ship) || u.speed > 22f) continue;
                 float d = Flat(u.transform.position - transform.position).magnitude;
-                if (d < LeastRange || d > range || !hq.IsTargetBeingTracked(u)) continue;
+                if (d < LeastRange || d > range || (d > Feels && !hq.IsTargetBeingTracked(u))) continue; // near ones it feels through the ground, others have to be spotted
                 seen.Add(u);
             }
             Unit best = null;
@@ -167,11 +167,49 @@ namespace TheBloom
             p.end = Time.time + Lasts;
             p.owner = from.ownerID;
             p.side = from.NetworkHQ;
+            if (!GameManager.IsHeadless) p.Pour(hit.normal);
+        }
+
+        private readonly List<Transform> puddles = new List<Transform>();
+        private readonly List<Vector3> sizes = new List<Vector3>();
+
+        // The puddle is a handful of globs pressed flat onto the ground, so it has the colour and the glow of the shot.
+        private void Pour(Vector3 up)
+        {
+            if (!Encyclopedia.i.TryGetPrefab(Mortar.Glob, out var glob) || glob.transform.Find("rock") == null) return;
+            for (int i = 0; i < 9; i++)
+            {
+                Vector2 o = i == 0 ? Vector2.zero : (Vector2)(Quaternion.Euler(0f, 0f, i * 45f + Random.Range(-15f, 15f)) * Vector2.right) * Radius * Random.Range(0.4f, 0.75f);
+                if (!Ground.Find(transform.position + new Vector3(o.x, 0f, o.y), out var hit)) continue;
+                var h = new GameObject("puddle").transform;
+                h.SetParent(transform, false);
+                h.position = hit.point;
+                var look = Instantiate(glob.transform.Find("rock").gameObject, h, false);
+                look.SetActive(true);
+                foreach (var c in look.GetComponentsInChildren<Collider>()) Destroy(c);
+                var all = look.GetComponentsInChildren<Renderer>();
+                if (all.Length == 0) return;
+                var b = all[0].bounds;
+                foreach (var one in all) { b.Encapsulate(one.bounds); one.enabled = true; one.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                look.transform.position += h.position - b.center;
+                float wide = i == 0 ? Radius * 1.1f : Radius * Random.Range(0.35f, 0.75f);
+                h.rotation = Quaternion.FromToRotation(Vector3.up, hit.normal) * Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                puddles.Add(h);
+                sizes.Add(new Vector3(wide / Mathf.Max(b.size.x, 0.1f), Random.Range(0.5f, 0.9f) / Mathf.Max(b.size.y, 0.1f), wide * Random.Range(0.8f, 1.2f) / Mathf.Max(b.size.z, 0.1f)));
+                h.localScale = Vector3.zero;
+            }
         }
 
         private void Update()
         {
             if (Time.time > end) { Destroy(gameObject); return; }
+            // it spreads within half a second and dries up at the end, with a slow heave on top
+            float age = Lasts - (end - Time.time), spread = Mathf.Sqrt(Mathf.Clamp01(age / 0.5f)) * Mathf.Clamp01((end - Time.time) / 3f);
+            for (int i = 0; i < puddles.Count; i++)
+            {
+                float heave = 1f + 0.25f * Mathf.Sin(Time.time * 2.6f + i * 1.7f);
+                puddles[i].localScale = new Vector3(sizes[i].x * spread, sizes[i].y * heave * Mathf.Min(spread * 1.5f, 1f), sizes[i].z * spread);
+            }
             float left = Mathf.Clamp01((end - Time.time) / Lasts);
             if (Time.time > nextLook)
             {

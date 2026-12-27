@@ -21,6 +21,9 @@ namespace TheBloom.Swarm
         private static bool Prefix(BulletSim.Bullet __instance, WeaponInfo info, Unit owner,
             ParticleEffectManager.PrefabEffect[] impactEffects, bool visualOnly, float deltaTime, ref GlobalPosition targetPos)
         {
+            // The game's proximity fuse reads owner.GlobalPosition(); once the shooter is destroyed
+            // that throws on every step for its remaining rounds. Fuse those rounds off instead.
+            if (__instance.proximityFuse && owner == null) __instance.proximityFuse = false;
             try { return Run(__instance, info, visualOnly, deltaTime, ref targetPos); }
             catch (System.Exception ex)
             {

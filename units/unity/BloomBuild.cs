@@ -456,7 +456,7 @@ public static class BloomBuild
         log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Reef"; g.transform.position = Vector3.zero; var scan = g.transform.Find("scanner"); Strip(g, new[] { scan }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "LODGroup", "TerrainHeightMapBlocker", "VehicleDepot");
         var ac = AnimatorController.CreateAnimatorControllerAtPath(M + "Animation/Bloom_ReefFlinger.controller"); ac.AddParameter("fling", AnimatorControllerParameterType.Trigger); var sm = ac.layers[0].stateMachine; var idle = sm.AddState("Idle"); idle.motion = Clip("ReefFlinger", "Idle"); var fl = sm.AddState("Fling"); fl.motion = Clip("ReefFlinger", "Fling"); sm.defaultState = idle;
         var go = idle.AddTransition(fl); go.AddCondition(AnimatorConditionMode.If, 0, "fling"); go.duration = .2f; go.hasExitTime = false; var back = fl.AddTransition(idle); back.hasExitTime = true; back.exitTime = .97f; back.duration = .3f;
-        var model = Model(g, "ReefFlinger", 0, ac, .002f, 2.8f); model.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate; var smr = model.GetComponentInChildren<SkinnedMeshRenderer>(); RootCollider(g, smr, "Reef_collider");
+        var model = Model(g, "ReefFlinger", Awash, ac, .002f, 2.8f); model.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate; var smr = model.GetComponentInChildren<SkinnedMeshRenderer>(); RootCollider(g, smr, "Reef_collider"); Foam(g, "ReefFlinger");
         // held boulder sits in the claw; the point is given in the bind pose
         int bi = Array.FindIndex(smr.bones, b => b.name == "arm5"); var arm = smr.bones[bi]; var pose = smr.sharedMesh.bindposes[bi] * smr.transform.worldToLocalMatrix * model.transform.localToWorldMatrix; var held = new GameObject("held").transform; held.position = arm.localToWorldMatrix.MultiplyPoint3x4(pose.MultiplyPoint3x4(new Vector3(0, 35, 3))); held.SetParent(arm, true);
         var rock = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); Kill(rock, "Animator"); NoLod(rock); rock.transform.position = held.position; rock.transform.SetParent(held, true); foreach (var r in rock.GetComponentsInChildren<Renderer>()) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
@@ -466,12 +466,38 @@ public static class BloomBuild
         Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Reef.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "reef ok, held at " + pre.GetComponentsInChildren<Transform>().First(t => t.name == "held").position;
     }
 
+    // Reefs float with the deck just awash, and a ring of foam follows the outline of the rock.
+    const float Awash = -1.1f;
+    static void Foam(GameObject g, string id)
+    {
+        const string tex = M + "Effects/ReefFoam.png"; var ti = (TextureImporter)AssetImporter.GetAtPath(tex); if (ti.wrapMode != TextureWrapMode.Repeat || !ti.alphaIsTransparency) { ti.wrapMode = TextureWrapMode.Repeat; ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.SaveAndReimport(); }
+        var mp = M + "Effects/Bloom_ReefFoam.mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(mp); var sh = Shader.Find("Universal Render Pipeline/Lit"); if (mat == null) { mat = new Material(sh); AssetDatabase.CreateAsset(mat, mp); }
+        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetFloat("_Smoothness", .2f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat);
+        // the widest rock at the waterline in each direction
+        const int N = 72; var rim = new float[N]; var body = g.GetComponent<MeshCollider>().sharedMesh; var bv = body.vertices; var bt = body.triangles;
+        for (int i = 0; i < bt.Length; i += 3) for (int e = 0; e < 3; e++)
+        {
+            Vector3 a = bv[bt[i + e]], b = bv[bt[i + (e + 1) % 3]]; if ((a.y > .1f) == (b.y > .1f)) continue; var c = Vector3.Lerp(a, b, (.1f - a.y) / (b.y - a.y)); int k = Mathf.FloorToInt((Mathf.Atan2(c.z, c.x) / (2 * Mathf.PI) + 1f) * N) % N; rim[k] = Mathf.Max(rim[k], new Vector2(c.x, c.z).magnitude);
+        }
+        for (int k = 0; k < N; k++) if (rim[k] < 8f) rim[k] = Mathf.Max(rim[(k + N - 1) % N], rim[(k + 1) % N], 12f);
+        var vs = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();
+        for (int k = 0; k <= N; k++)
+        {
+            float q = (rim[k % N] + rim[(k + N - 1) % N]) / 2f, an = k * 2 * Mathf.PI / N; var d = new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)); vs.Add(d * (q - 1.6f) + Vector3.up * .22f); vs.Add(d * (q + 7f) + Vector3.up * .16f); uv.Add(new Vector2(k * 4f / N, 0)); uv.Add(new Vector2(k * 4f / N, 1));
+            if (k < N) { int o = k * 2; tr.AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 }); }
+        }
+        var m = new Mesh { name = id + "_foam" }; m.SetVertices(vs); m.SetUVs(0, uv); m.SetTriangles(tr, 0); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds();
+        var path = M + "Meshes/" + id + "_foam.asset"; var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old == null) { AssetDatabase.CreateAsset(m, path); old = m; } else { EditorUtility.CopySerialized(m, old); EditorUtility.SetDirty(old); }
+        var f = new GameObject("foam"); f.layer = g.layer; f.transform.SetParent(g.transform, false); f.AddComponent<MeshFilter>().sharedMesh = old; var r = f.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var lg = g.GetComponent<LODGroup>(); var ls = lg.GetLODs(); for (int i = 0; i < ls.Length; i++) ls[i].renderers = ls[i].renderers.Concat(new Renderer[] { r }).ToArray(); lg.SetLODs(ls);
+    }
+
     // ---------- the other floating reefs: one breeds swimmers, one shoots spores at aircraft, one is a target
     static GameObject FloatingReef(string id, string name, string code, string desc, string donor, string data, float hgt, float value, float pierceTol, float visible, Vector3 light)
     {
         bool tur = donor != "VehicleDepot1"; var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab(donor)); g.name = "Bloom_" + id; g.transform.position = Vector3.zero;
         Strip(g, tur ? new[] { g.transform.Find("traverse"), g.transform.Find("scanner") } : new[] { g.transform.Find("scanner") }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "BuildingLights", "LODGroup", "TerrainHeightMapBlocker", "VehicleDepot");
-        var m = Place(g.transform, id, id, 2.8f); var rr = m.GetComponentsInChildren<Renderer>(); RootCollider(g, rr.First(r => !r.name.EndsWith("_LOD1")), id + "_collider"); Lods(g, rr, .08f, .002f); Glow(g.transform, light, 55, 110);
+        var m = Place(g.transform, id, id, 2.8f); m.transform.localPosition += Vector3.up * Awash; var rr = m.GetComponentsInChildren<Renderer>(); RootCollider(g, rr.First(r => !r.name.EndsWith("_LOD1")), id + "_collider"); Lods(g, rr, .08f, .002f); Foam(g, id); Glow(g.transform, light, 55, 110);
         var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 9f, "capturable", false);
         var part = Need(g, "UnitPart"); Edit(part, "armorProperties.pierceArmor", 420f, "armorProperties.blastArmor", 200f, "armorProperties.pierceTolerance", pierceTol, "armorProperties.blastTolerance", 8f); Size(part, "damageEffects", 0);
         if (tur)

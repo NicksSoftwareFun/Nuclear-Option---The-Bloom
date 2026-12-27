@@ -52,6 +52,23 @@ namespace TheBloom.Swarm
         public static readonly bool[] AirDead = new bool[Capacity];
         /// <summary>Time a creature started digging itself out of the ground (spawn), or -1.</summary>
         public static readonly float[] EmergeStart = new float[Capacity];
+        /// <summary>Run out of a warren tunnel from TunnelA to TunnelB, starting at TunnelStart (-1 = not in a tunnel).</summary>
+        public static readonly Vector3[] TunnelA = new Vector3[Capacity];
+        public static readonly Vector3[] TunnelB = new Vector3[Capacity];
+        public static readonly float[] TunnelStart = new float[Capacity];
+        public static readonly float[] TunnelSecs = new float[Capacity];
+
+        /// <summary>-1 waiting inside, 0..1 running out, 1 out (or never in a tunnel).</summary>
+        public static float Tunnel01(int i)
+        {
+            float st = TunnelStart[i];
+            if (st < 0f) return 1f;
+            float now = Time.time;
+            if (now < st) return -1f;
+            float t = (now - st) / TunnelSecs[i];
+            if (t >= 1f) { TunnelStart[i] = -1f; return 1f; }
+            return t;
+        }
         public const float EmergeSeconds = 40f / 30f; // the Emerge clip's length
 
         /// <summary>0 while still under ground, 1 once fully out (or not emerging).</summary>
@@ -118,6 +135,8 @@ namespace TheBloom.Swarm
             Terrain.MarkFresh(i);
             // Creatures dig their way up out of the ground instead of popping in.
             EmergeStart[i] = Settings.BurrowSpawn.Value ? Time.time + Random.Range(0f, 0.6f) : -1f;
+            TunnelStart[i] = -1f;
+            if (Nests.PourOut(i)) return i;
             if (EmergeStart[i] >= 0f && (i & 1) == 0) BloomFx.Dust(globalPos, Vector3.up * 6f);
             return i;
         }
@@ -375,6 +394,27 @@ namespace TheBloom.Swarm
                 float cap = MaxSpeed[i] * 1.6f;
                 if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
                 if (s == CreatureState.Moving) Vel[i] = nv;
+
+                // Running out of a warren tunnel: follow it, ignoring the pack until outside.
+                if (s == CreatureState.Moving && TunnelStart[i] >= 0f)
+                {
+                    float t01 = Tunnel01(i);
+                    if (t01 < 1f)
+                    {
+                        Vector3 a = TunnelA[i], b = TunnelB[i];
+                        Pos[i] = t01 < 0f ? a : Vector3.Lerp(a, b, t01);
+                        if (t01 >= 0.98f) GroundY[i] = b.y;
+                        Pred[i] = Pos[i];
+                        Vector3 d = b - a;
+                        Yaw[i] = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                        Vel[i] = t01 < 0f ? Vector3.zero : new Vector3(d.x, 0f, d.z) / TunnelSecs[i];
+                        Phase[i] += (t01 < 0f ? 0f : 9f) * dt;
+                        if (t01 > 0.85f && ((i + Time.frameCount) & 7) == 0) BloomFx.Dust(Pos[i], Vector3.up * 4f);
+                        continue;
+                    }
+                    GroundY[i] = TunnelB[i].y;
+                    Terrain.MarkFresh(i);
+                }
 
                 // Still digging out: hold position and rise out of the ground.
                 if (s == CreatureState.Moving && EmergeStart[i] >= 0f)

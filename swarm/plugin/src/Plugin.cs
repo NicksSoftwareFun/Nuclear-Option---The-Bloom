@@ -75,6 +75,7 @@ namespace TheBloom.Swarm
             Director.Tick(Time.deltaTime);
             Demo.Tick();
             Assault.Tick();
+            Nests.Tick(Time.time);
             Creep.Tick();
             CreepRenderer.Tick();
             LockWatch.Tick();

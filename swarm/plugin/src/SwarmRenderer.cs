@@ -99,6 +99,12 @@ namespace TheBloom.Swarm
                         int f = spd > 1.5f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
                         if (f < 0) f += nr;
                         bk = f;
+                        if (Swarm.TunnelStart[i] >= 0f)
+                        {
+                            float t01 = Swarm.Tunnel01(i);
+                            if (t01 < 0f) continue; // still waiting inside the warren
+                            if (t01 < 1f) { int fr2 = Mathf.FloorToInt(ph * 3.5f) % nr; if (fr2 < 0) fr2 += nr; bk = fr2; }
+                        }
                         float e01 = Swarm.Emerge01(i);
                         // Digging out: nose up, clawing (attack cycle), levelling off as it climbs out.
                         if (e01 < 1f && nem > 0) { bk = nr + na + nfl + Mathf.Min(nem - 1, Mathf.FloorToInt(e01 * nem)); rot = Quaternion.Euler(0f, yaw, 0f); }

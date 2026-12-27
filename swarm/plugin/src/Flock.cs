@@ -107,7 +107,13 @@ namespace TheBloom.Swarm
                 Offset[i] = o;
                 Pos[i] = center + Quaternion.Euler(0f, f.Heading, 0f) * o;
                 Vel[i] = Quaternion.Euler(0f, f.Heading, 0f) * Vector3.forward * Settings.FlockSpeed.Value;
-                if (Settings.BurrowSpawn.Value && GroundBelow(Pos[i], out float gy) && Pos[i].y - gy < 400f)
+                if (Nests.LiftOut(center, out Vector3 hp, out Vector3 hv))
+                {
+                    Pos[i] = hp;
+                    Vel[i] = hv;
+                    if ((k & 3) == 0) BloomFx.Dust(hp, Vector3.up * 10f);
+                }
+                else if (Settings.BurrowSpawn.Value && GroundBelow(Pos[i], out float gy) && Pos[i].y - gy < 400f)
                 {
                     // Skates burst up out of the ground and climb to the flock instead of popping in mid-air.
                     Pos[i] = new Vector3(Pos[i].x + Random.Range(-15f, 15f), gy - 1f, Pos[i].z + Random.Range(-15f, 15f));

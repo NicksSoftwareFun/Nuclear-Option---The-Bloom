@@ -96,7 +96,7 @@ namespace TheBloom.Swarm
               .Append("  crushed ").Append(Swarm.KilledByCrush)
               .Append("  absorbed ").Append(Swarm.Absorbed).Append('\n');
             sb.Append("Road nodes ").Append(Roads.NodeCount)
-              .Append("   creep cells ").Append(Creep.CellCount).Append(" chunks ").Append(CreepRenderer.ChunkCount).Append(" rebuilds ").Append(CreepRenderer.Rebuilds).Append(" hives ").Append(Creep.Hives)
+              .Append("   creep cells ").Append(Creep.CellCount).Append(" chunks ").Append(CreepRenderer.ChunkCount).Append(" rebuilds ").Append(CreepRenderer.Rebuilds).Append(" hives ").Append(Creep.Hives).Append(" nests ").Append(Nests.All.Count).Append(" poured ").Append(Nests.Poured).Append(" lifted ").Append(Nests.Lifted)
               .Append("   auto waves ").Append(Director.AutoWaves ? "on" : "off").Append('\n');
 
             int shown = 0;

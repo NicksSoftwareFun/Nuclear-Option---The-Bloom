@@ -18,7 +18,7 @@ namespace TheBloom.Swarm
         private static Material mat;
         private static bool tried;
 
-        private struct Spot { public Vector3 G; public Quaternion Rot; public byte Kind, MaxStage; public float Size, Appear, ToB, ToC; public bool Ok; }
+        private struct Spot { public Vector3 G; public Quaternion Rot; public byte Kind, MaxStage; public float Size, Appear, ToB, ToC, Shown; public bool Ok; }
         private static readonly Dictionary<long, Spot[]> spots = new Dictionary<long, Spot[]>();
         private static readonly List<Matrix4x4>[] list0 = new List<Matrix4x4>[Types], list1 = new List<Matrix4x4>[Types];
         private static readonly Matrix4x4[] batch = new Matrix4x4[1023];
@@ -146,12 +146,16 @@ namespace TheBloom.Swarm
             int made = 0, built = 0;
             var gone = new List<long>();
             foreach (var key in spots.Keys) if (!Creep.Cells.ContainsKey(key)) gone.Add(key);
-            foreach (long k in gone) spots.Remove(k);
+            foreach (long k in gone) { PuffAll(spots[k], now); spots.Remove(k); }
             foreach (var kv in Creep.Cells)
             {
                 CreepCell c = kv.Value;
                 float age = now - c.Since;
-                if (age < 15f || c.Strength < 0.15f) continue;
+                if (age < 15f || c.Strength < 0.15f)
+                {
+                    if (spots.TryGetValue(kv.Key, out Spot[] old)) PuffAll(old, now);
+                    continue;
+                }
                 int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
                 float dx = (cx + 0.5f) * Creep.CellSize - camG.x, dz = (cz + 0.5f) * Creep.CellSize - camG.z;
                 float d2 = dx * dx + dz * dz;
@@ -167,8 +171,14 @@ namespace TheBloom.Swarm
                     if (!s[k].Ok || age < s[k].Appear) continue;
                     int stage = StageAt(s[k], age, out float grow);
                     grow *= strength;
-                    if (grow < 0.06f) continue;
+                    if (grow < 0.06f)
+                    {
+                        // Shrinking away as the creep recedes: it goes in a puff instead of fading out.
+                        if (s[k].Shown > 0f) { Puff(s[k], now); s[k].Shown = 0f; }
+                        continue;
+                    }
                     float sc = s[k].Size * grow;
+                    s[k].Shown = sc * StageSize[stage];
                     Vector3 p = s[k].G + origin;
                     Matrix4x4 m = Matrix4x4.TRS(p, s[k].Rot, new Vector3(sc, sc, sc));
                     int type = s[k].Kind * 3 + stage;
@@ -220,6 +230,62 @@ namespace TheBloom.Swarm
             }
         }
 
-        public static void Clear() { spots.Clear(); Pieces = 0; }
+        public static void Clear() { spots.Clear(); Pieces = 0; puffs.Clear(); }
+
+        // ---- Coloured smoke when pieces go ----
+        private static readonly float[] StageSize = { 2f, 5.5f, 13f };
+        private struct PuffAt { public Vector3 G; public float Size, When; }
+        private static readonly List<PuffAt> puffs = new List<PuffAt>();
+        private static System.Action<Vector3, float> gorePuff;
+        private static bool goreLooked;
+
+        private static void PuffAll(Spot[] s, float now)
+        {
+            for (int k = 0; k < s.Length; k++) if (s[k].Ok && s[k].Shown > 0f) { Puff(s[k], now); s[k].Shown = 0f; }
+        }
+
+        private static void Puff(in Spot sp, float now)
+        {
+            if (puffs.Count >= 3000) return;
+            // A small random wait so a whole cell does not go in one frame.
+            puffs.Add(new PuffAt { G = sp.G + Vector3.up * (sp.Shown * 0.3f), Size = sp.Shown, When = now + Random.Range(0f, 1.2f) });
+        }
+
+        /// <summary>Lets queued puffs go, at most 40 a frame.</summary>
+        public static void TickPuffs()
+        {
+            if (puffs.Count == 0) return;
+            if (!goreLooked)
+            {
+                goreLooked = true;
+                try
+                {
+                    foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        System.Type t = asm.GetType("TheBloom.Gore", false);
+                        var mi = t?.GetMethod("Puff", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(Vector3), typeof(float) }, null);
+                        if (mi != null) { gorePuff = (System.Action<Vector3, float>)System.Delegate.CreateDelegate(typeof(System.Action<Vector3, float>), mi); break; }
+                    }
+                }
+                catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Scatter puff: TheBloom.Gore.Puff not usable: " + ex.Message); }
+                SwarmPlugin.Log.LogInfo(gorePuff != null ? "Scatter puffs use TheBloom.Gore.Puff" : "Scatter puffs use the swarm's own smoke");
+            }
+            float now = Time.time;
+            Vector3 o = Datum.originPosition;
+            int done = 0;
+            for (int i = puffs.Count - 1; i >= 0 && done < 40; i--)
+            {
+                if (puffs[i].When > now) continue;
+                PuffAt p = puffs[i];
+                puffs[i] = puffs[puffs.Count - 1]; puffs.RemoveAt(puffs.Count - 1);
+                done++;
+                try
+                {
+                    if (gorePuff != null) gorePuff(p.G + o, p.Size);
+                    else BloomFx.Smoke(p.G + o, p.Size);
+                }
+                catch (System.Exception ex) { gorePuff = null; SwarmPlugin.Log.LogWarning("Scatter puff failed: " + ex.Message); }
+            }
+        }
     }
 }

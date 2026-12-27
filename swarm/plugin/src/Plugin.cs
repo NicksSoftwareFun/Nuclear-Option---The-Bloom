@@ -82,6 +82,7 @@ namespace TheBloom.Swarm
             Creep.Tick();
             CreepRenderer.Tick();
             Scatter.Tick();
+            Scatter.TickPuffs();
             try { HiveDrop.Tick(); } catch (System.Exception ex) { SwarmPlugin.Log.LogError("HiveDrop: " + ex.Message); HiveDrop.Cancel(); }
             LockWatch.Tick();
         }

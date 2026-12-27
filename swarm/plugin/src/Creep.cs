@@ -10,6 +10,7 @@ namespace TheBloom.Swarm
         public float Y;          // ground height last seen there (global), for the flood check
         public bool HasY;
         public float Since;      // Time.time the cell was first creeped (for the scatter that grows on old creep)
+        public float WitherAt;   // >0: the hive feeding it died; the cell goes at this time
     }
 
     /// <summary>
@@ -115,6 +116,11 @@ namespace TheBloom.Swarm
         private static float nextTick;
         private static readonly List<long> scratch = new List<long>();
         private static readonly Dictionary<int, float> hiveBorn = new Dictionary<int, float>();
+        private struct HiveSeen { public Vector3 G; public float Radius; public float Seen; }
+        private static readonly Dictionary<int, HiveSeen> hiveSeen = new Dictionary<int, HiveSeen>();
+        private static readonly List<int> deadHives = new List<int>();
+        /// <summary>Seconds for the creep of a destroyed hive to die back from its centre to its edge.</summary>
+        public const float WitherSeconds = 14f;
         public static int Hives;
 
         /// <summary>
@@ -161,6 +167,24 @@ namespace TheBloom.Swarm
                 if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
                 float radius = Mathf.Min(Settings.CreepHiveMaxRadius.Value, 40f + (now - born) * Settings.CreepHiveGrowth.Value);
                 FeedDisc(u.transform.position - origin, radius, 0.08f);
+                hiveSeen[id] = new HiveSeen { G = u.transform.position - origin, Radius = radius, Seen = now };
+            }
+
+            // A hive that is gone (destroyed or removed): its creep dies back outward from the centre over some seconds.
+            deadHives.Clear();
+            foreach (var kv in hiveSeen) if (kv.Value.Seen < now - 0.5f) deadHives.Add(kv.Key);
+            foreach (int id in deadHives)
+            {
+                HiveSeen h = hiveSeen[id];
+                hiveSeen.Remove(id); hiveBorn.Remove(id);
+                Wither(h.G, h.Radius + 60f, now);
+            }
+            if (deadHives.Count > 0 || withering)
+            {
+                withering = false;
+                scratch.Clear();
+                foreach (var kv in Cells) if (kv.Value.WitherAt > 0f) { withering = true; if (now >= kv.Value.WitherAt) scratch.Add(kv.Key); }
+                foreach (long k in scratch) Cells.Remove(k);
             }
 
             scratch.Clear();
@@ -198,6 +222,36 @@ namespace TheBloom.Swarm
             }
         }
 
-        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); Scatter.Clear(); }
+        private static bool withering;
+
+        private static void Wither(Vector3 g, float radius, float now)
+        {
+            scratch.Clear();
+            foreach (var kv in Cells) scratch.Add(kv.Key);
+            int n = 0;
+            foreach (long k in scratch)
+            {
+                int cx = (int)(k >> 32), cz = (int)(uint)k;
+                float dx = (cx + 0.5f) * CellSize - g.x, dz = (cz + 0.5f) * CellSize - g.z;
+                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d > radius) continue;
+                // Another living hive still feeds this ground: leave it.
+                bool fed = false;
+                foreach (var h in hiveSeen.Values)
+                {
+                    float hx = (cx + 0.5f) * CellSize - h.G.x, hz = (cz + 0.5f) * CellSize - h.G.z;
+                    if (hx * hx + hz * hz < h.Radius * h.Radius) { fed = true; break; }
+                }
+                if (fed) continue;
+                CreepCell c = Cells[k];
+                c.WitherAt = now + 1f + d / Mathf.Max(1f, radius) * WitherSeconds + Random.Range(0f, 1.5f);
+                Cells[k] = c;
+                n++;
+            }
+            withering = n > 0;
+            SwarmPlugin.Log.LogInfo($"Creep: a hive at ({g.x:0},{g.z:0}) is gone, {n} cells die back over {WitherSeconds:0} s");
+        }
+
+        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); hiveSeen.Clear(); withering = false; Scatter.Clear(); }
     }
 }

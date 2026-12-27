@@ -15,19 +15,19 @@ namespace TheBloom
         // width of a glob or length of a spine in metres
         private static readonly Dictionary<string, Look> looks = new Dictionary<string, Look>
         {
-            { "Skitter_Spines", new Look(Kind.Spine, 2.2f) },
-            { "Lobber_Acid", new Look(Kind.Acid, 1.6f) },
-            { "Ironback_Spit", new Look(Kind.Acid, 1.3f) },
-            { "Matron_Spray", new Look(Kind.Acid, 0.6f) },
-            { "Matron_Spit", new Look(Kind.Acid, 1.9f) },
-            { "Snapjaw_Spit", new Look(Kind.Acid, 2f) },
-            { "Tyrant_Bile", new Look(Kind.Acid, 3.4f) },
-            { "Tyrant_Spines", new Look(Kind.Spine, 5.5f) },
-            { "Spitter_Acid", new Look(Kind.Acid, 1.4f) },
-            { "Spore_Burst", new Look(Kind.Spore, 1.7f) },
-            { "Reef_Spores", new Look(Kind.Spore, 2.3f) },
-            { "Quillback_Spit", new Look(Kind.Acid, 1.5f) },
-            { "Quillback_Quills", new Look(Kind.Spine, 3.2f) },
+            { "Skitter_Spines", new Look(Kind.Spine, 2.8f) },
+            { "Lobber_Acid", new Look(Kind.Acid, 2.6f) },
+            { "Ironback_Spit", new Look(Kind.Acid, 2.1f) },
+            { "Matron_Spray", new Look(Kind.Acid, 1.0f) },
+            { "Matron_Spit", new Look(Kind.Acid, 3.0f) },
+            { "Snapjaw_Spit", new Look(Kind.Acid, 3.2f) },
+            { "Tyrant_Bile", new Look(Kind.Acid, 5.4f) },
+            { "Tyrant_Spines", new Look(Kind.Spine, 6.9f) },
+            { "Spitter_Acid", new Look(Kind.Acid, 2.2f) },
+            { "Spore_Burst", new Look(Kind.Spore, 2.7f) },
+            { "Reef_Spores", new Look(Kind.Spore, 3.7f) },
+            { "Quillback_Spit", new Look(Kind.Acid, 2.4f) },
+            { "Quillback_Quills", new Look(Kind.Spine, 4.0f) },
         };
         private static readonly AccessTools.FieldRef<BulletSim, List<BulletSim.Bullet>> bulletsOf = AccessTools.FieldRefAccess<BulletSim, List<BulletSim.Bullet>>("bullets");
         private static readonly Mesh[] mesh = new Mesh[3];
@@ -101,7 +101,7 @@ namespace TheBloom
             float age = Time.time - s.born, t = age + s.seed;
             float far = cam != null ? (cam.transform.position - at).magnitude : 0f;
             // it swells as it leaves the mouth, and never shrinks to nothing in the distance
-            float size = Mathf.Max(look.size, far * 0.0022f) * Mathf.Clamp01(0.35f + age * 4f);
+            float size = Mathf.Max(look.size, far * 0.004f) * Mathf.Clamp01(0.35f + age * 4f);
             var fly = Quaternion.LookRotation(s.speed.sqrMagnitude > 0.01f ? s.speed : Vector3.forward);
             if (look.kind == Kind.Spine)
             {

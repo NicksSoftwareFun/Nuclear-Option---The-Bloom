@@ -68,11 +68,14 @@ namespace TheBloom
 
         private static void Postfix(LoadingScreen __instance, Sprite imageOverride, Image ___loadingImage, int ___activeCount)
         {
-            if (GameManager.IsHeadless || imageOverride != null || ___activeCount != 1 || ___loadingImage == null) return;
+            if (GameManager.IsHeadless || imageOverride != null || ___loadingImage == null) return;
+            // a mission start opens the screen first without a mission and asks again once it has one
+            bool ours = FactionDress.Holds(MissionManager.CurrentMission), shown = ___loadingImage.sprite != null && ___loadingImage.sprite.name.StartsWith("Bloom_");
+            if (___activeCount > 1 && (!ours || shown)) return;
             var fit = ___loadingImage.GetComponent<AspectRatioFitter>();
             if (stockShape == 0f && fit != null) stockShape = fit.aspectRatio;
-            var s = FactionDress.Holds(MissionManager.CurrentMission) ? Pictures.Get(Random.value < 0.5f ? "load1" : "load2") : null;
-            if (s != null) Pictures.Hang(___loadingImage, s);
+            var s = ours ? Pictures.Get(Random.value < 0.5f ? "load1" : "load2") : null;
+            if (s != null) { Pictures.Hang(___loadingImage, s); Plugin.Log.LogInfo("Loading picture " + s.name); }
             else if (fit != null && stockShape > 0f) fit.aspectRatio = stockShape;
         }
     }

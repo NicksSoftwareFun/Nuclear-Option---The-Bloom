@@ -162,7 +162,7 @@ namespace TheBloom
         internal static void Drip(Vector3 at, Vector3 speed, float size, bool spore)
         {
             if (!Seen(at, 2500f) || !Ready()) return;
-            Emit(drops, at + UnityEngine.Random.insideUnitSphere * 0.3f * size, speed * 0.6f + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(0.12f, 0.28f) * size, UnityEngine.Random.Range(0.3f, 0.8f), spore ? Purple : Amber);
+            Emit(drops, at + UnityEngine.Random.insideUnitSphere * 0.3f * size, Vector3.ClampMagnitude(speed * 0.1f, 14f) + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(0.18f, 0.42f) * size, UnityEngine.Random.Range(0.5f, 1.1f), spore ? Purple : Amber);
         }
 
         internal static void Burst(Vector3 at, Vector3 carry, float big)

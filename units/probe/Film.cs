@@ -18,6 +18,7 @@ namespace BloomProbe
         private readonly HashSet<Unit> seen = new HashSet<Unit>();
         private float nextBirth;
         private int skateTurn;
+        private Unit toward;
         private Vector3 offset;
         private float yawRate, lift, lens, startYaw, shotStart;
         private Vector3 aimVel;
@@ -45,7 +46,7 @@ namespace BloomProbe
         // direction is relative to the subject's heading: +z ahead of it, +x to its right
         private void Shoot(string name, Unit u, Vector3 dir, float dist, float up, float fov, float turn)
         {
-            subject = u; startYaw = u.transform.eulerAngles.y; offset = dir.normalized * dist; lift = up; lens = fov; yawRate = turn; fixedEye = false; ride = false; fresh = true; shotStart = Time.time; rolling = true;
+            subject = u; startYaw = u.transform.eulerAngles.y; offset = dir.normalized * dist; lift = up; lens = fov; yawRate = turn; fixedEye = false; ride = false; toward = null; fresh = true; shotStart = Time.time; rolling = true;
             Logger.LogInfo($"FILM {DateTime.Now:HH:mm:ss.fff} t{Time.timeSinceLevelLoad:0.0} {name}");
         }
 
@@ -68,7 +69,10 @@ namespace BloomProbe
             if (fixedEye) e = eye.ToLocalPosition();
             else
             {
-                e = aim + Quaternion.Euler(0f, startYaw + yawRate * (Time.time - shotStart), 0f) * offset;
+                // a chase is seen along the line to the prey, so both are in the picture
+                Vector3 line = toward != null ? toward.transform.position - aim : Vector3.zero;
+                if (line.magnitude > 15f) e = aim + Quaternion.LookRotation(line) * offset;
+                else e = aim + Quaternion.Euler(0f, startYaw + yawRate * (Time.time - shotStart), 0f) * offset;
                 if (Physics.Raycast(e + Vector3.up * 80f, Vector3.down, out var h, 300f, PhysicsLayers.StaticsMask) && e.y < h.point.y + 1f) e.y = h.point.y + 1f;
             }
             // never inside an animal or a tank
@@ -116,14 +120,14 @@ namespace BloomProbe
                     continue;
                 }
                 // the missile Skate: first from behind it with its prey ahead, then from in front of the prey
-                var hunter1 = All("Bloom_MissileSkate").OfType<Missile>().Where(m => m.timeSinceSpawn > 0.3f && UnitRegistry.TryGetUnit(m.targetID, out _)).OrderByDescending(m => m.timeSinceSpawn).FirstOrDefault();
+                var hunter1 = All("Bloom_MissileSkate").OfType<Missile>().Where(m => m.timeSinceSpawn > 0.3f && UnitRegistry.TryGetUnit(m.targetID, out var aimed) && !aimed.disabled && (aimed.transform.position - m.transform.position).magnitude < 1200f).OrderByDescending(m => m.timeSinceSpawn).FirstOrDefault();
                 if (hunter1 != null && UnitRegistry.TryGetUnit(hunter1.targetID, out var prey1))
                 {
                     float gap = (hunter1.transform.position - prey1.transform.position).magnitude, sg = rnd.Next(2) * 2 - 1;
                     if (gap < 260f && skateTurn++ % 2 == 1) { Shoot("skate from prey", prey1, new Vector3(0.45f * sg, 0.16f, 1f), Mathf.Max(prey1.definition.length, 12f) * 1.5f, 1f, 52f, 0f); ride = true; }
-                    else { Shoot("skate chase " + gap.ToString("0"), hunter1, new Vector3(0.28f * sg, 0.24f, -1f), 13f, 1f, 55f, 0f); ride = true; }
+                    else { Shoot("skate chase " + gap.ToString("0"), hunter1, new Vector3(0.22f * sg, 0.2f, -1f), 13f, 1f, 50f, 0f); toward = prey1; }
                     for (float t = 0f; t < 10f && hunter1 != null && !hunter1.disabled && prey1 != null && !prey1.disabled; t += Time.deltaTime) yield return null;
-                    if (hunter1 == null || hunter1.disabled) yield return new WaitForSeconds(2.5f);
+                    yield return hunter1 == null || hunter1.disabled || prey1 == null || prey1.disabled ? new WaitForSeconds(2.5f) : null;
                     continue;
                 }
                 // something new comes out of the ground, the hive or the sea

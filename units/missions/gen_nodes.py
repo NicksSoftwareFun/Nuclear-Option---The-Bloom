@@ -30,8 +30,8 @@ save(s,'TEST - Bloom Nodes Without The Mod','Nodes of the mod in a game without 
 
 # 3. the mortar reef and two acid sprayers against a parked battery, a column, jets and cruise missiles
 a=copy.deepcopy(w); mk=lambda t,name,x,z,h,o='': dict(copy.deepcopy(w['buildings'][0]),type=t,UniqueName=name,globalPosition=P(x,z),rotation=rot(h),factoryOptions=dict(productionType=o,productionTime=0.0))
-a['buildings']=[mk('Bloom_Mortar','Mortar Reef',33200,-36250,270,'bloom:hold=0,first=10,every=25,shots=5,range=8'),mk('Bloom_AcidSprayer','Acid Sprayer 1',32940,-36100,270),mk('Bloom_AcidSprayer','Acid Sprayer 2',32940,-36400,270)]
-for v in a['vehicles']: v['globalPosition']['x']-=1100; v['holdPosition']=True
+a['buildings']=[mk('Bloom_Mortar','Mortar Reef',36000,-36250,270,'bloom:hold=0,first=10,every=25,shots=5,range=8'),mk('Bloom_AcidSprayer','Acid Sprayer 1',35740,-36100,270),mk('Bloom_AcidSprayer','Acid Sprayer 2',35740,-36400,270)]
+for v in a['vehicles']: v['holdPosition']=True   # 4 km away, out of reach of the tank guns; the hill further west would bury them
 for f in a['factions']: f['supplies']=[]
 goal=[b['UniqueName'] for b in a['buildings']]
 a['objectives']=[head,dict(Type='DestroyUnits',UniqueName='Break the reef',Faction='Boscali',DisplayName='Destroy the mortar reef and the sprayers',Hidden=False,Outcomes=['end win'],completeOrder='CompleteAll',completeSomePercent=.5,targetUnits=goal)]

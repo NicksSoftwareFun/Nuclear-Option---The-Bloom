@@ -150,6 +150,35 @@ namespace BloomProbe
                     var roost = All("Bloom_Rookery").FirstOrDefault();
                     if (roost != null) { Shoot("launch " + nestling.definition.jsonKey, roost, new Vector3(1f, 0.3f, 0.5f), 240f, 30f, 55f, 2f); yield return new WaitForSeconds(7f); continue; }
                 }
+                // the mortar reef: its throats, one glob on its way, the place where they come down, and a sprayer at work
+                var mortar = All("Bloom_Mortar").FirstOrDefault();
+                var sprayers = All("Bloom_AcidSprayer").ToList();
+                if (mortar != null || sprayers.Count > 0)
+                {
+                    float gs = rnd.Next(2) * 2 - 1;
+                    var globs = All("Bloom_MortarGlob").OfType<Missile>().ToList();
+                    var late = globs.OrderByDescending(m => m.timeSinceSpawn).FirstOrDefault();
+                    var spraying = sprayers.FirstOrDefault(o => o.GetComponentsInChildren<Turret>().Any(t => t.GetTarget() != null));
+                    if (late != null && late.timeSinceSpawn < 4f) { Shoot("glob ride", late, new Vector3(0.35f * gs, 0.25f, -1f), 34f, 0f, 55f, 0f); ride = true; for (float t = 0f; t < 9f && late != null && !late.disabled; t += Time.deltaTime) yield return null; }
+                    else if (late != null && late.timeSinceSpawn > 12f)
+                    {
+                        UnitRegistry.TryGetUnit(late.targetID, out var struck);
+                        if (struck == null) struck = UnitRegistry.allUnits.Where(o => o is GroundVehicle && !o.disabled && !Bloom(o)).OrderBy(o => (o.transform.position - late.transform.position).sqrMagnitude).FirstOrDefault();
+                        if (struck == null) { yield return null; continue; }
+                        Shoot("glob impact " + struck.definition.jsonKey, struck, new Vector3(0.8f * gs, 0.28f, 0.7f), 75f, 6f, 55f, 2f * gs);
+                        for (float t = 0f; t < 30f && All("Bloom_MortarGlob").Any(); t += Time.deltaTime) yield return null;
+                        yield return new WaitForSeconds(6f);
+                    }
+                    else if (spraying != null) { Shoot("sprayer", spraying, new Vector3(0.7f * gs, 0.12f, -1f), 95f, 14f, 60f, 3f * gs); for (float t = 0f; t < 7f && spraying != null && !spraying.disabled; t += Time.deltaTime) yield return null; }
+                    else if (mortar != null)
+                    {
+                        Shoot("mortar", mortar, new Vector3(0.45f * gs, 0.24f, 1f), turn++ % 2 == 0 ? 150f : 260f, 24f, 55f, 2f * gs);
+                        for (float t = 0f; t < 10f && mortar != null && !mortar.disabled && !(t > 4f && All("Bloom_MortarGlob").OfType<Missile>().Any(m => m.timeSinceSpawn > 2.5f && m.timeSinceSpawn < 4f)); t += Time.deltaTime) yield return null;
+                    }
+                    else { Shoot("sprayer", sprayers[0], new Vector3(0.7f * gs, 0.2f, 1f), 110f, 14f, 60f, 3f * gs); yield return new WaitForSeconds(5f); }
+                    yield return null;
+                    continue;
+                }
                 // the big reefs: from the air, from the ground in front of a gate, along the flank and from high above
                 var great = new[] { "Bloom_Warren", "Bloom_Rookery", "Bloom_Nest", "Bloom_ReefMaw", "Bloom_CoralSpire", "Bloom_ReefNursery", "Bloom_AcidWell", "Bloom_SmokerVents", "Bloom_SeaFan" }.SelectMany(All).ToList();
                 if (great.Count > 0 && Time.time > nextGreat)

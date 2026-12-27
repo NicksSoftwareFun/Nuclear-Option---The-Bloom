@@ -347,7 +347,7 @@
    "type": "MBT1",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30750.0,
+    "x": 31850.0,
     "y": 21.5,
     "z": -36420.0
    },
@@ -374,7 +374,7 @@
    "type": "MBT1",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30780.0,
+    "x": 31880.0,
     "y": 21.5,
     "z": -36300.0
    },
@@ -401,7 +401,7 @@
    "type": "MBT1",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30780.0,
+    "x": 31880.0,
     "y": 21.5,
     "z": -36170.0
    },
@@ -428,7 +428,7 @@
    "type": "MBT1",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30750.0,
+    "x": 31850.0,
     "y": 21.5,
     "z": -36050.0
    },
@@ -455,7 +455,7 @@
    "type": "Linebreaker_IFV",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30680.0,
+    "x": 31780.0,
     "y": 21.5,
     "z": -36360.0
    },
@@ -482,7 +482,7 @@
    "type": "Linebreaker_IFV",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30680.0,
+    "x": 31780.0,
     "y": 21.5,
     "z": -36110.0
    },
@@ -509,7 +509,7 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30610.0,
+    "x": 31710.0,
     "y": 21.5,
     "z": -36300.0
    },
@@ -536,7 +536,7 @@
    "type": "AFV8_APC",
    "faction": "Boscali",
    "globalPosition": {
-    "x": 30610.0,
+    "x": 31710.0,
     "y": 21.5,
     "z": -36170.0
    },
@@ -567,7 +567,7 @@
    "faction": "Primeva",
    "UniqueName": "Mortar Reef",
    "globalPosition": {
-    "x": 33200.0,
+    "x": 36000.0,
     "y": 19.9,
     "z": -36250.0
    },
@@ -596,7 +596,7 @@
    "faction": "Primeva",
    "UniqueName": "Acid Sprayer 1",
    "globalPosition": {
-    "x": 32940.0,
+    "x": 35740.0,
     "y": 19.9,
     "z": -36100.0
    },
@@ -625,7 +625,7 @@
    "faction": "Primeva",
    "UniqueName": "Acid Sprayer 2",
    "globalPosition": {
-    "x": 32940.0,
+    "x": 35740.0,
     "y": 19.9,
     "z": -36400.0
    },

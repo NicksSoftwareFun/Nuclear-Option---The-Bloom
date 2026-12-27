@@ -4,7 +4,7 @@ All Bloom sounds are generated from code in `tools/` (voice and throat models, b
 
 ## Files
 
-- `BloomSounds.bin`: every clip, 32 kHz mono, IMA ADPCM (3.8 MB). Built by `tools/pack.py`.
+- `BloomSounds.bin`: every clip, 32 kHz mono, IMA ADPCM (3.9 MB). Built by `tools/pack.py`.
 - `BloomAudio.cs`: loads the bank from the DLL, decodes a clip the first time it is used, plays one-shots from a pool of 28 voices and loops on units. Everything goes through the game's effects mixer, so the game's volume settings apply.
 - `AudioHooks.cs`: all Harmony hooks and the per-unit sound table.
 

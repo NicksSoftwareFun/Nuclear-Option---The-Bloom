@@ -254,6 +254,20 @@ def swarm_charge():
     return reverb(mix(*parts, dur=d), 1.2, 0.2)
 
 
+def swarm_mass_death():
+    """a bomb lands in a pack: a chorus of squeals cut short, dozens of splats, a wet rain"""
+    d = 3.2
+    parts = []
+    for k in range(10):
+        parts.append((skitter_shriek(S.rng.uniform(0.2, 0.4), S.rng.uniform(1300, 2400), 0.5) * S.rng.uniform(0.2, 0.6), S.rng.uniform(0, 0.25)))
+    for k in range(14):
+        parts.append((splat(S.rng.uniform(0.6, 1.6), 1.2) * S.rng.uniform(0.3, 0.8), S.rng.uniform(0.05, 0.6) ** 1.4))
+    rain = lp(bubbles(2.5, 220, (1, 8), (0.1, 0.6), rate_curve=np.exp(-np.linspace(0, 3, 30))), 6000) * 0.5
+    parts.append((rain, 0.3))
+    parts.append((thump(50, 1.0, 0.2, 2) * 0.8, 0.0))
+    return reverb(mix(*parts, dur=d), 1.4, 0.2)
+
+
 def swarm_footsteps_loop(d):
     n = int(d * SR)
     out = np.zeros(n)
@@ -448,7 +462,7 @@ ALL = {
     'skate_dive_1': skate_dive, 'skate_dive_2': skate_dive, 'skate_splat_1': skate_splat, 'skate_splat_2': skate_splat, 'skate_splat_3': skate_splat,
     'great_skate_glide_loop': loop('great_skate_glide_loop', great_skate_glide_loop, 6.0, 0.8), 'great_skate_call': great_skate_call,
     'quillback_loop': loop('quillback_loop', quillback_loop, 4.0), 'quillback_call': quillback_call, 'flyer_death_big': flyer_death_big,
-    'swarm_crowd_loop': loop('swarm_crowd_loop', swarm_crowd_loop, 6.0), 'swarm_charge': swarm_charge,
+    'swarm_crowd_loop': loop('swarm_crowd_loop', swarm_crowd_loop, 6.0), 'swarm_charge': swarm_charge, 'swarm_mass_death_1': swarm_mass_death, 'swarm_mass_death_2': swarm_mass_death,
     'swarm_footsteps_loop': loop('swarm_footsteps_loop', swarm_footsteps_loop, 4.0),
     'hive_loop': loop('hive_loop', hive_loop, 9.0, 0.8), 'warren_loop': loop('warren_loop', warren_loop, 7.0),
     'rookery_loop': loop('rookery_loop', rookery_loop, 6.0), 'vents_loop': loop('vents_loop', vents_loop, 6.0),

@@ -201,11 +201,21 @@ namespace TheBloom
             a.spread = 30f;
             a.priority = 160;
             a.outputAudioMixerGroup = Mixer;
+            if (a.GetComponent<AudioLowPassFilter>() == null) a.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 22000f;
             return a;
         }
 
-        // loud near the source, about -20 dB at half range, silent at the far end
-        private static readonly AnimationCurve Falloff = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.04f, 0.85f), new Keyframe(0.15f, 0.4f), new Keyframe(0.5f, 0.1f), new Keyframe(1f, 0f));
+        /// <summary>Low-pass cutoff for a sound d metres away in a range of far: distant sounds lose their high end, as in air.</summary>
+        internal static float Muffle(float d, float far) => Mathf.Clamp(22000f * Mathf.Exp(-3.2f * d / Mathf.Max(1f, far)), 900f, 22000f);
+
+        internal static void Muffle(AudioSource a, float d, float far)
+        {
+            var f = a.GetComponent<AudioLowPassFilter>();
+            if (f != null) f.cutoffFrequency = Muffle(d, far);
+        }
+
+        // loud near the source, about -11 dB at half range, silent at the far end; the air takes the treble first (Muffle)
+        private static readonly AnimationCurve Falloff = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.05f, 0.9f), new Keyframe(0.25f, 0.5f), new Keyframe(0.5f, 0.27f), new Keyframe(0.8f, 0.09f), new Keyframe(1f, 0f));
 
         /// <summary>Plays a variant of stem at a world position. far = range in metres at which it fades out.</summary>
         internal static AudioSource Play(string stem, Vector3 at, float volume = 1f, float far = 1000f, float pitchSpread = 0.06f)
@@ -239,6 +249,7 @@ namespace TheBloom
             a.pitch = 1f + UnityEngine.Random.Range(-pitchSpread, pitchSpread);
             a.minDistance = far * 0.04f;
             a.maxDistance = far;
+            Muffle(a, d, far);
             a.Play();
             voiceLoud[best] = loud;
             return a;
@@ -258,6 +269,7 @@ namespace TheBloom
             a.volume = volume;
             a.pitch = 1f + UnityEngine.Random.Range(-0.04f, 0.04f);
             a.time = UnityEngine.Random.Range(0f, clip.length * 0.95f);
+            Muffle(a, Distance(on.position), far);
             a.Play();
             return a;
         }

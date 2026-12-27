@@ -33,6 +33,9 @@ namespace TheBloom.Swarm
             public readonly Dictionary<int, string[]> Reinforce = new Dictionary<int, string[]>();
             public bool HasReinforceAt;
             public Vector2 ReinforceAt;
+            public float Expand;            // swarmexpand=s: every s seconds a hive flings a hive rock toward the front
+            public int ExpandMax = 16;      // swarmexpandmax: no more flinging once this many hives stand
+            public int Grow;                // swarmgrow=n: after the listed waves, keep coming, each n bigger (up to 8000)
             public bool Held;               // hold=1: waits for a start order from a mission editor node
             public bool Stopped;            // a stop order ended it
         }
@@ -41,9 +44,34 @@ namespace TheBloom.Swarm
         private static Vector3 sourcePos;
         private static int released;
 
+        // Every standing hive of the Bloom side sends waves; packs take turns between them.
+        private static readonly List<Unit> hives = new List<Unit>();
+        private static float hivesAt, nextExpand;
+
+        private static void RefreshHives(float now)
+        {
+            if (now < hivesAt) return;
+            hivesAt = now + 5f;
+            hives.Clear();
+            FactionHQ hq = plan.Source != null ? plan.Source.NetworkHQ : null;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.definition == null || u.definition.jsonKey == null) continue;
+                string k = u.definition.jsonKey;
+                if (!(k.StartsWith("Bloom_Hive") || k.StartsWith("Bloom_Warren")) || k.StartsWith("Bloom_HiveBoulder")) continue;
+                if (hq != null && u.NetworkHQ != hq) continue;
+                hives.Add(u);
+            }
+        }
+
         private static Vector3 SpawnSpot(int k)
         {
             Vector3 src = sourcePos;
+            if (hives.Count > 0)
+            {
+                Unit h = hives[(k / 3) % hives.Count];
+                if (h != null && !h.disabled) src = G(h);
+            }
             int ti = Targets.Nearest(src, 1e7f, null);
             Vector3 home = ti >= 0 ? Targets.Entries[ti].Pos : src;
             Vector3 d = home - src; d.y = 0f;
@@ -181,6 +209,38 @@ namespace TheBloom.Swarm
             catch (System.Exception ex) { SwarmPlugin.Log.LogError("WAVES order failed: " + ex); }
         }
 
+        /// <summary>The hive nearest the defenders flings a hive rock 1.5-2.8 km further toward them.</summary>
+        private static void Expand(float now)
+        {
+            if (nextExpand <= 0f) nextExpand = now + plan.Expand;
+            if (now < nextExpand) return;
+            nextExpand = now + plan.Expand;
+            if (hives.Count == 0 || hives.Count >= plan.ExpandMax || HiveDrop.RockInFlight) return;
+            Unit front = null; float best = float.MaxValue; Vector3 toward = Vector3.zero;
+            foreach (Unit h in hives)
+            {
+                if (h == null || h.disabled) continue;
+                Vector3 hg = G(h);
+                int ti = Targets.Nearest(hg, 1e7f, null);
+                if (ti < 0) continue;
+                Vector3 d = Targets.Entries[ti].Pos - hg; d.y = 0f;
+                if (d.magnitude < best) { best = d.magnitude; front = h; toward = d; }
+            }
+            if (front == null || best < 2200f) return; // already at the defenders' door: no closer
+            Vector3 dir = toward.normalized, right = new Vector3(dir.z, 0f, -dir.x);
+            Vector3 o = Datum.originPosition;
+            for (int tryN = 0; tryN < 10; tryN++)
+            {
+                float step = Mathf.Min(Random.Range(1500f, 2800f), best - 1600f);
+                Vector3 g = G(front) + dir * step + right * Random.Range(-900f, 900f);
+                if (!Physics.Raycast(new Vector3(g.x + o.x, 4000f + o.y, g.z + o.z), Vector3.down, out RaycastHit h, 8000f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)) continue;
+                if (h.normal.y < 0.9f || h.point.y - o.y < 2f || h.collider.GetComponentInParent<Unit>() != null) continue;
+                g.y = h.point.y - o.y;
+                if (HiveDrop.AutoDrop(g, front)) BloomLog.Add($"WAVES expand: {front.definition.jsonKey} flings a hive rock to ({g.x:0},{g.z:0}), {hives.Count} hives standing");
+                return;
+            }
+        }
+
         private static Unit AnyBloomSource()
         {
             Unit best = null;
@@ -198,7 +258,7 @@ namespace TheBloom.Swarm
         public static void Reset()
         {
             plan = null; defenders = null; scanned = false; Wave = 0; toSpawn = 0; wavePacks.Clear(); banner = null; clearedAt = -1f;
-            beatenUpTo = 0; Swarm.TotalKilled = 0; setUp = false;
+            beatenUpTo = 0; Swarm.TotalKilled = 0; setUp = false; hives.Clear(); hivesAt = 0f; nextExpand = 0f;
         }
 
         private static Plan Parse(Unit u, string text)
@@ -220,6 +280,9 @@ namespace TheBloom.Swarm
                 switch (k)
                 {
                     case "hold": p.Held = F(v, 0f) > 0.5f; break;
+                    case "swarmexpand": p.Expand = Mathf.Max(0f, F(v, 0f)); break;
+                    case "swarmexpandmax": p.ExpandMax = Mathf.Clamp((int)F(v, 16f), 1, 64); break;
+                    case "swarmgrow": p.Grow = Mathf.Clamp((int)F(v, 0f), 0, 4000); break;
                     case "swarm": p.Sizes = Ints(v); break;
                     case "swarmflocks": p.Flocks = Ints(v); break;
                     case "swarmfirst": p.First = F(v, p.First); break;
@@ -315,6 +378,15 @@ namespace TheBloom.Swarm
         private static void TickPlan(float now)
         {
             if (plan.Held) return;
+            RefreshHives(now);
+            if (plan.Expand > 0f && !plan.Stopped) Expand(now);
+            if (plan.Grow > 0 && !plan.Stopped && Wave > 0 && Wave >= plan.Sizes.Length && toSpawn == 0)
+            {
+                var l = new List<int>(plan.Sizes);
+                l.Add(Mathf.Min(8000, (l.Count > 0 ? l[l.Count - 1] : 400) + plan.Grow));
+                plan.Sizes = l.ToArray();
+                Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(8000, plan.Sizes[plan.Sizes.Length - 1] + 200));
+            }
             // Waves keep coming out of the ground where the hive stood even if the player destroys it.
             if (plan.Source != null && !plan.Source.disabled) sourcePos = G(plan.Source);
 
@@ -407,6 +479,13 @@ namespace TheBloom.Swarm
                 float m = d.magnitude; if (m < nearest) { nearest = m; lead = p; } sumD += m * p.Members.Count; nd += p.Members.Count;
             }
             SwarmPlugin.Log.LogInfo($"WAVES report wave={Wave} alive={Swarm.AliveCount} toSpawn={toSpawn} packs engaged={engaged} moving={moving} routeEnd={idle} noRoute={noRoute} nearestPack={(nearest < 1e8f ? nearest : -1f):0} m meanDist={(nd > 0 ? sumD / nd : -1f):0} m from ({home.x:0},{home.z:0}) flood={Swarm.KilledByFlood} creepCells={Creep.Cells.Count} scatter={Scatter.Pieces}");
+            int dv = 0, da = 0, db = 0;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || defenders == null || u.NetworkHQ != defenders) continue;
+                if (u is GroundVehicle) dv++; else if (u is Aircraft) da++; else if (u is Building) db++;
+            }
+            SwarmPlugin.Log.LogInfo($"WAVES perf fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.0} ms draw={Director.DrawMs:0.0} ms cap={Settings.Cap} hives={hives.Count} defenders vehicles={dv} aircraft={da} buildings={db} killed={Swarm.TotalKilled}");
             if (lead != null)
             {
                 // Why the front pack is where it is: its route, anchor speed, how spread out it is, and what it is after.

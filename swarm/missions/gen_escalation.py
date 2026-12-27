@@ -1,0 +1,73 @@
+# Heartland Escalation retooled: BDF (Boscali) as in the stock mission, against an expanding Bloom in PALA's place.
+# Stock AI. Waves grow without end until the frame rate or the defenders give out.
+import json, math, copy, os
+SRC = 'source/Heartland Escalation/Escalation.json'
+U = '/mnt/project-files/raptorswarm/units/unity/Missions/'
+name = 'Bloom Escalation - Heartland'
+m = json.load(open(SRC))
+tmpl = json.load(open(U + 'TEST - Bloom Colony Assault.json'))
+tb = [b for b in tmpl['buildings'] if b['type'] == 'Bloom_Hive'][0]
+
+def quat(yaw):
+    h = math.radians(yaw) / 2
+    return {"x": 0.0, "y": math.sin(h), "z": 0.0, "w": math.cos(h)}
+
+BLOOM = 'Primeva'
+for cat in ('aircraft', 'vehicles', 'ships', 'buildings', 'containers'):
+    m[cat] = [u for u in m[cat] if u.get('faction') != BLOOM]
+for a in m['aircraft']:
+    a['playerControlled'] = False  # spectator run
+
+# Hives where PALA's forward depots stood (nearest the BDF first). The first carries the wave plan.
+sites = {u['UniqueName']: u for u in json.load(open(SRC))['buildings']}
+HIVES = ['VehicleDepot1_22', 'VehicleDepot1_33', 'VehicleDepot1_20', 'VehicleDepot1_3', 'palalvf1_factory_large_2']
+bos = [(v['globalPosition']['x'], v['globalPosition']['z']) for v in m['vehicles']]
+settings = ("bloom:wave=3,first=90,every=150,alive=12,mix=1,"
+            "swarm=1000/1500/2000,swarmgrow=600,swarmfirst=60,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2,"
+            "swarmexpand=180,swarmexpandmax=14")
+B = []
+for i, key in enumerate(HIVES):
+    s = sites[key]['globalPosition']
+    near = min(bos, key=lambda p: math.hypot(p[0] - s['x'], p[1] - s['z']))
+    yaw = math.degrees(math.atan2(near[0] - s['x'], near[1] - s['z']))
+    def bld(t, dx, dz, nm, st=""):
+        b = copy.deepcopy(tb)
+        b.update({"type": t, "faction": BLOOM, "UniqueName": nm,
+                  "globalPosition": {"x": s['x'] + dx, "y": s['y'], "z": s['z'] + dz}, "rotation": quat(yaw),
+                  "factoryOptions": {"productionType": st, "productionTime": 0.0}})
+        return b
+    B.append(bld("Bloom_Hive", 0, 0, f"Bloom Hive {i + 1}", settings if i == 0 else ""))
+    B.append(bld("Bloom_SpitterPolyp", -90, -20, f"Bloom Hive {i + 1} Spitter"))
+    B.append(bld("Bloom_SporePolyp", 60, 100, f"Bloom Hive {i + 1} Spore Polyp"))
+    if i == 0:
+        B.append(bld("Bloom_CoralSpire", -460, -60, "Bloom Hive 1 Spire"))
+        B.append(bld("Bloom_SmokerVents", 460, 60, "Bloom Hive 1 Vents"))
+m['buildings'] += B
+
+for a in m['airbases']:
+    if a['faction'] in (BLOOM, 'None', None) and 'Carrier' in a['UniqueName']: a['Disabled'] = True
+for f in m['factions']:
+    if f['factionName'] == BLOOM:
+        f['supplies'] = [{"UnitType": "Bloom_Skitter", "Count": 40}, {"UnitType": "Bloom_Lobber", "Count": 12},
+                         {"UnitType": "Bloom_Ironback", "Count": 6}, {"UnitType": "Bloom_Matron", "Count": 3}]
+        f['AIAircraftLimit'] = 0
+        f['reserveAirframes'] = 0
+
+m['missionSettings']['description'] = ("Heartland Escalation with PALA gone. The BDF holds the north as in the stock mission. "
+    "In the south five Bloom hives stand where PALA's forward depots were. Their waves keep growing and they fling new hives toward the front.")
+m['objectives'] = [
+    {"Type": "None", "UniqueName": "Mission Start", "Faction": "", "DisplayName": "", "Hidden": True, "Outcomes": ["start"]},
+    {"Type": "WaitSeconds", "UniqueName": "wait intro", "Faction": "Boscali", "DisplayName": "wait intro", "Hidden": True, "Outcomes": ["msg intro"], "seconds": 3.0},
+]
+m['outcomes'] = [
+    {"Type": "StartObjective", "UniqueName": "start", "objectivesToStart": ["wait intro"]},
+    {"Type": "ShowMessage", "UniqueName": "msg intro", "Message": "PALA's south has gone quiet. The Bloom holds it now, and it is spreading north.", "PlaySound": True, "ObjectiveFactionOnly": False},
+]
+os.makedirs(name, exist_ok=True)
+json.dump(m, open(f'{name}/{name}.json', 'w'), indent=1)
+meta = json.load(open('TEST - Bloom Assault South Boscali/meta.json'))
+for k in list(meta.keys()):
+    if isinstance(meta[k], str) and 'TEST - Bloom Assault South Boscali' in meta[k]: meta[k] = name
+json.dump(meta, open(f'{name}/meta.json', 'w'), indent=1)
+import collections
+print('ok', {c: len(m[c]) for c in ('aircraft', 'vehicles', 'ships', 'buildings')}, len(B), 'bloom buildings')

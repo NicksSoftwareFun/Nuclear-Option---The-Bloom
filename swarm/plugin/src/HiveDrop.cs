@@ -112,8 +112,25 @@ namespace TheBloom.Swarm
             rb.linearVelocity = vel + (want - cur) * 1.5f;
         }
 
+        public static bool RockInFlight => rock != null;
+
+        /// <summary>Mission expansion: a hive flings a rock to g, with the same warning ring.</summary>
+        public static bool AutoDrop(Vector3 g, Unit from)
+        {
+            if (rock != null || Placing) return false;
+            aimG = g; targetG = g;
+            ShowRing(g);
+            preferOwner = from;
+            Drop(g);
+            preferOwner = null;
+            return rock != null;
+        }
+
+        private static Unit preferOwner;
+
         private static Unit BloomOwner()
         {
+            if (preferOwner != null && !preferOwner.disabled) return preferOwner;
             Unit best = null;
             foreach (Unit u in UnitRegistry.allUnits)
             {

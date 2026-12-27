@@ -309,11 +309,22 @@ namespace TheBloom
             if (v.rb == null) return;
             float share = kind.mass / (kind.mass + v.rb.mass), push = kind.shove * share * 1.5f * power, lift = kind.lift * share * 1.5f * power;
             wake(v) = true;
-            Plugin.Self.StartCoroutine(Throw(v, way * push + Vector3.up * lift, Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.7f, 4.2f), power > 0.3f && push > 1.5f));
+            Vector3 spin = Vector3.Cross(Vector3.up, way) * Mathf.Min(lift * 0.7f, 4.2f);
+            // the plow gets under one side and heaves: three of four light vehicles go over, wherever they were hit
+            float heave = 0f;
+            if (kind.rams && v.rb.mass < 30000f && Random.value < 0.75f)
+            {
+                Vector3 along = Flat(v.transform.forward).normalized;
+                float hand = Vector3.Dot(along, spin);
+                heave = (Mathf.Abs(hand) > 0.4f ? Mathf.Sign(hand) : Random.value < 0.5f ? -1f : 1f) * 3.4f;
+                lift = Mathf.Max(lift, 5f);
+                spin = Vector3.zero;
+            }
+            Plugin.Self.StartCoroutine(Throw(v, way * push + Vector3.up * lift, spin, heave, power > 0.3f && push > 1.5f));
         }
 
         // a parked vehicle is frozen by the game and needs a moment to come loose
-        private static IEnumerator Throw(GroundVehicle v, Vector3 speed, Vector3 spin, bool report)
+        private static IEnumerator Throw(GroundVehicle v, Vector3 speed, Vector3 spin, float heave, bool report)
         {
             // and one that was told to hold its position is anchored to the ground until it gets an order
             for (int i = 0; i < 12 && v != null && v.rb.isKinematic; i++) { anchor(v) = false; wake(v) = true; yield return new WaitForFixedUpdate(); }
@@ -323,6 +334,13 @@ namespace TheBloom
             v.rb.AddTorque(spin, ForceMode.VelocityChange);
             if (!report) yield break;
             float lowest = 1f;
+            // the turn is kept up in the air until the vehicle is past its side, because wheels that still touch the ground would stop it
+            for (float t = 0f; heave != 0f && t < 0.9f && v != null && !v.rb.isKinematic && v.transform.up.y > 0.05f; t += Time.fixedDeltaTime)
+            {
+                Vector3 axis = v.transform.forward;
+                v.rb.AddTorque(axis * (heave - Vector3.Dot(v.rb.angularVelocity, axis)) * 0.3f, ForceMode.VelocityChange);
+                yield return new WaitForFixedUpdate();
+            }
             for (float t = 0f; t < 4f && v != null; t += Time.fixedDeltaTime) { lowest = Mathf.Min(lowest, v.transform.up.y); yield return new WaitForFixedUpdate(); }
             if (v != null) Plugin.Log.LogInfo(v.unitName + (lowest < -0.3f ? " was flipped over" : lowest < 0.5f ? " was thrown on its side" : " stayed upright") + (v.disabled ? " and died" : ""));
         }

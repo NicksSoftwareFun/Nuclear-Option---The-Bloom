@@ -13,6 +13,7 @@ namespace TheBloom.Swarm
         private static float next;
         private static readonly HashSet<int> seenMissiles = new HashSet<int>();
         private static readonly HashSet<int> deadLogged = new HashSet<int>();
+        private static Dictionary<int, string> lastAlive = new Dictionary<int, string>();
         private static readonly Dictionary<string, int> launchedByType = new Dictionary<string, int>();
 
         public static void Tick()
@@ -35,6 +36,12 @@ namespace TheBloom.Swarm
                 alive++;
                 bloom[a.persistentID] = a;
             }
+            // Units that dropped out of the registry since the last scan count as destroyed too.
+            var nowAlive = new Dictionary<int, string>();
+            foreach (Aircraft a in bloom.Values) nowAlive[a.GetInstanceID()] = a.definition.jsonKey + " " + a.unitName;
+            foreach (var kv in lastAlive)
+                if (!nowAlive.ContainsKey(kv.Key) && deadLogged.Add(kv.Key)) SwarmPlugin.Log.LogInfo($"LOCKS {kv.Value} destroyed");
+            lastAlive = nowAlive;
             if (bloom.Count == 0 && seenMissiles.Count == 0) return;
             int guiding = 0;
             foreach (Unit u in UnitRegistry.allUnits)

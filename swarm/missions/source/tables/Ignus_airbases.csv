@@ -1,0 +1,10 @@
+UniqueName,DisplayName,CaptureRange,x,y,z,runway_lengths_m,Tower
+City Airport,Feldspar International Airport,2100,2206.0,8.1,4153.0,2607 2162 3241,
+Island14 Airstrip,Ashwood Auxiliary Airstrip,1032,55365.0,10.0,-27038.0,1503,
+Island5 Airstrip,Opal Airport,879,42140.1,9.6,-213.2,1056,<MAP_UNIT>++controlTower1_2
+Island7 Airstrip,Bifurca Airport,713,-37929.9,14.6,11240.9,856,
+Island9 Airstrip,Hogshead Airbase,1100,-13454.6,11.0,30503.2,1451,
+NE Airbase,Cliffline Airbase,1592,69687.6,11.6,26056.8,2142 1113,<MAP_UNIT>++controlTower1_4
+NW Airbase,Harmony Sands Airstrip,2283,-75861.8,13.6,33605.5,3200 1829 1631,<MAP_UNIT>++controlTower1_1
+SE Airbase,Ashwood Airbase,2600,74648.0,0.0,-28520.0,2047 3137,<MAP_UNIT>++controlTower1
+SW Airbase,Broken Atoll Airbase,1394,-74591.8,12.5,-28639.4,2077,<MAP_UNIT>++controlTower1_3

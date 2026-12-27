@@ -63,7 +63,7 @@ namespace TheBloom.Swarm
             bool alive = s == CreatureState.Moving || s == CreatureState.Clinging;
             Launch(i, vel);
             if (State[i] != CreatureState.Airborne) return;
-            if (alive) { AliveCount--; KilledByFlood++; TotalKilled++; }
+            if (alive) { AliveCount--; KilledByFlood++; TotalKilled++; SwarmEvents.OnDeath(Pos[i], true); }
             AirDead[i] = true;
             WashUntil[i] = until;
             Spin[i] *= 0.5f;
@@ -288,6 +288,7 @@ namespace TheBloom.Swarm
             ClingSlot[i] = -1;
             AliveCount--;
             TotalKilled++;
+            SwarmEvents.OnDeath(Pos[i], false);
             if (State[i] == CreatureState.Airborne)
             {
                 if (leaveCorpse) { AirDead[i] = true; Creep.OnCorpse(Pos[i]); }

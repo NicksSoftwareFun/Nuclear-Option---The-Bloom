@@ -1,0 +1,209 @@
+jsonKey,name,length,width,height,mass,spawnHeight,obstacle,value
+6x6_1_AA,AFV6 AA,7.2,3.1,2.5,20000,1.44,1,1.8
+6x6_1_APC,AFV6 APC,7.2,3.1,2.5,19500,1.44,1,1.3
+6x6_1_AT,AFV6 AT,7.2,3.1,2.5,20000,1.44,1,2.1
+6x6_1_IFV,AFV6 IFV,7.2,3.1,2.5,20000,1.44,1,1.5
+AAM1,MMR-S3,3,0.3,0.3,100,0.061,1,0.36
+AAM2,AAM-29 Scythe,3.5,0.4,0.4,160,0.117,1,0.89
+AAM3,IRM-S2,2.5,0.24,0.24,60,0.073,1,0.18
+AAM4,AAM-36 Scimitar,3.7,0.5,0.5,200,0.141,1,2.1
+AFV8_APC,AFV8 APC,8.2,3.1,2.8,0,1.6,1,5.2
+AFV8_IFV,AFV8 IFV,8.2,3.1,3.4,0,1.6,1,6.1
+AFV8_SAM,AFV8 Mobile Air Defense,8.2,3.1,4,30000,1.6,1,7.5
+AGM1,'AGM-48 ',1.6,0.2,0.2,50,0.089,1,0.09
+AGM2,ATP-1,1.6,0.2,0.2,0,0.082,1,0.1
+AGM_heavy,AGM-68,2.5,0.5,0.5,250,0.148,1,0.12
+AGM_scanner1,Eyeball Mk.II,1.6,0.2,0.2,50,0.089,1,0.09
+AIR-2_Genie,AIR-2 Genie,2.5,0.5,0.5,373,0.215,1,15
+ARH1,NL-98,3.5,0.4,0.4,210,0.117,1,0.89
+ARM1,ARAD-116,4.4,0.3,0.3,400,0.154,1,0.68
+ARM2,ARAD-45,2.9,0.3,0.3,180,0.11,1,0.39
+AShM1,AShM-300,4.4,3.2,0.6,600,0.292,1,2
+AShM2,AGM-99,3.9,0.4,0.4,450,0.181,1,1.25
+AShM3,Tusko-B (HE),3.9,0.6,0.6,650,0.186,1,1.65
+AircraftEquipment1,Aircraft_APU,3.2,2,1.6,2000,0,1,0.45
+AircraftEquipment2,Aircraft_BombLift,4.7,1.5,1.1,2500,0,1,0.33
+AircraftEquipment3,Aircraft_LALS,3.3,0.9,1.4,1750,0,1,0.56
+AircraftEquipment4,Aircraft_Ladder,1.7,0.9,2.9,150,0,1,0.05
+AircraftEquipment5,Aircraft_BombCart,5.15,0.9,1.15,500,0,1,0.05
+AssaultCarrier1,Annex Class Carrier,242,40,50,40124700,5.5,1,3500
+AttackHelo1,SAH-46 Chicane,16.6,7.4,4.1,7550,2.15,1,31
+Bend2,Bend D25x45deg 2D,25,25,25,100000,25,1,0.1
+Bend4,Bend D25x45deg 4D,25,25,25,100000,36,1,0.1
+CAS1,A-19 Brawler,18,19,3.5,10620,2.5,1,36
+COIN,CI-22 Cricket,10.4,11.6,3.4,3100,2,1,11.5
+CRAMTrailer1,HLT-CRAM,10.5,2.8,5,18000,2.03,1,10.5
+CargoJet1,C-75 Mercator,51.3,75,13.8,172644.8,4.62,1,280
+Column1,Column 50m,4,4,50,10000,25,0,0.1
+ConcreteBarrier1,Concrete barrier,20,4,4,10000,0.326797,1,0.1
+ConcretePad1,Concrete Pad,50,50,4,100000,1,1,0.1
+ConcreteWall1,Concrete Wall,2,2,5,10000,2.5,1,0.1
+ConcreteWall1x5,Concrete Wall 10m,2,10,5,10000,2.5,1,0.1
+Cone1,Cone D40x20m,40,40,50,100000,25,1,0.1
+Cone2,Cone D25x20m,25,25,50,100000,25,1,0.1
+Cone3,Cone D40x25m,40,40,50,100000,25,1,0.1
+Container1,Container orange,12.5,2.5,2.8,10000,1.29,1,0.1
+Container2,Container blue,12.5,2.5,2.8,10000,1.29,1,0.1
+Container3,Container red,12.5,2.5,2.8,10000,1.29,1,0.1
+Container4,Container white,12.5,2.5,2.8,10000,1.29,1,0.1
+ContainerStack1,Container stack,12.5,7.9,8.5,10000,3.88,1,0.1
+Corvette1,Shard Class Corvette,76.2,10.5,13.8,679100,7.5,1,190
+CruiseMissile1,ALM-C450,4.4,3.2,0.6,900,0.327,1,1.5
+CruiseMissile20kt,ALND-4 (20kt),6.27,2.74,0.96,1280,0.329,1,32
+Cylinder1,Cylinder D20x50m,20,20,50,100000,25,1,0.1
+Cylinder2,Cylinder D25x50m,25,25,50,100000,25,1,0.1
+Dam1,Baftan Dam,137,1050,60.7,0,10.5,0,60
+Darkreach,SFB-81 Darkreach,27.4,36.5,3.95,54311.242,4.15,1,225
+Destroyer1,Dynamo Class Destroyer,162,22,32,12172000,7.1,1,1350
+EW1,EW-25 Medusa,19.2,18.1,4.5,0,2.4,1,145
+Emplacement1_23mm,23mm AAA Emplacement,5,5,1.8,0,0.15,1,0.25
+Emplacement1_ATGM,AT-145 Emplacement,5,5,1.6,0,0.15,1,0.25
+Emplacement1_MANPADS,IRM-S1 Emplacement,5,5,1.8,0,0.15,1,0.25
+Emplacement1_MG,12.7mm MG Emplacement,5,5,1.6,0,0.15,1,0.1
+FastBomber1,Alkyon AB-4,24.9,31.6,4.38,34100,2.8,1,390
+Fighter1,FS-12 Revoker,15.8,11,5.2,8680,2.55,1,65
+FlareStack1,Flare Stack,4,8,100,10000,50,0,0.1
+FleetCarrier1,Hyperion Class Carrier,267,64,48,0,5.5,1,3500
+Frigate1,Argus Class Frigate,112,15,38,4347500,6,1,750
+FuelContainer1,Fuel Container 1500L,2.3,1.25,1.25,1500,0.78,1,0.05
+FuelContainer2,Fuel Container 6000L,5.2,1.65,1.65,6000,0.86,1,0.15
+FuelContainer3,Fuel Container 10000L,6,2.4,2.6,10000,1.28,1,0.25
+HLT-E,HLT CEV,11.3639,2.7,3,24000,0.9,1,0.9
+HLT-FC,HLT Fire Control,10.1,2.7,4.1,20000,0.9,1,2.3
+HLT-FT,HLT Fuel Tanker,10.1,2.7,3,20000,0.9,1,0.51
+HLT-L,HLT Flatbed,10.1,2.7,3,12000,0.9,1,0.46
+HLT-M,HLT Munitions Truck,10.1,2.7,4.2,20000,0.9,1,2.49
+HLT-MART,HLT Mobile Artillery,10.1,2.7,3,28000,0.9,1,14
+HLT-R,HLT Radar Truck,10.1,2.7,3.99,20000,0.9,1,20
+HLT-T,HLT Tractor,10.1,2.7,3,10000,0.9,1,0.45
+HLT-TBM,HLT TBM Launcher,10.5,2.7,3,22000,0.9,1,16.1
+HLT-TBM-N,HLT Nuclear TBM Launcher,10.5,2.7,3,22000,0.9,1,16.1
+Habitat1_part1,Borealis Habitat Wall,1000,1000,345,0,10.5,1,600
+Habitat1_part2,Habitat1,1000,1000,345,0,10.5,1,600
+Habitat1_part3,Borealis Habitat Entry,1000,1000,345,0,10.5,0,5000
+HarborCrane,Harbor Crane,140,24,80,80000,40,0,0.1
+Helipad,Helipad,40,40,3,0,0.5,1,1
+Hulldown1,Hull down square,40,40,2,10000,0,1,0.1
+Hulldown2,Hull down circular,40,40,2,10000,0,1,0.1
+LCV45,LCV45 Recon Truck,6.6,2.5,3.6,10000,1.5,1,0.65
+LandingCraft1,OTB-31 landing craft,26.1,13.9,7.5,165400,3,1,90
+LaserTrailer1,HLT-HEL,10.5,2.8,7.9,18000,2.03,1,18.5
+LightTruck1_AA,LCV25 AA,5.5,2.4,2.6,5100,1.2,1,0.44
+LightTruck1_AT,LCV25 AT,5.5,2.4,2.6,5100,1.2,1,0.55
+Linebreaker_APC,Linebreaker APC,7.9,3.9,2.7,0,1.35,1,7.2
+Linebreaker_IFV,Linebreaker IFV,7.9,3.9,3.3,40000,1.35,1,8.1
+Linebreaker_SAM,Linebreaker SAM,7.9,3.9,4.1,40000,1.35,1,9.5
+MBT,Type-12 MBT,8.2,4.2,2.8,0,1.55,1,11.2
+MBT1,Spearhead MBT,8.5,4.2,3.2,0,1.4,1,15.3
+Missile_G2G,AT-145,1.3,0.1,0.1,20,0.066,1,0.08
+Multirole1,KR-67 Ifrit,19,14.3,4.6,16040,2.3,1,126
+MunitionsContainer1,Munitions Container,6,2.4,2.6,10000,1.41,1,2
+MunitionsPallet1,Munitions Pallet,5.2,1.65,1.65,6000,0.913,1,1.2
+MunitionsPallet2,Small Munitions Pallet,1.5,1.5,1.45,1500,0.75,1,0.3
+NavalPallet1,Naval Supply Pallet,5.2,1.65,1.65,6000,0.913,1,1.2
+NavalSupplyContainer1,Naval Container,6,2.4,2.6,10000,1.41,1,2
+Palace1,Palace,200,300,150,0,10.5,0,800
+PatrolBoat1,Surf Class Patrol Boat,30,8,9.2,97500,2.5,1,26
+Platform_flat,Flat Platform,50,50,1,10000,0,1,0.1
+Platform_large,Large Platform,200,200,50,10000,0,1,0.1
+Platform_large_nomarkings,Large Platform No Markings,200,200,50,10000,0,1,0.1
+Platform_slope,Sloped Platform,50,50,50,100000,0,1,0.1
+Platform_small,Small Platform,50,50,50,100000,0,1,0.1
+Platform_small_columns,Small Platform Columns,50,50,50,100000,0,1,0.1
+Platform_small_nomarkings,Small Platform No Markings,50,50,50,100000,0,1,0.1
+QuadVTOL1,VL-49 Tarantula,28.5,22.7,6.1,28900,5.2,1,118
+RadarContainer1,Radar Container,4.8,1.6,1.6,6000,0.74,1,12.5
+RadarSAM1,T9K41 Boltstrike,8.6,3.8,4.2,40000,1.52933,1,12.5
+Ring1,Ring D50m,50,50,4,100000,0,1,0.1
+Rocket1,AGR-18 Lynchpin,1.6,0.2,0.2,11,0.035,1,0.04
+Rocket2,AGR-24 Kingpin,1.6,0.2,0.2,58,0.067,1,0.09
+Rocket_MLRS1,MLRS rocket,3.88,0.22,0.22,300,0.067,0,0.2
+Ruin_Building1,Ruin Building,63,42,28,10000,0,1,0
+SAMTrailer1,StratoLance R9 Launcher,10.5,2.8,7.9,18000,2.03,1,12.5
+SAMTurret1,Boltstrike RAM45 Launcher,4.8,1.6,1.6,6000,0.38,1,7
+SAM_IR1,IRM-S1,1.5,0.1,0.1,10,0.038,1,0.04
+SAM_Radar1,RAM-45,2.9,0.3,0.3,170,0.11,1,0.2
+SAM_Radar2,StratoLance R9,5,0.3,0.3,0,0.154,1,4
+SPAAG1,AeroSentry SPAAG,8.4,3.6,3.4,0,1.35,1,8
+SPAAG2,FGA-57 Anvil,7.9,3.9,3.4,0,1.35,1,9
+Shell_127mm_guided,127mm Guided Shell,0.7,0.17,0.17,30,0.0271,1,0.04
+Shell_155mm_guided,155mm Guided Shell,0.9,0.18,0.18,45,0.0271,1,0.05
+Shell_76mm_guided,76mm Guided Shell,0.4,0.1,0.1,6.5,0.0271,1,0.015
+SmallCarrier1,Cursor Class LFD,96,36,28,3495200,6,1,800
+SmallFighter1,FS-20 Vortex,14.1,9.3,3.1,0,2.3,1,90
+SolarFarm1,SolarFarm1,200,150,6,10000,2.6,1,0.5
+SolarPanels1,Solar Panels,85,100,6,10000,2.6,1,0.5
+Substation1,Substation,160,100,10,80000,0,0,0.1
+TowerCrane,Tower Crane,110,4,93,10000,40,0,0.1
+Truck2-CRAM,MSV CRAM,10.1,2.7,5,15000,1.26,1,20
+Truck2-FC,MSV Fire Control,10.1,2.7,3.4,20000,1.26,1,2.3
+Truck2-FT,MSV Fuel Tanker,10.1,2.7,3.4,20000,1.26,1,0.51
+Truck2-L,MSV Flatbed,10.1,2.7,3.4,20000,1.26,1,0.46
+Truck2-LADS,MSV LADS,10.1,2.7,4.1,15000,1.26,1,20
+Truck2-M,MSV Munitions,10.1,2.7,3.4,20000,1.26,1,2.49
+Truck2-MLRS,MSV MLRS,10.1,2.7,3.4,22000,1.26,1,11
+Truck2-MRAP,MSV MRAP,6.6,2.6,3.6,10000,1.77,1,0.65
+Truck2-R,MSV Radar,10.1,2.7,4.1,20000,1.26,1,20
+Truck2-RSAM,MSV R9 Stratolance Launcher,10.1,2.7,3.4,18000,1.26,1,13.4
+Truck2-T,MSV Tractor,10.1,2.7,3.4,10000,1.26,1,0.45
+Truck2-TBM,MSV Ballistic Missile Launcher,10.1,2.7,3.4,20000,1.26,1,15.7
+Truck2-TBM-N,MSV Nuclear Ballistic Missile Launcher,10.1,2.7,3.4,20000,1.26,1,15.7
+Truss1,Truss 50m,4,4,50,10000,25,0,0.1
+Tunnel_entry_large,Tunnel entry large,20,20,50,100000,0,1,0.1
+Tunnel_junction1,Tunnel junction 1,20,20,50,100000,0,1,0.1
+Tunnel_large,Tunnel large,20,20,50,100000,0,1,0.1
+Tunnel_small,Tunnel small,20,20,50,100000,0,1,0.1
+UCAV1,Q-4D Hammerhead,9,6,1.5,2473.9136,1.25,1,18
+UFO,'???',13.6,13.6,3.5,79000,1.9,1,1996
+UGV1_SAM,Hexhound SAM,2.7,1.6,1.2,3500,0.75,1,1.5
+UGV1_grenade,Hexhound GMG,2.7,1.6,1.2,3000,0.75,1,0.8
+UGVDozer1,M12 Jackknife,4.2,1.7,1.65,6000,0.725,1,2
+UtilityHelo1,UH-90 Ibis,14.16,6.36,4.62,7300,2.75,1,29.5
+VTOLTrainer1,VT-7 Vagrant,13.4,9.8,3.85,5890.251,1.7,1,28.9
+VehicleDepot1,Vehicle Depot,67,67,12.5,0,0,1,12
+Wreck_HLT,Wreck HLT,10.1,2.7,3,10000,1.25,1,0
+Wreck_MBT,Wreck MBT,8.1,4.5,2.7,50000,1.35,1,0
+ammoDump,Ammo Dump,11.3,12.7,2.7,0,-0.15,1,5
+ammunitionBunker,Munitions Bunker,27,20,4.5,0,2.05,1,12
+ballisticMissile1,Piledriver TBM (HE),6.9,1,1,2500,0.41,1,8.35
+ballisticMissile1_tacNuke,Piledriver TBM (20kt),6.9,1,1,2500,0.41,1,36.35
+bomb500,GPO-500,2.7,0.4,0.4,500,0.188,1,0.02
+bomb_125_1,PAB-125,1.75,0.25,0.25,125,0.101,1,0.01
+bomb_125_HD,PAB-125HD,1.75,0.25,0.25,125,0.101,1,0.01
+bomb_250_1,PAB-250,2.25,0.3,0.3,250,0.145,1,0.015
+bomb_250_glide,PAB-250LR,2.25,0.3,0.3,270,0.14,1,0.105
+bomb_500_glide,GBM-500LR,4.1,0.4,0.4,500,0.245,1,2.5
+bomb_cluster_1,CBO-400,2.7,0.4,0.4,400,0.188,1,0.36
+bomb_demolition,Demolition Bomb,8.2,1,1,10000,0.5,1,0.15
+bomb_glide1,PAB-80LR,2,0.3,0.3,125,0.102,1,0.06
+bomb_penetrator1,GPO-2P Auger,4.6,0.5,0.5,1000,0.218,1,0.15
+bomb_ufo,'???',1,1,1,10,0.5,1,0
+camoNet1,Camo Net 1,15,15,5,1000,0,1,0.1
+controlTower1,Control Tower,20.9,39.7,46.2,0,20.5,1,60
+coolingTower,Cooling Tower,93,93,115,100000,42,1,0.1
+enrichmentPlant1,Enrichment Plant,197,240,55,0,10,1,4000
+factory_large,Large Factory,137,257,60.9,0,10.5,1,60
+factory_tall,Vertical Factory,55.3,111,74.6,0,24.75,1,60
+fuelTank1,Fuel Depot,30,30,22.5,0,2.9,1,1.5
+gabionBunker1,Infantry Bunker,10,10,4.5,0,1.4,1,0.1
+gabionWall_20x3x3,Gabion Wall 20x3x3,1.5,10,1.5,10000,1.57,1,0.001
+guardTower1,Guard Tower,10,10,25,0,10,1,0.25
+hangar_large1,Large Aircraft Hangar,80,120,25,0,0,1,10
+hangar_med,Medium Aircraft Hangar,45.1,79.9,14,0,0,1,5
+hangar_underground_med,Medium Underground Hangar,100,100,100,0,0.05,1,20
+hangar_underground_small,Small Underground Hangar,100,100,100,0,0.05,1,15
+hesco5,Gabion Wall 10x1.5x1.5,1.5,10,1.5,10000,0.86,1,0.001
+missile_ufo,'???',1,1,1,10,0.5,1,0
+nuclearBomb1,GPO-N (1.5kt),2.7,0.5,0.5,400,0.182,1,28
+nuclearBomb1_strategic,GPO-N (250kt),2.7,0.5,0.5,400,0.182,1,28
+orbitalRocket1,Orbital Rocket,10,10,25,0,10,0,100
+pillbox,Pillbox,10,10,4,0,2,1,0.25
+pilotDismounted,Pilot,1,1,1.8,0,0.9,1,10
+pipeline1,Pipeline,220,40,29,100000,14,1,0.1
+radarStation1,Radar Station,20,25.8,36.6,0,10,1,25
+refinery_main,Refinery Structure,150,354,120,0,33,1,2500
+revetment1,Aircraft Revetment,34.2,33.2,7.9,0,1.54,1,1
+shelter1,Hardened Aircraft Shelter,34.2,33.2,7.9,0,0.05,1,6
+storageTank,Storage Tank,141,141,37.5,0,2,1,30
+submunition1,GS25,0.6,0.2,0.2,25,0.075,0,0.04
+trainer,T/A-30 Compass,13.2,12.1,3.3,6110.6445,1.9,1,21.8

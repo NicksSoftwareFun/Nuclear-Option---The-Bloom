@@ -1,0 +1,417 @@
+kind,jsonKey,name,code,value,captureStrength,captureDefense,captureCapacity,isEventContent,disabled,asset
+AircraftDefinition,AttackHelo1,SAH-46 Chicane,SAH-46,31,0,0,2,0,0,AttackHelo1
+AircraftDefinition,CargoJet1,C-75 Mercator,C-75,280,0,0,100,0,0,CargoJet1
+AircraftDefinition,CAS1,A-19 Brawler,A-19,36,0,0,0,0,0,CAS1
+AircraftDefinition,COIN,CI-22 Cricket,CI-22,11.5,0,0,0,0,0,CI-22
+AircraftDefinition,Darkreach,SFB-81 Darkreach,SFB-81,225,0,0,0,0,0,SFB
+AircraftDefinition,EW1,EW-25 Medusa,EW-25,145,0,0,0,0,0,EW1
+AircraftDefinition,FastBomber1,Alkyon AB-4,AB-4,390,0,0,0,0,0,FastBomber1
+AircraftDefinition,Fighter1,FS-12 Revoker,FS-12,65,0,0,0,0,0,FS-12
+AircraftDefinition,Multirole1,KR-67 Ifrit,KR-67,126,0,0,0,0,0,Multirole1
+AircraftDefinition,QuadVTOL1,VL-49 Tarantula,VL-49,118,0,0,20,0,0,QuadVTOL1
+AircraftDefinition,SmallFighter1,FS-20 Vortex,FS-20,90,0,0,0,0,0,SmallFighter1
+AircraftDefinition,trainer,T/A-30 Compass,T/A-30,21.8,0,0,0,0,0,Trainer
+AircraftDefinition,UCAV1,Q-4D Hammerhead,Q-4D,18,0,0,0,0,0,UCAV1
+AircraftDefinition,UFO,???,???,1996,0,0,0,1,0,UFO
+AircraftDefinition,UtilityHelo1,UH-90 Ibis,UH-90,29.5,0,0,2,0,0,UtilityHelo1
+AircraftDefinition,VTOLTrainer1,VT-7 Vagrant,VT-7,28.9,0,0,0,0,0,VTOLTrainer1
+BuildingDefinition,ammoDump,Ammo Dump,AMMO,5,0,2,0,0,0,ammoDump
+BuildingDefinition,ammunitionBunker,Munitions Bunker,AMMO,12,0,25,10,0,0,ammunitionBunker
+BuildingDefinition,controlTower1,Control Tower,TWR,60,0,30,10,0,0,ControlTower1
+BuildingDefinition,Dam1,Baftan Dam,DAM,60,0,50,10,0,0,Dam1
+BuildingDefinition,Emplacement1_23mm,23mm AAA Emplacement,AAA,0.25,2,100,2,0,0,Emplacement1_23mm
+BuildingDefinition,Emplacement1_ATGM,AT-145 Emplacement,ATGM,0.25,2,100,2,0,0,Emplacement1_ATGM
+BuildingDefinition,Emplacement1_MANPADS,IRM-S1 Emplacement,MANPADS,0.25,2,100,2,0,0,Emplacement1_MANPADS
+BuildingDefinition,Emplacement1_MG,12.7mm MG Emplacement,MG,0.1,2,100,2,0,0,Emplacement1_MG
+BuildingDefinition,enrichmentPlant1,Enrichment Plant,BLD,4000,0,50,10,0,0,EnrichmentPlant1
+BuildingDefinition,factory_large,Large Factory,FAC,60,0,50,10,0,0,FactoryLarge
+BuildingDefinition,factory_tall,Vertical Factory,FAC,60,0,25,10,0,0,FactoryTall
+BuildingDefinition,fuelTank1,Fuel Depot,FUEL,1.5,0,30,0,0,0,fuelTank1
+BuildingDefinition,gabionBunker1,Infantry Bunker,BNKR,0.1,2,200,10,0,0,GabionBunker1
+BuildingDefinition,guardTower1,Guard Tower,TWR,0.25,0,50,10,0,0,guardTower1
+BuildingDefinition,Habitat1_part1,Borealis Habitat Wall,BLD,600,0,50,10,0,0,Habitat1_part1
+BuildingDefinition,Habitat1_part2,Habitat1,BLD,600,0,50,10,0,0,Habitat1_part2
+BuildingDefinition,Habitat1_part3,Borealis Habitat Entry,BLD,5000,0,50,10,0,0,Habitat1_part3
+BuildingDefinition,hangar_large1,Large Aircraft Hangar,HGR-L,10,0,25,10,0,0,hangar_large1
+BuildingDefinition,hangar_med,Medium Aircraft Hangar,HGR-M,5,0,25,10,0,0,hangar_med
+BuildingDefinition,hangar_underground_med,Medium Underground Hangar,HGR-U,20,0,50,10,0,0,hangar_underground_med
+BuildingDefinition,hangar_underground_small,Small Underground Hangar,HGR-U,15,0,50,10,0,0,hangar_underground_small
+BuildingDefinition,Helipad,Helipad,HPAD,1,0,25,0,0,0,helipad1
+BuildingDefinition,orbitalRocket1,Orbital Rocket,RKT,100,0,50,10,0,0,OrbitalRocket1
+BuildingDefinition,Palace1,Palace,BLD,800,0,50,10,0,0,Palace1
+BuildingDefinition,pillbox,Pillbox,BNKR,0.25,2,200,10,0,0,Pillbox
+BuildingDefinition,radarStation1,Radar Station,RDR,25,0,50,10,0,0,RadarStation1
+BuildingDefinition,refinery_main,Refinery Structure,BLD,2500,0,25,10,0,0,Refinery
+BuildingDefinition,revetment1,Aircraft Revetment,REV,1,0,25,10,0,0,revetment1
+BuildingDefinition,shelter1,Hardened Aircraft Shelter,HGR-H,6,0,50,10,0,0,shelter1
+BuildingDefinition,storageTank,Storage Tank,BLD,30,0,10,10,0,0,StorageTank
+BuildingDefinition,VehicleDepot1,Vehicle Depot,BLD,12,0,100,10,0,0,VehicleDepot1
+MissileDefinition,AAM1,MMR-S3,MSL,0.36,0,0,0,0,0,AAM1
+MissileDefinition,AAM2,AAM-29 Scythe,MSL,0.89,0,0,0,0,0,AAM2
+MissileDefinition,AAM3,IRM-S2,MSL,0.18,0,0,0,0,0,AAM3
+MissileDefinition,AAM4,AAM-36 Scimitar,MSL,2.1,0,0,0,0,0,AAM4
+MissileDefinition,AGM1,AGM-48 ,MSL,0.09,0,0,0,0,0,AGM1
+MissileDefinition,AGM2,ATP-1,MSL,0.1,0,0,0,0,0,AGM2
+MissileDefinition,AGM_heavy,AGM-68,MSL,0.12,0,0,0,0,0,AGM_heavy
+MissileDefinition,AGM_scanner1,Eyeball Mk.II,MSL,0.09,0,0,0,0,0,AGM_scanner1
+MissileDefinition,AIR-2_Genie,AIR-2 Genie,MSL,15,0,0,0,1,0,AIR-2_Genie
+MissileDefinition,ARH1,NL-98,MSL,0.89,0,0,0,0,0,ARH1
+MissileDefinition,ARM1,ARAD-116,MSL,0.68,0,0,0,0,0,ARM1
+MissileDefinition,ARM2,ARAD-45,MSL,0.39,0,0,0,0,1,ARM2
+MissileDefinition,AShM1,AShM-300,MSL,2,0,0,0,0,0,AShM1
+MissileDefinition,AShM2,AGM-99,MSL,1.25,0,0,0,0,0,AShM2
+MissileDefinition,AShM3,Tusko-B (HE),MSL,1.65,0,0,0,0,0,AShM3
+MissileDefinition,ballisticMissile1,Piledriver TBM (HE),MSL,8.35,0,0,0,0,0,ballisticMissile1
+MissileDefinition,ballisticMissile1_tacNuke,Piledriver TBM (20kt),MSL,36.35,0,0,0,0,0,ballisticMissile1_tacNuke
+MissileDefinition,bomb500,GPO-500,BOMB,0.02,0,0,0,0,0,Bomb500
+MissileDefinition,bomb_125_1,PAB-125,BOMB,0.01,0,0,0,0,0,Bomb_125_1
+MissileDefinition,bomb_125_HD,PAB-125HD,BOMB,0.01,0,0,0,0,1,Bomb_125_HD
+MissileDefinition,bomb_250_1,PAB-250,BOMB,0.015,0,0,0,0,0,Bomb_250_1
+MissileDefinition,bomb_250_glide,PAB-250LR,BOMB,0.105,0,0,0,0,0,Bomb_250_glide
+MissileDefinition,bomb_500_glide,GBM-500LR,BOMB,2.5,0,0,0,0,0,Bomb_500_glide
+MissileDefinition,bomb_cluster_1,CBO-400,BOMB,0.36,0,0,0,0,1,Bomb_cluster1
+MissileDefinition,bomb_demolition,Demolition Bomb,BOMB,0.15,0,0,0,0,0,Bomb_demolition
+MissileDefinition,bomb_glide1,PAB-80LR,BOMB,0.06,0,0,0,0,0,Bomb_glide1
+MissileDefinition,bomb_penetrator1,GPO-2P Auger,BOMB,0.15,0,0,0,0,0,Bomb_penetrator1
+MissileDefinition,bomb_ufo,???,???,0,0,0,0,1,0,Bomb_ufo
+MissileDefinition,CruiseMissile1,ALM-C450,MSL,1.5,0,0,0,0,0,CruiseMissile1
+MissileDefinition,CruiseMissile20kt,ALND-4 (20kt),MSL,32,0,0,0,0,0,CruiseMissile20kt
+MissileDefinition,Missile_G2G,AT-145,MSL,0.08,0,0,0,0,0,GTG1
+MissileDefinition,missile_ufo,???,???,0,0,0,0,0,1,Missile_ufo
+MissileDefinition,nuclearBomb1,GPO-N (1.5kt),BOMB,28,0,0,0,0,0,NuclearBomb1
+MissileDefinition,nuclearBomb1_strategic,GPO-N (250kt),BOMB,28,0,0,0,0,0,NuclearBomb1_strategic
+MissileDefinition,Rocket1,AGR-18 Lynchpin,MSL,0.04,0,0,0,0,0,Rocket1
+MissileDefinition,Rocket2,AGR-24 Kingpin,MSL,0.09,0,0,0,0,0,Rocket2
+MissileDefinition,Rocket_MLRS1,MLRS rocket,MSL,0.2,0,0,0,0,0,Rocket_MLRS1
+MissileDefinition,SAM_IR1,IRM-S1,MSL,0.04,0,0,0,0,0,SAM_IR1
+MissileDefinition,SAM_Radar1,RAM-45,MSL,0.2,0,0,0,0,0,SAM_Radar1
+MissileDefinition,SAM_Radar2,StratoLance R9,MSL,4,0,0,0,0,0,SAM_Radar2
+MissileDefinition,Shell_127mm_guided,127mm Guided Shell,SHL,0.04,0,0,0,0,0,Shell_127mm_guided
+MissileDefinition,Shell_155mm_guided,155mm Guided Shell,SHL,0.05,0,0,0,0,0,Shell_155mm_guided
+MissileDefinition,Shell_76mm_guided,76mm Guided Shell,SHL,0.015,0,0,0,0,0,Shell_76mm_guided
+MissileDefinition,submunition1,GS25,MSL,0.04,0,0,0,0,0,Submunition1
+SceneryDefinition,AircraftEquipment1,Aircraft_APU,OBJ,0.45,0,0,0,0,0,AircraftEquipment1
+SceneryDefinition,AircraftEquipment2,Aircraft_BombLift,OBJ,0.33,0,0,0,0,0,AircraftEquipment2
+SceneryDefinition,AircraftEquipment3,Aircraft_LALS,OBJ,0.56,0,0,0,0,0,AircraftEquipment3
+SceneryDefinition,AircraftEquipment4,Aircraft_Ladder,OBJ,0.05,0,0,0,0,0,AircraftEquipment4
+SceneryDefinition,AircraftEquipment5,Aircraft_BombCart,OBJ,0.05,0,0,0,0,0,AircraftEquipment5
+SceneryDefinition,Bend2,Bend D25x45deg 2D,OBJ,0.1,0,0,0,0,0,Bend2
+SceneryDefinition,Bend4,Bend D25x45deg 4D,OBJ,0.1,0,0,0,0,0,Bend4
+SceneryDefinition,camoNet1,Camo Net 1,OBJ,0.1,0,0,0,0,0,camoNet1
+SceneryDefinition,Column1,Column 50m,OBJ,0.1,0,0,0,0,0,Column1
+SceneryDefinition,ConcreteBarrier1,Concrete barrier,OBJ,0.1,0,0,0,0,0,ConcreteBarrier1
+SceneryDefinition,ConcretePad1,Concrete Pad,OBJ,0.1,0,0,0,0,0,ConcretePad1
+SceneryDefinition,ConcreteWall1,Concrete Wall,OBJ,0.1,0,0,0,0,0,ConcreteWall1
+SceneryDefinition,ConcreteWall1x5,Concrete Wall 10m,OBJ,0.1,0,0,0,0,0,ConcreteWall1x5
+SceneryDefinition,Cone1,Cone D40x20m,OBJ,0.1,0,0,0,0,0,Cone1
+SceneryDefinition,Cone2,Cone D25x20m,OBJ,0.1,0,0,0,0,0,Cone2
+SceneryDefinition,Cone3,Cone D40x25m,OBJ,0.1,0,0,0,0,0,Cone3
+SceneryDefinition,Container1,Container orange,OBJ,0.1,0,0,0,0,0,Container1
+SceneryDefinition,Container2,Container blue,OBJ,0.1,0,0,0,0,0,Container2
+SceneryDefinition,Container3,Container red,OBJ,0.1,0,0,0,0,0,Container3
+SceneryDefinition,Container4,Container white,OBJ,0.1,0,0,0,0,0,Container4
+SceneryDefinition,ContainerStack1,Container stack,OBJ,0.1,0,0,0,0,0,ContainerStack1
+SceneryDefinition,coolingTower,Cooling Tower,OBJ,0.1,0,0,0,0,0,CoolingTower
+SceneryDefinition,Cylinder1,Cylinder D20x50m,OBJ,0.1,0,0,0,0,0,Cylinder1
+SceneryDefinition,Cylinder2,Cylinder D25x50m,OBJ,0.1,0,0,0,0,0,Cylinder2
+SceneryDefinition,FlareStack1,Flare Stack,OBJ,0.1,0,0,0,0,0,FlareStack1
+SceneryDefinition,gabionWall_20x3x3,Gabion Wall 20x3x3,OBJ,0.001,0,0,0,0,0,gabionWall_20x3x3
+SceneryDefinition,HarborCrane,Harbor Crane,OBJ,0.1,0,0,0,0,0,HarborCrane
+SceneryDefinition,hesco5,Gabion Wall 10x1.5x1.5,OBJ,0.001,0,0,0,0,0,hesco5
+SceneryDefinition,Hulldown1,Hull down square,OBJ,0.1,0,0,0,0,0,hullDown1
+SceneryDefinition,Hulldown2,Hull down circular,OBJ,0.1,0,0,0,0,0,hullDown2
+SceneryDefinition,pipeline1,Pipeline,OBJ,0.1,0,0,0,0,0,Pipeline
+SceneryDefinition,Platform_flat,Flat Platform,OBJ,0.1,0,0,0,0,0,PlatformFlat
+SceneryDefinition,Platform_large,Large Platform,OBJ,0.1,0,0,0,0,0,PlatformLarge
+SceneryDefinition,Platform_large_nomarkings,Large Platform No Markings,OBJ,0.1,0,0,0,0,0,PlatformLarge_nomarkings
+SceneryDefinition,Platform_slope,Sloped Platform,OBJ,0.1,0,0,0,0,0,PlatformSlope
+SceneryDefinition,Platform_small,Small Platform,OBJ,0.1,0,0,0,0,0,PlatformSmall
+SceneryDefinition,Platform_small_columns,Small Platform Columns,OBJ,0.1,0,0,0,0,0,PlatformSmallColumns
+SceneryDefinition,Platform_small_nomarkings,Small Platform No Markings,OBJ,0.1,0,0,0,0,0,PlatformSmall_nomarkings
+SceneryDefinition,Ring1,Ring D50m,OBJ,0.1,0,0,0,0,0,Ring1
+SceneryDefinition,Ruin_Building1,Ruin Building,RUIN,0,0,0,0,0,0,Ruin_Building1
+SceneryDefinition,SolarFarm1,SolarFarm1,OBJ,0.5,0,0,0,0,0,SolarFarm1
+SceneryDefinition,SolarPanels1,Solar Panels,OBJ,0.5,0,0,0,0,0,SolarPanels1
+SceneryDefinition,Substation1,Substation,OBJ,0.1,0,0,0,0,0,Substation1
+SceneryDefinition,TowerCrane,Tower Crane,OBJ,0.1,0,0,0,0,0,TowerCrane
+SceneryDefinition,Truss1,Truss 50m,OBJ,0.1,0,0,0,0,0,Truss1
+SceneryDefinition,Tunnel_entry_large,Tunnel entry large,OBJ,0.1,0,0,0,0,0,Tunnel_entry_large
+SceneryDefinition,Tunnel_junction1,Tunnel junction 1,OBJ,0.1,0,0,0,0,0,Tunnel_junction1
+SceneryDefinition,Tunnel_large,Tunnel large,OBJ,0.1,0,0,0,0,0,Tunnel_large
+SceneryDefinition,Tunnel_small,Tunnel small,OBJ,0.1,0,0,0,0,0,Tunnel_small
+SceneryDefinition,Wreck_HLT,Wreck HLT,WRECK,0,0,0,0,0,0,Wreck_HLT
+SceneryDefinition,Wreck_MBT,Wreck MBT,WRECK,0,0,0,0,0,0,Wreck_MBT
+ShipDefinition,AssaultCarrier1,Annex Class Carrier,SHP,3500,50,0,100,0,0,AssaultCarrier1
+ShipDefinition,Corvette1,Shard Class Corvette,SHP,190,25,0,10,0,0,Corvette1
+ShipDefinition,Destroyer1,Dynamo Class Destroyer,SHP,1350,100,0,10,0,0,Destroyer1
+ShipDefinition,FleetCarrier1,Hyperion Class Carrier,SHP,3500,100,0,10,0,0,FleetCarrier1
+ShipDefinition,Frigate1,Argus Class Frigate,SHP,750,25,0,10,0,0,Frigate1
+ShipDefinition,LandingCraft1,OTB-31 landing craft,LCAC,90,5,0,1,0,0,LandingCraft1
+ShipDefinition,PatrolBoat1,Surf Class Patrol Boat,PB,26,25,0,10,0,0,PatrolBoat1
+ShipDefinition,SmallCarrier1,Cursor Class LFD,SHP,800,25,0,10,0,0,SmallCarrier1
+UnitDefinition,FuelContainer1,Fuel Container 1500L,FUEL,0.05,0,0,0,0,0,fuelContainer1
+UnitDefinition,FuelContainer2,Fuel Container 6000L,FUEL,0.15,0,0,0,0,0,fuelContainer2
+UnitDefinition,FuelContainer3,Fuel Container 10000L,FUEL,0.25,0,0,0,0,0,fuelContainer3
+UnitDefinition,MunitionsContainer1,Munitions Container,CTNR,2,0,0,0,0,0,MunitionsContainer1
+UnitDefinition,MunitionsPallet1,Munitions Pallet,CTNR,1.2,0,0,0,0,0,MunitionsPallet1
+UnitDefinition,MunitionsPallet2,Small Munitions Pallet,CTNR,0.3,0,0,0,0,0,MunitionsPallet2
+UnitDefinition,NavalPallet1,Naval Supply Pallet,CTNR,1.2,0,0,0,0,0,NavalPallet1
+UnitDefinition,NavalSupplyContainer1,Naval Container,CTNR,2,0,0,0,0,0,NavalSupplyContainer1
+UnitDefinition,pilotDismounted,Pilot,PILOT,10,0,0,0,0,0,PilotDismounted
+VehicleDefinition,6x6_1_AA,AFV6 AA,AA,1.8,3,0,4,0,0,6x6_1_AA
+VehicleDefinition,6x6_1_APC,AFV6 APC,APC,1.3,12,0,8,0,0,6x6_1_APC
+VehicleDefinition,6x6_1_AT,AFV6 AT,AT,2.1,3,0,4,0,0,6x6_1_AT
+VehicleDefinition,6x6_1_IFV,AFV6 IFV,IFV,1.5,9,0,6,0,0,6x6_1_IFV
+VehicleDefinition,AFV8_APC,AFV8 APC,APC,5.2,12,0,8,0,0,AFV8_APC
+VehicleDefinition,AFV8_IFV,AFV8 IFV,IFV,6.1,9,0,6,0,0,AFV8_IFV
+VehicleDefinition,AFV8_SAM,AFV8 Mobile Air Defense,SAM IR,7.5,3,0,4,0,0,AFV8_SAM
+VehicleDefinition,CRAMTrailer1,HLT-CRAM,AAA,10.5,0,0,0,0,0,CRAMTrailer1
+VehicleDefinition,HLT-E,HLT CEV,CEV,0.9,2,0,3,0,0,HLT-E
+VehicleDefinition,HLT-FC,HLT Fire Control,CMD,2.3,2,0,3,0,0,HLT-FC
+VehicleDefinition,HLT-FT,HLT Fuel Tanker,FUEL,0.51,2,0,3,0,0,HLT-FT
+VehicleDefinition,HLT-L,HLT Flatbed,TRK,0.46,2,0,3,0,0,HLT-L
+VehicleDefinition,HLT-M,HLT Munitions Truck,AMMO,2.49,2,0,3,0,0,HLT-M
+VehicleDefinition,HLT-MART,HLT Mobile Artillery,ARTY,14,2,0,3,0,0,HLT-MArt
+VehicleDefinition,HLT-R,HLT Radar Truck,RDR,20,2,0,3,0,0,HLT-R
+VehicleDefinition,HLT-T,HLT Tractor,TRK,0.45,2,0,3,0,0,HLT-T
+VehicleDefinition,HLT-TBM,HLT TBM Launcher,TBM,16.1,2,0,3,0,0,HLT-TBM
+VehicleDefinition,HLT-TBM-N,HLT Nuclear TBM Launcher,TBM,16.1,2,0,3,0,0,HLT-TBM-N
+VehicleDefinition,LaserTrailer1,HLT-HEL,LADS,18.5,0,0,0,0,0,LaserTrailer1
+VehicleDefinition,LCV45,LCV45 Recon Truck,MRAP,0.65,4,0,3,0,0,LCV45
+VehicleDefinition,LightTruck1_AA,LCV25 AA,LCV25,0.44,3,0,3,0,0,LightTruck1_AA
+VehicleDefinition,LightTruck1_AT,LCV25 AT,LCV25,0.55,3,0,3,0,0,LightTruck1_AT
+VehicleDefinition,Linebreaker_APC,Linebreaker APC,APC,7.2,12,0,8,0,0,Linebreaker_APC
+VehicleDefinition,Linebreaker_IFV,Linebreaker IFV,IFV,8.1,9,0,8,0,0,Linebreaker_IFV
+VehicleDefinition,Linebreaker_SAM,Linebreaker SAM,SAM IR,9.5,3,0,4,0,0,Linebreaker_SAM
+VehicleDefinition,MBT,Type-12 MBT,MBT,11.2,3,0,2,0,0,MBT
+VehicleDefinition,MBT1,Spearhead MBT,MBT,15.3,3,0,2,0,0,MBT1
+VehicleDefinition,RadarContainer1,Radar Container,RDR,12.5,0,0,0,0,1,RadarContainer1
+VehicleDefinition,RadarSAM1,T9K41 Boltstrike,SAM R,12.5,2,0,2,0,0,RadarSam1
+VehicleDefinition,SAMTrailer1,StratoLance R9 Launcher,SAM R,12.5,0,0,0,0,0,SAMTrailer1
+VehicleDefinition,SAMTurret1,Boltstrike RAM45 Launcher,SAM R,7,0,0,0,0,1,SAMTurret1
+VehicleDefinition,SPAAG1,AeroSentry SPAAG,SPAAG,8,2,0,2,0,0,SPAAG1
+VehicleDefinition,SPAAG2,FGA-57 Anvil,SPAAG,9,3,0,3,0,0,SPAAG2
+VehicleDefinition,Truck2-CRAM,MSV CRAM,AAA,20,2,0,3,0,0,Truck2-CRAM
+VehicleDefinition,Truck2-FC,MSV Fire Control,CMD,2.3,2,0,3,0,0,Truck2-FC
+VehicleDefinition,Truck2-FT,MSV Fuel Tanker,FUEL,0.51,2,0,3,0,0,Truck2-FT
+VehicleDefinition,Truck2-L,MSV Flatbed,TRK,0.46,2,0,3,0,0,Truck2-L
+VehicleDefinition,Truck2-LADS,MSV LADS,LADS,20,2,0,3,0,0,Truck2-LADS
+VehicleDefinition,Truck2-M,MSV Munitions,AMMO,2.49,2,0,3,0,0,Truck2-M
+VehicleDefinition,Truck2-MLRS,MSV MLRS,MLRS,11,2,0,3,0,0,Truck2-MLRS
+VehicleDefinition,Truck2-MRAP,MSV MRAP,MRAP,0.65,6,0,4,0,0,Truck2-MRAP
+VehicleDefinition,Truck2-R,MSV Radar,RDR,20,2,0,3,0,0,Truck2-R
+VehicleDefinition,Truck2-RSAM,MSV R9 Stratolance Launcher,SAM R,13.4,2,0,3,0,0,Truck2-RSAM
+VehicleDefinition,Truck2-T,MSV Tractor,TRK,0.45,2,0,3,0,0,Truck2-T
+VehicleDefinition,Truck2-TBM,MSV Ballistic Missile Launcher,TBM,15.7,2,0,3,0,0,Truck2-TBM
+VehicleDefinition,Truck2-TBM-N,MSV Nuclear Ballistic Missile Launcher,TBM,15.7,2,0,3,0,0,Truck2-TBM-N
+VehicleDefinition,UGV1_grenade,Hexhound GMG,UGV,0.8,0,0,0,0,0,UGV1_grenade
+VehicleDefinition,UGV1_SAM,Hexhound SAM,UGV,1.5,0,0,0,0,0,UGV1_sam
+VehicleDefinition,UGVDozer1,M12 Jackknife,CEV,2,0,0,0,0,0,UGVDozer1
+WeaponMount,12.7mm_internal,12.7mm Ammunition,,,,,,0,0,gun_12.7mm_internal
+WeaponMount,12.7mmRotaryTurret,12.7mm Rotary Turret,,,,,,0,0,turret_12.7mm_rotary
+WeaponMount,57mmSideMount,57mm Cannon (10 rounds),,,,,,0,1,turret_57mm_SideMount
+WeaponMount,76mmSideMount,76mm Cannon (500 rounds),,,,,,0,0,turret_76mm_SideMount
+WeaponMount,AAM1_double,MMR-S3 x2,,,,,,0,0,AAM1_double
+WeaponMount,AAM1_double_internal,MMR-S3 x2,,,,,,0,0,AAM1_double_internal
+WeaponMount,AAM1_internalx3,MMR-S3 x3,,,,,,0,0,AAM1_internalx3
+WeaponMount,AAM1_single,MMR-S3,,,,,,0,0,AAM1_single
+WeaponMount,AAM1_single_internal,MMR-S3,,,,,,0,0,AAM1_single_internal
+WeaponMount,AAM1_triple,MMR-S3 x3,,,,,,0,0,AAM1_triple
+WeaponMount,AAM2_double,AAM-29 Scythe x2,,,,,,0,0,AAM2_double
+WeaponMount,AAM2_double_internal,AAM-29 Scythe x2,,,,,,0,0,AAM2_double_internal
+WeaponMount,AAM2_single,AAM-29 Scythe,,,,,,0,0,AAM2_single
+WeaponMount,AAM2_single_internal,AAM-29 Scythe,,,,,,0,0,AAM2_single_internal
+WeaponMount,AAM2_triple,AAM-29 Scythe x3,,,,,,0,0,AAM2_triple
+WeaponMount,AAM2_triple_internal,AAM-29 Scythe x3,,,,,,0,0,AAM2_triple_internal
+WeaponMount,AAM2x8,AAM-29 Scythe x8,,,,,,0,0,AAM2x8
+WeaponMount,AAM3_double,IRM-S2 x2,,,,,,0,0,AAM3_double
+WeaponMount,AAM3_double_internal,IRM-S2 x2,,,,,,0,0,AAM3_double_internal
+WeaponMount,AAM3_quad_internal,IRM-S2 x4,,,,,,0,0,AAM3_quad_internal
+WeaponMount,AAM3_single,IRM-S2,,,,,,0,0,AAM3_single
+WeaponMount,AAM3_single_internal,IRM-S2,,,,,,0,0,AAM3_single_internal
+WeaponMount,AAM3_triple_internal_compact,IRM-S2 x3,,,,,,0,0,AAM3_triple_internal_compact
+WeaponMount,AAM3_triple_internal_flat,IRM-S2 x3,,,,,,0,0,AAM3_triple_internal_flat
+WeaponMount,AAM4_double,AAM-36 Scimitar x2,,,,,,0,0,AAM4_double
+WeaponMount,AAM4_double_internal,AAM-36 Scimitar x2,,,,,,0,0,AAM4_double_internal
+WeaponMount,AAM4_double_internal_compact,AAM-36 Scimitar x2,,,,,,0,0,AAM4_double_internal_compact
+WeaponMount,AAM4_single,AAM-36 Scimitar,,,,,,0,0,AAM4_single
+WeaponMount,AAM4_single_internal,AAM-36 Scimitar,,,,,,0,0,AAM4_single_internal
+WeaponMount,AAM4_triple_internal,AAM-36 Scimitar x3,,,,,,0,0,AAM4_triple_internal
+WeaponMount,AAM4x8,AAM-36 Scimitar x8,,,,,,0,0,AAM4x8
+WeaponMount,AGM1_double,AGM-48 x2,,,,,,0,0,AGM1_double
+WeaponMount,AGM1_double_compact,AGM-48 x2,,,,,,0,0,AGM1_double_compact
+WeaponMount,AGM1_double_internal_inline,AGM-48 x2,,,,,,0,0,AGM1_double_internal_inline
+WeaponMount,AGM1_double_line,AGM-48 x2,,,,,,0,0,AGM1_double_line
+WeaponMount,AGM1_floorLauncher_QuadVTOL1,AGM-48 x20,,,,,,0,0,AGM1_floorLauncher_QuadVTOL1
+WeaponMount,AGM1_quad,AGM-48 x4,,,,,,0,0,AGM1_quad
+WeaponMount,AGM1_quad_internal,AGM-48 x4,,,,,,0,0,AGM1_quad_internal
+WeaponMount,AGM1_rotaryLauncher_UtilityHelo1,AGM-48 x12,,,,,,0,0,AGM1_rotaryLauncher_UtilityHelo1
+WeaponMount,AGM1_single,AGM-48,,,,,,0,0,AGM1_single
+WeaponMount,AGM1_single_internal,AGM-48,,,,,,0,0,AGM1_single_internal
+WeaponMount,AGM1_triple,AGM-48 x3,,,,,,0,0,AGM1_triple
+WeaponMount,AGM2_6Pod,ATP-1 x6,,,,,,0,0,AGM2_6Pod
+WeaponMount,AGM2_internalx4,ATP-1 x4,,,,,,0,0,AGM2_internalx4
+WeaponMount,AGM_heavy_internal,AGM-68,,,,,,0,0,AGM_heavy_internal
+WeaponMount,AGM_heavy_internalx2,AGM-68 x2,,,,,,0,0,AGM_heavy_internalx2
+WeaponMount,AGM_heavy_internalx4,AGM-68 x4,,,,,,0,0,AGM_heavy_internalx4
+WeaponMount,AGM_heavy_internalx6,AGM-68 x6,,,,,,0,0,AGM_heavy_internalx6
+WeaponMount,AGM_heavy_internalx8,AGM-68 x8,,,,,,0,0,AGM_heavy_internalx8
+WeaponMount,AGM_heavy_single,AGM-68,,,,,,0,0,AGM_heavy_single
+WeaponMount,AGM_heavy_triple,AGM-68 x3,,,,,,0,0,AGM_heavy_triple
+WeaponMount,AGM_heavyx2,AGM-68 x2,,,,,,0,0,AGM_heavy_double
+WeaponMount,AGM_scanner1_double_compact,Eyeball Mk.II x2,,,,,,0,0,AGM_scanner1_double_compact
+WeaponMount,AGM_scanner1_double_line,Eyeball Mk.II x2,,,,,,0,0,AGM_scanner1_double_line
+WeaponMount,AIR-2_Genie_single,AIR-2 Genie,,,,,,1,0,AIR-2_Genie_single
+WeaponMount,ARM1_double,ARAD-116 x2,,,,,,0,0,ARM1_double
+WeaponMount,ARM1_internalx2,ARAD-116 x2,,,,,,0,0,ARM1_internalx2
+WeaponMount,ARM1_internalx4,ARAD-116 x4,,,,,,0,0,ARM1_internalx4
+WeaponMount,ARM1_single,ARAD-116,,,,,,0,0,ARM1_single
+WeaponMount,ARM2_single,ARAD-45,,,,,,0,1,ARM2_single
+WeaponMount,ARM2_single_internal,ARAD-45,,,,,,0,1,ARM2_single_internal
+WeaponMount,AShM1_internal,AShM-300,,,,,,0,0,AShM1_internal
+WeaponMount,AShM1_internalx2,AShM-300 x2,,,,,,0,0,AShM1_internalx2
+WeaponMount,AShM1_internalx4_flat,AShM-300 x4,,,,,,0,0,AShM1_internalx4_flat
+WeaponMount,AShM1_internalx4_stack,AShM-300 x4,,,,,,0,0,AShM1_internalx4_stack
+WeaponMount,AShM1_internalx6,AShM-300 x6,,,,,,0,0,AShM1_internalx6
+WeaponMount,AShM1_single,AShM-300,,,,,,0,0,AShM1_single
+WeaponMount,AShM1x2,AShM-300,,,,,,0,0,AShM1x2
+WeaponMount,AShM2_double,AGM-99 x2,,,,,,0,0,AShM2_double
+WeaponMount,AShM2_internal_single,AGM-99,,,,,,0,0,AShM2_internal_single
+WeaponMount,AShM2_internalx2_stack,AGM-99 x2,,,,,,0,0,AShM2_internalx2_stack
+WeaponMount,AShM2_internalx4,AGM-99 x4,,,,,,0,0,AShM2_internalx4
+WeaponMount,AShM2_internalx8,AGM-99 x6,,,,,,0,0,AShM2_internalx6
+WeaponMount,AShM2_single,AGM-99,,,,,,0,0,AShM2_single
+WeaponMount,AShM3_internalx2,Tusko-B (HE) x2,,,,,,0,0,AShM3_internalx2
+WeaponMount,AShM3_internalx4_flat,Tusko-B (HE) x4,,,,,,0,0,AShM3_internalx4_flat
+WeaponMount,AShM3_internalx4_stack,Tusko-B (HE) x4,,,,,,0,0,AShM3_internalx4_stack
+WeaponMount,AShM3_single,Tusko-B (HE),,,,,,0,0,AShM3_single
+WeaponMount,ATGM1_quad,AT-145 x4,,,,,,0,0,ATGM1_quad
+WeaponMount,autocannon_27mm_internal,27mm DP Ammunition,,,,,,0,0,gun_27mm_internal
+WeaponMount,BallisticMissile1_internalx2,Piledriver TBM x2,,,,,,0,0,BallisticMissile1_internalx2
+WeaponMount,BallisticMissile1_single,Piledriver TBM,,,,,,0,0,BallisticMissile1_single
+WeaponMount,BallisticMissile1_tacNuke_internalx2,Piledriver TBM (20kt) x2,,,,,,0,0,BallisticMissile1_tacNuke_internalx2
+WeaponMount,BallisticMissile1_tacNuke_single,Piledriver TBM (20kt),,,,,,0,0,BallisticMissile1_tacNuke_single
+WeaponMount,bomb_125_double,PAB-125 x2,,,,,,0,0,bomb_125_double
+WeaponMount,bomb_125_double_line,PAB-125 x2,,,,,,0,0,bomb_125_double_line
+WeaponMount,bomb_125_internalx2,PAB-125 x2,,,,,,0,0,bomb_125_internalx2
+WeaponMount,bomb_125_internalx2_line,PAB-125 x2,,,,,,0,0,bomb_125_internalx2_line
+WeaponMount,bomb_125_internalx4,PAB-125 x4,,,,,,0,0,bomb_125_internalx4
+WeaponMount,bomb_125_internalx6,PAB-125 x6,,,,,,0,0,bomb_125_internalx6
+WeaponMount,bomb_125_quad,PAB-125 x4,,,,,,0,0,bomb_125_quad
+WeaponMount,bomb_125_single,PAB-125,,,,,,0,0,bomb_125_single
+WeaponMount,bomb_125_triple,PAB-125 x3,,,,,,0,0,bomb_125_triple
+WeaponMount,bomb_125HD_triple,PAB-125HD x3,,,,,,0,1,bomb_125HD_triple
+WeaponMount,bomb_250_glide_double,PAB-250LR x2,,,,,,0,0,bomb_250_glide_double
+WeaponMount,bomb_250_glide_internal,PAB-250LR,,,,,,0,0,bomb_250_glide_internal
+WeaponMount,bomb_250_glide_internalx18,PAB-250LR x18,,,,,,0,0,bomb_250_glide_internalx18
+WeaponMount,bomb_250_glide_internalx2,PAB-250LR x2,,,,,,0,0,bomb_250_glide_internalx2
+WeaponMount,bomb_250_glide_internalx3,PAB-250LR x3,,,,,,0,0,bomb_250_glide_internalx3
+WeaponMount,bomb_250_glide_internalx8,PAB-250LR x8,,,,,,0,0,bomb_250_glide_internalx8
+WeaponMount,bomb_250_glide_rotaryx10,PAB-250LR x10,,,,,,0,0,bomb_250_glide_rotaryx10
+WeaponMount,bomb_250_glide_rotaryx30,PAB-250LR x30,,,,,,0,0,bomb_250_glide_rotaryx30
+WeaponMount,bomb_250_glide_single,PAB-250LR,,,,,,0,0,bomb_250_glide_single
+WeaponMount,bomb_250_internal,PAB-250,,,,,,0,0,bomb_250_internal
+WeaponMount,bomb_250_internalx18,PAB-250 x18,,,,,,0,0,bomb_250_internalx18
+WeaponMount,bomb_250_internalx2,PAB-250 x2,,,,,,0,0,bomb_250_internalx2
+WeaponMount,bomb_250_internalx3,PAB-250 x3,,,,,,0,0,bomb_250_internalx3
+WeaponMount,bomb_250_internalx8,PAB-250 x8,,,,,,0,0,bomb_250_internalx8
+WeaponMount,bomb_250_rotaryx10,PAB-250 x10,,,,,,0,0,bomb_250_rotaryx10
+WeaponMount,bomb_250_rotaryx30,PAB-250 x30,,,,,,0,0,bomb_250_rotaryx30
+WeaponMount,bomb_250_single,PAB-250,,,,,,0,0,bomb_250_single
+WeaponMount,bomb_250_triple,PAB-250 x3,,,,,,0,0,bomb_250_triple
+WeaponMount,bomb_500_double,GPO-500 x2,,,,,,0,0,bomb_500_double
+WeaponMount,bomb_500_glide_internalx1,GBM-500LR,,,,,,0,0,bomb_500_glide_internalx1
+WeaponMount,bomb_500_glide_internalx4_flat,GBM-500LR x4,,,,,,0,0,bomb_500_glide_internalx4_flat
+WeaponMount,bomb_500_glide_internalx6,GBM-500LR x6,,,,,,0,0,bomb_500_glide_internalx6
+WeaponMount,bomb_500_glide_single,GBM-500LR,,,,,,0,0,bomb_500_glide_single
+WeaponMount,bomb_500_internal,GPO-500,,,,,,0,0,bomb_500_internal
+WeaponMount,bomb_500_internalx12,GPO-500 x12,,,,,,0,0,bomb_500_internalx12
+WeaponMount,bomb_500_internalx2,GPO-500 x2,,,,,,0,0,bomb_500_internalx2
+WeaponMount,bomb_500_internalx4_flat,GPO-500 x4,,,,,,0,0,bomb_500_internalx4_flat
+WeaponMount,bomb_500_internalx4_stack,GPO-500 x4,,,,,,0,0,bomb_500_internalx4_stack
+WeaponMount,bomb_500_internalx6,GPO-500 x6,,,,,,0,0,bomb_500_internalx6
+WeaponMount,bomb_500_internalx8,GPO-500 x8,,,,,,0,0,bomb_500_internalx8
+WeaponMount,bomb_500_rotaryx6,GPO-500 x6,,,,,,0,0,bomb_500_rotaryx6
+WeaponMount,bomb_500_single,GPO-500,,,,,,0,0,bomb_500_single
+WeaponMount,bomb_cluster1_dual_internal,CBO-400,,,,,,0,1,bomb_cluster1_dual_internal
+WeaponMount,bomb_cluster1_single,CBO-400,,,,,,0,1,bomb_cluster1_single
+WeaponMount,bomb_cluster1_single_internal,CBO-400,,,,,,0,1,bomb_cluster1_single_internal
+WeaponMount,bomb_demolition_bayx2,Demolition Bomb x2,,,,,,0,0,bomb_demolition_bayx2
+WeaponMount,bomb_demolition_internal,Demolition Bomb,,,,,,0,0,bomb_demolition_internal
+WeaponMount,bomb_demolition_internalx1,Demolition Bomb,,,,,,0,0,bomb_demolition_internalx1
+WeaponMount,bomb_demolition_internalx2,Demolition Bomb x2,,,,,,0,0,bomb_demolition_internax2
+WeaponMount,bomb_glide1_double,PAB-80LR x2,,,,,,0,0,bomb_glide1_double
+WeaponMount,bomb_glide1_double_inernal,PAB-80LR x2,,,,,,0,0,bomb_glide1_double_internal
+WeaponMount,bomb_glide1_double_line,PAB-80LR x2,,,,,,0,0,bomb_glide1_double_line
+WeaponMount,bomb_glide1_quad,PAB-80LR x4,,,,,,0,0,bomb_glide1_quad
+WeaponMount,bomb_glide1_quad_inernal,PAB-80LR x4,,,,,,0,0,bomb_glide1_quad_internal
+WeaponMount,bomb_glide1_single,PAB-80LR,,,,,,0,0,bomb_glide1_single
+WeaponMount,bomb_glide1_six_inernal,PAB-80LR x6,,,,,,0,0,bomb_glide1_six_internal
+WeaponMount,bomb_glide1_triple,PAB-80LR x3,,,,,,0,0,bomb_glide1_triple
+WeaponMount,bomb_penetrator1_internalx2,GPO-2P Auger x2,,,,,,0,0,bomb_penetrator1_internalx2
+WeaponMount,bomb_penetrator1_internalx3,GPO-2P Auger x3,,,,,,0,0,bomb_penetrator1_internalx3
+WeaponMount,bomb_penetrator1_internalx4,GPO-2P Auger x4,,,,,,0,0,bomb_penetrator1_internalx4
+WeaponMount,bomb_penetrator1_mount,GPO-2P Auger,,,,,,0,0,bomb_penetrator1_0
+WeaponMount,bomb_ufo_internal,??? x3,,,,,,1,0,bomb_ufo_internal
+WeaponMount,Capacitor_20MJ_CJ1,GX-5 Power Module,,,,,,0,0,Capacitor_20MJ_CJ1
+WeaponMount,CargoHook,Cargo Hook,,,,,,0,0,CargoHook
+WeaponMount,CruiseMissile1_internal,ALM-C450,,,,,,0,0,CruiseMissile1_internal
+WeaponMount,CruiseMissile1_internalx2,ALM-C450 x2,,,,,,0,0,CruiseMissile1_internalx2
+WeaponMount,CruiseMissile1_internalx3,ALM-C450 x3,,,,,,0,0,CruiseMissile1_internalx3
+WeaponMount,CruiseMissile1_internalx4,ALM-C450 x4,,,,,,0,0,CruiseMissile1_internalx4
+WeaponMount,CruiseMissile1_internalx6,ALM-C450 x6,,,,,,0,0,CruiseMissile1_internalx6
+WeaponMount,CruiseMissile20kt_internalx2,ALND-4 (20kt) x2,,,,,,0,0,CruiseMissile20kt_internalx2
+WeaponMount,ECMPod1,ECM Pod,,,,,,0,0,ECMPod1
+WeaponMount,gun_20mm_internal,20mm HE ammunition,,,,,,0,0,gun_20mm_internal
+WeaponMount,gun_20mm_internal_500,20mm HE ammunition,,,,,,0,0,gun_20mm_internal_500
+WeaponMount,gun_20mm_VTOLTrainer1_pod,20mm Rotary Cannon (460 rounds),,,,,,0,0,gun_20mm_VTOLTrainer1_pod
+WeaponMount,gun_30mm_rotary_pod,30mm Rotary Cannon (1200 rounds),,,,,,0,0,gun_30mm_rotary_pod
+WeaponMount,gun_57mm_pod,57mm Cannon (50 rounds),,,,,,0,0,gun_57mm_pod
+WeaponMount,gun_ammo_35mm_720,35mm AP x720,,,,,,0,0,gun_ammo_35mm_720
+WeaponMount,Gunpod12.7mm,12.7mm Gunpod,,,,,,0,0,gun_12.7mm_pod
+WeaponMount,gunpod_20mm,20mm Autocannon (250 rounds),,,,,,0,0,gun_20mm_pod
+WeaponMount,Gunpod_25mm_flex,25mm Flex Mount Gunpod,,,,,,0,0,turret_25mm_flexpod
+WeaponMount,gunpod_25mm_trainer,25mm Rotary Cannon (460 rounds),,,,,,0,0,gun_25mm_trainer_pod
+WeaponMount,IRMS1_double,IRM-S1 x2,,,,,,0,0,IRMS1_double
+WeaponMount,IRMS1_internalx2,IRM-S1 x2,,,,,,0,0,IRMS1_internalx2
+WeaponMount,IRMS1_single,IRM-S1,,,,,,0,0,IRMS1_single
+WeaponMount,IRMS1_triple,IRM-S1 x3,,,,,,0,0,IRMS1_triple
+WeaponMount,JammingPod1,Radar Jamming Pod,,,,,,0,0,JammingPod1_0
+WeaponMount,JATO_F,JAL Rockets,,,,,,0,0,JATO_F_0
+WeaponMount,JATO_R,JATO Rockets,,,,,,0,0,JATO_R_0
+WeaponMount,laser_CargoJet1,1.1MW High Energy Laser,,,,,,0,0,laser_CargoJet1_0
+WeaponMount,laser_EW1,120kw High Energy Laser,,,,,,0,0,laser_EW1_0
+WeaponMount,missile_ufo_internal,??? x19,,,,,,1,0,missile_ufo_internal
+WeaponMount,nuclearBomb1_external,GPO-N (1.5kt),,,,,,0,0,nuclearBomb1_external
+WeaponMount,nuclearBomb1_internal,GPO-N (1.5kt),,,,,,0,0,nuclearBomb1_internal
+WeaponMount,nuclearBomb1_internalx2,GPO-N (1.5kt) x2,,,,,,0,0,nuclearBomb1_internalx2
+WeaponMount,nuclearBomb1_internalx4,GPO-N (1.5kt) x4,,,,,,0,0,nuclearBomb1_internalx4
+WeaponMount,nuclearBomb1_internalx4_stack,GPO-N (1.5kt) x4,,,,,,0,0,nuclearBomb1_internalx4_stack
+WeaponMount,nuclearBomb1_strategic_external,GPO-N (250kt),,,,,,0,0,nuclearBomb1_strategic_external
+WeaponMount,nuclearBomb1_strategic_internal,GPO-N (250kt),,,,,,0,0,nuclearBomb1_strategic_internal
+WeaponMount,nuclearBomb1_strategic_internalx2,GPO-N (250kt) x2,,,,,,0,0,nuclearBomb1_strategic_internalx2
+WeaponMount,nuclearBomb1_strategic_internalx4,GPO-N (250kt) x4,,,,,,0,0,nuclearBomb1_strategic_internalx4
+WeaponMount,nuclearBomb1_strategic_internalx4_stack,GPO-N (250kt) x4,,,,,,0,0,nuclearBomb1_strategic_internalx4_stack
+WeaponMount,Radar_CJ1,AESA Radar,,,,,,0,0,Radar_CJ1
+WeaponMount,Radome1,Radome,,,,,,0,0,Radome1
+WeaponMount,Rocket2_4Pod,AGR-24 Kingpin x4,,,,,,0,0,Rocket2_4Pod
+WeaponMount,Rocket2_4Podx3,AGR-24 Kingpin x12,,,,,,0,0,Rocket2_4Podx3
+WeaponMount,RocketPod1_single,AGR-18 Lynchpin x7,,,,,,0,0,RocketPod1_single
+WeaponMount,RocketPod1_triple,AGR-18 Lynchpin x21,,,,,,0,0,RocketPod1_triple
+WeaponMount,SpecialFlarePod,Special Flare Pod,,,,,,0,1,SpecialFlarePod
+WeaponMount,SpecialSmokePod,Special Smoke Pod,,,,,,0,1,SpecialSmokePod
+WeaponMount,TailHook_Multirole1,Tail Hook,,,,,,0,0,TailHook_Multirole1
+WeaponMount,TailHook_Trainer,Tail Hook,,,,,,0,0,TailHook_Trainer
+WeaponMount,Troopsx8_UtilityHelo1_F,Infantry Squad,,,,,,0,0,Troopsx8_UtilityHelo1_F
+WeaponMount,Troopsx8_UtilityHelo1_R,Infantry Squad,,,,,,0,0,Troopsx8_UtilityHelo1_R
+WeaponMount,Turret_12.7mm_door,12.7mm Machine Gun (600 rounds),,,,,,0,0,turret_12.7mm_door
+WeaponMount,turret_20mm_rotary,20mm Rotary Cannon (500 rounds),,,,,,0,0,turret_20mm_rotary
+WeaponMount,turret_30mm_chaingun,30mm Chaingun Turret,,,,,,0,1,turret_30mm_chaingun
+WeaponMount,turret_30mm_rotary,30mm Rotary Turret,,,,,,0,1,turret_30mm_rotary
+WeaponMount,turret_30mmHE_750,30mm HE x750,,,,,,0,0,gun_30mmHE_750_turret
+WeaponMount,Turret_40mm_grenade,40mm GMG (192 rounds),,,,,,0,0,turret_40mm_grenade
+WeaponMount,turret_ufo,??? (210 rounds),,,,,,1,0,gun_ufo_turret
+WeaponMount,UCAV1_internal_A2A,Q-4D (A2A),,,,,,0,0,UCAV1_internal_A2A
+WeaponMount,UCAV1_internal_A2G,Q-4D (A2G),,,,,,0,0,UCAV1_internal_A2G
+WeaponMount,ufo_shield,??? (42 rounds),,,,,,1,0,ufo_shield_turret
+WeaponMount,UnitCargo,Custom Cargo,,,,,,0,0,UnitCargo

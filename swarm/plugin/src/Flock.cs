@@ -226,6 +226,7 @@ namespace TheBloom.Swarm
         /// <summary>Small flyers burst in the air: the body is gone and chunks fall.</summary>
         private static void Splat(int i, Vector3 hitVel)
         {
+            SwarmEvents.OnFlockSplat(Pos[i]);
             Alive[i] = false;
             AliveCount--;
             Killed++;
@@ -417,6 +418,7 @@ namespace TheBloom.Swarm
             }
             if (pickI < 0) return;
             Diving[pickI] = true;
+            SwarmEvents.OnFlockDive(Pos[pickI]);
             Climbing[pickI] = false;
             DiveUnit[pickI] = target;
             DiveUntil[pickI] = now + 14f;

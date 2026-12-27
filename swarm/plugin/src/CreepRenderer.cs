@@ -16,8 +16,8 @@ namespace TheBloom.Swarm
         public const float ChunkSize = 160f;
         private const float Step = 4f;
         private const int N = (int)(ChunkSize / Step) + 1;
-        private const float Lift = 0.15f;
-        private const float TexTile = 16f;
+        private const float Lift = 0.35f;
+        private const float TexTile = 22f;
 
         private sealed class Chunk
         {

@@ -43,6 +43,9 @@ namespace TheBloom.Swarm
         private static readonly float[] legSpeed = new float[Swarm.Capacity], legPhase = new float[Swarm.Capacity], legT = new float[Swarm.Capacity];
         private static readonly Vector3[] camPts = new Vector3[4];
         private static readonly float[] planeData = new float[4 * 6 * 4];
+        // Zoom of each camera against a normal 60 degree view: a targeting camera zoomed in on a pack
+        // km away sees it as large as a close view, so it gets the full model (Nick 12-27).
+        private static readonly float[] camZoom = new float[4];
         public static int DrawnFull, DrawnMid, DrawnFar, Culled;
 
         public static void Draw()
@@ -111,6 +114,7 @@ namespace TheBloom.Swarm
                         Vector3 cp = camPts[k];
                         float dx = p.x - cp.x, dy = p.y - cp.y, dz = p.z - cp.z;
                         float d2 = dx * dx + dy * dy + dz * dz;
+                        d2 *= camZoom[k]; // distance as it looks on screen
                         if (d2 > maxDistSq) continue;
                         if (d2 < best) best = d2;
                         if (!seen && InView(k, p, d2 < fullSq ? 25f : 8f)) seen = true;
@@ -228,6 +232,7 @@ namespace TheBloom.Swarm
         {
             if (c == null) return;
             camPts[n] = c.transform.position;
+            camZoom[n] = Zoom(c);
             // Frustum planes from the view-projection matrix (Gribb-Hartmann), inward-facing, normalised.
             Matrix4x4 m = c.projectionMatrix * c.worldToCameraMatrix;
             for (int k = 0; k < 6; k++)
@@ -243,6 +248,13 @@ namespace TheBloom.Swarm
                 planeData[o] = nx / len; planeData[o + 1] = ny / len; planeData[o + 2] = nz / len; planeData[o + 3] = dd / len;
             }
             n++;
+        }
+
+        /// <summary>(tan of half the field of view / tan 30 degrees) squared, for scaling squared distances.</summary>
+        internal static float Zoom(Camera c)
+        {
+            float t = Mathf.Tan(Mathf.Clamp(c.fieldOfView, 0.5f, 170f) * 0.5f * Mathf.Deg2Rad) / 0.57735f;
+            return Mathf.Clamp(t * t, 1e-4f, 4f);
         }
 
         private static bool InView(int cam, Vector3 p, float radius)

@@ -126,7 +126,8 @@ namespace TheBloom.Swarm
                 for (int c = 0; c < ncam && far; c++)
                 {
                     float dx = pack.Centroid.x - camPts[c].x, dz = pack.Centroid.z - camPts[c].z;
-                    if (dx * dx + dz * dz < farSq) far = false;
+                    // Scaled by zoom: a pack watched through a zoomed targeting camera counts as close.
+                    if ((dx * dx + dz * dz) * camZoomD[c] < farSq) far = false;
                 }
                 pack.Far = far;
                 pack.StepThisFrame = !(far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0);
@@ -197,6 +198,7 @@ namespace TheBloom.Swarm
 
         public static float PacksMs, StepMs;
         private static readonly Vector3[] camPts = new Vector3[4];
+        private static readonly float[] camZoomD = new float[4];
 
         /// <summary>Global positions of the cameras that are drawing (main view, targeting camera...).</summary>
         internal static int CameraPoints(Vector3[] pts)
@@ -204,9 +206,9 @@ namespace TheBloom.Swarm
             Vector3 o = Datum.originPosition;
             int n = 0;
             Camera main = Camera.main;
-            if (main != null) pts[n++] = main.transform.position - o;
+            if (main != null) { camZoomD[n] = SwarmRenderer.Zoom(main); pts[n++] = main.transform.position - o; }
             foreach (Camera c in Camera.allCameras)
-                if (n < pts.Length && c != main) pts[n++] = c.transform.position - o;
+                if (n < pts.Length && c != main) { camZoomD[n] = SwarmRenderer.Zoom(c); pts[n++] = c.transform.position - o; }
             return n;
         }
 

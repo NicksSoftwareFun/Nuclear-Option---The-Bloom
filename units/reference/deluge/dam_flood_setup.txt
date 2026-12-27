@@ -1,0 +1,207 @@
+Dam component (class Dam) on GameObject Terrain_inland1/Dam1_sequence (fileID 14993)
+  dam GameObject world position [0.0, 0.0, 0.0]
+  unit component 17124 on Terrain_inland1/Dam1 (1) MapUniqueName: '<MAP_UNIT>++dam1'
+  unit world position [-24204.9, 246.6, -7290.4]
+  unit definition Dam1.asset jsonKey: Dam1 unitName: Baftan Dam
+  floodTime: 1000
+  maxForce: 9
+  referenceDist: 400
+  onsetTime: 15
+  rolloffTime: 15
+  forcePoint Terrain_inland1/Dam1_sequence/Dam1_destroyed/forceTransform [-24046.6, 208.6, -7437.4]
+  destructionObjects (enabled when the dam dies): ['Terrain_inland1/ReservoirPivot/damBreachSpray', 'Terrain_inland1/damFloodPivot/damFloodVolume', 'Terrain_inland1/rotate180/terrain_inland1_damFlood', 'Terrain_inland1/Dam1_sequence/Dam1_destroyed']
+  rbs (dam debris rigidbodies pushed away from forcePoint): 20
+  floodRenderer Terrain_inland1/Dam1_sequence/floodWater (shader _Progression goes 0->1 over floodTime)
+
+animatedTransforms[0] transform Terrain_inland1/damFloodPivot/damFloodVolume (fileID 3778) animates ['position', 'scale']
+  parent world position [-23132.7, 175.9, -6857.9]
+  scene-saved local TRS: [0.0, -300.0, 14500.0] [0.0, 0.0, 0.0, 1.0] [7055.71, 600.0, 29000.0]
+  floodBlock WaterBlock on Terrain_inland1/damFloodPivot/damFloodVolume {'reportKills': '0', 'floodKillDepth': '10', 'floodCheckInterval': '2', 'floodMaxKillPerFrame': '5'}
+  WaterBlock scene-saved local TRS: [0.0, -300.0, 14500.0] [0.0, 0.0, 0.0, 1.0] [7055.71, 600.0, 29000.0]
+  keyframe 0: ends at t=0 s after the dam dies; local {'p': [0.0, -300.0, 100.0], 's': [0.01, 0.01, 200.0]}
+      center: [-23187.4, -124.7, -6776.3]
+      size: [0.01, 0.01, 200.0]
+      topY_max: -124.1
+      bottomY_min: -125.3
+      top_face_corners_xz_y: [[-23132, -6859, -124.1], [-23132, -6859, -124.1], [-23243, -6693, -125.3], [-23243, -6693, -125.3]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 1: ends at t=100 s after the dam dies; local {'p': [0.0, -300.0, 2700.0], 's': [7055.71, 600.0, 5400.0]}
+      center: [-24635.4, -140.4, -4616.9]
+      size: [7055.71, 600.0, 5400.0]
+      topY_max: 175.9
+      bottomY_min: -456.7
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-23210, -408, 143.2], [-29070, -4338, 143.2]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 2: ends at t=200 s after the dam dies; local {'p': [0.0, -300.0, 4750.0], 's': [7055.71, 600.0, 9500.0]}
+      center: [-25777.1, -152.8, -2914.3]
+      size: [7055.71, 600.0, 9500.0]
+      topY_max: 175.9
+      bottomY_min: -481.5
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-25494, 2997, 118.5], [-31354, -933, 118.5]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 3: ends at t=300 s after the dam dies; local {'p': [0.0, -300.0, 5750.0], 's': [7055.71, 600.0, 11500.0]}
+      center: [-26334.1, -158.9, -2083.8]
+      size: [7055.71, 600.0, 11500.0]
+      topY_max: 175.9
+      bottomY_min: -493.6
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-26607, 4658, 106.4], [-32468, 728, 106.4]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 4: ends at t=400 s after the dam dies; local {'p': [0.0, -300.0, 7400.0], 's': [7055.71, 600.0, 15000.0]}
+      center: [-27253.0, -168.8, -713.4]
+      size: [7055.71, 600.0, 15000.0]
+      topY_max: 176.5
+      bottomY_min: -514.1
+      top_face_corners_xz_y: [[-26007, -8906, 176.5], [-20147, -4976, 176.5], [-28501, 7482, 85.8], [-34361, 3552, 85.8]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 5: ends at t=500 s after the dam dies; local {'p': [0.0, -300.0, 8800.0], 's': [7055.71, 600.0, 17600.0]}
+      center: [-28032.7, -177.3, 449.3]
+      size: [7055.71, 600.0, 17600.0]
+      topY_max: 175.9
+      bottomY_min: -530.5
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-30005, 9724, 69.5], [-35865, 5795, 69.5]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 6: ends at t=600 s after the dam dies; local {'p': [0.0, -300.0, 9600.0], 's': [7055.71, 600.0, 19200.0]}
+      center: [-28478.3, -182.1, 1113.8]
+      size: [7055.71, 600.0, 19200.0]
+      topY_max: 175.9
+      bottomY_min: -540.1
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-30896, 11053, 59.9], [-36756, 7124, 59.9]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 7: ends at t=700 s after the dam dies; local {'p': [0.0, -300.0, 10600.0], 's': [7055.71, 600.0, 21200.0]}
+      center: [-29035.2, -188.2, 1944.3]
+      size: [7055.71, 600.0, 21200.0]
+      topY_max: 175.9
+      bottomY_min: -552.2
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-32010, 12714, 47.8], [-37870, 8785, 47.8]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 8: ends at t=800 s after the dam dies; local {'p': [0.0, -300.0, 11500.0], 's': [7055.71, 600.0, 23000.0]}
+      center: [-29536.5, -193.6, 2691.8]
+      size: [7055.71, 600.0, 23000.0]
+      topY_max: 175.9
+      bottomY_min: -563.1
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-33012, 14209, 36.9], [-38872, 10280, 36.9]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 9: ends at t=900 s after the dam dies; local {'p': [0.0, -300.0, 13000.0], 's': [7055.71, 600.0, 26000.0]}
+      center: [-30371.9, -202.7, 3937.6]
+      size: [7055.71, 600.0, 26000.0]
+      topY_max: 175.9
+      bottomY_min: -581.2
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-34683, 16701, 18.8], [-40543, 12771, 18.8]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+  keyframe 10: ends at t=1000 s after the dam dies; local {'p': [0.0, -300.0, 14500.0], 's': [7055.71, 600.0, 29000.0]}
+      center: [-31207.3, -211.7, 5183.4]
+      size: [7055.71, 600.0, 29000.0]
+      topY_max: 175.9
+      bottomY_min: -599.3
+      top_face_corners_xz_y: [[-26063, -8823, 175.9], [-20203, -4893, 175.9], [-36354, 19192, 0.6], [-42214, 15263, 0.6]]
+      up_axis: [-0.0034, 1.0, 0.005]
+      forward_axis: [-0.5569, -0.006, 0.8305]
+
+animatedTransforms[1] transform Terrain_inland1/ReservoirPivot (fileID 3859) animates ['rotation']
+  parent world position [0.0, 0.0, 0.0]
+  scene-saved local TRS: [-16945.6, 264.7, -27570.0] [0.0, -0.16294713, 0.0, 0.98663485] [1.0, 1.0, 1.0]
+  floodBlock WaterBlock on Terrain_inland1/ReservoirPivot/waterblock_reservoir {'reportKills': '0', 'floodKillDepth': '10', 'floodCheckInterval': '2', 'floodMaxKillPerFrame': '5'}
+  WaterBlock scene-saved local TRS: [448.4431, -246.50002, 10179.36] [-0.0, -0.25269556, -0.0, 0.9675459] [13626.0, 500.0, 20530.578]
+  keyframe 0: ends at t=0 s after the dam dies; local {'r': [0.0, -18.756, 0.0]}
+      center: [-19794.0, 18.2, -17787.0]
+      size: [13626.0, 500.0, 20530.58]
+      topY_max: 268.2
+      bottomY_min: -231.8
+      top_face_corners_xz_y: [[-16718, -29717, 268.2], [-7606, -19586, 268.2], [-22870, -5857, 268.2], [-31982, -15988, 268.2]]
+      up_axis: [0.0, 1.0, 0.0]
+      forward_axis: [-0.7435, 0.0, 0.6687]
+  keyframe 1: ends at t=1800 s after the dam dies; local {'r': [0.16, -18.756, 0.0]}
+      center: [-19793.8, -10.2, -17787.7]
+      size: [13626.0, 500.0, 20530.58]
+      topY_max: 274.1
+      bottomY_min: -294.5
+      top_face_corners_xz_y: [[-16718, -29717, 274.1], [-7606, -19586, 255.5], [-22870, -5857, 205.5], [-31982, -15988, 224.1]]
+      up_axis: [-0.0009, 1.0, 0.0026]
+      forward_axis: [-0.7435, -0.0024, 0.6687]
+
+floodAnimators[0] Animator on Terrain_inland1/rotate180/terrain_inland1_damFlood world [-24255.1, 129.3, -7300.8]
+  floodBlock WaterBlock on Terrain_inland1/rotate180/terrain_inland1_damFlood/waterBlock_floodFront {'reportKills': '1', 'floodKillDepth': '10', 'floodCheckInterval': '2', 'floodMaxKillPerFrame': '5'}
+  WaterBlock as saved in the scene (before the animator runs):
+      center: [-23135.2, 129.3, -8298.6]
+      size: [3000.0, 50.0, 3000.0]
+      topY_max: 154.3
+      bottomY_min: 104.3
+      top_face_corners_xz_y: [[-23257, -6181, 154.3], [-25253, -8421, 154.3], [-23013, -10416, 154.3], [-21017, -8177, 154.3]]
+      up_axis: [0.0, 1.0, 0.0]
+      forward_axis: [0.7466, 0.0, -0.6653]
+  controller Dam1_flood.controller
+  clip terrain_inland1_floodFront_Plane.48674Action.anim length(stop): 1039 sampleRate: 1 loop: 0
+    m_PositionCurves path="None"
+      1040 keys from t=0 to t=1039 s
+    m_ScaleCurves path="None"
+
+      t=0  value={x: 1, y: 1, z: 1}
+      t=1039  value={x: 1, y: 1, z: 1}
+    m_RotationCurves path="None"
+      1040 keys from t=0 to t=1039 s
+  Animator m_ApplyRootMotion: 1 - clip root curves act as motion from the scene-saved start pose. Saved local y is 229.255 and clip t=0 y is 129.25531 , so the track below is the clip path shifted by that difference (here +100 m). If the game instead applied the clip values directly, every topY below would be 100 m lower.
+  flood-front WaterBlock world box over the clip (sampled every 20 s):
+      t_s  center_x  center_z  topY  size_x  size_z  heading_deg  (heading = direction of the block forward axis, 0 = +z/north, 90 = +x/east)
+           0     -23135      -8299   154.3     3000     3000  131.7
+          20     -23992      -7548   151.2     3000     3000  131.7
+          40     -24888      -6810   147.1     3000     3000  131.7
+          60     -25707      -6065   142.8     3000     3000  131.8
+          80     -26453      -5442   139.4     3000     3000  131.8
+         100     -27320      -4675   135.5     3000     3000  135.0
+         120     -27899      -4121   131.5     3000     3000  135.0
+         140     -28719      -3639   128.0     3000     3000  144.4
+         160     -29649      -3097   124.3     3000     3000  172.5
+         180     -29668      -2257   120.8     3000     3000  164.2
+         200     -30144      -1522   117.4     3000     3000  174.4
+         220     -30607       -723   113.8     3000     3000  188.7
+         240     -30708         30   111.1     3000     3000  196.7
+         260     -30480        764   109.0     3000     3000  205.4
+         280     -30164       1387   107.1     3000     3000  208.4
+         300     -29707       1991   105.3     3000     3000  208.3
+         320     -28620       2581   101.5     3000     3000  166.2
+         340     -29142       3240    97.8     3000     3000  171.5
+         360     -29056       3915    96.0     3000     3000  166.0
+         380     -29135       4562    93.4     3000     3000  166.0
+         400     -29278       5185    90.5     3000     3000  166.0
+         420     -29444       5778    87.8     3000     3000  166.0
+         440     -29564       6390    85.1     3000     3000  165.9
+         460     -29252       7186    82.5     3000     3000  144.6
+         480     -29338       7960    79.9     3000     3000  128.6
+         500     -29628       8566    78.2     3000     3000  114.9
+         520     -30095       9019    76.9     3000     3000  103.3
+         540     -30630       9191    76.3     3000     3000  101.0
+         560     -31195       9352    73.4     3000     3000  93.8
+         580     -31732       9306    69.4     3000     3000  95.4
+         600     -32290       9236    67.6     3000     3000  102.1
+         620     -32902       9089    68.6     3000     3000  112.3
+         640     -33383       9314    66.3     3000     3000  112.3
+         660     -33955       9329    64.0     3000     3000  121.6
+         680     -34511       9420    63.0     3000     3000  130.2
+         700     -34930       9713    59.8     3000     3000  135.4
+         720     -35452       9928    57.8     3000     3000  146.7
+         740     -35478      10600    55.3     3000     3000  125.9
+         760     -35871      10902    53.2     3000     3000  121.7
+         780     -36433      10954    51.1     3000     3000  131.1
+         800     -36792      11266    49.1     3000     3000  131.1
+         820     -37120      11612    47.1     3000     3000  129.9
+         840     -37342      12111    45.0     3000     3000  118.3
+         860     -37840      12188    43.0     3000     3000  122.5
+         880     -38325      12272    41.1     3000     3000  130.4
+         900     -38846      12462    39.0     3000     3000  141.6
+         920     -39176      12777    37.2     3000     3000  146.8
+         940     -39022      13593    35.3     3000     3000  121.6
+         960     -39274      14188    33.2     3000     3000  105.3
+         980     -39764      14249    30.9     3000     3000  106.3
+        1000     -40584      14034    18.2     3000     3000  125.6
+        1020     -40964      14019   -17.7     3000     3000  135.7
+        1039     -41220      14065   -55.0     3000     3000  142.7

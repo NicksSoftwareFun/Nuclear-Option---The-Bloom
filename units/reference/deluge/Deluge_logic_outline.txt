@@ -1,0 +1,107 @@
+{'allowEventContent': False, 'playerMode': 'SingleAndMultiplayer', 'allowRespawn': False, 'playerStartingRank': 0, 'rankMultiplier': 1.0, 'successfulSortieBonus': 0.25, 'nuclearEscalationThreshold': 0.0, 'strategicEscalationThreshold': 0.0, 'minRankTacticalWarhead': 0, 'minRankStrategicWarhead': 0, 'cameraStartPosition': {'IsOverride': False, 'Value': {'Position': {'x': 0.0, 'y': 0.0, 'z': 0.0}, 'Rotation': {'x': 0.0, 'y': 0.0, 'z': 0.0, 'w': 0.0}}}, 'wrecksMaxNumber': 0, 'wrecksDecayTime': 0.0} roads 0 lanes 0
+{'timeOfDay': 10.5785713, 'timeFactor': 0.0, 'weatherIntensity': 0.48125, 'cloudAltitude': 940.625, 'cloudRandom': 0.0, 'windSpeed': 0.0, 'windTurbulence': 0.428571433, 'windHeading': 0.211217716, 'windRandom': 0.0, 'moonPhase': 14.0}
+{'factionName': 'Boscali', 'preventJoin': False, 'preventDonation': False, 'supplies': '', 'startingBalance': 0.0, 'playerJoinAllowance': 20.0, 'playerTaxRate': 0.2, 'regularIncome': 5.0, 'excessFundsDistributePercent': 0.25, 'killReward': 1.0, 'airSkillMultiplier': 1.0, 'surfaceSkillMultiplier': 1.0, 'startingWarheads': 0, 'reserveWarheads': 0, 'reserveAirframes': 0, 'extraReservesPerPlayer': 1, 'AIAircraftLimit': 0, 'reduceAIPerFriendlyPlayer': 1.0, 'addAIPerEnemyPlayer': 1.0, 'reserveVehicles': 2, 'ignoreCargoSupply': False}
+{'factionName': 'Primeva', 'preventJoin': False, 'preventDonation': False, 'supplies': '', 'startingBalance': 0.0, 'playerJoinAllowance': 20.0, 'playerTaxRate': 0.2, 'regularIncome': 5.0, 'excessFundsDistributePercent': 0.25, 'killReward': 1.0, 'airSkillMultiplier': 1.0, 'surfaceSkillMultiplier': 1.0, 'startingWarheads': 0, 'reserveWarheads': 0, 'reserveAirframes': 0, 'extraReservesPerPlayer': 1, 'AIAircraftLimit': 0, 'reduceAIPerFriendlyPlayer': 1.0, 'addAIPerEnemyPlayer': 1.0, 'reserveVehicles': 2, 'ignoreCargoSupply': False}
+## aircraft FastBomber1/Px2 CargoJet1/Bx1 Multirole1/Px1
+## vehicles LCV45/-x3 HLT-R/Bx1 SAMTrailer1/Bx2 HLT-FC/Bx1 AFV8_APC/-x1 SPAAG1/Bx1 AFV8_SAM/Bx1 6x6_1_AA/-x1 HLT-FC/-x1 HLT-E/-x2 6x6_1_APC/-x1 UGVDozer1/-x1 6x6_1_IFV/-x1 UGV1_grenade/-x1 6x6_1_AT/-x1
+## ships 
+## buildings guardTower1/Px1 Dam1/Bx1 gabionBunker1/Nx1 pillbox/Nx1 gabionBunker1/-x10 guardTower1/-x1
+## scenery Wreck_HLT/-x10 Wreck_MBT/-x4 Hulldown1/-x1 camoNet1/-x3 gabionWall_20x3x3/-x3 Container2/-x1 Container4/-x1 hesco5/-x2 AircraftEquipment5/-x1
+## containers FuelContainer3/-x1 MunitionsPallet2/-x2
+## missiles bomb_penetrator1/Nx2
+
+[None] Mission Start {'DisplayName': 'Mission Start', 'Hidden': True}
+   => StartObjective StartObjective {'objectivesToStart': ['WaitSecondsBombers', 'WaitSecondsBackupbomb', 'DestroyDam', 'evacuate soldiers1', 'evacuate soldiers2_1', 'PlayerRescuedEvac2First', 'ReachWaypoints_1Approach1', 'PlayerRescuedBothGroups', 'WaitSecondsPreventError']}
+
+[WaitSeconds] WaitSecondsBombers {'DisplayName': 'WaitSecondsBombers', 'seconds': 46.0}
+   => SpawnUnit SpawnBombers {'UnitsToSpawn': 'FastBomber1/Px2'}
+
+[WaitSeconds] WaitSecondsBackupbomb {'DisplayName': 'WaitSecondsBackupbomb', 'seconds': 95.0}
+   => SpawnUnit SpawnBackupbomb {'UnitsToSpawn': 'bomb_penetrator1/Nx2'}
+
+[DestroyUnits] DestroyDam {'DisplayName': 'DestroyDam', 'completeOrder': 'CompleteAny', 'targetUnits': 'Dam1/Bx1'}
+   => StopOrCompleteObjective StopbackupBomb {'options': 'Stop', 'objectivesToStart': ['WaitSecondsBackupbomb']}
+   => ShowMessage MessageDamBreak {'Message': 'The dam is breached!', 'PlaySound': True}
+   => StartObjective startFloodTimers {'objectivesToStart': ['timerToEvac1Flooding', 'timerToEvac2Flooding', 'timerToEvac1Flooding_1']}
+
+[WaitSeconds] WaitConfirmEvacuate soldiers1 {'Faction': 'Boscali', 'DisplayName': 'WaitConfirmEvacuate soldiers1', 'seconds': 3.0}
+   => StartObjective StartObjective_1 {'objectivesToStart': ['TakeoffPosition', 'WaitSeconds_1', 'CancelBackingup']}
+   => StopOrCompleteObjective StopFloodDefeatTimer1 {'options': 'Stop', 'objectivesToStart': ['PlayerRescuedEvac2First', 'timerToEvac1Flooding', 'timerToEvac1Flooding_1', 'ReachWaypoints_1Approach1', 'ReachWaypoints_1Approach2', 'Touchdown1', 'adviceGoCloser', 'closeEnoughForRescue']}
+   => ShowMessage MessageRescued1 {'Message': 'The first group is on board. \nIf you need to, reverse to give yourself some extra take-off room.', 'PlaySound': True}
+
+[DestroyUnits] evacuate soldiers1 {'Faction': 'Boscali', 'DisplayName': 'Evacuate soldiers', 'completeOrder': 'InOrder', 'targetUnits': 'pilotDismounted/Bx16'}
+   => StartObjective StartObjective_2 {'objectivesToStart': ['WaitConfirmEvacuate soldiers1']}
+   => StopOrCompleteObjective StopOrCompleteObjective_6 {'options': 'Stop', 'objectivesToStart': ['adviceGoCloser', 'closeEnoughForRescue']}
+
+[DestroyUnits] evacuate soldiers2Visible {'Faction': 'Boscali', 'DisplayName': 'Evacuate soldiers', 'completeOrder': 'InOrder', 'targetUnits': 'pilotDismounted/Bx26'}
+
+[DestroyUnits] evacuate soldiers2_1 {'Faction': 'Boscali', 'DisplayName': 'Evacuate soldiers', 'Hidden': True, 'completeOrder': 'InOrder', 'targetUnits': 'pilotDismounted/Bx26'}
+   => StartObjective StartObjective_3 {'objectivesToStart': ['WaitConfirmEvacuate soldiers2']}
+   => ModifyAirbase DisableRunwayIndicator2 {'airbase': 'runwayIndicator2', 'disabled': True}
+
+[WaitSeconds] WaitConfirmEvacuate soldiers2 {'Faction': 'Boscali', 'DisplayName': 'WaitConfirmEvacuate soldiers', 'Hidden': True, 'seconds': 3.0}
+   => ShowMessage MessageRescued2 {'Message': 'The second group is on board. Now get out of there!', 'PlaySound': True}
+   => StopOrCompleteObjective StopOrCompleteObjective_3 {'options': 'Stop', 'objectivesToStart': ['timerToEvac2Flooding', 'ReachWaypoints_2Approach']}
+
+[CompleteOtherObjective] PlayerRescuedEvac2First {'Faction': 'Boscali', 'DisplayName': 'PlayerRescuedEvac2First', 'Hidden': True, 'completeOrder': 'CompleteAny', 'targetObjectives': ['evacuate soldiers2_1']}
+   => ShowMessage MessageRescued2First {'Message': 'What are you doing!? There are soldiers upriver waiting for evac!', 'PlaySound': True}
+
+[WaitSeconds] timerToEvac1Flooding {'Faction': 'Boscali', 'DisplayName': 'WaitSeconds', 'seconds': 79.0}
+   => ShowMessage MessageDefeat1 {'Message': 'Too late… the flood has wiped out our soldiers.\nMission failed.', 'PlaySound': True}
+   => StopOrCompleteObjective StopOrCompleteObjective_1 {'options': 'Stop', 'objectivesToStart': ['PlayerRescuedBothGroups', 'WaitConfirmEvacuate soldiers1', 'evacuate soldiers1']}
+   => EndGame EndGame {'endType': 'Defeat', 'endDelay': 6.0}
+
+[WaitSeconds] timerToEvac2Flooding {'Faction': 'Boscali', 'DisplayName': 'WaitSeconds', 'seconds': 262.0}
+   => ShowMessage MessageDefeat2 {'Message': 'The second group, 35 of our finest soldiers, have been lost to the flood.\nMission failed.', 'PlaySound': True}
+   => StopOrCompleteObjective StopOrCompleteObjective_4 {'options': 'Stop', 'objectivesToStart': ['evacuate soldiers2_1', 'WaitConfirmEvacuate soldiers2', 'evacuate soldiers2Visible', 'PlayerRescuedBothGroups', 'evacuate soldiers1', 'WaitConfirmEvacuate soldiers1', 'ReachWaypoints_2Approach', 'PlayerRescuedEvac2First']}
+   => EndGame EndGame {'endType': 'Defeat', 'endDelay': 6.0}
+
+[ReachWaypoints] RTB {'Faction': 'Boscali', 'DisplayName': 'Return to base', 'completeOrder': 'CompleteAny', 'waypoints': [{'Position': {'x': -37831.05, 'y': 336.858124, 'z': 18026.9434}, 'Range': 1000.0}]}
+   => EndGame EndGame_2 {'endType': 'Victory', 'endDelay': 6.0}
+   => ShowMessage MessageVictory {'Message': 'That was some top-notch flying - our heroes are back home, safe and sound.', 'PlaySound': True}
+
+[WaitSeconds] timerToEvac1Flooding_1 {'Faction': 'Boscali', 'DisplayName': 'WaitSeconds', 'seconds': 57.0}
+   => ShowMessage MessageTimeToPanic {'Message': 'We’re running out of time!'}
+
+[ReachWaypoints] ReachWaypoints_1Approach1 {'Faction': 'Boscali', 'DisplayName': 'Landing approach', 'completeOrder': 'CompleteAny', 'waypoints': [{'Position': {'x': -29964.5859, 'y': 595.3253, 'z': 1451.375}, 'Range': 800.0}]}
+   => ShowMessage MessageLandingMethod {'Message': 'Extend gear.\nUse reverse thrust (custom axis 1) to reduce your airspeed, and follow the indicated glide slope to touch down.', 'PlaySound': True}
+   => StartObjective StartObjective_6 {'objectivesToStart': ['ReachWaypoints_1Approach2']}
+
+[ReachWaypoints] ReachWaypoints_1Approach2 {'Faction': 'Boscali', 'DisplayName': 'Landing approach', 'Hidden': True, 'completeOrder': 'CompleteAny', 'completeOnEnterRange': True, 'waypoints': [{'Position': {'x': -28935.7383, 'y': 245.334869, 'z': -3111.59668}, 'Range': 400.0}]}
+   => ShowMessage MessageLandingSpeed {'Message': 'Use low throttle and forward thrust (custom axis 1) to maintain a slow approach speed.', 'PlaySound': True}
+   => StartObjective StartObjective_8 {'objectivesToStart': ['Touchdown1']}
+
+[ReachWaypoints] Touchdown1 {'Faction': 'Boscali', 'DisplayName': 'Touchdown', 'Hidden': True, 'completeOrder': 'CompleteAny', 'completeOnEnterRange': True, 'waypoints': [{'Position': {'x': -28034.1855, 'y': 116.881035, 'z': -4261.277}, 'Range': 150.0}]}
+   => ShowMessage MessageTouchDown {'Message': 'After touch down, use reverse thrust to quickly slow down. Firing your landing rockets might help too!', 'PlaySound': True}
+   => StartObjective StartObjective_9 {'objectivesToStart': ['adviceGoCloser', 'closeEnoughForRescue']}
+
+[ReachWaypoints] TakeoffPosition {'Faction': 'Boscali', 'DisplayName': 'Reverse to take-off position', 'completeOrder': 'CompleteAny', 'completeOnEnterRange': True, 'waypoints': [{'Position': {'x': -28107.6582, 'y': 111.278992, 'z': -4189.12549}, 'Range': 500.0}]}
+   => StartObjective StartObjective_7 {'objectivesToStart': ['evacuate soldiers2Visible', 'ReachWaypoints_2Approach']}
+   => ShowMessage MessageTakeOffPosition {'Message': 'That must be enough space. Punch it!\nTake off fast now!', 'PlaySound': True}
+   => ModifyAirbase DisableRunwayIndicator1 {'airbase': 'RunwayIndicator1', 'disabled': True}
+   => StopOrCompleteObjective StopOrCompleteObjective_5 {'options': 'Stop', 'objectivesToStart': ['TakeoffPosition', 'CancelBackingup']}
+
+[WaitSeconds] WaitSeconds_1 {'DisplayName': 'WaitSeconds', 'seconds': 30.0}
+   => StartObjective StartObjective_7 {'objectivesToStart': ['evacuate soldiers2Visible', 'ReachWaypoints_2Approach']}
+   => StopOrCompleteObjective StopOrCompleteObjective_5 {'options': 'Stop', 'objectivesToStart': ['TakeoffPosition', 'CancelBackingup']}
+   => ModifyAirbase DisableRunwayIndicator1 {'airbase': 'RunwayIndicator1', 'disabled': True}
+
+[CompleteOtherObjective] PlayerRescuedBothGroups {'Faction': 'Boscali', 'DisplayName': 'PlayerRescuedBothGroups', 'Hidden': True, 'completeOrder': 'CompleteAny', 'targetObjectives': ['WaitConfirmEvacuate soldiers2']}
+   => StartObjective StartObjective_4 {'objectivesToStart': ['RTB']}
+
+[ReachWaypoints] ReachWaypoints_2Approach {'Faction': 'Boscali', 'DisplayName': 'Prepare for second landing', 'completeOrder': 'CompleteAny', 'completeOnEnterRange': True, 'waypoints': [{'Position': {'x': -25055.7773, 'y': 1072.29761, 'z': 2280.47168}, 'Range': 500.0}]}
+   => ModifyAirbase ActivateRunwayIndicator2 {'airbase': 'runwayIndicator2'}
+   => ShowMessage ShowMessage_13 {'Message': 'Deploy landing gear and follow the glideslope indicator.', 'PlaySound': True}
+
+[WaitSeconds] WaitSecondsPreventError {'Faction': 'Boscali', 'DisplayName': 'WaitSecondsPreventError'}
+   => RevealUnit RevealNeutralUnitsToPreventPopup {'UnitsToReveal': 'gabionBunker1/Nx1 pillbox/Nx1 LCV45/-x3 AFV8_APC/-x1 6x6_1_AA/-x1 gabionBunker1/-x10 HLT-FC/-x1 HLT-E/-x2 6x6_1_APC/-x1 UGVDozer1/-x1 6x6_1_IFV/-x1 guardTower1/-x1 FuelContainer3/-x1 MunitionsPallet2/-x2 6x6_1_AT/-x1'}
+
+[ReachWaypoints] CancelBackingup {'Faction': 'Boscali', 'DisplayName': 'CancelBackingup', 'Hidden': True, 'completeOrder': 'CompleteAny', 'completeOnEnterRange': True, 'waypoints': [{'Position': {'x': -26696.2656, 'y': 559.121155, 'z': -5620.53857}, 'Range': 1000.0}]}
+   => ShowMessage MessageUnexpectedTakeOff1 {'Message': 'Or you could just improvise…', 'PlaySound': True}
+   => StopOrCompleteObjective StopOrCompleteObjective_2 {'options': 'Stop', 'objectivesToStart': ['TakeoffPosition']}
+
+[WaitSeconds] adviceGoCloser {'DisplayName': 'adviceGoCloser', 'seconds': 21.0}
+   => ShowMessage messageGetCloser {'Message': 'Approach within 500 meters to pick up our troops.', 'PlaySound': True}
+
+[ReachWaypoints] closeEnoughForRescue {'Faction': 'Boscali', 'DisplayName': 'closeEnoughForRescue', 'Hidden': True, 'completeOrder': 'CompleteAny', 'completeOnEnterRange': True, 'waypoints': [{'Position': {'x': -27520.2656, 'y': 120.063141, 'z': -4969.43359}, 'Range': 500.0}]}
+   => StopOrCompleteObjective StopOrCompleteObjective_7 {'options': 'Stop', 'objectivesToStart': ['adviceGoCloser']}

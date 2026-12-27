@@ -1,0 +1,5005 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "GameWorldPrefab",
+    "Path": "Inland"
+  },
+  "missionSettings": {
+    "description": "We have received intel that PALA is about to destroy Baftan Dam to flood our positions downstream.\n\nOur forces on the East bank of the river are cut off from an evacuation route. They’ve been dug in for months between the mountains and the river.\n\nOur only airlift option is the C-75 Mercator. Save our forces close to the dam first, followed by another group 11 km downriver. Time is of the essence!",
+    "allowEventContent": false,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": false,
+    "playerStartingRank": 0,
+    "rankMultiplier": 1.0,
+    "successfulSortieBonus": 0.25,
+    "nuclearEscalationThreshold": 0.0,
+    "strategicEscalationThreshold": 0.0,
+    "minRankTacticalWarhead": 0,
+    "minRankStrategicWarhead": 0,
+    "cameraStartPosition": {
+      "IsOverride": false,
+      "Value": {
+        "Position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 0,
+    "wrecksDecayTime": 0.0
+  },
+  "environment": {
+    "timeOfDay": 10.5785713,
+    "timeFactor": 0.0,
+    "weatherIntensity": 0.48125,
+    "cloudAltitude": 940.625,
+    "cloudRandom": 0.0,
+    "windSpeed": 0.0,
+    "windTurbulence": 0.428571433,
+    "windHeading": 0.211217716,
+    "windRandom": 0.0,
+    "moonPhase": 14.0
+  },
+  "aircraft": [
+    {
+      "type": "FastBomber1",
+      "faction": "Primeva",
+      "UniqueName": "FastBomber1",
+      "globalPosition": {
+        "x": -14085.8623,
+        "y": 1538.07544,
+        "z": -19971.9023
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.369063675,
+        "z": 0.0,
+        "w": 0.92940414
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": false,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Weapon",
+            "Key": "bomb_penetrator1_internalx4"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 0.3095588,
+      "skill": 2.0,
+      "bravery": 0.169117644,
+      "startingSpeed": 300.0
+    },
+    {
+      "type": "FastBomber1",
+      "faction": "Primeva",
+      "UniqueName": "FastBomber1_1",
+      "globalPosition": {
+        "x": -14018.7451,
+        "y": 1538.5376,
+        "z": -19911.5352
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.369063675,
+        "z": 0.0,
+        "w": 0.92940414
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": false,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Weapon",
+            "Key": "bomb_penetrator1_internalx4"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 0.3095588,
+      "skill": 2.0,
+      "bravery": 0.173529416,
+      "startingSpeed": 300.0
+    },
+    {
+      "type": "CargoJet1",
+      "faction": "Boscali",
+      "UniqueName": "CargoJet1",
+      "globalPosition": {
+        "x": -29368.32,
+        "y": 1155.20239,
+        "z": 15780.418
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.999839664,
+        "z": 0.0,
+        "w": 0.0179100614
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": true,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "UCAV1_internal_A2A"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "UCAV1_internal_A2A"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "JATO_F"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "JATO_R"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 0.113235295,
+      "skill": 1.0,
+      "bravery": 0.5,
+      "startingSpeed": 276.649445
+    },
+    {
+      "type": "Multirole1",
+      "faction": "Primeva",
+      "UniqueName": "Multirole1",
+      "globalPosition": {
+        "x": -12901.123,
+        "y": 1541.78174,
+        "z": -20478.1836
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.3826835,
+        "z": 0.0,
+        "w": 0.923879564
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": false,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Weapon",
+            "Key": "autocannon_27mm_internal"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "AAM1_internalx3"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "AAM1_internalx3"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "AAM3_single_internal"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "AAM1_single"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "AAM1_single"
+          },
+          {
+            "Type": "Empty"
+          }
+        ]
+      },
+      "livery": 2,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 0.441911757,
+      "skill": 1.0,
+      "bravery": 0.5,
+      "startingSpeed": 318.581665
+    }
+  ],
+  "vehicles": [
+    {
+      "type": "LCV45",
+      "faction": "",
+      "UniqueName": "LCV45",
+      "globalPosition": {
+        "x": -27562.9375,
+        "y": 121.657684,
+        "z": -4950.32666
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.258819073,
+        "z": 0.0,
+        "w": 0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "LCV45",
+      "faction": "",
+      "UniqueName": "LCV45_1",
+      "globalPosition": {
+        "x": -27506.9414,
+        "y": 121.687378,
+        "z": -4980.66064
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659258,
+        "z": 0.0,
+        "w": 0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-R",
+      "faction": "Boscali",
+      "UniqueName": "HLT-R",
+      "globalPosition": {
+        "x": -37579.6563,
+        "y": 339.904144,
+        "z": 18665.8516
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.258819073,
+        "z": 0.0,
+        "w": 0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "SAMTrailer1",
+      "faction": "Boscali",
+      "UniqueName": "SAMTrailer1",
+      "globalPosition": {
+        "x": -37609.77,
+        "y": 340.894,
+        "z": 18645.45
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.866025448,
+        "z": 0.0,
+        "w": 0.49999997
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "SAMTrailer1",
+      "faction": "Boscali",
+      "UniqueName": "SAMTrailer1_1",
+      "globalPosition": {
+        "x": -37639.98,
+        "y": 340.9949,
+        "z": 18610.0762
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.866025448,
+        "z": 0.0,
+        "w": 0.49999997
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-FC",
+      "faction": "Boscali",
+      "UniqueName": "HLT-FC",
+      "globalPosition": {
+        "x": -37591.89,
+        "y": 339.540924,
+        "z": 18670.5918
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "LCV45",
+      "faction": "",
+      "UniqueName": "LCV45_2",
+      "globalPosition": {
+        "x": -30135.7012,
+        "y": 87.26709,
+        "z": 2304.599
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5099814,
+        "z": 0.0,
+        "w": 0.8601855
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "AFV8_APC",
+      "faction": "",
+      "UniqueName": "AFV8_APC",
+      "globalPosition": {
+        "x": -30152.81,
+        "y": 87.37747,
+        "z": 2346.30273
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "SPAAG1",
+      "faction": "Boscali",
+      "UniqueName": "SPAAG1",
+      "globalPosition": {
+        "x": -38153.36,
+        "y": 333.931549,
+        "z": 17053.34
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "AFV8_SAM",
+      "faction": "Boscali",
+      "UniqueName": "AFV8_SAM",
+      "globalPosition": {
+        "x": -37576.14,
+        "y": 332.611237,
+        "z": 18030.1914
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659259,
+        "z": 0.0,
+        "w": -0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "6x6_1_AA",
+      "faction": "",
+      "UniqueName": "6x6_1_AA",
+      "globalPosition": {
+        "x": -30437.2617,
+        "y": 88.79089,
+        "z": 1919.82617
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.7071068,
+        "z": 0.0,
+        "w": 0.7071068
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-FC",
+      "faction": "",
+      "UniqueName": "HLT-FC_1",
+      "globalPosition": {
+        "x": -29794.3379,
+        "y": 83.55479,
+        "z": 2422.85156
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.9914449,
+        "z": 0.0,
+        "w": 0.130526125
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-E",
+      "faction": "",
+      "UniqueName": "HLT-E",
+      "globalPosition": {
+        "x": -30140.4746,
+        "y": 86.57012,
+        "z": 2309.65674
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7933534,
+        "z": 0.0,
+        "w": -0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "6x6_1_APC",
+      "faction": "",
+      "UniqueName": "6x6_1_APC",
+      "globalPosition": {
+        "x": -30146.2266,
+        "y": 87.1297,
+        "z": 2314.30469
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659258,
+        "z": 0.0,
+        "w": 0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "UGVDozer1",
+      "faction": "",
+      "UniqueName": "UGVDozer1",
+      "globalPosition": {
+        "x": -29955.8379,
+        "y": 85.22647,
+        "z": 2469.54883
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -1.0,
+        "z": 0.0,
+        "w": -4.371139E-08
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "6x6_1_IFV",
+      "faction": "",
+      "UniqueName": "6x6_1_IFV",
+      "globalPosition": {
+        "x": -29950.6855,
+        "y": 85.9566345,
+        "z": 2468.09766
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9894297,
+        "z": 0.0,
+        "w": -0.145013183
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-E",
+      "faction": "",
+      "UniqueName": "HLT-E_1",
+      "globalPosition": {
+        "x": -27591.3848,
+        "y": 120.786507,
+        "z": -4948.182
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "UGV1_grenade",
+      "faction": "",
+      "UniqueName": "UGV1_grenade",
+      "globalPosition": {
+        "x": -27509.5938,
+        "y": 120.861816,
+        "z": -4977.991
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.3826835,
+        "z": 0.0,
+        "w": 0.923879564
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "6x6_1_AT",
+      "faction": "",
+      "UniqueName": "6x6_1_AT",
+      "globalPosition": {
+        "x": -27567.2148,
+        "y": 121.360229,
+        "z": -4949.758
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.258819073,
+        "z": 0.0,
+        "w": 0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": false,
+      "skill": 0.7,
+      "waypoints": []
+    }
+  ],
+  "ships": [],
+  "buildings": [
+    {
+      "type": "guardTower1",
+      "faction": "Primeva",
+      "UniqueName": "guardTower1",
+      "globalPosition": {
+        "x": -20368.4258,
+        "y": 836.5006,
+        "z": -9006.881
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.6087615,
+        "z": 0.0,
+        "w": 0.7933534
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "Dam1",
+      "faction": "Boscali",
+      "UniqueName": "<MAP_UNIT>++dam1",
+      "globalPosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "Neutral",
+      "UniqueName": "gabionBunker1_2",
+      "globalPosition": {
+        "x": -30386.1855,
+        "y": 88.72813,
+        "z": 1895.10156
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "pillbox",
+      "faction": "Neutral",
+      "UniqueName": "pillbox",
+      "globalPosition": {
+        "x": -30420.3086,
+        "y": 89.3469849,
+        "z": 1909.74609
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659259,
+        "z": 0.0,
+        "w": -0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_6",
+      "globalPosition": {
+        "x": -29296.8438,
+        "y": 85.89273,
+        "z": 3083.373
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1",
+      "globalPosition": {
+        "x": -28071.0137,
+        "y": 119.4065,
+        "z": -4335.80957
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.258818924,
+        "z": 0.0,
+        "w": -0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_4",
+      "globalPosition": {
+        "x": -28129.8,
+        "y": 119.150269,
+        "z": -4311.885
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.258818924,
+        "z": 0.0,
+        "w": -0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_7",
+      "globalPosition": {
+        "x": -28073.7637,
+        "y": 119.559326,
+        "z": -4360.9917
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.258818924,
+        "z": 0.0,
+        "w": -0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_8",
+      "globalPosition": {
+        "x": -28192.8242,
+        "y": 117.754761,
+        "z": -4310.65625
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.258818924,
+        "z": 0.0,
+        "w": -0.9659259
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_1",
+      "globalPosition": {
+        "x": -27333.12,
+        "y": 122.278419,
+        "z": -5103.01
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_9",
+      "globalPosition": {
+        "x": -27327.3555,
+        "y": 122.496315,
+        "z": -5153.533
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_10",
+      "globalPosition": {
+        "x": -27289.4922,
+        "y": 122.206276,
+        "z": -5071.78027
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "guardTower1",
+      "faction": "",
+      "UniqueName": "guardTower1_1",
+      "globalPosition": {
+        "x": -29765.6523,
+        "y": 92.4209,
+        "z": 2445.44922
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9238795,
+        "z": 0.0,
+        "w": -0.382683516
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_3",
+      "globalPosition": {
+        "x": -27530.0,
+        "y": 121.594643,
+        "z": -5003.69238
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "",
+      "UniqueName": "gabionBunker1_5",
+      "globalPosition": {
+        "x": -27555.1543,
+        "y": 121.534767,
+        "z": -4967.33643
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "capturable": false
+    }
+  ],
+  "scenery": [
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT",
+      "globalPosition": {
+        "x": -27438.9,
+        "y": 120.90387,
+        "z": -5039.85254
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.6087615,
+        "z": 0.0,
+        "w": 0.7933534
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_1",
+      "globalPosition": {
+        "x": -27490.7441,
+        "y": 120.891975,
+        "z": -5014.76025
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.866025448,
+        "z": 0.0,
+        "w": 0.49999997
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_2",
+      "globalPosition": {
+        "x": -27526.207,
+        "y": 120.862556,
+        "z": -4983.707
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.6087615,
+        "z": 0.0,
+        "w": 0.7933534
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_3",
+      "globalPosition": {
+        "x": -27442.0684,
+        "y": 120.954895,
+        "z": -5027.826
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_MBT",
+      "faction": "",
+      "UniqueName": "Wreck_MBT",
+      "globalPosition": {
+        "x": -27413.69,
+        "y": 121.417015,
+        "z": -4990.142
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.3826835,
+        "z": 0.0,
+        "w": 0.923879564
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_MBT",
+      "faction": "",
+      "UniqueName": "Wreck_MBT_1",
+      "globalPosition": {
+        "x": -27420.05,
+        "y": 121.619347,
+        "z": -4999.77832
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_MBT",
+      "faction": "",
+      "UniqueName": "Wreck_MBT_2",
+      "globalPosition": {
+        "x": -29930.3359,
+        "y": 84.681366,
+        "z": 2489.38281
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Hulldown1",
+      "faction": "",
+      "UniqueName": "Hulldown1",
+      "globalPosition": {
+        "x": -29952.5078,
+        "y": 83.57648,
+        "z": 2467.0437
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.9914449,
+        "z": 0.0,
+        "w": 0.130526125
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "camoNet1",
+      "faction": "",
+      "UniqueName": "camoNet1",
+      "globalPosition": {
+        "x": -29952.8262,
+        "y": 84.5014648,
+        "z": 2468.139
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.9914449,
+        "z": 0.0,
+        "w": 0.130526125
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_4",
+      "globalPosition": {
+        "x": -30439.3828,
+        "y": 88.63098,
+        "z": 1912.7207
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_5",
+      "globalPosition": {
+        "x": -30452.0957,
+        "y": 88.64612,
+        "z": 1916.57422
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659258,
+        "z": 0.0,
+        "w": 0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_6",
+      "globalPosition": {
+        "x": -30251.98,
+        "y": 87.276535,
+        "z": 1911.425
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.7686141,
+        "z": 0.0,
+        "w": 0.6397128
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_7",
+      "globalPosition": {
+        "x": -30265.61,
+        "y": 87.3233643,
+        "z": 1908.7323
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.6087615,
+        "z": 0.0,
+        "w": 0.7933534
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "gabionWall_20x3x3",
+      "faction": "",
+      "UniqueName": "gabionWall_20x3x3",
+      "globalPosition": {
+        "x": -29364.4414,
+        "y": 84.20734,
+        "z": 3041.027
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.742359042,
+        "z": 0.0,
+        "w": -0.670002341
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "gabionWall_20x3x3",
+      "faction": "",
+      "UniqueName": "gabionWall_20x3x3_8",
+      "globalPosition": {
+        "x": -29404.1855,
+        "y": 84.2143555,
+        "z": 3085.48633
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.9914449,
+        "z": 0.0,
+        "w": 0.130526125
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "gabionWall_20x3x3",
+      "faction": "",
+      "UniqueName": "gabionWall_20x3x3_13",
+      "globalPosition": {
+        "x": -29349.5879,
+        "y": 74.66784,
+        "z": 3149.67432
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.50000006,
+        "z": 0.0,
+        "w": -0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_8",
+      "globalPosition": {
+        "x": -30229.6055,
+        "y": 87.46521,
+        "z": 2157.70313
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_HLT",
+      "faction": "",
+      "UniqueName": "Wreck_HLT_9",
+      "globalPosition": {
+        "x": -30216.4063,
+        "y": 87.31818,
+        "z": 2135.93359
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659259,
+        "z": 0.0,
+        "w": -0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Wreck_MBT",
+      "faction": "",
+      "UniqueName": "Wreck_MBT_3",
+      "globalPosition": {
+        "x": -30219.166,
+        "y": 82.45095,
+        "z": 1887.42773
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9659259,
+        "z": 0.0,
+        "w": -0.258819073
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Container2",
+      "faction": "",
+      "UniqueName": "Container2",
+      "globalPosition": {
+        "x": -29784.7227,
+        "y": 83.7719955,
+        "z": 2455.65259
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "Container4",
+      "faction": "",
+      "UniqueName": "Container4",
+      "globalPosition": {
+        "x": -29790.6934,
+        "y": 83.86056,
+        "z": 2452.36743
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "camoNet1",
+      "faction": "",
+      "UniqueName": "camoNet1_1",
+      "globalPosition": {
+        "x": -29787.7637,
+        "y": 82.5043945,
+        "z": 2453.875
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "camoNet1",
+      "faction": "",
+      "UniqueName": "camoNet1_2",
+      "globalPosition": {
+        "x": -29817.45,
+        "y": 82.80957,
+        "z": 2418.20117
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "hesco5",
+      "faction": "",
+      "UniqueName": "hesco5",
+      "globalPosition": {
+        "x": -29817.6641,
+        "y": 83.73457,
+        "z": 2410.716
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.608761251,
+        "z": 0.0,
+        "w": -0.7933535
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "hesco5",
+      "faction": "",
+      "UniqueName": "hesco5_1",
+      "globalPosition": {
+        "x": -29823.23,
+        "y": 83.77876,
+        "z": 2415.13672
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.130526274,
+        "z": 0.0,
+        "w": -0.9914449
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    },
+    {
+      "type": "AircraftEquipment5",
+      "faction": "",
+      "UniqueName": "AircraftEquipment5",
+      "globalPosition": {
+        "x": -27596.5566,
+        "y": 119.85022,
+        "z": -4939.97461
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "indestructible": false
+    }
+  ],
+  "containers": [
+    {
+      "type": "FuelContainer3",
+      "faction": "",
+      "UniqueName": "FuelContainer3",
+      "globalPosition": {
+        "x": -29820.8516,
+        "y": 84.11211,
+        "z": 2417.80762
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.9914449,
+        "z": 0.0,
+        "w": -0.130526349
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "MunitionsPallet2",
+      "faction": "",
+      "UniqueName": "MunitionsPallet2",
+      "globalPosition": {
+        "x": -29958.5664,
+        "y": 85.2514648,
+        "z": 2474.44971
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -1.0,
+        "z": 0.0,
+        "w": -4.371139E-08
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "MunitionsPallet2",
+      "faction": "",
+      "UniqueName": "MunitionsPallet2_1",
+      "globalPosition": {
+        "x": -29815.49,
+        "y": 83.5235443,
+        "z": 2423.852
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -1.0,
+        "z": 0.0,
+        "w": -4.371139E-08
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    }
+  ],
+  "missiles": [
+    {
+      "type": "bomb_penetrator1",
+      "faction": "Neutral",
+      "UniqueName": "bomb_penetrator1",
+      "globalPosition": {
+        "x": -24127.0684,
+        "y": 295.6528,
+        "z": -7344.35645
+      },
+      "rotation": {
+        "x": 0.293387145,
+        "y": -0.3628751,
+        "z": 0.121524952,
+        "w": 0.876057863
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "startingSpeed": 333.7963,
+      "targetUnitName": "",
+      "guidingUnit": ""
+    },
+    {
+      "type": "bomb_penetrator1",
+      "faction": "Neutral",
+      "UniqueName": "bomb_penetrator1_1",
+      "globalPosition": {
+        "x": -24109.4512,
+        "y": 295.7014,
+        "z": -7326.13428
+      },
+      "rotation": {
+        "x": 0.309059381,
+        "y": -0.3606361,
+        "z": 0.128016591,
+        "w": 0.870652437
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "startingSpeed": 333.7963,
+      "targetUnitName": "",
+      "guidingUnit": ""
+    }
+  ],
+  "pilots": [
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted",
+      "globalPosition": {
+        "x": -27512.4941,
+        "y": 121.074684,
+        "z": -4979.12549
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_1",
+      "globalPosition": {
+        "x": -27529.457,
+        "y": 121.011818,
+        "z": -4968.78467
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_2",
+      "globalPosition": {
+        "x": -27556.4219,
+        "y": 121.151108,
+        "z": -4935.68
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_3",
+      "globalPosition": {
+        "x": -27563.4688,
+        "y": 120.874672,
+        "z": -4930.021
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_4",
+      "globalPosition": {
+        "x": -27562.2578,
+        "y": 121.126884,
+        "z": -4918.28857
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_5",
+      "globalPosition": {
+        "x": -27577.9883,
+        "y": 120.791237,
+        "z": -4916.226
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_6",
+      "globalPosition": {
+        "x": -27587.8145,
+        "y": 120.845856,
+        "z": -4901.129
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_7",
+      "globalPosition": {
+        "x": -27590.3457,
+        "y": 120.825958,
+        "z": -4896.977
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_8",
+      "globalPosition": {
+        "x": -27591.24,
+        "y": 120.708351,
+        "z": -4903.903
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_9",
+      "globalPosition": {
+        "x": -27597.5547,
+        "y": 120.751923,
+        "z": -4887.29
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_10",
+      "globalPosition": {
+        "x": -27598.99,
+        "y": 120.787445,
+        "z": -4890.077
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_11",
+      "globalPosition": {
+        "x": -27599.8457,
+        "y": 120.8306,
+        "z": -4901.10742
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_12",
+      "globalPosition": {
+        "x": -27586.541,
+        "y": 120.89035,
+        "z": -4909.43945
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_13",
+      "globalPosition": {
+        "x": -27561.8223,
+        "y": 121.008453,
+        "z": -4926.81836
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_14",
+      "globalPosition": {
+        "x": -27541.8281,
+        "y": 121.233444,
+        "z": -4951.194
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_15",
+      "globalPosition": {
+        "x": -27516.8457,
+        "y": 121.526573,
+        "z": -4995.66455
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_16",
+      "globalPosition": {
+        "x": -27529.1523,
+        "y": 121.249786,
+        "z": -4972.48535
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_17",
+      "globalPosition": {
+        "x": -27549.5859,
+        "y": 121.238632,
+        "z": -4954.721
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_18",
+      "globalPosition": {
+        "x": -27568.1035,
+        "y": 121.420837,
+        "z": -4939.359
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_19",
+      "globalPosition": {
+        "x": -27589.7578,
+        "y": 120.891022,
+        "z": -4910.42
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_20",
+      "globalPosition": {
+        "x": -27596.3164,
+        "y": 120.845734,
+        "z": -4909.85742
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_21",
+      "globalPosition": {
+        "x": -27578.8867,
+        "y": 120.927406,
+        "z": -4947.435
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_22",
+      "globalPosition": {
+        "x": -27547.7715,
+        "y": 121.916763,
+        "z": -4976.65771
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_23",
+      "globalPosition": {
+        "x": -27561.4453,
+        "y": 120.900368,
+        "z": -4935.726
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_24",
+      "globalPosition": {
+        "x": -27597.08,
+        "y": 120.77359,
+        "z": -4892.55
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_25",
+      "globalPosition": {
+        "x": -27605.7988,
+        "y": 120.7449,
+        "z": -4888.123
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_26",
+      "globalPosition": {
+        "x": -27596.6836,
+        "y": 120.694862,
+        "z": -4902.244
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_27",
+      "globalPosition": {
+        "x": -27552.4434,
+        "y": 120.889442,
+        "z": -4938.23828
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_28",
+      "globalPosition": {
+        "x": -27565.03,
+        "y": 120.81028,
+        "z": -4925.40674
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.0928768143,
+        "z": 0.0,
+        "w": 0.99567765
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_29",
+      "globalPosition": {
+        "x": -27557.7617,
+        "y": 121.125542,
+        "z": -4924.711
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.3826835,
+        "z": 0.0,
+        "w": 0.923879564
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_30",
+      "globalPosition": {
+        "x": -27566.9863,
+        "y": 121.079094,
+        "z": -4916.60156
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7159401,
+        "z": 0.0,
+        "w": 0.6981617
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_31",
+      "globalPosition": {
+        "x": -27563.0547,
+        "y": 121.09063,
+        "z": -4921.81836
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.0928768143,
+        "z": 0.0,
+        "w": 0.99567765
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_32",
+      "globalPosition": {
+        "x": -27564.7871,
+        "y": 121.123833,
+        "z": -4918.311
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_33",
+      "globalPosition": {
+        "x": -27563.5078,
+        "y": 120.908363,
+        "z": -4938.313
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.7071068,
+        "z": 0.0,
+        "w": 0.7071068
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_34",
+      "globalPosition": {
+        "x": -27568.94,
+        "y": 121.39502,
+        "z": -4933.29346
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.7071068,
+        "z": 0.0,
+        "w": 0.7071068
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_35",
+      "globalPosition": {
+        "x": -27561.1875,
+        "y": 121.006317,
+        "z": -4926.10254
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.5,
+        "z": 0.0,
+        "w": 0.8660254
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_36",
+      "globalPosition": {
+        "x": -27587.0977,
+        "y": 120.895294,
+        "z": -4910.5166
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.1305262,
+        "z": 0.0,
+        "w": 0.9914449
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_37",
+      "globalPosition": {
+        "x": -27561.8945,
+        "y": 121.082085,
+        "z": -4920.74463
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.295222372,
+        "z": 0.0,
+        "w": 0.95542866
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_38",
+      "globalPosition": {
+        "x": -27559.85,
+        "y": 121.108574,
+        "z": -4922.092
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.1305262,
+        "z": 0.0,
+        "w": 0.9914449
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_39",
+      "globalPosition": {
+        "x": -27593.3887,
+        "y": 120.818634,
+        "z": -4896.09326
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -0.1305262,
+        "z": 0.0,
+        "w": 0.9914449
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_40",
+      "globalPosition": {
+        "x": -30006.6582,
+        "y": 86.9552,
+        "z": 2428.88672
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_41",
+      "globalPosition": {
+        "x": -30006.31,
+        "y": 86.97061,
+        "z": 2423.73462
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_42",
+      "globalPosition": {
+        "x": -29993.4844,
+        "y": 86.88086,
+        "z": 2432.7998
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_43",
+      "globalPosition": {
+        "x": -29990.5449,
+        "y": 86.87375,
+        "z": 2429.20361
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_44",
+      "globalPosition": {
+        "x": -30003.668,
+        "y": 86.9654846,
+        "z": 2419.98315
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_45",
+      "globalPosition": {
+        "x": -30003.1055,
+        "y": 86.97037,
+        "z": 2416.6665
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_46",
+      "globalPosition": {
+        "x": -29987.13,
+        "y": 86.87271,
+        "z": 2421.99756
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_47",
+      "globalPosition": {
+        "x": -29977.6641,
+        "y": 86.8139,
+        "z": 2425.55322
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_48",
+      "globalPosition": {
+        "x": -30000.1387,
+        "y": 86.68931,
+        "z": 2442.95044
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_49",
+      "globalPosition": {
+        "x": -29995.9531,
+        "y": 86.65699,
+        "z": 2447.175
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_50",
+      "globalPosition": {
+        "x": -30002.9277,
+        "y": 86.70219,
+        "z": 2443.77881
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_51",
+      "globalPosition": {
+        "x": -29971.873,
+        "y": 86.77533,
+        "z": 2428.82251
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_52",
+      "globalPosition": {
+        "x": -29974.1543,
+        "y": 86.79971,
+        "z": 2423.66479
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_53",
+      "globalPosition": {
+        "x": -29966.9629,
+        "y": 86.7485352,
+        "z": 2429.10156
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_54",
+      "globalPosition": {
+        "x": -29991.002,
+        "y": 86.68503,
+        "z": 2448.92334
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_55",
+      "globalPosition": {
+        "x": -30000.6172,
+        "y": 86.68418,
+        "z": 2446.16943
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_56",
+      "globalPosition": {
+        "x": -29970.334,
+        "y": 86.76099,
+        "z": 2431.4126
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_57",
+      "globalPosition": {
+        "x": -29976.7988,
+        "y": 86.79874,
+        "z": 2430.003
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_58",
+      "globalPosition": {
+        "x": -29985.9375,
+        "y": 86.85681,
+        "z": 2426.018
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_59",
+      "globalPosition": {
+        "x": -29982.4668,
+        "y": 86.80939,
+        "z": 2438.2085
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_60",
+      "globalPosition": {
+        "x": -29983.9668,
+        "y": 86.81256,
+        "z": 2440.23413
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_61",
+      "globalPosition": {
+        "x": -29998.5449,
+        "y": 86.89664,
+        "z": 2437.49243
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_62",
+      "globalPosition": {
+        "x": -30016.0762,
+        "y": 87.1105042,
+        "z": 2432.28125
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_63",
+      "globalPosition": {
+        "x": -30013.95,
+        "y": 86.97836,
+        "z": 2428.36572
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_64",
+      "globalPosition": {
+        "x": -29992.5469,
+        "y": 86.86926,
+        "z": 2435.57959
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_65",
+      "globalPosition": {
+        "x": -29982.5039,
+        "y": 86.8222046,
+        "z": 2432.89941
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_66",
+      "globalPosition": {
+        "x": -29976.0,
+        "y": 86.78421,
+        "z": 2434.31982
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.269971848,
+        "z": 0.0,
+        "w": 0.962868333
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_67",
+      "globalPosition": {
+        "x": -27569.6973,
+        "y": 120.755592,
+        "z": -4936.88965
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_68",
+      "globalPosition": {
+        "x": -27573.48,
+        "y": 120.731361,
+        "z": -4932.707
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_69",
+      "globalPosition": {
+        "x": -27571.5059,
+        "y": 120.717995,
+        "z": -4929.47852
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_70",
+      "globalPosition": {
+        "x": -27572.7344,
+        "y": 120.688454,
+        "z": -4924.31543
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_71",
+      "globalPosition": {
+        "x": -27567.6641,
+        "y": 120.722145,
+        "z": -4929.499
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_72",
+      "globalPosition": {
+        "x": -30010.6523,
+        "y": 85.10117,
+        "z": 2433.81055
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_73",
+      "globalPosition": {
+        "x": -30012.68,
+        "y": 85.10935,
+        "z": 2436.02539
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_74",
+      "globalPosition": {
+        "x": -30008.4063,
+        "y": 85.0788345,
+        "z": 2437.45313
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_75",
+      "globalPosition": {
+        "x": -30004.5078,
+        "y": 85.0558853,
+        "z": 2438.004
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_76",
+      "globalPosition": {
+        "x": -30004.2969,
+        "y": 85.0641251,
+        "z": 2429.55078
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_77",
+      "globalPosition": {
+        "x": -30004.9,
+        "y": 85.0646744,
+        "z": 2431.295
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_78",
+      "globalPosition": {
+        "x": -29998.7422,
+        "y": 85.03489,
+        "z": 2425.36719
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pilotDismounted",
+      "faction": "Boscali",
+      "UniqueName": "pilotDismounted_79",
+      "globalPosition": {
+        "x": -29994.7969,
+        "y": 85.00626,
+        "z": 2431.42188
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7933534,
+        "z": 0.0,
+        "w": 0.6087615
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    }
+  ],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 0,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "reserveVehicles": 2,
+      "ignoreCargoSupply": false,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 0,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "reserveVehicles": 2,
+      "ignoreCargoSupply": false,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [
+    {
+      "IsOverride": true,
+      "faction": "Primeva",
+      "UniqueName": "Airbase1",
+      "DisplayName": "Baftan Airbase",
+      "Disabled": false,
+      "Capturable": true,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 1500.0,
+      "Center": {
+        "x": -11267.0,
+        "y": 583.5,
+        "z": -30358.0
+      },
+      "SelectionPosition": {
+        "x": -11248.9,
+        "y": 583.65,
+        "z": -30197.2
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": []
+    },
+    {
+      "IsOverride": true,
+      "faction": "Boscali",
+      "UniqueName": "Airbase2",
+      "DisplayName": "Karst Airbase",
+      "Disabled": false,
+      "Capturable": true,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 1250.0,
+      "Center": {
+        "x": -37870.8,
+        "y": 337.7,
+        "z": 17986.0
+      },
+      "SelectionPosition": {
+        "x": -37753.0,
+        "y": 337.87,
+        "z": 18560.0
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": []
+    },
+    {
+      "IsOverride": false,
+      "faction": "Boscali",
+      "UniqueName": "RunwayIndicator1",
+      "DisplayName": "Landing zone",
+      "Disabled": false,
+      "Capturable": true,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 10.0,
+      "Center": {
+        "x": -27569.05,
+        "y": 119.48291,
+        "z": -4848.293
+      },
+      "SelectionPosition": {
+        "x": -27569.05,
+        "y": 119.48291,
+        "z": -4848.293
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": [
+        {
+          "Name": "Indicated runway 1",
+          "Reversable": false,
+          "Takeoff": false,
+          "Landing": true,
+          "Arrestor": false,
+          "SkiJump": false,
+          "Width": 50.0,
+          "Start": {
+            "x": -28027.6055,
+            "y": 119.5,
+            "z": -4273.00732
+          },
+          "End": {
+            "x": -27456.9023,
+            "y": 119.5,
+            "z": -4989.183
+          }
+        }
+      ]
+    },
+    {
+      "IsOverride": false,
+      "faction": "Boscali",
+      "UniqueName": "runwayIndicator2",
+      "DisplayName": "Landing zone",
+      "Disabled": true,
+      "Capturable": false,
+      "CaptureDefense": 1.0,
+      "CaptureRange": 10.0,
+      "Center": {
+        "x": -30075.2852,
+        "y": 85.4607544,
+        "z": 2251.76563
+      },
+      "SelectionPosition": {
+        "x": -30075.2852,
+        "y": 85.4607544,
+        "z": 2251.76563
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": [
+        {
+          "Name": "IndicatedRunway2",
+          "Reversable": true,
+          "Takeoff": false,
+          "Landing": true,
+          "Arrestor": false,
+          "SkiJump": false,
+          "Width": 70.0,
+          "Start": {
+            "x": -29684.75,
+            "y": 80.3245544,
+            "z": 2759.7915
+          },
+          "End": {
+            "x": -30198.8379,
+            "y": 85.49989,
+            "z": 1991.09155
+          }
+        }
+      ]
+    }
+  ],
+  "unitGroups": [],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": [
+        "StartObjective"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "WaitSecondsBombers",
+      "Faction": "",
+      "DisplayName": "WaitSecondsBombers",
+      "Hidden": false,
+      "Outcomes": [
+        "SpawnBombers"
+      ],
+      "seconds": 46.0
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "WaitSecondsBackupbomb",
+      "Faction": "",
+      "DisplayName": "WaitSecondsBackupbomb",
+      "Hidden": false,
+      "Outcomes": [
+        "SpawnBackupbomb"
+      ],
+      "seconds": 95.0
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "DestroyDam",
+      "Faction": "",
+      "DisplayName": "DestroyDam",
+      "Hidden": false,
+      "Outcomes": [
+        "StopbackupBomb",
+        "MessageDamBreak",
+        "startFloodTimers"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "targetUnits": [
+        "<MAP_UNIT>++dam1"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "WaitConfirmEvacuate soldiers1",
+      "Faction": "Boscali",
+      "DisplayName": "WaitConfirmEvacuate soldiers1",
+      "Hidden": false,
+      "Outcomes": [
+        "StartObjective_1",
+        "StopFloodDefeatTimer1",
+        "MessageRescued1"
+      ],
+      "seconds": 3.0
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "evacuate soldiers1",
+      "Faction": "Boscali",
+      "DisplayName": "Evacuate soldiers",
+      "Hidden": false,
+      "Outcomes": [
+        "StartObjective_2",
+        "StopOrCompleteObjective_6"
+      ],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.0,
+      "targetUnits": [
+        "pilotDismounted_1",
+        "pilotDismounted_2",
+        "pilotDismounted_14",
+        "pilotDismounted_17",
+        "pilotDismounted_27",
+        "pilotDismounted_4",
+        "pilotDismounted_5",
+        "pilotDismounted_13",
+        "pilotDismounted_28",
+        "pilotDismounted_29",
+        "pilotDismounted_30",
+        "pilotDismounted_31",
+        "pilotDismounted_32",
+        "pilotDismounted_35",
+        "pilotDismounted_37",
+        "pilotDismounted_38"
+      ]
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "evacuate soldiers2Visible",
+      "Faction": "Boscali",
+      "DisplayName": "Evacuate soldiers",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.0,
+      "targetUnits": [
+        "pilotDismounted_40",
+        "pilotDismounted_41",
+        "pilotDismounted_42",
+        "pilotDismounted_43",
+        "pilotDismounted_44",
+        "pilotDismounted_45",
+        "pilotDismounted_46",
+        "pilotDismounted_47",
+        "pilotDismounted_51",
+        "pilotDismounted_52",
+        "pilotDismounted_53",
+        "pilotDismounted_56",
+        "pilotDismounted_57",
+        "pilotDismounted_58",
+        "pilotDismounted_59",
+        "pilotDismounted_60",
+        "pilotDismounted_61",
+        "pilotDismounted_62",
+        "pilotDismounted_63",
+        "pilotDismounted_64",
+        "pilotDismounted_65",
+        "pilotDismounted_66",
+        "pilotDismounted_48",
+        "pilotDismounted_49",
+        "pilotDismounted_50",
+        "pilotDismounted_54"
+      ]
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "evacuate soldiers2_1",
+      "Faction": "Boscali",
+      "DisplayName": "Evacuate soldiers",
+      "Hidden": true,
+      "Outcomes": [
+        "StartObjective_3",
+        "DisableRunwayIndicator2"
+      ],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.0,
+      "targetUnits": [
+        "pilotDismounted_40",
+        "pilotDismounted_41",
+        "pilotDismounted_42",
+        "pilotDismounted_43",
+        "pilotDismounted_44",
+        "pilotDismounted_45",
+        "pilotDismounted_46",
+        "pilotDismounted_47",
+        "pilotDismounted_51",
+        "pilotDismounted_52",
+        "pilotDismounted_53",
+        "pilotDismounted_56",
+        "pilotDismounted_57",
+        "pilotDismounted_58",
+        "pilotDismounted_59",
+        "pilotDismounted_60",
+        "pilotDismounted_61",
+        "pilotDismounted_62",
+        "pilotDismounted_63",
+        "pilotDismounted_64",
+        "pilotDismounted_65",
+        "pilotDismounted_66",
+        "pilotDismounted_48",
+        "pilotDismounted_49",
+        "pilotDismounted_50",
+        "pilotDismounted_54"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "WaitConfirmEvacuate soldiers2",
+      "Faction": "Boscali",
+      "DisplayName": "WaitConfirmEvacuate soldiers",
+      "Hidden": true,
+      "Outcomes": [
+        "MessageRescued2",
+        "StopOrCompleteObjective_3"
+      ],
+      "seconds": 3.0
+    },
+    {
+      "Type": "CompleteOtherObjective",
+      "UniqueName": "PlayerRescuedEvac2First",
+      "Faction": "Boscali",
+      "DisplayName": "PlayerRescuedEvac2First",
+      "Hidden": true,
+      "Outcomes": [
+        "MessageRescued2First"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "targetObjectives": [
+        "evacuate soldiers2_1"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "timerToEvac1Flooding",
+      "Faction": "Boscali",
+      "DisplayName": "WaitSeconds",
+      "Hidden": false,
+      "Outcomes": [
+        "MessageDefeat1",
+        "StopOrCompleteObjective_1",
+        "EndGame"
+      ],
+      "seconds": 79.0
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "timerToEvac2Flooding",
+      "Faction": "Boscali",
+      "DisplayName": "WaitSeconds",
+      "Hidden": false,
+      "Outcomes": [
+        "MessageDefeat2",
+        "StopOrCompleteObjective_4",
+        "EndGame"
+      ],
+      "seconds": 262.0
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "RTB",
+      "Faction": "Boscali",
+      "DisplayName": "Return to base",
+      "Hidden": false,
+      "Outcomes": [
+        "EndGame_2",
+        "MessageVictory"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": false,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -37831.05,
+            "y": 336.858124,
+            "z": 18026.9434
+          },
+          "Range": 1000.0
+        }
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "timerToEvac1Flooding_1",
+      "Faction": "Boscali",
+      "DisplayName": "WaitSeconds",
+      "Hidden": false,
+      "Outcomes": [
+        "MessageTimeToPanic"
+      ],
+      "seconds": 57.0
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "ReachWaypoints_1Approach1",
+      "Faction": "Boscali",
+      "DisplayName": "Landing approach",
+      "Hidden": false,
+      "Outcomes": [
+        "MessageLandingMethod",
+        "StartObjective_6"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": false,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -29964.5859,
+            "y": 595.3253,
+            "z": 1451.375
+          },
+          "Range": 800.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "ReachWaypoints_1Approach2",
+      "Faction": "Boscali",
+      "DisplayName": "Landing approach",
+      "Hidden": true,
+      "Outcomes": [
+        "MessageLandingSpeed",
+        "StartObjective_8"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -28935.7383,
+            "y": 245.334869,
+            "z": -3111.59668
+          },
+          "Range": 400.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Touchdown1",
+      "Faction": "Boscali",
+      "DisplayName": "Touchdown",
+      "Hidden": true,
+      "Outcomes": [
+        "MessageTouchDown",
+        "StartObjective_9"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -28034.1855,
+            "y": 116.881035,
+            "z": -4261.277
+          },
+          "Range": 150.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "TakeoffPosition",
+      "Faction": "Boscali",
+      "DisplayName": "Reverse to take-off position",
+      "Hidden": false,
+      "Outcomes": [
+        "StartObjective_7",
+        "MessageTakeOffPosition",
+        "DisableRunwayIndicator1",
+        "StopOrCompleteObjective_5"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -28107.6582,
+            "y": 111.278992,
+            "z": -4189.12549
+          },
+          "Range": 500.0
+        }
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "WaitSeconds_1",
+      "Faction": "",
+      "DisplayName": "WaitSeconds",
+      "Hidden": false,
+      "Outcomes": [
+        "StartObjective_7",
+        "StopOrCompleteObjective_5",
+        "DisableRunwayIndicator1"
+      ],
+      "seconds": 30.0
+    },
+    {
+      "Type": "CompleteOtherObjective",
+      "UniqueName": "PlayerRescuedBothGroups",
+      "Faction": "Boscali",
+      "DisplayName": "PlayerRescuedBothGroups",
+      "Hidden": true,
+      "Outcomes": [
+        "StartObjective_4"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "targetObjectives": [
+        "WaitConfirmEvacuate soldiers2"
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "ReachWaypoints_2Approach",
+      "Faction": "Boscali",
+      "DisplayName": "Prepare for second landing",
+      "Hidden": false,
+      "Outcomes": [
+        "ActivateRunwayIndicator2",
+        "ShowMessage_13"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -25055.7773,
+            "y": 1072.29761,
+            "z": 2280.47168
+          },
+          "Range": 500.0
+        }
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "WaitSecondsPreventError",
+      "Faction": "Boscali",
+      "DisplayName": "WaitSecondsPreventError",
+      "Hidden": false,
+      "Outcomes": [
+        "RevealNeutralUnitsToPreventPopup"
+      ],
+      "seconds": 0.0
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "CancelBackingup",
+      "Faction": "Boscali",
+      "DisplayName": "CancelBackingup",
+      "Hidden": true,
+      "Outcomes": [
+        "MessageUnexpectedTakeOff1",
+        "StopOrCompleteObjective_2"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -26696.2656,
+            "y": 559.121155,
+            "z": -5620.53857
+          },
+          "Range": 1000.0
+        }
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "adviceGoCloser",
+      "Faction": "",
+      "DisplayName": "adviceGoCloser",
+      "Hidden": false,
+      "Outcomes": [
+        "messageGetCloser"
+      ],
+      "seconds": 21.0
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "closeEnoughForRescue",
+      "Faction": "Boscali",
+      "DisplayName": "closeEnoughForRescue",
+      "Hidden": true,
+      "Outcomes": [
+        "StopOrCompleteObjective_7"
+      ],
+      "completeOrder": "CompleteAny",
+      "completeSomePercent": 0.0,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -27520.2656,
+            "y": 120.063141,
+            "z": -4969.43359
+          },
+          "Range": 500.0
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective",
+      "objectivesToStart": [
+        "WaitSecondsBombers",
+        "WaitSecondsBackupbomb",
+        "DestroyDam",
+        "evacuate soldiers1",
+        "evacuate soldiers2_1",
+        "PlayerRescuedEvac2First",
+        "ReachWaypoints_1Approach1",
+        "PlayerRescuedBothGroups",
+        "WaitSecondsPreventError"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "SpawnBombers",
+      "UnitsToSpawn": [
+        "FastBomber1",
+        "FastBomber1_1"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "SpawnBackupbomb",
+      "UnitsToSpawn": [
+        "bomb_penetrator1_1",
+        "bomb_penetrator1"
+      ]
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopbackupBomb",
+      "options": "Stop",
+      "objectivesToStart": [
+        "WaitSecondsBackupbomb"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageDamBreak",
+      "Message": "The dam is breached!",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_2",
+      "objectivesToStart": [
+        "WaitConfirmEvacuate soldiers1"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_1",
+      "objectivesToStart": [
+        "TakeoffPosition",
+        "WaitSeconds_1",
+        "CancelBackingup"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageRescued1",
+      "Message": "The first group is on board. \nIf you need to, reverse to give yourself some extra take-off room.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_1",
+      "options": "Stop",
+      "objectivesToStart": [
+        "PlayerRescuedBothGroups",
+        "WaitConfirmEvacuate soldiers1",
+        "evacuate soldiers1"
+      ]
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopFloodDefeatTimer1",
+      "options": "Stop",
+      "objectivesToStart": [
+        "PlayerRescuedEvac2First",
+        "timerToEvac1Flooding",
+        "timerToEvac1Flooding_1",
+        "ReachWaypoints_1Approach1",
+        "ReachWaypoints_1Approach2",
+        "Touchdown1",
+        "adviceGoCloser",
+        "closeEnoughForRescue"
+      ]
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "EndGame",
+      "endType": "Defeat",
+      "endDelay": 6.0
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_3",
+      "objectivesToStart": [
+        "WaitConfirmEvacuate soldiers2"
+      ]
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_3",
+      "options": "Stop",
+      "objectivesToStart": [
+        "timerToEvac2Flooding",
+        "ReachWaypoints_2Approach"
+      ]
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_4",
+      "options": "Stop",
+      "objectivesToStart": [
+        "evacuate soldiers2_1",
+        "WaitConfirmEvacuate soldiers2",
+        "evacuate soldiers2Visible",
+        "PlayerRescuedBothGroups",
+        "evacuate soldiers1",
+        "WaitConfirmEvacuate soldiers1",
+        "ReachWaypoints_2Approach",
+        "PlayerRescuedEvac2First"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_4",
+      "objectivesToStart": [
+        "RTB"
+      ]
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "EndGame_2",
+      "endType": "Victory",
+      "endDelay": 6.0
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageRescued2First",
+      "Message": "What are you doing!? There are soldiers upriver waiting for evac!",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "startFloodTimers",
+      "objectivesToStart": [
+        "timerToEvac1Flooding",
+        "timerToEvac2Flooding",
+        "timerToEvac1Flooding_1"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageDefeat1",
+      "Message": "Too late… the flood has wiped out our soldiers.\nMission failed.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageDefeat2",
+      "Message": "The second group, 35 of our finest soldiers, have been lost to the flood.\nMission failed.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageRescued2",
+      "Message": "The second group is on board. Now get out of there!",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageTimeToPanic",
+      "Message": "We’re running out of time!",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_7",
+      "objectivesToStart": [
+        "evacuate soldiers2Visible",
+        "ReachWaypoints_2Approach"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageTakeOffPosition",
+      "Message": "That must be enough space. Punch it!\nTake off fast now!",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_5",
+      "options": "Stop",
+      "objectivesToStart": [
+        "TakeoffPosition",
+        "CancelBackingup"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageVictory",
+      "Message": "That was some top-notch flying - our heroes are back home, safe and sound.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "ModifyAirbase",
+      "UniqueName": "DisableRunwayIndicator1",
+      "airbase": "RunwayIndicator1",
+      "faction": {
+        "IsOverride": false
+      },
+      "disabled": {
+        "IsOverride": true,
+        "Value": true
+      },
+      "capturable": {
+        "IsOverride": false,
+        "Value": false
+      },
+      "captureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "Type": "ModifyAirbase",
+      "UniqueName": "ActivateRunwayIndicator2",
+      "airbase": "runwayIndicator2",
+      "faction": {
+        "IsOverride": false,
+        "Value": "Boscali"
+      },
+      "disabled": {
+        "IsOverride": true,
+        "Value": false
+      },
+      "capturable": {
+        "IsOverride": false,
+        "Value": false
+      },
+      "captureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "Type": "ModifyAirbase",
+      "UniqueName": "DisableRunwayIndicator2",
+      "airbase": "runwayIndicator2",
+      "faction": {
+        "IsOverride": true
+      },
+      "disabled": {
+        "IsOverride": true,
+        "Value": true
+      },
+      "capturable": {
+        "IsOverride": false,
+        "Value": false
+      },
+      "captureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "Type": "RevealUnit",
+      "UniqueName": "RevealNeutralUnitsToPreventPopup",
+      "UnitsToReveal": [
+        "gabionBunker1_2",
+        "pillbox",
+        "LCV45",
+        "LCV45_1",
+        "LCV45_2",
+        "AFV8_APC",
+        "6x6_1_AA",
+        "gabionBunker1_6",
+        "gabionBunker1",
+        "gabionBunker1_4",
+        "gabionBunker1_7",
+        "gabionBunker1_8",
+        "gabionBunker1_1",
+        "gabionBunker1_9",
+        "gabionBunker1_10",
+        "HLT-FC_1",
+        "HLT-E",
+        "6x6_1_APC",
+        "UGVDozer1",
+        "6x6_1_IFV",
+        "HLT-E_1",
+        "guardTower1_1",
+        "FuelContainer3",
+        "MunitionsPallet2",
+        "MunitionsPallet2_1",
+        "gabionBunker1_5",
+        "gabionBunker1_3",
+        "6x6_1_AT"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageUnexpectedTakeOff1",
+      "Message": "Or you could just improvise…",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_2",
+      "options": "Stop",
+      "objectivesToStart": [
+        "TakeoffPosition"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageLandingMethod",
+      "Message": "Extend gear.\nUse reverse thrust (custom axis 1) to reduce your airspeed, and follow the indicated glide slope to touch down.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_6",
+      "objectivesToStart": [
+        "ReachWaypoints_1Approach2"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageLandingSpeed",
+      "Message": "Use low throttle and forward thrust (custom axis 1) to maintain a slow approach speed.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_8",
+      "objectivesToStart": [
+        "Touchdown1"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "MessageTouchDown",
+      "Message": "After touch down, use reverse thrust to quickly slow down. Firing your landing rockets might help too!",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "ShowMessage_13",
+      "Message": "Deploy landing gear and follow the glideslope indicator.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "StartObjective_9",
+      "objectivesToStart": [
+        "adviceGoCloser",
+        "closeEnoughForRescue"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "messageGetCloser",
+      "Message": "Approach within 500 meters to pick up our troops.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_6",
+      "options": "Stop",
+      "objectivesToStart": [
+        "adviceGoCloser",
+        "closeEnoughForRescue"
+      ]
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "StopOrCompleteObjective_7",
+      "options": "Stop",
+      "objectivesToStart": [
+        "adviceGoCloser"
+      ]
+    }
+  ]
+}

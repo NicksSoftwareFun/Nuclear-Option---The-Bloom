@@ -1,0 +1,73 @@
+[Error  :   BepInEx] Unable to start Unity log writer
+[Info   :The Bloom Swarm] Creep scatter ready: 9 kinds in 3 growth sizes
+[Info   :The Bloom Swarm] WAVES planned from Bloom_Hive: 800, 1600, 3200, 4000; first in 10 s
+[Info   :The Bloom Swarm] WAVES The hive is stirring. First wave in 10 seconds
+[Info   :The Bloom Swarm] WAVES report wave=0 alive=0 toSpawn=0 packs engaged=0 moving=0 routeEnd=0 noRoute=0 nearestPack=-1 m meanDist=-1 m from (27385,-20950) flood=0 creepCells=12 scatter=0
+[Info   :The Bloom Swarm] WAVES Wave 1 of 4: 800 Bloom and 40 Skates
+[Info   :The Bloom Swarm] WAVES spawn spot 0 at (29523,-23765)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=100 toSpawn=700 packs engaged=0 moving=0 routeEnd=0 noRoute=1 nearestPack=3535 m meanDist=3535 m from (27385,-20950) flood=0 creepCells=20 scatter=0
+[Info   :The Bloom Swarm] WAVES spawn spot 1 at (28976,-22899)
+[Info   :The Bloom Swarm] WAVES spawn spot 2 at (28296,-22579)
+[Info   :The Bloom Swarm] HUDTEST menu shown
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=797 toSpawn=0 packs engaged=0 moving=4 routeEnd=0 noRoute=0 nearestPack=1783 m meanDist=2771 m from (27385,-20950) flood=0 creepCells=242 scatter=0
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] Creep scatter ground sample: MeshCollider 'terrain2_quadrant4'
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\menu_main.png
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\menu_settings.png
+[Info   :The Bloom Swarm] HUDTEST placing at (28716,78,-22681)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=768 toSpawn=0 packs engaged=0 moving=4 routeEnd=0 noRoute=0 nearestPack=1685 m meanDist=2813 m from (27385,-20950) flood=0 creepCells=387 scatter=0
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\ring.png
+[Info   :The Bloom Swarm] HUDTEST picture ring_view (own camera)
+[Info   :The Bloom Swarm] Hive rock dropped, lands at (28716,-22681) in 16 s
+[Info   :The Bloom Swarm] HUDTEST rock at (29264,1678,-23394) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock at (29196,1615,-23305) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock at (29126,1512,-23215) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock at (29058,1370,-23126) target (28716,78,-22681)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=721 toSpawn=0 packs engaged=0 moving=3 routeEnd=0 noRoute=0 nearestPack=1587 m meanDist=2853 m from (27385,-20950) flood=0 creepCells=514 scatter=66
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\rock_falling.png
+[Info   :The Bloom Swarm] HUDTEST picture rock_view (own camera)
+[Info   :The Bloom Swarm] HUDTEST rock at (28987,1182,-23034) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock at (28918,961,-22944) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock at (28849,699,-22855) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock at (28781,399,-22766) target (28716,78,-22681)
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring up)
+[Info   :The Bloom Swarm] HUDTEST picture rock_landing (own camera)
+[Info   :The Bloom Swarm] WAVES report wave=1 alive=694 toSpawn=0 packs engaged=0 moving=3 routeEnd=0 noRoute=0 nearestPack=1486 m meanDist=2804 m from (27385,-20950) flood=0 creepCells=573 scatter=124
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring up)
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring down)
+[Info   :The Bloom Swarm] WAVES Wave 2 of 4: 1600 Bloom and 40 Skates
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring down)
+[Info   :The Bloom Swarm] HUDTEST rock gone (ring down)
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\after_rock.png
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=1857 toSpawn=400 packs engaged=0 moving=14 routeEnd=0 noRoute=0 nearestPack=1356 m meanDist=2674 m from (27385,-20950) flood=0 creepCells=726 scatter=256
+[Info   :The Bloom Swarm] HUDTEST settings menu opened
+[Info   :The Bloom Swarm] Settings page opened: controlsbutton controlssettingsrewired
+[Info   :The Bloom Swarm] HUDTEST settings button 'TacviewButton' prefab 'TacviewSettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'AccessibilityButton' prefab 'AccessibilitySettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'ChatButton' prefab 'ChatSettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'HUDButton' prefab 'HUDSettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'GraphicsButton' prefab 'GraphicsSettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'AudioButton' prefab 'AudioSettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'GameplayButton' prefab 'GameplaySettings'
+[Info   :The Bloom Swarm] HUDTEST settings button 'ControlsButton' prefab 'ControlsSettingsRewired'
+[Info   :The Bloom Swarm] Bloom menu switch added to the Gameplay settings page
+[Info   :The Bloom Swarm] HUDTEST Bloom menu switch found under 'UnitsPanel', active True
+[Info   :The Bloom Swarm] HUDTEST picture C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option\BloomFrames\hudtest\settings_page.png
+[Info   :The Bloom Swarm] HUDTEST done
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2181 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1253 m meanDist=2599 m from (27385,-20950) flood=0 creepCells=902 scatter=423
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2110 toSpawn=0 packs engaged=0 moving=10 routeEnd=0 noRoute=0 nearestPack=1150 m meanDist=2615 m from (27385,-20950) flood=0 creepCells=1033 scatter=129
+[Info   :The Bloom Swarm] WAVES report wave=2 alive=2060 toSpawn=0 packs engaged=0 moving=9 routeEnd=0 noRoute=0 nearestPack=1048 m meanDist=2605 m from (27385,-20950) flood=0 creepCells=1173 scatter=0
+[Info   :The Bloom Swarm] WAVES Wave 3 of 4: 3200 Bloom and 80 Skates
+[Info   :The Bloom Swarm] WAVES Wave 3 of 4: reinforcements have arrived (6 vehicles)
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=2122 toSpawn=3100 packs engaged=0 moving=14 routeEnd=0 noRoute=0 nearestPack=948 m meanDist=2575 m from (27385,-20950) flood=0 creepCells=1303 scatter=1248
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4195 toSpawn=1000 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=851 m meanDist=2570 m from (27385,-20950) flood=0 creepCells=1522 scatter=0
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4175 toSpawn=0 packs engaged=0 moving=23 routeEnd=0 noRoute=0 nearestPack=804 m meanDist=2538 m from (27385,-20950) flood=0 creepCells=1628 scatter=2197
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4156 toSpawn=0 packs engaged=0 moving=21 routeEnd=0 noRoute=0 nearestPack=748 m meanDist=2525 m from (27385,-20950) flood=0 creepCells=1739 scatter=2651
+[Info   :The Bloom Swarm] WAVES report wave=3 alive=4105 toSpawn=0 packs engaged=0 moving=21 routeEnd=0 noRoute=0 nearestPack=698 m meanDist=2479 m from (27385,-20950) flood=0 creepCells=1840 scatter=3216
+[Info   :The Bloom Swarm] WAVES Wave 4 of 4: 4000 Bloom and 120 Skates
+[Info   :The Bloom Swarm] WAVES Wave 4 of 4: reinforcements have arrived (8 vehicles)
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4200 toSpawn=2800 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=731 m meanDist=2409 m from (27385,-20950) flood=0 creepCells=1927 scatter=0
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4200 toSpawn=600 packs engaged=0 moving=31 routeEnd=0 noRoute=0 nearestPack=782 m meanDist=2366 m from (27385,-20950) flood=0 creepCells=2046 scatter=4306
+[Info   :The Bloom Swarm] WAVES report wave=4 alive=4171 toSpawn=0 packs engaged=0 moving=28 routeEnd=0 noRoute=0 nearestPack=793 m meanDist=2334 m from (27385,-20950) flood=0 creepCells=2149 scatter=5013

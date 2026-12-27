@@ -89,6 +89,15 @@ namespace TheBloom.Swarm
         // Bridge deck segments (global), for keeping creatures on decks where the deck collider has gaps.
         private static readonly List<Vector3> deckA = new List<Vector3>(), deckB = new List<Vector3>();
         private static RoadNetwork deckNet;
+
+        /// <summary>Elevated roads that are not flagged as bridges (viaducts), global points.</summary>
+        public static readonly List<Vector3[]> ExtraDecks = new List<Vector3[]>();
+
+        public static void AddDeck(Vector3[] line)
+        {
+            ExtraDecks.Add(line);
+            deckNet = null;
+        }
         private static readonly Dictionary<long, List<int>> deckCells = new Dictionary<long, List<int>>();
         private static long Cell(float x, float z) => ((long)Mathf.FloorToInt(x / 50f) << 32) ^ (uint)Mathf.FloorToInt(z / 50f);
 
@@ -107,6 +116,8 @@ namespace TheBloom.Swarm
                     if (r == null || r.points == null || !r.IsBridge()) continue;
                     for (int k = 0; k + 1 < r.points.Count; k++) { deckA.Add(r.points[k].AsVector3()); deckB.Add(r.points[k + 1].AsVector3()); }
                 }
+                foreach (Vector3[] line in ExtraDecks)
+                    for (int k = 0; k + 1 < line.Length; k++) { deckA.Add(line[k]); deckB.Add(line[k + 1]); }
                 deckCells.Clear();
                 for (int k = 0; k < deckA.Count; k++)
                 {

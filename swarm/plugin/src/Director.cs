@@ -389,7 +389,7 @@ namespace TheBloom.Swarm
                 bool bridge;
                 Vector3 c = route.PointAt(Mathf.Max(arc, 0f), out tan, out bridge);
                 if (arc < 0f) c -= tan * (-arc);
-                float width = bridge ? narrow : wide;
+                float width = (bridge || Roads.DeckHeight(c, out _)) ? narrow : wide;
                 int cols = Mathf.Max(1, Mathf.FloorToInt(width / ColSpacing));
                 Vector3 right = new Vector3(tan.z, 0f, -tan.x);
                 Vector3 follow = atEnd ? Vector3.zero : tan * pack.AnchorSpeed;

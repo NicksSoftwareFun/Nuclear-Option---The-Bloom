@@ -83,6 +83,7 @@ namespace TheBloom.Swarm
                 camOn = true;
                 shotIndex = -1;
                 recordAt = now + 4f;
+                if (!viaductAdded) { viaductAdded = true; Roads.AddDeck(Viaduct); }
                 SwarmPlugin.Log.LogInfo($"ASSAULT start: {duration:0} s, cap {Settings.Cap}, target {Flocks.Name(boscali)}");
                 return;
             }
@@ -116,6 +117,13 @@ namespace TheBloom.Swarm
             new Vector3(-8125f, 68f, -7887f) };
 
         private static float deckLen = -1f;
+
+        // Road 59, the viaduct from the pass exit down to the bridge.
+        private static readonly Vector3[] Viaduct = {
+            new Vector3(-6670f, 189f, -11753f), new Vector3(-6701f, 177f, -11670f), new Vector3(-6774f, 148f, -11467f),
+            new Vector3(-6845f, 121f, -11272f), new Vector3(-6906f, 102f, -11106f), new Vector3(-6959f, 88f, -10961f),
+            new Vector3(-7009f, 78f, -10819f) };
+        private static bool viaductAdded;
 
         /// <summary>The side vector flipped, if needed, so the camera has the sun behind it.</summary>
         private static Vector3 SunSide(Vector3 side)
@@ -183,7 +191,11 @@ namespace TheBloom.Swarm
             {
                 var wps = new List<Vector3>();
                 float along = Vector3.Dot(p.Centroid - BridgeSouth, (BridgeNorth - BridgeSouth).normalized);
-                if (p.Centroid.z < BridgeSouth.z + 400f && along < 0f) wps.Add(BridgeSouth);
+                if (p.Centroid.z < BridgeSouth.z + 400f && along < 0f)
+                {
+                    if (p.Centroid.z < PassExit.z + 150f) wps.Add(PassExit);
+                    foreach (Vector3 v in Viaduct) if (v.z > p.Centroid.z + 50f) wps.Add(v);
+                }
                 // Every deck point still ahead of the pack, so the straight legs between them stay on the road.
                 int nearest = 0; float nd = float.MaxValue;
                 for (int q = 0; q < Deck.Length; q++) { float dd = (Deck[q] - p.Centroid).sqrMagnitude; if (dd < nd) { nd = dd; nearest = q; } }

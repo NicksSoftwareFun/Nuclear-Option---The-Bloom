@@ -127,7 +127,7 @@ namespace TheBloom.Swarm
             }
             long key = Cell(g.x, g.z);
             if (!deckCells.TryGetValue(key, out List<int> segs)) return false;
-            float best = 8f * 8f;
+            float best = 9f * 9f;
             bool found = false;
             foreach (int k in segs)
             {

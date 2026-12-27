@@ -380,7 +380,7 @@ namespace TheBloom.Swarm
             bool atEnd = pack.S >= route.Length - 0.1f;
 
             float wide = Settings.RibbonWidth.Value;
-            float narrow = Settings.BridgeRibbonWidth.Value;
+            float narrow = Assault.Active ? Mathf.Max(8f, Settings.BridgeRibbonWidth.Value) : Settings.BridgeRibbonWidth.Value;
             int placed = 0, row = 0, close = 0;
             while (placed < m.Count)
             {

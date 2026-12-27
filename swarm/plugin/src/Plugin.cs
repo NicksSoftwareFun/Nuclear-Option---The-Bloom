@@ -134,7 +134,7 @@ namespace TheBloom.Swarm
             SwimSpeedFactor = cfg.Bind("Movement", "SwimSpeedFactor", 0.35f, "Speed multiplier in water.");
             CreatureRadius = cfg.Bind("Movement", "CreatureRadius", 0.9f, "Sphere radius used for crowd spacing, m.");
             RibbonWidth = cfg.Bind("Movement", "RibbonWidth", 12f, "Width of a pack's column along a road, m.");
-            BridgeRibbonWidth = cfg.Bind("Movement", "BridgeRibbonWidth", 5f, "Column width on bridges, m.");
+            BridgeRibbonWidth = cfg.Bind("Movement", "BridgeRibbonWidth", 8f, "Column width on bridges, m.");
             RoutePenalty = cfg.Bind("Movement", "RoutePenalty", 0.12f, "Extra route cost per pack already on a road, so packs spread over parallel roads.");
             SolverPasses = cfg.Bind("Movement", "SolverPasses", 3, "Crowd spacing passes per frame.");
 

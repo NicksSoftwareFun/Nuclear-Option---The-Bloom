@@ -116,6 +116,7 @@ namespace TheBloom.Swarm
             new Vector3(-8125f, 68f, -7887f) };
 
         private static float deckLen = -1f;
+        private static float Flat(Vector3 v) => Mathf.Sqrt(v.x * v.x + v.z * v.z);
 
         /// <summary>Point on the deck centre line at fraction f of its length.</summary>
         private static Vector3 DeckPoint(float f)
@@ -205,12 +206,16 @@ namespace TheBloom.Swarm
                 else if (z < -7900f) onBridge++;
                 else pastBridge++;
             }
-            int shown = 0;
-            foreach (Pack p in Director.Packs)
+            // The three packs closest to the airport: the head of the assault.
+            var lead = new List<Pack>(Director.Packs);
+            lead.RemoveAll(q => q.Members.Count < 3);
+            lead.Sort((a, b) => Flat(a.Centroid - Airport).CompareTo(Flat(b.Centroid - Airport)));
+            float front = float.MaxValue;
+            for (int i = 0; i < Swarm.HighWater; i++) if (Swarm.IsAlive(i)) front = Mathf.Min(front, Flat(Swarm.Pos[i] - Airport));
+            SwarmPlugin.Log.LogInfo($"ASSAULT front {front:0} m from the airport");
+            for (int li = 0; li < lead.Count && li < 3; li++)
             {
-                if (shown >= 3 || p.Members.Count < 5) continue;
-                if (p.Centroid.z + Datum.originPosition.z * 0f < -11000f) continue;
-                shown++;
+                Pack p = lead[li];
                 string tn = p.Target >= 0 && Targets.Entries[p.Target].Unit != null ? Targets.Entries[p.Target].Unit.unitName : "-";
                 Vector3 g = p.Centroid;
                 SwarmPlugin.Log.LogInfo($"ASSAULT pack {p.Id} n={p.Members.Count} at ({g.x:0},{g.y:0},{g.z:0}) engaged={p.Engaged} target={tn} wp={(p.Waypoints != null ? p.Waypoints.Count : 0)} coh={p.Cohesion:0.00} s={p.S:0}/{(p.Route != null ? p.Route.Length : 0f):0} speed={p.AnchorSpeed:0.0}");
@@ -265,16 +270,11 @@ namespace TheBloom.Swarm
                     fov = 55f;
                     break;
                 case Shot.BridgeSide:
-                {
-                    Vector3 along = (BridgeNorth - BridgeSouth); along.y = 0f; along.Normalize();
-                    Vector3 perp = Vector3.Cross(Vector3.up, along);
-                    Vector3 onDeck = BridgeSouth + along * Vector3.Dot(c - BridgeSouth, along);
-                    e = onDeck + perp * 110f - along * 50f + Vector3.up * 30f;
-                    e.y = Mathf.Max(e.y, c.y + 25f);
-                    target = c + Vector3.up * 2f;
-                    fov = 40f;
+                    // High and to the side of the pack, looking down past the deck edge onto it.
+                    e = c + side * 55f - fwd * 20f + Vector3.up * 38f;
+                    target = c + fwd * 8f;
+                    fov = 42f;
                     break;
-                }
                 case Shot.DefenderView:
                     if (defender != null && !defender.disabled)
                     {
@@ -303,9 +303,9 @@ namespace TheBloom.Swarm
                     break;
                 }
                 default: // Aerial
-                    e = c - fwd * 60f + side * 40f + Vector3.up * 35f;
-                    target = c + fwd * 30f;
-                    fov = 50f;
+                    e = c - fwd * 35f + side * 20f + Vector3.up * 65f;
+                    target = c + fwd * 20f;
+                    fov = 45f;
                     break;
             }
 

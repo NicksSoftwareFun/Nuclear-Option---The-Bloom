@@ -32,6 +32,8 @@ namespace TheBloom.Swarm
         static Assault()
         {
             string[] args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "-bloomgroundcam") >= 0) { groundCam = true; Order = GroundOrder; }
+            if (Array.IndexOf(args, "-bloomnvg") >= 0) nightVision = true;
             int i = Array.IndexOf(args, "-bloomassault");
             if (i >= 0)
             {
@@ -44,6 +46,24 @@ namespace TheBloom.Swarm
         }
 
         public static bool Active => auto && stage == 1;
+
+        private static System.Reflection.MethodInfo nvSet;
+        private static System.Reflection.FieldInfo nvPost;
+
+        /// <summary>Holds the game's own spectator night vision on for the filming.</summary>
+        private static void KeepNightVision()
+        {
+            NightVision nv = NightVision.i;
+            if (nv == null) return;
+            if (nvSet == null)
+            {
+                nvSet = typeof(NightVision).GetMethod("SetActive", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                nvPost = typeof(NightVision).GetField("postProcessing", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            }
+            var vol = nvPost != null ? nvPost.GetValue(nv) as Behaviour : null;
+            if (vol != null && vol.enabled) return;
+            nvSet?.Invoke(nv, new object[] { true });
+        }
 
         private static bool MissionLoaded()
         {
@@ -90,6 +110,7 @@ namespace TheBloom.Swarm
 
             float t = now - start;
             if (recordAt > 0f && now >= recordAt) { recordAt = 0f; if (record) Recorder.Start(); }
+            if (nightVision && Time.frameCount % 60 == 0) KeepNightVision();
             if (now >= nextWave)
             {
                 nextWave = now + 10f;
@@ -263,9 +284,48 @@ namespace TheBloom.Swarm
         private static Pack focus;
         private static Unit defender;
 
-        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd }
-        private static readonly Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.BridgeEnd, Shot.Aerial, Shot.LowChase, Shot.DefenderView };
+        private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd, GroundRush }
+        private static Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.BridgeEnd, Shot.Aerial, Shot.LowChase, Shot.DefenderView };
         private const float ShotLength = 8f;
+        private static readonly Shot[] GroundOrder = { Shot.GroundRush, Shot.GroundRush, Shot.DefenderView, Shot.GroundRush, Shot.GroundRush, Shot.BridgeEnd };
+        private static bool groundCam, nightVision;
+        private static float shotLen = ShotLength;
+        private static Vector3 groundEye;
+        private static float groundF;
+
+        /// <summary>Fraction along the deck centre line of the point nearest g, and its distance from the line.</summary>
+        private static float DeckFraction(Vector3 g, out float off)
+        {
+            if (deckLen < 0f) DeckPoint(0f);
+            float run = 0f, best = float.MaxValue, bestF = 0f;
+            for (int k = 1; k < Deck.Length; k++)
+            {
+                Vector3 a = Deck[k - 1], b = Deck[k];
+                float seg = Vector3.Distance(a, b);
+                Vector3 ab = b - a; ab.y = 0f;
+                Vector3 ag = g - a; ag.y = 0f;
+                float t = Mathf.Clamp01(Vector3.Dot(ag, ab) / Mathf.Max(ab.sqrMagnitude, 0.01f));
+                float d = (ag - ab * t).magnitude;
+                if (d < best) { best = d; bestF = (run + seg * t) / deckLen; }
+                run += seg;
+            }
+            off = best;
+            return bestF;
+        }
+
+        /// <summary>The deck pack furthest north that still has open deck ahead of it.</summary>
+        private static Pack DeckLead()
+        {
+            Pack best = null; float bf = -1f;
+            foreach (Pack p in Director.Packs)
+            {
+                if (p.Members.Count < 10) continue;
+                float f = DeckFraction(p.Centroid, out float off);
+                if (off > 15f || f > 0.93f) continue;
+                if (f > bf) { bf = f; best = p; }
+            }
+            return best;
+        }
 
         public static void LateTick()
         {
@@ -273,7 +333,7 @@ namespace TheBloom.Swarm
             CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
             if (csm == null || csm.mainCamera == null || Director.Packs.Count == 0) return;
             float now = Time.time;
-            if (shotIndex < 0 || now - shotStart > ShotLength || focus == null || focus.Members.Count == 0 || !Director.Packs.Contains(focus))
+            if (shotIndex < 0 || now - shotStart > shotLen || focus == null || focus.Members.Count == 0 || !Director.Packs.Contains(focus))
                 NextShot(now);
             if (focus == null) return;
 
@@ -320,6 +380,13 @@ namespace TheBloom.Swarm
                         target = c;
                     }
                     break;
+                case Shot.GroundRush:
+                    e = groundEye;
+                    target = c + Vector3.up * 2.5f;
+                    fov = 55f;
+                    // Cut once the head of the pack has run past the lens.
+                    if (DeckFraction(c, out _) > groundF + 0.004f && st > 3f) shotLen = st;
+                    break;
                 case Shot.BridgeEnd:
                 {
                     // On the deck ahead of the pack, looking back at it as it comes on.
@@ -340,12 +407,13 @@ namespace TheBloom.Swarm
 
             // Stay above the ground.
             Vector3 le = e + origin;
+            bool lowShot = Order[shotIndex % Order.Length] == Shot.GroundRush;
             // Short ray from just above the eye, so bridge towers and cables overhead don't lift it.
-            if (Physics.Raycast(le + Vector3.up * 20f, Vector3.down, out RaycastHit h, 40f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 5f)
+            if (!lowShot && Physics.Raycast(le + Vector3.up * 20f, Vector3.down, out RaycastHit h, 40f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 5f)
                 e.y = h.point.y - origin.y + 5f;
 
             // Lift the eye until nothing solid (towers, piers, hillsides) is between it and the pack.
-            for (int tries = 0; tries < 4; tries++)
+            for (int tries = 0; tries < (lowShot ? 0 : 4); tries++)
             {
                 Vector3 a = e + origin, b = target + origin;
                 if (!Physics.Linecast(a, b + (a - b).normalized * 6f, 1 << PhysicsLayers.Statics)) break;
@@ -378,9 +446,22 @@ namespace TheBloom.Swarm
                     case Shot.BridgeEnd: p = NearestToSegment(BridgeSouth, BridgeNorth, 120f); break;
                     case Shot.DefenderView: p = PackNearDefender(out defender); break;
                     case Shot.LowChase: p = Lead(); break;
+                    case Shot.GroundRush: p = DeckLead(); break;
                     default: p = Lead(); break;
                 }
                 if (p == null) continue;
+                shotLen = ShotLength;
+                if (s == Shot.GroundRush)
+                {
+                    // A fixed spot low on the deck, 150-220 m ahead of the pack, at the lane edge.
+                    float pf = DeckFraction(p.Centroid, out _);
+                    groundF = Mathf.Min(0.985f, pf + UnityEngine.Random.Range(150f, 220f) / Mathf.Max(1f, deckLen));
+                    Vector3 spot = DeckPoint(groundF);
+                    Vector3 dir = DeckPoint(Mathf.Min(1f, groundF + 0.01f)) - DeckPoint(Mathf.Max(0f, groundF - 0.01f)); dir.y = 0f; dir.Normalize();
+                    float lane = UnityEngine.Random.value < 0.5f ? -4.5f : 4.5f;
+                    groundEye = spot + new Vector3(dir.z, 0f, -dir.x) * lane + Vector3.up * 1.1f;
+                    shotLen = 16f;
+                }
                 focus = p;
                 shotStart = now;
                 shotName = s.ToString();

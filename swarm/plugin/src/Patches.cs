@@ -55,7 +55,7 @@ namespace TheBloom.Swarm
             else
             {
                 Vector3 n = hitG - (Swarm.Pos[idx] + Vector3.up * 0.6f);
-                BloomFx.Blood(localHit, n.sqrMagnitude > 1e-4f ? n.normalized : Vector3.up, Swarm.Vel[idx], __instance.velocity);
+                BloomFx.Blood(localHit, n.sqrMagnitude > 1e-4f ? n.normalized : Vector3.up, Swarm.Vel[idx], __instance.velocity, Swarm.SizeScale * 0.6f);
             }
 
             if (!visualOnly)

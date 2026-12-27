@@ -412,7 +412,7 @@ namespace TheBloom.Swarm
                     if (crushing && Mathf.Abs(lx) < e.HalfWidth && Mathf.Abs(lz) < e.HalfLength)
                     {
                         Swarm.KilledByCrush++;
-                        BloomFx.GroundGoo(p[i] + Datum.originPosition, Vector3.zero);
+                        BloomFx.GroundGoo(p[i] + Datum.originPosition, Vector3.zero, Swarm.SizeScale * 0.6f);
                         Swarm.Kill(i);
                         continue;
                     }

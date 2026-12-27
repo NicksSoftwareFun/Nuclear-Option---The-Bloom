@@ -12,8 +12,8 @@ namespace TheBloom.Swarm
         private static ParticleSystem drops, mist;
         private static bool tried;
 
-        private static readonly Color32 Amber = new Color32(255, 150, 20, 255);
-        private static readonly Color32 AmberDark = new Color32(190, 90, 10, 255);
+        private static readonly Color32 Amber = new Color32(255, 165, 30, 255);
+        private static readonly Color32 AmberDark = new Color32(240, 125, 15, 255);
         private static readonly Color32 Purple = new Color32(120, 40, 170, 255);
         private static readonly Color32 PurpleDark = new Color32(70, 20, 110, 255);
 
@@ -136,7 +136,7 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>A round hits a Skate: a short amber spurt out of the wound plus a little mist.</summary>
-        public static void Blood(Vector3 localPos, Vector3 bodyNormal, Vector3 flyerVel, Vector3 bulletVel)
+        public static void Blood(Vector3 localPos, Vector3 bodyNormal, Vector3 flyerVel, Vector3 bulletVel, float scale = 1f)
         {
             if (!Ready()) return;
             if (!drops.isPlaying) drops.Play();
@@ -146,12 +146,14 @@ namespace TheBloom.Swarm
             {
                 // Most spray leaves the entry wound, some is carried through with the round.
                 Vector3 dir = (k < 7 ? bodyNormal : through) + Random.insideUnitSphere * 0.5f;
-                Vector3 v = flyerVel * 0.9f + dir.normalized * Random.Range(4f, 11f);
-                Color32 c = Random.value < 0.7f ? Amber : AmberDark;
-                Emit(drops, localPos, v, Random.Range(0.12f, 0.32f), Random.Range(0.5f, 1.1f), c);
+                Vector3 v = flyerVel * 0.9f + dir.normalized * Random.Range(4f, 11f) * Mathf.Sqrt(scale);
+                // Orange and purple only: no red in Bloom blood.
+                float r = Random.value;
+                Color32 c = r < 0.55f ? Amber : (r < 0.75f ? AmberDark : Purple);
+                Emit(drops, localPos, v, Random.Range(0.12f, 0.32f) * scale, Random.Range(0.5f, 1.1f), c);
             }
             for (int k = 0; k < 2; k++)
-                Emit(mist, localPos, flyerVel * 0.8f + bodyNormal * 2f + Random.insideUnitSphere, Random.Range(1.2f, 2f), Random.Range(0.4f, 0.7f), new Color32(255, 160, 40, 150));
+                Emit(mist, localPos, flyerVel * 0.8f + bodyNormal * 2f + Random.insideUnitSphere, Random.Range(1.2f, 2f) * scale, Random.Range(0.4f, 0.7f), new Color32(255, 160, 40, 150));
         }
 
         /// <summary>A Skate dies: it bursts into amber and purple goo.</summary>
@@ -178,7 +180,7 @@ namespace TheBloom.Swarm
         /// <summary>A ground creature dies: a smaller splash of amber and purple goo.</summary>
         private static int gooFrame, gooThisFrame;
 
-        public static void GroundGoo(Vector3 localPos, Vector3 push)
+        public static void GroundGoo(Vector3 localPos, Vector3 push, float scale = 1f)
         {
             if (!Ready()) return;
             if (!drops.isPlaying) drops.Play();
@@ -194,10 +196,10 @@ namespace TheBloom.Swarm
             {
                 bool purple = k % 5 >= 3;
                 Color32 c = purple ? (Random.value < 0.5f ? Purple : PurpleDark) : (Random.value < 0.6f ? Amber : AmberDark);
-                Vector3 v = push * 0.5f + new Vector3(Random.Range(-4f, 4f), Random.Range(2f, 8f), Random.Range(-4f, 4f));
-                Emit(drops, localPos + Vector3.up * 0.6f + Random.insideUnitSphere * 0.5f, v, Random.Range(0.15f, 0.45f), Random.Range(0.8f, 1.6f), c);
+                Vector3 v = push * 0.5f + new Vector3(Random.Range(-4f, 4f), Random.Range(2f, 8f), Random.Range(-4f, 4f)) * Mathf.Sqrt(scale);
+                Emit(drops, localPos + Vector3.up * (0.6f * scale) + Random.insideUnitSphere * (0.5f * scale), v, Random.Range(0.15f, 0.45f) * scale, Random.Range(0.8f, 1.6f), c);
             }
-            Emit(mist, localPos + Vector3.up * 0.8f, Vector3.up * 1.5f, Random.Range(1.8f, 2.8f), Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 140, 30, 150));
+            Emit(mist, localPos + Vector3.up * (0.8f * scale), Vector3.up * 1.5f, Random.Range(1.8f, 2.8f) * scale, Random.Range(0.6f, 1.0f), (Random.value < 0.5f) ? new Color32(110, 40, 160, 150) : new Color32(255, 140, 30, 150));
         }
 
         // Dust kicked up by the crowd, from the game's own pooled ground dust.

@@ -1,0 +1,20 @@
+== Run A (crumble, to 06 Mortar)
+Bloom sounds: 97 clips, 3794 KB
+Bloom sounds: listening to the swarm
+FELL 01 Nest by damage: True
+FPS 01 Nest mean 168 lowest 19
+FELL 02 Warren piecewise by damage: True
+FPS 02 Warren piecewise mean 158 lowest 59
+FELL 03 CoralSpire by damage: True
+FPS 03 CoralSpire mean 164 lowest 42
+FELL 04 ReefMaw close by damage: True
+FPS 04 ReefMaw close mean 167 lowest 61
+FELL 05 Rookery by damage: True
+FPS 05 Rookery mean 192 lowest 56
+FELL 06 Mortar close by damage: True
+FPS 06 Mortar close mean 164 lowest 14
+FELL 07 AcidWell by damage: True
+== Run B (Colony Assault Spectator, 200 s)
+Bloom sounds: 97 clips, 3794 KB
+Bloom sounds: listening to the swarm
+== Exceptions or errors naming The Bloom: none in either log

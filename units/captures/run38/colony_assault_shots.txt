@@ -1,0 +1,29 @@
+Run B shot list (time in the whole recording, file and time in that file, shot)
+   -4.3s  part1   -4.3s  skate chase 1086
+    5.7s  part1    5.7s  burrow Bloom_Skitter
+   12.7s  part1   12.7s  reef flank Bloom_ReefMaw
+   20.7s  part1   20.7s  skate chase 450
+   30.7s  part1   30.7s  reef back Bloom_CoralSpire
+   38.7s  part1   38.7s  birth Bloom_Skitter
+   44.2s  part1   44.2s  defender AFV8_APC
+   50.3s  part1   50.3s  reef gate Bloom_ReefNursery
+   58.3s  part1   58.3s  boulder side
+   67.3s  part1   67.3s  impact
+   81.4s  part1   81.4s  burrow Bloom_Skitter
+   88.4s  part1   88.4s  reef above Bloom_AcidWell
+   96.4s  part1   96.4s  birth Bloom_Hive
+  104.4s  part2    4.4s  hive
+  112.4s  part2   12.4s  reef air Bloom_SmokerVents
+  120.4s  part2   20.4s  defender MBT1
+  126.4s  part2   26.4s  Bloom_Plower
+  133.4s  part2   33.4s  reef flank Bloom_SeaFan
+  141.4s  part2   41.4s  fight Bloom_Skitter
+  144.4s  part2   44.4s  defender MBT1
+  150.4s  part2   50.4s  reef air Bloom_Nest
+  158.4s  part2   58.4s  air Bloom_GreatSkate
+  165.4s  part2   65.4s  Bloom_Ironback
+  168.4s  part2   68.4s  reef flank Bloom_ReefMaw
+  176.4s  part2   76.4s  fight Bloom_Lobber
+  183.5s  part2   83.5s  defender AFV8_APC
+  189.5s  part2   89.5s  reef back Bloom_CoralSpire
+  197.5s  part2   97.5s  birth Bloom_Snapjaw

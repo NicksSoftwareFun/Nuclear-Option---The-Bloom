@@ -152,7 +152,7 @@ namespace TheBloom
     // Acid on the ground after a glob has landed. It burns vehicles that stay in it, so a parked battery has to move.
     internal class AcidPool : MonoBehaviour
     {
-        private const float Radius = 13f, Lasts = 14f, Bite = 520f;
+        private const float Radius = 13f, Lasts = 24f, Bite = 380f;
         private float end, nextLook, nextBite;
         private PersistentID owner;
         private FactionHQ side;

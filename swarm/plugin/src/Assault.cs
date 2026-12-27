@@ -162,7 +162,7 @@ namespace TheBloom.Swarm
             else
             {
                 if ((wave % 3) == 0)
-                    made += SpawnOnDeck(0.03f, 0.6f, 3 * k, size, speed);
+                    made += SpawnOnDeck(0.35f, 0.8f, 3 * k, size, speed);
                 else
                     made += Director.SpawnPacks((wave % 3) == 1 ? PassExit : PassTop, 3 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);
@@ -312,8 +312,8 @@ namespace TheBloom.Swarm
             // Stay above the ground.
             Vector3 le = e + origin;
             // Short ray from just above the eye, so bridge towers and cables overhead don't lift it.
-            if (Physics.Raycast(le + Vector3.up * 20f, Vector3.down, out RaycastHit h, 40f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 2.5f)
-                e.y = h.point.y - origin.y + 2.5f;
+            if (Physics.Raycast(le + Vector3.up * 20f, Vector3.down, out RaycastHit h, 40f, 1 << PhysicsLayers.Statics) && le.y < h.point.y + 5f)
+                e.y = h.point.y - origin.y + 5f;
 
             bool fresh = now - shotStart < 0.05f;
             Vector3 prevEye = eye.ToLocalPosition() - origin, prevLook = look.ToLocalPosition() - origin;

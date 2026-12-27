@@ -123,7 +123,8 @@ namespace TheBloom.Swarm
                     return true;
                 case PilotDismounted _:
                     kind = TargetKind.Pilot;
-                    return true;
+                    // Pilots bobbing in the sea are left alone: packs would leap off bridges after them.
+                    return u.transform.position.y - Datum.originPosition.y > 1.5f;
                 case Aircraft _:
                     kind = TargetKind.Aircraft;
                     // Landed, taxiing or parked aircraft only.

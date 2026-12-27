@@ -1,0 +1,224 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using BepInEx;
+using UnityEngine;
+
+namespace BloomProbe
+{
+    // Test tool only. Start the game with -bloomfilm: flies a film camera through the Bloom demo and logs when each shot starts.
+    [BepInPlugin("nick.nuclearoption.bloomfilm", "The Bloom Film TEST BUILD", "0.1.0")]
+    [DefaultExecutionOrder(32000)]
+    public class Film : BaseUnityPlugin
+    {
+        private Unit subject;
+        private GlobalPosition anchor, eye, lookAt;
+        private bool rolling, fixedEye, fresh;
+        private Vector3 offset;
+        private float yawRate, lift, lens, startYaw, shotStart;
+        private Vector3 aimVel;
+        private float nextHide;
+        private Type canvas;
+        private readonly HashSet<Unit> shownDead = new HashSet<Unit>();
+
+        private void Awake()
+        {
+            if (!Environment.GetCommandLineArgs().Contains("-bloomfilm")) { enabled = false; return; }
+            Application.runInBackground = true;
+            canvas = Type.GetType("UnityEngine.Canvas, UnityEngine.UIModule");
+            StartCoroutine(Script());
+        }
+
+        private static IEnumerable<Unit> All(string key) => UnitRegistry.allUnits.Where(u => u != null && !u.disabled && u.definition != null && u.definition.jsonKey == key);
+        private static bool Bloom(Unit u) => u is GroundVehicle && !u.disabled && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_");
+        private static float FoeGap(Unit u)
+        {
+            float d = 99999f;
+            foreach (var o in UnitRegistry.allUnits) if (o is GroundVehicle && !o.disabled && o.NetworkHQ != null && o.NetworkHQ != u.NetworkHQ) d = Mathf.Min(d, (o.transform.position - u.transform.position).magnitude);
+            return d;
+        }
+
+        // direction is relative to the subject's heading: +z ahead of it, +x to its right
+        private void Shoot(string name, Unit u, Vector3 dir, float dist, float up, float fov, float turn)
+        {
+            subject = u; startYaw = u.transform.eulerAngles.y; offset = dir.normalized * dist; lift = up; lens = fov; yawRate = turn; fixedEye = false; fresh = true; shotStart = Time.time; rolling = true;
+            Logger.LogInfo($"FILM {DateTime.Now:HH:mm:ss.fff} t{Time.timeSinceLevelLoad:0.0} {name}");
+        }
+
+        private void LateUpdate()
+        {
+            if (!rolling || CameraStateManager.i == null || CameraStateManager.i.mainCamera == null) return;
+            if (Time.unscaledTime > nextHide)
+            {
+                nextHide = Time.unscaledTime + 0.25f;
+                foreach (var c in FindObjectsByType(canvas, FindObjectsSortMode.None).Cast<Behaviour>()) if (c.enabled && Convert.ToInt32(canvas.GetProperty("renderMode").GetValue(c)) != 2) c.enabled = false;
+            }
+            if (subject != null) anchor = subject.transform.position.ToGlobalPosition();
+            Vector3 a = anchor.ToLocalPosition() + Vector3.up * lift;
+            Vector3 aim = fresh ? a : Vector3.SmoothDamp(lookAt.ToLocalPosition(), a, ref aimVel, 0.12f, 9999f, Time.deltaTime);
+            if (fresh) aimVel = Vector3.zero;
+            lookAt = aim.ToGlobalPosition();
+            Vector3 e;
+            if (fixedEye) e = eye.ToLocalPosition();
+            else
+            {
+                e = aim + Quaternion.Euler(0f, startYaw + yawRate * (Time.time - shotStart), 0f) * offset;
+                if (Physics.Raycast(e + Vector3.up * 80f, Vector3.down, out var h, 300f, PhysicsLayers.StaticsMask) && e.y < h.point.y + 1f) e.y = h.point.y + 1f;
+            }
+            // never inside an animal or a tank
+            foreach (var o in UnitRegistry.allUnits)
+            {
+                if (o == null || o == subject || o.definition == null || !(o is GroundVehicle)) continue;
+                Vector3 gap = e - o.transform.position;
+                if (new Vector2(gap.x, gap.z).magnitude < o.definition.length * 0.55f + 1f) e.y = Mathf.Max(e.y, o.transform.position.y + o.definition.height + 2f);
+            }
+            fresh = false;
+            var cam = CameraStateManager.i.mainCamera;
+            cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(aim - e));
+            cam.fieldOfView = lens;
+        }
+
+        private int airTurn;
+        private readonly Dictionary<Unit, float> deadAt = new Dictionary<Unit, float>();
+        private void Update()
+        {
+            foreach (var u in UnitRegistry.allUnits)
+                if (u != null && u.disabled && (u is GroundVehicle || u is Aircraft) && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_") && !deadAt.ContainsKey(u)) deadAt[u] = Time.time;
+        }
+        private bool FreshDead() => deadAt.Any(d => d.Key != null && Time.time - d.Value < 0.15f && !shownDead.Contains(d.Key));
+        private Unit NewDead()
+        {
+            var u = deadAt.Where(d => d.Key != null && Time.time - d.Value < 0.15f && !shownDead.Contains(d.Key)).Select(d => d.Key).FirstOrDefault();
+            if (u != null) shownDead.Add(u);
+            return u;
+        }
+
+        private IEnumerator Script()
+        {
+            var rnd = new System.Random();
+            int turn = 0;
+            bool landed = false;
+            while (true)
+            {
+                if (!MissionManager.IsRunning || CameraStateManager.i == null || !UnitRegistry.allUnits.Any(u => u != null && u.definition != null && u.definition.jsonKey.StartsWith("Bloom_"))) { rolling = false; landed = false; turn = 0; yield return new WaitForSecondsRealtime(0.5f); continue; }
+                var fallen = NewDead();
+                if (fallen != null)
+                {
+                    float big = Mathf.Max(fallen.definition.length, 6f);
+                    Shoot("death " + fallen.definition.jsonKey, fallen, new Vector3(rnd.Next(2) * 2 - 1, 0.3f, 0.5f), fallen is Aircraft ? big * 2.2f : 9f + big * 1.3f, 1f, 52f, 4f);
+                    yield return new WaitForSeconds(fallen is Aircraft ? 6f : 2.8f);
+                    continue;
+                }
+                var flyers = UnitRegistry.allUnits.Where(o => o is Aircraft && !o.disabled && o.radarAlt > 12f && o.definition != null && o.definition.jsonKey.StartsWith("Bloom_") && !o.definition.jsonKey.EndsWith("Carrier")).ToList();
+                if (flyers.Count > 0 && (airTurn++ % 3 != 2 || !UnitRegistry.allUnits.Any(Bloom)))
+                {
+                    var f = flyers[airTurn % flyers.Count];
+                    float len = Mathf.Max(f.definition.length, f.definition.width), sd = rnd.Next(2) * 2 - 1;
+                    Vector3[] from = { new Vector3(0.8f * sd, 0.15f, 0.8f), new Vector3(0.5f * sd, 0.35f, -1f), new Vector3(1f * sd, -0.15f, 0.1f), new Vector3(0.35f * sd, 0.12f, 1f) };
+                    Shoot("air " + f.definition.jsonKey, f, from[airTurn % from.Length], len * 1.5f, 0f, 48f, 5f * sd);
+                    for (float t = 0f; t < 7f && f != null && !f.disabled; t += Time.deltaTime) yield return null;
+                    continue;
+                }
+                Unit rock = All("Bloom_HiveBoulder").FirstOrDefault(), reef = All("Bloom_Reef").FirstOrDefault(), hive = All("Bloom_Hive").FirstOrDefault();
+                if (rock != null && !landed)
+                {
+                    landed = true;
+                    Shoot("boulder side", rock, new Vector3(-0.7f, 0.12f, 0.6f), 55f, 0f, 50f, 3f);
+                    for (float t = 0f; t < 9f && rock != null && !rock.disabled; t += Time.deltaTime) yield return null;
+                    if (rock == null || rock.disabled) continue;
+                    Vector3 p = rock.transform.position, v = rock.rb.linearVelocity;
+                    float ground = Datum.LocalSeaY + 20f, fall = (v.y + Mathf.Sqrt(Mathf.Max(0f, v.y * v.y + 19.62f * (p.y - ground)))) / 9.81f;
+                    Vector3 spot = p + new Vector3(v.x, 0f, v.z) * fall, run = new Vector3(v.x, 0f, v.z).normalized;
+                    spot.y = ground;
+                    eye = (spot + run * 95f + Vector3.Cross(Vector3.up, run) * 85f + Vector3.up * 5f).ToGlobalPosition();
+                    var stop = Time.time + fall - 6f;
+                    while (Time.time < stop && rock != null && !rock.disabled) yield return null;
+                    if (rock != null && !rock.disabled)
+                    {
+                        Shoot("impact", rock, Vector3.forward, 1f, 0f, 55f, 0f);
+                        fixedEye = true;
+                        while (rock != null && !rock.disabled) yield return null;
+                        yield return new WaitForSeconds(6f);
+                    }
+                    continue;
+                }
+                if (hive == null && All("Bloom_Snapjaw").Concat(All("Bloom_BrineTyrant")).Any())
+                {
+                    string[] sea = { "Bloom_BrineTyrant", "Bloom_Snapjaw", "fight", "PatrolBoat1", "Bloom_Snapjaw", "Corvette1", "fight", "Bloom_BrineTyrant" };
+                    string want = sea[turn++ % sea.Length];
+                    var foes = UnitRegistry.allUnits.Where(o => o is Ship && !o.disabled && o.definition != null).ToList();
+                    float Near(Unit o) => foes.Where(q => q.NetworkHQ != o.NetworkHQ).Select(q => (q.transform.position - o.transform.position).magnitude).DefaultIfEmpty(99999f).Min();
+                    var pick = foes.Where(o => want == "fight" ? o.definition.jsonKey.StartsWith("Bloom_") : o.definition.jsonKey == want).OrderBy(Near).FirstOrDefault();
+                    var died = UnitRegistry.allUnits.FirstOrDefault(o => o is Ship && o.disabled && o.definition != null && o.definition.jsonKey.StartsWith("Bloom_") && shownDead.Add(o));
+                    if (died != null)
+                    {
+                        Shoot("sea death", died, new Vector3(0.9f, 0.3f, 0.5f), Mathf.Max(died.definition.length, 30f) * 1.5f, 2f, 48f, 3f);
+                        yield return new WaitForSeconds(9f);
+                        continue;
+                    }
+                    if (pick == null) { yield return null; continue; }
+                    float len = Mathf.Max(pick.definition.length, 30f), sgn = rnd.Next(2) * 2 - 1;
+                    if (want == "fight")
+                    {
+                        // from behind the swimmer, looking past it at the ships
+                        var foe = foes.Where(q => q.NetworkHQ != pick.NetworkHQ).OrderBy(q => (q.transform.position - pick.transform.position).magnitude).FirstOrDefault();
+                        var d = foe == null ? -pick.transform.forward : (pick.transform.position - foe.transform.position).normalized; d.y = 0f;
+                        Shoot("sea fight", pick, Quaternion.Euler(0f, -pick.transform.eulerAngles.y, 0f) * (d + Vector3.up * 0.22f + Vector3.Cross(Vector3.up, d) * 0.35f * sgn), len * 1.7f, 4f, 42f, 0f);
+                    }
+                    else Shoot("sea " + want, pick, new Vector3(0.8f * sgn, 0.16f, 0.75f), len * 1.35f, 2f, 48f, 3f * sgn);
+                    for (float t = 0f; t < 8f && pick != null && !pick.disabled && !foes.Any(o => o != null && o.disabled && o.definition.jsonKey.StartsWith("Bloom_") && !shownDead.Contains(o)); t += Time.deltaTime) yield return null;
+                    continue;
+                }
+                if (hive == null && UnitRegistry.allUnits.Any(x => x is Building && !x.disabled && x.definition != null && x.definition.jsonKey.StartsWith("Bloom_")))
+                {
+                    string[] col = { "wide", "Bloom_Nest", "Bloom_SpitterPolyp", "Bloom_SporePolyp", "MBT1", "Bloom_SpitterPolyp", "Bloom_Skitter", "Bloom_ReefMaw", "fight", "Bloom_SporePolyp", "MBT1", "Bloom_CoralSpire" };
+                    string want = col[turn++ % col.Length];
+                    float sgn = rnd.Next(2) * 2 - 1;
+                    var u = want == "wide" ? All("Bloom_CoralSpire").Concat(All("Bloom_Nest")).Concat(All("Bloom_ReefMaw")).FirstOrDefault() : want == "fight" ? UnitRegistry.allUnits.Where(Bloom).OrderBy(FoeGap).FirstOrDefault() : All(want).OrderBy(FoeGap).Take(2).OrderBy(x => rnd.Next()).FirstOrDefault();
+                    if (u == null) { yield return null; continue; }
+                    float len = Mathf.Max(u.definition.length, 6f);
+                    if (want == "wide") Shoot(want, u, new Vector3(0.5f * sgn, 0.4f, 1f), 150f, 5f, 48f, 2f * sgn);
+                    else if (want.EndsWith("Polyp")) Shoot(want, u, new Vector3(0.9f * sgn, 0.12f, -0.7f), 19f, 5f, 55f, 3f * sgn); // over its shoulder, toward the tanks
+                    else Shoot(want, u, new Vector3(0.7f * sgn, 0.2f, 0.75f), len * 2.2f, len * 0.25f, 50f, 3f * sgn);
+                    for (float t = 0f; t < (want == "wide" ? 9f : 7f) && u != null && !u.disabled; t += Time.deltaTime) yield return null;
+                    if (u != null && u.disabled) yield return new WaitForSeconds(2.5f);
+                    continue;
+                }
+                if (hive == null && reef == null && UnitRegistry.allUnits.Any(Bloom))
+                {
+                    var u = UnitRegistry.allUnits.Where(Bloom).OrderBy(FoeGap).Take(3).OrderBy(x => rnd.Next()).First();
+                    var foe = UnitRegistry.allUnits.Where(o => o is GroundVehicle && !o.disabled && o.NetworkHQ != null && o.NetworkHQ != u.NetworkHQ).OrderBy(o => (o.transform.position - u.transform.position).sqrMagnitude).FirstOrDefault();
+                    float size = u.definition.length, s1 = rnd.Next(2) * 2 - 1;
+                    bool near = foe != null && (foe.transform.position - u.transform.position).magnitude < 45f;
+                    if (near && turn++ % 2 == 0) Shoot("close " + foe.definition.jsonKey + " and " + u.definition.jsonKey, foe, new Vector3(s1, 0.4f, 0.5f), 30f, 1.5f, 52f, s1 * 5f);
+                    else Shoot("close " + u.definition.jsonKey, u, new Vector3(s1, 0.25f, 0.5f), 7f + size * 1.4f, 1f, 52f, s1 * 5f);
+                    for (float t = 0f; t < 6f && subject != null && !subject.disabled && !(t > 1.5f && FreshDead()); t += Time.deltaTime) yield return null;
+                    if (subject != null && subject.disabled) yield return new WaitForSeconds(2.5f);
+                    continue;
+                }
+                if (hive == null)
+                {
+                    if (reef != null && (!rolling || subject != reef)) Shoot("reef", reef, new Vector3(-0.75f, 0.12f, 0.65f), 105f, 16f, 50f, 1.5f);
+                    yield return null;
+                    continue;
+                }
+                string[] order = { "hive", "Bloom_Skitter", "fight", "Bloom_Matron", "MBT1", "Bloom_Ironback", "fight", "Bloom_Skitter", "Bloom_Lobber", "MBT1", "fight", "hive wide" };
+                string key = order[turn++ % order.Length];
+                float side = rnd.Next(2) * 2 - 1, hold = 7f;
+                if (key == "hive") { Shoot(key, hive, new Vector3((float)rnd.NextDouble() * 1.8f - 0.9f, 0.1f + 0.25f * (float)rnd.NextDouble(), 0.8f), 50f + 35f * (float)rnd.NextDouble(), 5f, 50f, -2.5f * side); hold = 8f; }
+                else if (key == "hive wide") Shoot(key, hive, new Vector3(0.3f, 0.3f, 1f), 170f, 0f, 45f, 2f);
+                else
+                {
+                    var u = key == "fight" ? UnitRegistry.allUnits.Where(Bloom).OrderBy(FoeGap).FirstOrDefault() : All(key).OrderBy(FoeGap).Take(3).OrderBy(x => rnd.Next()).FirstOrDefault();
+                    if (u == null) { yield return null; continue; }
+                    float size = u.definition.length;
+                    if (key == "MBT1") Shoot(key, u, new Vector3(side * 0.45f, 0.22f, -1f), 20f, 2f, 55f, side * -3f);
+                    else if (key == "fight") Shoot(key + " " + u.definition.jsonKey, u, new Vector3(side, 0.28f, 0.15f), 10f + size * 1.5f, 1.5f, 50f, side * 5f);
+                    else Shoot(key, u, new Vector3(side * 0.6f, 0.16f, 0.9f), 5f + size * 1.25f, size * 0.12f, 50f, side * 4f);
+                }
+                for (float t = 0f; t < hold && subject != null && !(subject.disabled && t > 3f); t += Time.deltaTime) yield return null;
+            }
+        }
+    }
+}

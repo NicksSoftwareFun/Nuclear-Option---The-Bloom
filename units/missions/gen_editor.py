@@ -1,0 +1,58 @@
+import json, copy, math, random
+B='/mnt/project-files/raptorswarm/units/unity/Missions/'; col=json.load(open(B+'TEST - The Bloom Colony Spectator.json')); land=json.load(open(B+'TEST - The Bloom Landing.json'))
+rot=lambda deg: dict(x=0.0,y=math.sin(math.radians(deg)/2),z=0.0,w=math.cos(math.radians(deg)/2)); P=lambda x,y,z: dict(x=float(x),y=float(y),z=float(z)); o=dict(IsOverride=False,Value=0.0)
+E=lambda n,f,t,u,r: dict(Type='DestroyUnits',UniqueName=n,Faction=f,DisplayName=t,Hidden=False,Outcomes=[r],completeOrder='CompleteAll',completeSomePercent=.5,targetUnits=u)
+END=[dict(Type='EndGame',UniqueName=n,endType='Victory',endDelay=8.0) for n in ('end win','end lost')]
+def flyer(d,t,name,x,y,z,h,mounts,speed,faction='Primeva'):
+    a=copy.deepcopy(land['aircraft'][0]); a.update(type=t,faction=faction,UniqueName=name,globalPosition=P(x,y,z),rotation=rot(h),playerControlled=False,startingSpeed=float(speed),skill=.8); a['savedLoadout']=dict(Selected=[dict(Key=k) for k in mounts]); d['aircraft'].append(a); return name
+QUIL=['Bloom_Quillback_Spit','Bloom_Quillback_Quills']; SKATE=['Bloom_AcidSacs']
+def building(t,name,x,z,h,opts='',y=19.9,scenery=False):
+    b=dict(type=t,faction='Primeva',UniqueName=name,globalPosition=P(x,y,z),rotation=rot(h),CaptureStrength=dict(o),CaptureDefense=dict(o))
+    if scenery: b['indestructible']=False; b['faction']=''
+    else: b.update(capturable=False,factoryOptions=dict(productionType=opts,productionTime=0.0))
+    return b
+
+# 1. every Bloom thing an author can place, with settings on the hive, nest and reef
+d=copy.deepcopy(col); d['aircraft']=copy.deepcopy(land['aircraft']); X,Z=33150,-36250; rnd=random.Random(5)
+d['buildings'].append(building('Bloom_Hive','Main hive',X+150,Z-20,270,'bloom:wave=10,first=15,every=100,alive=24,mix=1'))
+for b in d['buildings']:
+    if b['type']=='Bloom_Nest': b['factoryOptions']['productionType']='bloom:wave=4,first=40,every=80,alive=8,mix=0'
+d['buildings'].append(building('Bloom_Reef','Reef Hurler',39600,-36300,-90,'bloom:throw=45,again=150,count=2,wave=8,every=0,alive=20,mix=0',y=0))
+kinds='RockSlab RockTooth RockPile BrainCoral StagCoral TableCoral TubeSponge SmallFan EggNest WormTubes CoralSpike Whips'.split(); used=[(b['globalPosition']['x'],b['globalPosition']['z']) for b in d['buildings']]; n=0
+while n<48:
+    a=rnd.uniform(0,6.283); r=rnd.uniform(60,190); x,z=X+45+r*math.cos(a),Z+r*math.sin(a)*.8
+    if any((x-u)**2+(z-v)**2<20**2 for u,v in used) or (x<X-40 and abs(z-Z)<50): continue
+    used.append((x,z)); d['scenery'].append(building('Bloom_'+kinds[n%12],f'{kinds[n%12]} {n//12+1}',x,z,rnd.uniform(0,360),scenery=True)); n+=1
+q=[flyer(d,'Bloom_Quillback',f'Quillback {i+1}',X+260+i*60,95,Z-80+i*90,270,QUIL,30) for i in range(2)]; [flyer(d,'Bloom_GreatSkate',f'Great Skate {i+1}',X+5200+i*17000,900+i*150,Z+300+i*500,270,SKATE,150) for i in range(3)]
+for f in d['factions']:
+    f['AIAircraftLimit']=0
+    if f['factionName']=='Primeva': f['supplies']=[dict(UnitType=t,Count=c) for t,c in (('Bloom_Skitter',60),('Bloom_Lobber',8),('Bloom_Ironback',6),('Bloom_Matron',4))]
+d['missionSettings']['description']='A Bloom colony has taken root in the desert. Fly a Chicane with a small armoured group and burn it out before the reef off the coast throws more hives ashore.'; d['missionSettings']['allowRespawn']=True
+goal=[b['UniqueName'] for b in d['buildings'] if b['type'] in ('Bloom_Hive','Bloom_Nest','Bloom_SpitterPolyp','Bloom_SporePolyp')]
+d['objectives']=[dict(Type='None',UniqueName='Mission Start',Faction='',DisplayName='',Hidden=True,Outcomes=['start']),E('Burn out the colony','Boscali','Destroy the hive, the nest and the polyps',goal,'end win'),E('Stop the tanks','Primeva','Stop the tanks',[v['UniqueName'] for v in d['vehicles']],'end lost')]
+d['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Burn out the colony','Stop the tanks'])]+END
+json.dump(d,open(B+'TEST - Bloom Colony Assault.json','w'),indent=1)
+w=copy.deepcopy(d); w['aircraft'][0].update(playerControlled=False,UniqueName='BDF Chicane 1'); json.dump(w,open(B+'TEST - Bloom Colony Assault Spectator.json','w'),indent=1)
+
+# 2. flyers against stock tanks, air defence and helicopters
+f=copy.deepcopy(col); f['buildings']=[]; f['aircraft']=[]
+for v in f['vehicles']: v['holdPosition']=True
+def add(t,name,x,z):
+    v=copy.deepcopy(f['vehicles'][0]); v.update(type=t,UniqueName=name,globalPosition=P(x,21.5,z)); f['vehicles'].append(v)
+add('SPAAG1','BDF SPAAG 1',f['vehicles'][0]['globalPosition']['x']-60,-36300); add('SPAAG1','BDF SPAAG 2',f['vehicles'][0]['globalPosition']['x']-60,-36120)
+x0=f['vehicles'][0]['globalPosition']['x']; foes=[flyer(f,'Bloom_Quillback',f'Quillback {i+1}',x0+5200+i*70,140+i*12,-36420+i*120,270,QUIL,45) for i in range(4)]+[flyer(f,'Bloom_GreatSkate',f'Great Skate {i+1}',x0+9000+i*900,1100+i*120,-36300+i*260,270,SKATE,160) for i in range(3)]
+for i in range(2): a=copy.deepcopy(land['aircraft'][0]); a.update(UniqueName=f'BDF Chicane {i+1}',playerControlled=False,globalPosition=P(x0-1500,110,-36350+i*200)); f['aircraft'].append(a)
+for g in f['factions']: g['supplies']=[]; g['AIAircraftLimit']=0
+f['missionSettings']['description']='Quillbacks and Great Skates attack a column of tanks.'
+f['objectives']=[d['objectives'][0],E('Kill the flyers','Boscali','Kill the flyers',foes,'end win'),E('Stop the column','Primeva','Stop the column',[v['UniqueName'] for v in f['vehicles']],'end lost')]
+f['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Kill the flyers','Stop the column'])]+END
+json.dump(f,open(B+'TEST - The Bloom Flyers Spectator.json','w'),indent=1); print(len(d['buildings']),len(d['scenery']),len(f['aircraft']),len(f['vehicles']))
+
+# 3. do Quillbacks stay in the air with nobody shooting at them
+c=copy.deepcopy(f); c['aircraft']=[a for a in c['aircraft'] if a['type']=='Bloom_Quillback'][:2]+[a for a in c['aircraft'] if a['type']=='AttackHelo1'][:1]
+for i,a in enumerate(c['aircraft'][:2]): a['globalPosition']=P(x0+2500,140,-36300+i*120)
+c['aircraft'][2]['globalPosition']=P(x0-9000,110,-36300); c['aircraft'][2]['savedLoadout']=dict(Selected=[])
+t=copy.deepcopy(f['vehicles'][0]); t.update(type='Truck2-L'); c['vehicles']=[]
+for i in range(4): v=copy.deepcopy(t); v.update(UniqueName=f'BDF Truck {i+1}',globalPosition=P(x0,21.5,-36350+i*40)); c['vehicles'].append(v)
+c['objectives']=[d['objectives'][0],E('Stop the column','Primeva','Stop the column',[v['UniqueName'] for v in c['vehicles']],'end lost')]; c['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Stop the column'])]+END
+c['missionSettings']['description']='Two Quillbacks hunt a few trucks.'; json.dump(c,open(B+'TEST - The Bloom Quillback Hunt.json','w'),indent=1)

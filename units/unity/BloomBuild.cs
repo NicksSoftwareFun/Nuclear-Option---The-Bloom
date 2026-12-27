@@ -1,0 +1,650 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+// Builds every Bloom prefab, material, animator and definition from the imported meshes and the stock donors.
+public static class BloomBuild
+{
+    const string DS = "Assets/Blueprinter/_donotship/";
+    public const string M = "Assets/Blueprinter/Mods/TheBloom/";
+    static readonly System.Text.StringBuilder log = new System.Text.StringBuilder();
+
+    // ---------- helpers
+    static T Stock<T>(string path) where T : UnityEngine.Object
+    {
+        var o = AssetDatabase.LoadAssetAtPath<T>(DS + path);
+        if (o == null) throw new Exception("stock asset missing: " + path);
+        return o;
+    }
+    static GameObject StockPrefab(string n) => Stock<GameObject>("GameObject/" + n + "_PLACEHOLDER.prefab");
+    static ScriptableObject StockData(string n) => Stock<ScriptableObject>("MonoBehaviour/" + n + "_PLACEHOLDER.asset");
+    static Component Get(GameObject g, string type, int index = 0)
+    {
+        var c = g.GetComponents<Component>().Where(x => x != null && x.GetType().Name == type).ToArray();
+        return index < c.Length ? c[index] : null;
+    }
+    static Component Need(GameObject g, string type) => Get(g, type) ?? throw new Exception(type + " missing on " + g.name);
+    static Component AddLike(GameObject g, string type)
+    {
+        foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetName().Name == "Assembly-CSharp" ? a.GetType(type) : null; if (t != null) return g.AddComponent(t); }
+        throw new Exception("type " + type);
+    }
+    // sets a serialized field by path; throws when the name is wrong so that a typo never ships quietly
+    static void Set(SerializedObject so, string path, object v)
+    {
+        var p = so.FindProperty(path);
+        if (p == null) throw new Exception("no field " + path + " on " + so.targetObject.GetType().Name);
+        switch (p.propertyType)
+        {
+            case SerializedPropertyType.Float: p.floatValue = Convert.ToSingle(v); break;
+            case SerializedPropertyType.Integer: p.intValue = Convert.ToInt32(v); break;
+            case SerializedPropertyType.Enum: p.intValue = Convert.ToInt32(v); break;
+            case SerializedPropertyType.Boolean: p.boolValue = (bool)v; break;
+            case SerializedPropertyType.String: p.stringValue = (string)v; break;
+            case SerializedPropertyType.Vector3: p.vector3Value = (Vector3)v; break;
+            case SerializedPropertyType.ObjectReference: p.objectReferenceValue = (UnityEngine.Object)v; break;
+            default: throw new Exception("type of " + path + " " + p.propertyType);
+        }
+    }
+    static void Edit(UnityEngine.Object o, params object[] kv)
+    {
+        var so = new SerializedObject(o);
+        for (int i = 0; i < kv.Length; i += 2) Set(so, (string)kv[i], kv[i + 1]);
+        so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(o);
+    }
+    static void Arr(UnityEngine.Object o, string path, params UnityEngine.Object[] items)
+    {
+        var so = new SerializedObject(o); var p = so.FindProperty(path);
+        if (p == null) throw new Exception("no array " + path + " on " + o.GetType().Name);
+        p.arraySize = items.Length;
+        for (int i = 0; i < items.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    static void Size(UnityEngine.Object o, string path, int n)
+    {
+        var so = new SerializedObject(o); var p = so.FindProperty(path);
+        if (p == null) throw new Exception("no array " + path + " on " + o.GetType().Name);
+        p.arraySize = n; so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    static void Kill(GameObject g, params string[] types)
+    {
+        foreach (var t in types) foreach (var c in g.GetComponents<Component>().Where(x => x != null && x.GetType().Name == t).ToArray()) UnityEngine.Object.DestroyImmediate(c);
+    }
+    static void Drop(Transform root, string name) { var t = root.Find(name); if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject); }
+    static T SaveData<T>(T o, string path) where T : ScriptableObject
+    {
+        var old = AssetDatabase.LoadAssetAtPath<T>(path);
+        if (old == null) { AssetDatabase.CreateAsset(o, path); return o; }
+        o.name = old.name; EditorUtility.CopySerialized(o, old); UnityEngine.Object.DestroyImmediate(o); EditorUtility.SetDirty(old); return old;
+    }
+    static ScriptableObject CloneData(string donor, string path, params object[] kv)
+    {
+        var c = UnityEngine.Object.Instantiate(StockData(donor)); c.name = Path.GetFileNameWithoutExtension(path);
+        c = SaveData(c, path); Edit(c, kv); return c;
+    }
+    static void Folder(string f) { if (!Directory.Exists(f)) Directory.CreateDirectory(f); }
+
+    // ---------- import settings
+    [MenuItem("The Bloom/1 Import settings")]
+    public static string Import()
+    {
+        log.Clear();
+        foreach (var f in new[] { "Prefabs/Units", "Prefabs/Buildings", "Definitions", "Weapons", "Meshes", "Materials", "Textures", "Animation", "Effects", "Icons", "Missions", "Sounds" }) Folder(M + f);
+        AssetDatabase.Refresh();
+        foreach (var p in Directory.GetFiles(M + "Textures", "*.png"))
+        {
+            var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); bool nrm = p.Contains("_normal"), mask = p.Contains("_mask");
+            var type = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            int size = mask || p.Contains("_glow") || p.Contains("Skitter_") || p.Contains("AcidSac") || p.Contains("Lobber_") || p.Contains("HiveBoulder") || p.Contains("ReefFlinger") ? 1024 : 2048;
+            if (ti.maxTextureSize == size && ti.textureType == type && ti.sRGBTexture == !(nrm || mask) && ti.streamingMipmaps) continue;
+            ti.textureType = type; ti.sRGBTexture = !(nrm || mask); ti.mipmapEnabled = true; ti.streamingMipmaps = true; ti.maxTextureSize = size; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4; ti.SaveAndReimport();
+        }
+        foreach (var p in Directory.GetFiles(M + "Icons", "*.png"))
+        {
+            var ti = (TextureImporter)AssetImporter.GetAtPath(p.Replace('\\', '/')); if (ti.textureType == TextureImporterType.Sprite && ti.spriteImportMode == SpriteImportMode.Single) continue;
+            ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single; ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.maxTextureSize = 512; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.SaveAndReimport();
+        }
+        foreach (var p in Directory.GetFiles(M + "Meshes", "*.fbx"))
+        {
+            var path = p.Replace('\\', '/'); var mi = (ModelImporter)AssetImporter.GetAtPath(path); var takes = mi.defaultClipAnimations; bool rig = takes.Length > 0;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.Import; mi.isReadable = path.Contains("BloomGrowth") || path.Contains("HiveRock"); mi.importCameras = false; mi.importLights = false;
+            mi.animationType = rig ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None; mi.importAnimation = rig; mi.animationCompression = ModelImporterAnimationCompression.Optimal; mi.maxBonesPerVertex = 4;
+            if (rig)
+            {
+                var keep = new List<ModelImporterClipAnimation>();
+                foreach (var t in takes)
+                {
+                    var n = t.takeName.Substring(t.takeName.LastIndexOf('|') + 1); n = n.Substring(n.LastIndexOf('_') + 1); int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot);
+                    if (keep.Any(k => k.name == n)) continue;
+                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop"; keep.Add(t);
+                }
+                mi.clipAnimations = keep.ToArray(); log.AppendLine(Path.GetFileName(p) + " clips " + string.Join(",", keep.Select(k => k.name + ":" + k.firstFrame + "-" + k.lastFrame)));
+            }
+            mi.SaveAndReimport();
+        }
+        return log.ToString();
+    }
+
+    // ---------- materials
+    public static Material Mat(string n, float glow = 2.2f)
+    {
+        var path = M + "Materials/Bloom_" + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); var sh = Shader.Find("Universal Render Pipeline/Lit");
+        if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+        m.shader = sh; Func<string, Texture2D> T = k => AssetDatabase.LoadAssetAtPath<Texture2D>(M + "Textures/" + n + "_" + k + ".png");
+        if (T("albedo") == null) throw new Exception("no albedo for " + n);
+        m.SetTexture("_BaseMap", T("albedo")); m.SetTexture("_MainTex", T("albedo")); m.SetColor("_BaseColor", n == "ImpactRim" ? new Color(.36f, .34f, .36f) : Color.white); m.SetTexture("_BumpMap", T("normal")); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP");
+        m.SetTexture("_MetallicGlossMap", T("mask")); m.SetFloat("_Smoothness", .85f); m.SetFloat("_Metallic", 0f); m.EnableKeyword("_METALLICSPECGLOSSMAP");
+        m.SetTexture("_EmissionMap", T("glow")); m.SetColor("_EmissionColor", Color.white * glow); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+    }
+    static GameObject Fbx(string n) => AssetDatabase.LoadAssetAtPath<GameObject>(M + "Meshes/" + n + ".fbx") ?? throw new Exception("no mesh " + n);
+    static AnimationClip Clip(string n, string c) => AssetDatabase.LoadAllAssetsAtPath(M + "Meshes/" + n + ".fbx").OfType<AnimationClip>().FirstOrDefault(x => x.name == c);
+
+    // ---------- animator: speed picks idle, walk or run; pace scales the leg speed; attack plays on neck and head only
+    static AnimatorController Anim(string n, float walkAt, float runAt)
+    {
+        var path = M + "Animation/Bloom_" + n + ".controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path);
+        ac.AddParameter("speed", AnimatorControllerParameterType.Float); ac.AddParameter(new AnimatorControllerParameter { name = "pace", type = AnimatorControllerParameterType.Float, defaultFloat = 1f }); ac.AddParameter("attack", AnimatorControllerParameterType.Trigger);
+        BlendTree bt; var st = ac.CreateBlendTreeInController("Move", out bt, 0); bt.blendType = BlendTreeType.Simple1D; bt.blendParameter = "speed"; bt.useAutomaticThresholds = false;
+        bt.AddChild(Clip(n, "Idle") ?? Clip(n, "Swim"), 0f); var walk = Clip(n, "Walk") ?? Clip(n, "Swim"); if (walk != null) bt.AddChild(walk, walkAt); var run = Clip(n, "Run"); if (run != null) bt.AddChild(run, runAt);
+        st.speedParameterActive = true; st.speedParameter = "pace";
+        var atk = Clip(n, "Attack");
+        if (atk != null)
+        {
+            var mask = new AvatarMask { name = "Bloom_" + n + "_upper" }; mask.AddTransformPath(Fbx(n).transform, true);
+            for (int i = 0; i < mask.transformCount; i++) { var leaf = mask.GetTransformPath(i); leaf = leaf.Substring(leaf.LastIndexOf('/') + 1); mask.SetTransformActive(i, leaf == "neck" || leaf == "head" || leaf == "jaw" || leaf == "sac"); }
+            AssetDatabase.CreateAsset(mask, M + "Animation/Bloom_" + n + "_upper.mask");
+            var sm = new AnimatorStateMachine { name = "Attack", hideFlags = HideFlags.HideInHierarchy }; AssetDatabase.AddObjectToAsset(sm, ac);
+            ac.AddLayer(new AnimatorControllerLayer { name = "Attack", defaultWeight = 1f, avatarMask = mask, blendingMode = AnimatorLayerBlendingMode.Override, stateMachine = sm });
+            var none = sm.AddState("None"); var a = sm.AddState("Attack"); a.motion = atk; sm.defaultState = none; var go = none.AddTransition(a); go.AddCondition(AnimatorConditionMode.If, 0, "attack"); go.duration = .08f; go.hasExitTime = false; var back = a.AddTransition(none); back.hasExitTime = true; back.exitTime = .92f; back.duration = .15f;
+        }
+        EditorUtility.SetDirty(ac); return ac;
+    }
+
+    // model child: skinned mesh plus LOD1 under a LODGroup on the unit root
+    static GameObject Model(GameObject root, string n, float y, AnimatorController ac, float cull, float glow = 2.2f)
+    {
+        var g = (GameObject)UnityEngine.Object.Instantiate(Fbx(n)); g.name = "model"; g.transform.SetParent(root.transform, false); g.transform.localPosition = new Vector3(0, y, 0); g.transform.localRotation = Quaternion.Euler(0, 180, 0); var mat = Mat(n, glow);
+        Renderer hi = null, lo = null;
+        foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { r.sharedMaterials = new[] { mat }; if (r.name.EndsWith("_LOD1")) lo = r; else hi = r; var s = r as SkinnedMeshRenderer; if (s != null) { s.updateWhenOffscreen = false; s.quality = SkinQuality.Bone4; var b = s.localBounds; b.Expand(b.size * .15f); s.localBounds = b; } }
+        var lg = root.GetComponent<LODGroup>(); if (lg == null) lg = root.AddComponent<LODGroup>();
+        lg.SetLODs(lo != null ? new[] { new LOD(.08f, new[] { hi }), new LOD(cull, new[] { lo }) } : new[] { new LOD(cull, new[] { hi }) }); lg.RecalculateBounds();
+        var an = g.GetComponent<Animator>(); if (ac != null) { if (an == null) an = g.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullCompletely; } else if (an != null) UnityEngine.Object.DestroyImmediate(an);
+        return g;
+    }
+
+    // ---------- weapons
+    class Wpn { public string id, name; public float range, minRange, vel, grav = 1, drag, pierce, blast, spread, rate, reload = 6, life = 3, tracer = 1, size = 1, surf = .3f, air, tier = 4; public int mag = 1; public bool los = true, arc; public string sound; public string hit = "bulletHit"; public Vector3 muzzle; }
+    static ScriptableObject Info(Wpn w)
+    {
+        return CloneData("Gun12.7mm", M + "Weapons/Bloom_" + w.id + ".asset", "effectiveness.antiSurface", w.surf, "effectiveness.antiAir", w.air, "targetRequirements.lineOfSight", w.los, "targetRequirements.maxRange", w.range, "targetRequirements.minRange", w.minRange, "weaponName", w.name, "shortName", w.name.ToUpperInvariant(), "description", w.name,
+            "muzzleVelocity", w.vel, "maxSpeed", w.vel, "dragCoef", w.drag, "gravMult", w.grav, "pierceDamage", w.pierce, "blastDamage", w.blast, "armorTierEffectiveness", w.tier, "visibilityWhenFired", 600f, "targetRequirements.minAlignment", 30f, "costPerRound", 0f, "massPerRound", 0f);
+    }
+    static Component MakeGun(GameObject donorGun, Transform parent, Component unit, Rigidbody rb, Wpn w)
+    {
+        var g = (GameObject)UnityEngine.Object.Instantiate(donorGun, parent); g.name = w.id; g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; Kill(g, "MeshRenderer", "MeshFilter");
+        var au = g.GetComponents<AudioSource>(); for (int i = au.Length - 1; i > 0; i--) UnityEngine.Object.DestroyImmediate(au[i]);
+        au[0].clip = null; au[0].playOnAwake = false; au[0].minDistance = 12; au[0].maxDistance = 900; au[0].spatialBlend = 1;
+        var muzzle = g.transform.Find("muzzle"); Kill(muzzle.gameObject, "ParticleSystemRenderer", "ParticleSystem"); muzzle.localPosition = w.muzzle; muzzle.localRotation = Quaternion.identity;
+        var gun = Need(g, "Gun"); var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/" + w.sound + ".wav");
+        Edit(gun, "attachedUnit", unit, "info", Info(w), "ammo", 0, "tracerRatio", w.tracer, "tracerSize", w.size, "bulletSelfDestruct", w.life, "bulletSpread", w.spread, "fireRate", w.rate, "reloadTime", w.reload, "magazineCapacity", w.mag, "magazines", 9999, "startLoaded", true, "Rearmable", false, "velocityInherit", rb, "fireStart", clip, "fireSustained", null, "fireEnd", null, "volume", 1f, "pitch", 1f, "pitchVariation", .12f,
+            "impactEffectGround", StockPrefab(w.hit + "_dirt"), "impactEffectConcrete", StockPrefab(w.hit + "_concrete"), "impactEffectArmor", StockPrefab(w.hit + "_armour"));
+        Arr(gun, "fireSounds", clip); Arr(gun, "muzzleParticles"); Arr(gun, "muzzles", muzzle); return gun;
+    }
+
+    // ---------- ground creatures
+    class Beast { public string id, name, code, desc; public float pivot, mass, onroad, offroad, walkAt, runAt; public Vector3 boxC, boxS, bellyC, bellyS, mouth; public float pierceArmor, pierceTol, blastArmor, blastTol, fireTol, over; public float value, tier, len, wid, hgt, visible, leader; public float surf, air; public bool obstacle; public float turn = 90; public Wpn[] guns; }
+    static readonly Beast[] beasts =
+    {
+        new Beast { id = "Skitter", name = "Skitter", code = "SKIT", desc = "The common Bloom ground beast. It bites whatever it can reach and throws the spines on its back at anything it cannot.", pivot = 2.025f, mass = 6400, onroad = 45, offroad = 40, walkAt = 3f, runAt = 11f,
+            boxC = new Vector3(0, 0.225f, -0.15f), boxS = new Vector3(1.95f, 1.65f, 5.1f), bellyC = new Vector3(0, -0.525f, -0.15f), bellyS = new Vector3(1.5f, 0.75f, 3.9f), mouth = new Vector3(0, 0.15f, 2.55f), pierceArmor = 0, pierceTol = 12, blastTol = .05f, fireTol = 3, over = 8, value = .4f, tier = 1, len = 9.9f, wid = 3.6f, hgt = 3.9f, visible = 2500, surf = .3f, air = .1f, obstacle = false, turn = 140,
+            guns = new[] { new Wpn { id = "Skitter_Bite", name = "Bite", range = 19, vel = 60, grav = 0, pierce = 420, rate = 80, mag = 60, life = .35f, tracer = 100000, spread = 3, surf = .45f, tier = 8, sound = "bite", muzzle = new Vector3(0, -0.15f, 1.35f) },
+                           new Wpn { id = "Skitter_Spines", name = "Thrown spines", range = 650, minRange = 13, vel = 190, grav = 1, drag = .1f, pierce = 170, rate = 240, mag = 8, reload = 7, life = 5, tracer = 1, size = .8f, spread = 9, surf = .22f, air = .12f, tier = 3, sound = "spines", muzzle = new Vector3(0, 1.35f, -1.35f) } } },
+        new Beast { id = "Lobber", name = "Lobber", code = "LOB", desc = "Throws balls of acid in a high arc from the glowing sac under its jaw.", pivot = 1.95f, mass = 10400, onroad = 16, offroad = 15, walkAt = 2.2f, runAt = 0,
+            boxC = new Vector3(0, 0.15f, 0), boxS = new Vector3(2.25f, 1.8f, 6), bellyC = new Vector3(0, -0.6f, 0), bellyS = new Vector3(1.65f, 0.75f, 4.2f), mouth = new Vector3(0, 1.35f, 2.55f), pierceArmor = 0, pierceTol = 25, blastTol = .1f, fireTol = 4, over = 8, value = .9f, tier = 1, len = 10.5f, wid = 4.5f, hgt = 4.8f, visible = 3000, surf = .5f, air = 0, obstacle = false,
+            guns = new[] { new Wpn { id = "Lobber_Acid", name = "Acid lob", range = 1100, minRange = 60, vel = 112, grav = 1, pierce = 380, blast = 1.2f, rate = 40, mag = 3, reload = 11, life = 40, tracer = 1, size = 5, spread = 6, surf = .5f, los = false, arc = true, tier = 5, sound = "lob", hit = "grenadeHit", muzzle = new Vector3(0, 0.15f, 1.5f) } } },
+        new Beast { id = "Ironback", name = "Ironback", code = "IRON", desc = "A slow digger under overlapping shell plates. Small arms do little to it from the front or the top.", pivot = 2.55f, mass = 42000, onroad = 16, offroad = 15, walkAt = 1.8f, runAt = 0,
+            boxC = new Vector3(0, 0.525f, 0), boxS = new Vector3(3.9f, 2.85f, 7.5f), bellyC = new Vector3(0, -0.9f, 0), bellyS = new Vector3(3, 1.05f, 5.4f), mouth = new Vector3(0, -0.3f, 4.5f), pierceArmor = 165, pierceTol = 40, blastArmor = 1100, blastTol = .25f, fireTol = 8, over = 14, value = 4f, tier = 4, len = 12.9f, wid = 5.4f, hgt = 6.3f, visible = 3500, surf = .5f, air = 0, obstacle = true, turn = 60,
+            guns = new[] { new Wpn { id = "Ironback_Gore", name = "Gore", range = 24, vel = 60, grav = 0, pierce = 900, rate = 40, mag = 60, life = .42f, tracer = 100000, spread = 2, surf = .6f, tier = 10, sound = "bite", muzzle = new Vector3(0, 0, 1.2f) },
+                           new Wpn { id = "Ironback_Spit", name = "Heavy acid spit", range = 420, minRange = 19, vel = 120, grav = 1, pierce = 520, rate = 100, mag = 4, reload = 9, life = 6, tracer = 1, size = 3.5f, spread = 5, surf = .4f, tier = 6, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0.15f, 1.2f) } } },
+        new Beast { id = "Matron", name = "Matron", code = "MATR", desc = "The largest Bloom animal that walks on land, half again as long as a Tyrannosaurus. It sprays acid up close and spits at range.", pivot = 5.4f, mass = 76000, onroad = 30, offroad = 28, walkAt = 3.2f, runAt = 0,
+            boxC = new Vector3(0, 1.5f, 0), boxS = new Vector3(3.9f, 4.2f, 9), bellyC = new Vector3(0, -1.95f, 0), bellyS = new Vector3(3.6f, 2.4f, 4.2f), mouth = new Vector3(0, 1.5f, 6.75f), pierceArmor = 60, pierceTol = 120, blastArmor = 1100, blastTol = .3f, fireTol = 15, over = 25, value = 14f, tier = 5, len = 19.5f, wid = 6.75f, hgt = 12.45f, visible = 6000, surf = .8f, air = .3f, obstacle = true, turn = 70,
+            guns = new[] { new Wpn { id = "Matron_Spray", name = "Acid spray", range = 95, vel = 62, grav = .8f, pierce = 260, rate = 420, mag = 70, reload = 8, life = 2.2f, tracer = 1, size = 2.6f, spread = 45, surf = .7f, air = .1f, tier = 7, sound = "spray", muzzle = new Vector3(0, 0, 1.2f) },
+                           new Wpn { id = "Matron_Spit", name = "Acid bolt", range = 1700, minRange = 50, vel = 330, grav = 1, pierce = 720, blast = .15f, rate = 75, mag = 3, reload = 8, life = 8, tracer = 1, size = 5, spread = 4, surf = .6f, air = .3f, tier = 8, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1.2f) } } },
+    };
+
+    // the plugin takes the gore materials from the Skitter prefab, because a material made at run time has no compiled shader variant to draw with
+    static Material GoreMat(string n, bool see, float bright)
+    {
+        // sixteen shapes on one sheet, a particle picks one of them
+        var t = AssetDatabase.LoadAssetAtPath<Texture2D>(M + "Effects/" + n + ".png") ?? throw new Exception("no sheet " + n);
+        var mp = M + "Effects/Bloom_" + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(mp); var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit"); if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, mp); }
+        m.shader = sh; m.SetTexture("_BaseMap", t); m.SetColor("_BaseColor", new Color(bright, bright, bright, 1));
+        m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", 5); m.SetFloat("_DstBlend", 10); m.SetFloat("_SrcBlendAlpha", 1); m.SetFloat("_DstBlendAlpha", 10); m.SetFloat("_ZWrite", 0); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = see ? 3000 : 3001; EditorUtility.SetDirty(m); return m;
+    }
+    static void GoreKit(GameObject g)
+    {
+        foreach (var x in new[] { new { n = "goreDrops", m = GoreMat("GoreDrops", false, 1.9f) }, new { n = "goreMist", m = GoreMat("GoreMist", true, 1.3f) } }) { var c = GameObject.CreatePrimitive(PrimitiveType.Quad); UnityEngine.Object.DestroyImmediate(c.GetComponent<Collider>()); c.name = x.n; c.GetComponent<MeshRenderer>().sharedMaterial = x.m; c.transform.SetParent(g.transform, false); c.SetActive(false); }
+        // the faction emblem travels the same way
+        foreach (var x in new[] { new { n = "emblem", s = "Emblem" }, new { n = "emblemGray", s = "EmblemGray" } }) { var c = new GameObject(x.n); c.AddComponent<SpriteRenderer>().sprite = Icon(x.s); c.transform.SetParent(g.transform, false); c.SetActive(false); }
+    }
+    static Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>(M + "Icons/" + n + ".png") ?? throw new Exception("no icon " + n);
+
+    static GameObject BuildBeast(Beast b)
+    {
+        var donor = StockPrefab("LCV45"); var g = (GameObject)UnityEngine.Object.Instantiate(donor); g.name = "Bloom_" + b.id; g.transform.position = Vector3.zero;
+        Kill(g, "MeshRenderer", "MeshFilter", "SetGlobalParticles", "MeshCollider"); Drop(g.transform, "axle1"); Drop(g.transform, "axle2");
+        var rb = g.GetComponent<Rigidbody>(); rb.mass = b.mass; var hide = Stock<PhysicsMaterial>("PhysicsMaterial/TankTread_PLACEHOLDER.physicMaterial");
+        var box = g.GetComponent<BoxCollider>(); float top = b.boxC.y + b.boxS.y / 2, low = b.bellyC.y - b.bellyS.y / 2; box.center = new Vector3(b.boxC.x, (top + low) / 2, b.boxC.z); box.size = new Vector3(b.boxS.x, top - low, b.boxS.z); box.sharedMaterial = hide; box.enabled = true; // one box only: the ground ray starts at the pivot and would hit a second box below it
+        foreach (var a in g.GetComponents<AudioSource>()) UnityEngine.Object.DestroyImmediate(a);
+        var model = Model(g, b.id, -b.pivot, Anim(b.id, b.walkAt, b.runAt), .006f); model.transform.localScale *= 1.5f; g.GetComponent<LODGroup>().RecalculateBounds();
+        var unit = Need(g, "GroundVehicle"); float k = b.mass * 50f;
+        Edit(unit, "topSpeedOnroad", b.onroad, "topSpeedOffroad", b.offroad, "suspensionTravel", b.pivot + b.mass * 9.81f / k, "springRate", k, "dampingRate", b.mass * 6f, "wreckage", null, "parachuteSystem", null, "engineIdleSound", null, "engineDriveSound", null); Size(unit, "wheels", 0);
+        var part = Need(g, "UnitPart"); Edit(part, "mass", b.mass, "armorProperties.pierceArmor", b.pierceArmor, "armorProperties.blastArmor", b.blastArmor, "armorProperties.fireArmor", 0f, "armorProperties.pierceTolerance", b.pierceTol, "armorProperties.blastTolerance", b.blastTol, "armorProperties.fireTolerance", b.fireTol, "armorProperties.overpressureLimit", b.over); Size(part, "damageEffects", 0);
+        // the turret is the mouth: an empty pivot that aims, with one gun per attack
+        var tu = g.transform.Find("mgTurret").gameObject; tu.name = "mouth"; tu.transform.localPosition = b.mouth; var turret = Need(tu, "Turret"); Size(turret, "criticalParts", 0); Kill(tu, "UnitPart", "MeshRenderer", "MeshFilter", "BoxCollider");
+        var scan = tu.transform.Find("scanner"); scan.localPosition = new Vector3(0, .75f, 0); var aim = new GameObject("aim").transform; aim.SetParent(tu.transform, false); var donorGun = tu.transform.Find("mgBarrel").gameObject; var guns = b.guns.Select(w => MakeGun(donorGun, aim, unit, rb, w)).ToArray(); UnityEngine.Object.DestroyImmediate(donorGun);
+        var so = new SerializedObject(turret); var ws = so.FindProperty("weaponStations"); ws.arraySize = guns.Length;
+        for (int i = 0; i < guns.Length; i++) { var w = ws.GetArrayElementAtIndex(i).FindPropertyRelative("Weapons"); w.arraySize = 1; w.GetArrayElementAtIndex(0).objectReferenceValue = guns[i]; }
+        so.ApplyModifiedPropertiesWithoutUndo(); bool arc = b.guns.Any(w => w.arc);
+        Edit(turret, "elevationTransform", aim, "traverseRate", b.turn, "elevationRate", 90f, "minElevation", -35f, "maxElevation", 70f, "traverseRange", 1000f, "targetAssessmentInterval", 1f, "lockTime", .3f, "aimSolver.artillery", arc, "aimSolver.allowHighTrajectory", arc, "aimSolver.rakeAmount", .5f);
+        var det = Need(tu, "TargetDetector"); Edit(det, "checkInterval", 2f, "visualRange", Mathf.Max(1500f, b.guns.Max(w => w.range) * 1.4f));
+        var def = CloneData("LCV45", M + "Definitions/Bloom_" + b.id + ".asset", "jsonKey", "Bloom_" + b.id, "unitName", "Bloom " + b.name, "code", b.code, "description", b.desc, "visibleRange", b.visible, "IsObstacle", b.obstacle, "captureCapacity", 0, "captureStrength", b.mass / 5000f, "length", b.len, "width", b.wid, "height", b.hgt, "value", b.value, "mass", b.mass, "manpower", 0f, "armorTier", b.tier, "CanSlingLoad", false, "spawnOffset", new Vector3(0, b.pivot + .1f, 0), "roleIdentity.antiSurface", b.surf, "roleIdentity.antiAir", b.air, "radarSize", b.mass / 20000f);
+        if (b.id == "Skitter") GoreKit(g); Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Units/Bloom_" + b.id + ".prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("beast " + b.id + " ok"); return pre;
+    }
+    static GameObject Save(GameObject g, string rel)
+    {
+        var p = PrefabUtility.SaveAsPrefabAsset(g, M + rel, out bool ok); UnityEngine.Object.DestroyImmediate(g); if (!ok) throw new Exception("save failed " + rel); return p;
+    }
+
+    [MenuItem("The Bloom/2 Build beasts")]
+    public static string Beasts() { log.Clear(); foreach (var b in beasts) BuildBeast(b); AssetDatabase.SaveAssets(); return log.ToString(); }
+
+    // ---------- swimmers: a patrol boat clone whose hull is hidden inside the animal; the boat's hull parts stay as hit boxes and keep it afloat
+    class Swimmer { public string id, name, code, desc; public float scale = 1, load = 1, speed, standoff, pierceArmor, pierceTol, blastTol, value, tier, len, wid, hgt, visible, thrust = 1, surf, air; public Vector3 mouth, headSize; public Wpn[] guns; }
+    static readonly Swimmer[] swimmers =
+    {
+        new Swimmer { id = "Snapjaw", name = "Snapjaw", code = "SNAP", desc = "A long-jawed hunter the size of a patrol boat. It spits acid from a distance and bites hulls open up close.", speed = 95, thrust = 1.6f, standoff = 400, pierceArmor = 60, pierceTol = 500, blastTol = 130, value = 22, tier = 2, len = 34, wid = 9, hgt = 9, visible = 5000, surf = .8f, air = .1f, mouth = new Vector3(0, 1.3f, 14.7f), headSize = new Vector3(2.6f, 2.2f, 7f),
+            guns = new[] { new Wpn { id = "Snapjaw_Bite", name = "Bite", range = 70, vel = 90, grav = 0, pierce = 2600, blast = .4f, rate = 40, mag = 60, life = .8f, tracer = 100000, spread = 2, surf = .8f, tier = 10, sound = "bite", muzzle = new Vector3(0, 0, 1.5f) },
+                           new Wpn { id = "Snapjaw_Spit", name = "Acid bolt", range = 3200, minRange = 60, vel = 430, grav = 1, pierce = 760, blast = .8f, rate = 150, mag = 6, reload = 8, life = 14, tracer = 1, size = 7, spread = 2, surf = .7f, air = .15f, tier = 8, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1.5f) } } },
+        new Swimmer { id = "BrineTyrant", name = "Brine Tyrant", code = "TYRT", desc = "A mosasaur fifty metres long. It shells ships and the shore with heavy acid and throws spines at aircraft that come too close.", scale = 1.6f, load = 4.1f, thrust = 5f, speed = 65, standoff = 1400, pierceArmor = 160, pierceTol = 1200, blastTol = 340, value = 140, tier = 4, len = 50, wid = 13, hgt = 16, visible = 9000, surf = .9f, air = .4f, mouth = new Vector3(0, 1.9f, 21f), headSize = new Vector3(2.8f, 2.4f, 6f),
+            guns = new[] { new Wpn { id = "Tyrant_Bile", name = "Heavy acid", range = 5200, minRange = 150, vel = 620, grav = 1, pierce = 1500, blast = 6f, rate = 110, mag = 6, reload = 11, life = 16, tracer = 1, size = 12, spread = 1.5f, surf = .9f, tier = 10, sound = "lob", hit = "grenadeHit", muzzle = new Vector3(0, 0, 2f) },
+                           new Wpn { id = "Tyrant_Spines", name = "Spine volley", range = 2600, vel = 850, grav = 1, pierce = 330, blast = .08f, rate = 480, mag = 40, reload = 8, life = 5, tracer = 2, size = 1.2f, spread = 7, surf = .3f, air = .6f, tier = 4, sound = "spines", muzzle = new Vector3(0, .5f, 1f) },
+                           new Wpn { id = "Tyrant_Bite", name = "Bite", range = 100, vel = 110, grav = 0, pierce = 5200, blast = 1.2f, rate = 30, mag = 60, life = 1f, tracer = 100000, spread = 2, surf = 1f, tier = 12, sound = "bite", muzzle = new Vector3(0, 0, 2f) } } },
+    };
+    static GameObject BuildSwimmer(Swimmer w)
+    {
+        const float Pivot = 2.5f; // the boat's pivot rides this far above the water
+        var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("PatrolBoat1")); g.name = "Bloom_" + w.id; g.transform.position = Vector3.zero;
+        Drop(g.transform, "lights_external"); Drop(g.transform, "stern/turretMount_R"); Drop(g.transform, "stern/missileStation"); Drop(g.transform, "bow/obstructionCone_F"); Drop(g.transform, "bow/turret_F/barrel/recoil");
+        foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) UnityEngine.Object.DestroyImmediate(r); foreach (var f in g.GetComponentsInChildren<MeshFilter>(true)) UnityEngine.Object.DestroyImmediate(f);
+        var gp = new SerializedObject(Need(g, "SetGlobalParticles")).FindProperty("systems"); Arr(Need(g, "SetGlobalParticles"), "systems", Enumerable.Range(0, gp.arraySize).Select(i => gp.GetArrayElementAtIndex(i).objectReferenceValue).Where(x => x != null).ToArray());
+        foreach (var n in new[] { "stern/engineSound", "stern/thrustSound" }) g.transform.Find(n).GetComponent<AudioSource>().clip = null;
+        var bridge = g.transform.Find("bridge"); bridge.localPosition = new Vector3(0, .6f, -1f);
+        // no water jets on an animal: they left a row of round puffs behind the tail
+        foreach (var ps in g.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name.Contains("thruster")) { var em = ps.emission; em.enabled = false; }
+        // the ship script sets size and opacity of the wake itself, so they are changed there: an animal leaves a thin wake and no bow wave over its head
+        var shp = new SerializedObject(Need(g, "Ship")); var wk = shp.FindProperty("wakeParticles");
+        for (int i = 0; i < wk.arraySize; i++)
+        {
+            var e = wk.GetArrayElementAtIndex(i); var sys = e.FindPropertyRelative("system").objectReferenceValue; if (sys == null) continue; bool spray = sys.name == "bowSpray", foam = sys.name == "bowFoam";
+            foreach (var f in new[] { "minSize", "maxSize" }) e.FindPropertyRelative(f).floatValue *= spray ? .4f : foam ? .25f : .3f;
+            foreach (var f in new[] { "maxLife", "minLife" }) e.FindPropertyRelative(f).floatValue *= spray ? .5f : .5f;
+            e.FindPropertyRelative("maxOpacity").floatValue = spray ? .3f : foam ? .35f : .45f;
+        }
+        shp.ApplyModifiedPropertiesWithoutUndo(); var bs = g.transform.Find("bow/bowSpray"); if (bs != null) bs.localPosition += new Vector3(0, 0, -9f);
+        foreach (var p in g.GetComponentsInChildren<Component>(true).Where(c => c != null && c.GetType().Name == "ShipPart").ToArray())
+        {
+            var so = new SerializedObject(p); float m = so.FindProperty("mass").floatValue + (p.name == "stern" ? 1000f : 0f), d = so.FindProperty("displacement").floatValue;
+            Edit(p, "mass", m * w.load, "displacement", d * w.load, "structuralThreshold", -1000000f, "armorProperties.pierceArmor", w.pierceArmor, "armorProperties.pierceTolerance", w.pierceTol, "armorProperties.blastArmor", 60f, "armorProperties.blastTolerance", w.blastTol); Size(p, "damageEffects", 0);
+        }
+        var prop = Need(g.transform.Find("stern").gameObject, "ShipPropulsion"); Edit(prop, "thrust", 220000f * w.thrust, "steeringThrust", 60000f * w.thrust);
+        var ship = Need(g, "Ship"); var rb = g.GetComponent<Rigidbody>(); Edit(Need(g, "ShipAI"), "standoffDistance", w.standoff);
+        var tu = g.transform.Find("bow/turret_F").gameObject; tu.name = "mouth"; tu.transform.position = new Vector3(0, w.mouth.y / w.scale - Pivot, w.mouth.z / w.scale);
+        var hb = tu.GetComponent<BoxCollider>(); hb.size = w.headSize; hb.center = new Vector3(0, 0, -w.headSize.z / 2);
+        var aim = tu.transform.Find("barrel"); aim.name = "aim"; Kill(aim.gameObject, "AudioSource"); aim.localPosition = Vector3.zero; var old = aim.Find("gun"); if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+        var turret = Need(tu, "Turret"); var donorGun = StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject; var guns = w.guns.Select(x => MakeGun(donorGun, aim, ship, rb, x)).ToArray();
+        Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); ws.arraySize = guns.Length;
+        for (int i = 0; i < guns.Length; i++) { var a = ws.GetArrayElementAtIndex(i).FindPropertyRelative("Weapons"); a.arraySize = 1; a.GetArrayElementAtIndex(0).objectReferenceValue = guns[i]; }
+        ts.ApplyModifiedPropertiesWithoutUndo(); Edit(turret, "elevationTransform", aim, "traverseRate", 80f, "elevationRate", 60f, "minElevation", -25f, "maxElevation", 75f, "traverseRange", 1000f, "targetAssessmentInterval", 1f, "lockTime", .3f);
+        var model = Model(g, w.id, -Pivot, Anim(w.id, 4f, 0f), .004f); if (w.scale != 1f) { g.transform.localScale = Vector3.one * w.scale; model.transform.localScale = model.transform.localScale / w.scale; g.GetComponent<LODGroup>().RecalculateBounds(); }
+        var def = CloneData("PatrolBoat1", M + "Definitions/Bloom_" + w.id + ".asset", "jsonKey", "Bloom_" + w.id, "unitName", "Bloom " + w.name, "code", w.code, "description", w.desc, "visibleRange", w.visible, "captureCapacity", 0, "length", w.len, "width", w.wid, "height", w.hgt, "value", w.value, "mass", 97500f * w.load, "manpower", 0f, "armorTier", w.tier, "spawnOffset", new Vector3(0, Pivot * w.scale, 0), "roleIdentity.antiSurface", w.surf, "roleIdentity.antiAir", w.air, "roleIdentity.antiMissile", 0f, "shipInfo.mass", 55000f * w.load, "shipInfo.topSpeed", w.speed, "radarSize", w.load);
+        Edit(ship, "definition", def); var pre = Save(g, "Prefabs/Units/Bloom_" + w.id + ".prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("swimmer " + w.id + " ok"); return pre;
+    }
+    [MenuItem("The Bloom/6 Build swimmers")]
+    public static string Swimmers() { log.Clear(); foreach (var w in swimmers) BuildSwimmer(w); AssetDatabase.SaveAssets(); return log.ToString(); }
+
+    // ---------- hive: a vehicle depot clone with coral, growth and glowing props around it
+    static void Prop(Transform root, string n, float x, float z, float yaw, float s, float sink)
+    {
+        var g = (GameObject)UnityEngine.Object.Instantiate(Fbx(n)); g.name = n; Kill(g, "Animator"); var h = new GameObject(n).transform; h.SetParent(root, false); h.localPosition = new Vector3(x, -sink, z); h.localEulerAngles = new Vector3(0, yaw, 0); h.localScale = Vector3.one * s; g.transform.SetParent(h, false); g.transform.localRotation = Quaternion.Euler(0, 180, 0) * g.transform.localRotation;
+        var rr = g.GetComponentsInChildren<Renderer>(); foreach (var r in rr) { r.sharedMaterials = new[] { Mat(n, 2.4f) }; r.shadowCastingMode = n == "BloomGrowth" ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On; }
+        var lg = h.gameObject.AddComponent<LODGroup>(); lg.SetLODs(new[] { new LOD(n == "BloomGrowth" ? .012f : .008f, rr) }); lg.RecalculateBounds();
+    }
+    static MeshCollider RootCollider(GameObject root, Renderer r, string name)
+    {
+        var sk = r as SkinnedMeshRenderer; Mesh src; if (sk != null) { src = new Mesh(); sk.BakeMesh(src, true); } else src = r.GetComponent<MeshFilter>().sharedMesh;
+        var to = root.transform.worldToLocalMatrix * r.transform.localToWorldMatrix; var m = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.vertices = src.vertices.Select(v => to.MultiplyPoint3x4(v)).ToArray(); var tr = src.triangles; m.triangles = tr; m.RecalculateNormals(); m.RecalculateBounds();
+        var path = M + "Meshes/" + name + ".asset"; var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old == null) { AssetDatabase.CreateAsset(m, path); old = m; } else { EditorUtility.CopySerialized(m, old); EditorUtility.SetDirty(old); }
+        var mc = root.AddComponent<MeshCollider>(); mc.sharedMesh = old; mc.sharedMaterial = Stock<PhysicsMaterial>("PhysicsMaterial/TankTread_PLACEHOLDER.physicMaterial"); return mc;
+    }
+    static void Glow(Transform root, Vector3 at, float range, float power)
+    {
+        var l = new GameObject("glow").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.localPosition = at; l.type = LightType.Point; l.color = new Color(1f, .45f, .1f); l.range = range; l.intensity = power; l.shadows = LightShadows.None;
+    }
+    static void Strip(GameObject g, Transform[] keep)
+    {
+        foreach (var t in g.transform.Cast<Transform>().ToArray()) if (!keep.Contains(t)) UnityEngine.Object.DestroyImmediate(t.gameObject);
+    }
+
+    // ---------- Bloom structures: turrets, nest and the buildings of a captured base
+    class Struct { public string id, name, code, desc, mesh, sheet, node, ruin; public float value, tier = 3, pierceArmor = 60, pierceTol = 200, blastArmor = 60, blastTol = 8, len, wid, hgt, visible = 6000, minEl, maxEl; public Wpn gun; public float surf, air; }
+    static readonly Struct[] structs =
+    {
+        new Struct { id = "SpitterPolyp", name = "Spitter Polyp", code = "SPIT", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "A rooted mouth that spits acid at anything on the ground.", value = .8f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 45, len = 7, wid = 7, hgt = 7, visible = 2500, minEl = -10, maxEl = 60, surf = .6f, air = .1f,
+            gun = new Wpn { id = "Spitter_Acid", name = "Acid stream", range = 1900, minRange = 8, vel = 430, grav = 1, pierce = 640, blast = .4f, rate = 130, mag = 6, reload = 6, life = 9, tracer = 1, size = 4.5f, spread = 1, surf = .6f, air = .1f, tier = 7, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, .1f, 4.3f) } },
+        new Struct { id = "SporePolyp", name = "Spore Polyp", code = "SPOR", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "Throws clusters of bursting spores at aircraft.", value = 1.2f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 30, len = 7, wid = 7, hgt = 9, visible = 3000, minEl = 5, maxEl = 85, surf = .05f, air = .9f,
+            gun = new Wpn { id = "Spore_Burst", name = "Spore burst", range = 3600, minRange = 40, vel = 480, grav = .4f, pierce = 60, blast = .45f, rate = 85, mag = 8, reload = 5, life = 8, tracer = 1, size = 3f, spread = 10, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 5.6f) } },
+        new Struct { id = "ReefMaw", name = "Reef Maw", code = "MAW", sheet = "BloomReefD", ruin = "ReefMaw_Ruin", desc = "A cavern of living reef grown over a hangar.", value = 4, len = 28, wid = 33, hgt = 18 },
+        new Struct { id = "CoralSpire", name = "Coral Spire", code = "SPIRE", sheet = "BloomReefA", ruin = "CoralSpire_Ruin", desc = "A tall growth that watches the ground around it.", value = 2, len = 14, wid = 14, hgt = 25 },
+        new Struct { id = "ReefNursery", name = "Reef Nursery", code = "NURS", sheet = "BloomReefA", ruin = "ReefNursery_Ruin", desc = "Warm pools where young Bloom grow.", value = 5, len = 19, wid = 26, hgt = 13 },
+        new Struct { id = "AcidWell", name = "Acid Well", code = "WELL", sheet = "BloomReefA", ruin = "AcidWell_Ruin", desc = "Two swollen sacs of stored acid.", value = 1.5f, pierceArmor = 5, pierceTol = 30, blastArmor = 0, blastTol = 2, len = 14, wid = 14, hgt = 8 },
+        new Struct { id = "SmokerVents", name = "Smoker Vents", code = "VENT", sheet = "BloomReefB", ruin = "SmokerVents_Ruin", desc = "Hot mineral chimneys that keep a colony warm.", value = 4, len = 17, wid = 20, hgt = 23 },
+        new Struct { id = "SeaFan", name = "Sea Fan", code = "FAN", sheet = "BloomReefB", ruin = "SeaFan_Ruin", desc = "A wide fan that feels movement in the air.", value = 1.5f, pierceTol = 40, blastTol = 3, len = 11, wid = 13, hgt = 17 },
+        new Struct { id = "ReefWallA", mesh = "ReefWall", node = "ReefWall_A", name = "Reef Wall", code = "WALL", sheet = "BloomReefB", desc = "A ridge of rock and spines.", value = .4f, tier = 5, pierceArmor = 300, pierceTol = 500, blastArmor = 200, blastTol = 12, len = 6, wid = 18, hgt = 7 },
+        new Struct { id = "ReefWallB", mesh = "ReefWall", node = "ReefWall_B", name = "Reef Wall, tall", code = "WALL", sheet = "BloomReefB", desc = "A ridge of rock and spines.", value = .4f, tier = 5, pierceArmor = 300, pierceTol = 500, blastArmor = 200, blastTol = 12, len = 6, wid = 18, hgt = 9 },
+    };
+    // puts a mesh file under a parent, facing +Z, with one material on every part
+    static GameObject Place(Transform parent, string mesh, string sheet, float glow = 2.2f)
+    {
+        var m = (GameObject)UnityEngine.Object.Instantiate(Fbx(mesh)); m.name = mesh; Kill(m, "Animator"); m.transform.rotation = Quaternion.Euler(0, 180, 0) * m.transform.rotation; m.transform.SetParent(parent, true); m.transform.position = parent.position;
+        foreach (var r in m.GetComponentsInChildren<Renderer>(true)) r.sharedMaterials = new[] { Mat(sheet, glow) };
+        foreach (var t in m.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = parent.gameObject.layer; return m;
+    }
+    static void NoLod(GameObject g) { foreach (var r in g.GetComponentsInChildren<Renderer>(true).Where(r => r.name.EndsWith("_LOD1")).ToArray()) UnityEngine.Object.DestroyImmediate(r.gameObject); }
+    static void Lods(GameObject on, Renderer[] rr, float cut, float cull)
+    {
+        var hi = rr.Where(r => !r.name.EndsWith("_LOD1")).ToArray(); var lo = rr.Where(r => r.name.EndsWith("_LOD1")).ToArray(); var lg = on.GetComponent<LODGroup>(); if (lg == null) lg = on.AddComponent<LODGroup>();
+        lg.SetLODs(lo.Length > 0 ? new[] { new LOD(cut, hi), new LOD(cull, lo) } : new[] { new LOD(cull, hi) }); lg.RecalculateBounds();
+    }
+    static GameObject Ruin(string mesh)
+    {
+        var g = new GameObject("Bloom_" + mesh); g.layer = 6; var m = Place(g.transform, mesh, "BloomReefC", 1f); var rr = m.GetComponentsInChildren<Renderer>(); Lods(g, rr, .05f, .006f); RootCollider(g, rr[0], mesh + "_collider"); return Save(g, "Prefabs/Buildings/Bloom_" + mesh + ".prefab");
+    }
+    static GameObject BuildStruct(Struct b)
+    {
+        bool tur = b.gun != null; string donor = tur ? "Emplacement1_23mm" : "storageTank", data = tur ? donor : "StorageTank"; var ruin = b.ruin == null ? null : Ruin(b.ruin);
+        var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab(donor)); g.name = "Bloom_" + b.id; g.transform.position = Vector3.zero;
+        Strip(g, tur ? new[] { g.transform.Find("traverse"), g.transform.Find("scanner") } : new Transform[0]); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "BuildingLights");
+        var m = Place(g.transform, b.mesh ?? b.id, b.sheet); if (b.node != null) foreach (var r in m.GetComponentsInChildren<Renderer>().ToArray()) if (r.name != b.node && r.name != b.node + "_LOD1") UnityEngine.Object.DestroyImmediate(r.gameObject);
+        var rr = m.GetComponentsInChildren<Renderer>(); var body = tur ? rr.First(r => r.name == "base") : rr.First(r => !r.name.EndsWith("_LOD1")); RootCollider(g, body, b.id + "_collider");
+        var unit = Need(g, "Building");
+        if (tur)
+        {
+            var tr = g.transform.Find("traverse"); Strip(tr.gameObject, new Transform[0]); Kill(tr.gameObject, "MeshRenderer", "MeshFilter"); tr.localPosition = Vector3.zero; tr.localRotation = Quaternion.identity;
+            var all = m.GetComponentsInChildren<Transform>(); Transform head = all.First(t => t.name == "turret"), barrel = all.First(t => t.name == "barrel"), top = all.First(t => t.name == "scanner"); float hinge = barrel.position.y; float topY = top.position.y;
+            var aim = new GameObject("aim").transform; aim.gameObject.layer = g.layer; aim.SetParent(tr, false); aim.localPosition = new Vector3(0, hinge, 0); head.SetParent(tr, true); barrel.SetParent(aim, true);
+            var gun = MakeGun(StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject, aim, unit, null, b.gun); var tubes = barrel.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("muzzle_")).ToArray();
+            if (tubes.Length > 0)
+            {
+                var mz = new List<UnityEngine.Object>(); foreach (var t in tubes) { var e = new GameObject("muzzle").transform; e.SetParent(gun.transform, false); e.position = t.position; e.localRotation = Quaternion.identity; mz.Add(e); }
+                UnityEngine.Object.DestroyImmediate(gun.transform.Find("muzzle").gameObject); Arr(gun, "muzzles", mz.ToArray()); Edit(gun, "proximityTimer", true);
+            }
+            var turret = Need(tr.gameObject, "Turret"); Size(turret, "criticalParts", 0); Size(turret, "firingCones", 0); var ts = new SerializedObject(turret); var ws = ts.FindProperty("weaponStations"); ws.arraySize = 1; var wp = ws.GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); wp.arraySize = 1; wp.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
+            Edit(turret, "elevationTransform", aim, "traverseRate", 60f, "elevationRate", 50f, "minElevation", b.minEl, "maxElevation", b.maxEl, "traverseRange", 10000f, "targetAssessmentInterval", 1.5f, "lockTime", .3f, "aimSolver.rakeAmount", .15f);
+            var scan = g.transform.Find("scanner"); scan.localPosition = new Vector3(0, topY + .3f, 0); Edit(Need(scan.gameObject, "TargetDetector"), "checkInterval", 2f, "visualRange", b.gun.range * 1.4f, "maxSpeed", 900f);
+            var box = g.GetComponent<BoxCollider>(); box.center = new Vector3(0, hinge, .4f); box.size = new Vector3(2.8f, 3.2f, 3.2f); box.enabled = true; Glow(aim, new Vector3(0, -.4f, 2f), 14, 12);
+        }
+        Lods(g, g.GetComponentsInChildren<Renderer>().Where(r => r is MeshRenderer || r is SkinnedMeshRenderer).ToArray(), tur ? .06f : .08f, .006f);
+        var hb = Get(g, "TerrainHeightMapBlocker"); if (hb != null) { Size(hb, "Renderers", body is MeshRenderer ? 1 : 0); if (body is MeshRenderer) Edit(hb, "Renderers.Array.data[0].Renderer", body); }
+        Edit(unit, "wreckage", ruin, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 0f, "capturable", false);
+        var part = Need(g, "UnitPart"); Edit(part, "armorProperties.pierceArmor", b.pierceArmor, "armorProperties.pierceTolerance", b.pierceTol, "armorProperties.blastArmor", b.blastArmor, "armorProperties.blastTolerance", b.blastTol); Size(part, "damageEffects", 0);
+        var def = CloneData(data, M + "Definitions/Bloom_" + b.id + ".asset", "jsonKey", "Bloom_" + b.id, "unitName", "Bloom " + b.name, "code", b.code, "description", b.desc, "visibleRange", b.visible, "length", b.len, "width", b.wid, "height", b.hgt, "value", b.value, "manpower", 0f, "armorTier", b.tier);
+        if (tur) Edit(def, "roleIdentity.antiSurface", b.surf, "roleIdentity.antiAir", b.air, "roleIdentity.antiMissile", 0f);
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_" + b.id + ".prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("structure " + b.id + " ok"); return pre;
+    }
+    [MenuItem("The Bloom/7 Build structures")]
+    public static string Structures() { log.Clear(); foreach (var b in structs) BuildStruct(b); Nest(); AssetDatabase.SaveAssets(); return log.ToString(); }
+
+    // a small spawner: the hive without the crash site around it
+    static void Nest()
+    {
+        var ruin = Ruin("BloomNest_Ruin"); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Nest"; g.transform.position = Vector3.zero;
+        var spawn = (Transform)new SerializedObject(Need(g, "VehicleDepot")).FindProperty("spawnTransform").objectReferenceValue; spawn.SetParent(g.transform, false); Strip(g, new[] { spawn, g.transform.Find("scanner") }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider");
+        var m = Place(g.transform, "BloomNest", "BloomReefA", 2.6f); var path = M + "Animation/Bloom_Nest.controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path); ac.layers[0].stateMachine.AddState("Idle").motion = Clip("BloomNest", "Idle");
+        var an = m.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullCompletely;
+        var rr = m.GetComponentsInChildren<Renderer>(); var body = rr.First(r => r.name == "BloomNest"); RootCollider(g, body, "BloomNest_collider"); Lods(g, rr, .07f, .006f); Glow(g.transform, new Vector3(0, 2, 6), 18, 25);
+        spawn.localPosition = new Vector3(0, 0, 16f); spawn.localRotation = Quaternion.identity; var unit = Need(g, "Building"); Edit(unit, "wreckage", ruin, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 0f, "capturable", false);
+        Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 200f, "armorProperties.pierceTolerance", 220f, "armorProperties.blastArmor", 80f, "armorProperties.blastTolerance", 8f); Edit(Need(g, "VehicleDepot"), "spawnCooldown", 8f); Size(Need(g, "TerrainHeightMapBlocker"), "Renderers", 0); // it only takes plain mesh renderers, and the nest is skinned
+        var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Nest.asset", "jsonKey", "Bloom_Nest", "unitName", "Bloom Nest", "code", "NEST", "description", "A young hive. Small Bloom beasts crawl out of its mouth.", "length", 15f, "width", 17f, "height", 9f, "value", 5f);
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Nest.prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("nest ok");
+    }
+
+    // ---------- the boulder: an unpowered missile that carries the hive
+    [MenuItem("The Bloom/4 Build boulder")]
+    public static string Boulder()
+    {
+        log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb500")); g.name = "Bloom_HiveBoulder"; g.transform.position = Vector3.zero; Kill(g, "MeshRenderer", "MeshFilter"); Strip(g, new Transform[0]);
+        var m = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); m.name = "rock"; Kill(m, "Animator"); NoLod(m); m.transform.SetParent(g.transform, false); var rr = m.GetComponentsInChildren<Renderer>(); foreach (var r in rr) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
+        var col = g.GetComponent<CapsuleCollider>(); col.radius = 4.4f; col.height = 9f; col.center = Vector3.zero;
+        var mis = Need(g, "Missile"); Edit(mis, "mass", 400000f, "blastYield", 400f, "finArea", .0001f, "torque", 0f, "supersonicDrag", 0f, "armorProperties.pierceArmor", 430f, "armorProperties.pierceTolerance", 35f, "armorProperties.blastArmor", 250f, "armorProperties.blastTolerance", 10f, "armorProperties.fireTolerance", 30f, "RCS", 6f, "maxPitchSpeed", 500f);
+        Edit(Need(g, "OpticalSeekerBomb"), "triggerMissileWarning", false, "tangibleDelay", .5f, "armDelay", 1f, "finDelay", 100000f, "guidanceDelay", 100000f);
+        Glow(g.transform, Vector3.zero, 40, 60);
+        var info = CloneData("info_blastFrag500", M + "Weapons/Bloom_HiveBoulder_Info.asset", "weaponName", "Hive boulder", "shortName", "BOULDER", "description", "A piece of hive thrown from the sea.");
+        var def = CloneData("Bomb500", M + "Definitions/Bloom_HiveBoulder.asset", "jsonKey", "Bloom_HiveBoulder", "unitName", "Bloom Hive Boulder", "code", "ROCK", "description", "A piece of living hive thrown from the sea. If it reaches the ground it grows into a new hive. Break it in the air to stop that.", "visibleRange", 25000f, "radarSize", 6f, "length", 9f, "width", 9f, "height", 9f, "value", 8f, "mass", 400000f);
+        Edit(mis, "definition", def, "info", info); var pre = Save(g, "Prefabs/Units/Bloom_HiveBoulder.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "boulder ok";
+    }
+
+    // ---------- the reef: a floating rock with one long arm that throws boulders
+    [MenuItem("The Bloom/5 Build reef")]
+    public static string Reef()
+    {
+        log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Reef"; g.transform.position = Vector3.zero; var scan = g.transform.Find("scanner"); Strip(g, new[] { scan }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "LODGroup", "TerrainHeightMapBlocker", "VehicleDepot");
+        var ac = AnimatorController.CreateAnimatorControllerAtPath(M + "Animation/Bloom_ReefFlinger.controller"); ac.AddParameter("fling", AnimatorControllerParameterType.Trigger); var sm = ac.layers[0].stateMachine; var idle = sm.AddState("Idle"); idle.motion = Clip("ReefFlinger", "Idle"); var fl = sm.AddState("Fling"); fl.motion = Clip("ReefFlinger", "Fling"); sm.defaultState = idle;
+        var go = idle.AddTransition(fl); go.AddCondition(AnimatorConditionMode.If, 0, "fling"); go.duration = .2f; go.hasExitTime = false; var back = fl.AddTransition(idle); back.hasExitTime = true; back.exitTime = .97f; back.duration = .3f;
+        var model = Model(g, "ReefFlinger", 0, ac, .002f, 2.8f); model.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate; var smr = model.GetComponentInChildren<SkinnedMeshRenderer>(); RootCollider(g, smr, "Reef_collider");
+        // held boulder sits in the claw; the point is given in the bind pose
+        int bi = Array.FindIndex(smr.bones, b => b.name == "arm5"); var arm = smr.bones[bi]; var pose = smr.sharedMesh.bindposes[bi] * smr.transform.worldToLocalMatrix * model.transform.localToWorldMatrix; var held = new GameObject("held").transform; held.position = arm.localToWorldMatrix.MultiplyPoint3x4(pose.MultiplyPoint3x4(new Vector3(0, 35, 3))); held.SetParent(arm, true);
+        var rock = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); Kill(rock, "Animator"); NoLod(rock); rock.transform.position = held.position; rock.transform.SetParent(held, true); foreach (var r in rock.GetComponentsInChildren<Renderer>()) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
+        Glow(g.transform, new Vector3(0, 9, 9), 60, 120);
+        var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 9f, "capturable", false); Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 620f, "armorProperties.blastArmor", 300f, "armorProperties.pierceTolerance", 1400f, "armorProperties.blastTolerance", 8f);
+        var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Reef.asset", "jsonKey", "Bloom_Reef", "unitName", "Bloom Reef Hurler", "code", "REEF", "description", "A floating piece of the seabed hive with one arm long enough to throw boulders onto land.", "visibleRange", 20000f, "height", 38f, "length", 36f, "width", 36f, "value", 25f, "minEditorHeight", -1000f);
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Reef.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "reef ok, held at " + pre.GetComponentsInChildren<Transform>().First(t => t.name == "held").position;
+    }
+
+    [MenuItem("The Bloom/3 Build hive")]
+    public static string Hive()
+    {
+        log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Hive"; g.transform.position = Vector3.zero;
+        var keep = new[] { "scanner" }; var spawn = (Transform)new SerializedObject(Need(g, "VehicleDepot")).FindProperty("spawnTransform").objectReferenceValue;
+        spawn.SetParent(g.transform, false); foreach (var t in g.transform.Cast<Transform>().ToArray()) if (t != spawn && !keep.Contains(t.name)) UnityEngine.Object.DestroyImmediate(t.gameObject);
+        Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "LODGroup");
+        var rock = new GameObject("rock"); rock.transform.SetParent(g.transform, false); rock.layer = g.layer; var m = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveRock")); m.transform.SetParent(rock.transform, false); m.transform.localRotation = Quaternion.Euler(0, 180, 0) * m.transform.localRotation; rock.transform.localPosition = new Vector3(0, -.4f, 0);
+        var mr = m.GetComponentsInChildren<MeshRenderer>().First(r => !r.name.EndsWith("_LOD1")); foreach (var r0 in m.GetComponentsInChildren<MeshRenderer>()) r0.sharedMaterials = new[] { Mat("HiveRock", 2.6f) }; foreach (var t in rock.GetComponentsInChildren<Transform>()) t.gameObject.layer = g.layer;
+        RootCollider(g, mr, "Hive_collider"); Glow(g.transform, new Vector3(0, 4, 9), 32, 60); Glow(g.transform, new Vector3(-13, 2, 14), 18, 18); Glow(g.transform, new Vector3(14, 2, 13), 18, 18); Prop(g.transform, "ImpactRim", 0, 0, 0, 1, .2f);
+        Lods(rock, m.GetComponentsInChildren<Renderer>(), .12f, .004f);
+        spawn.localPosition = new Vector3(0, 0, 21f); spawn.localRotation = Quaternion.identity;
+        var props = new GameObject("props").transform; props.SetParent(g.transform, false); var r = new System.Random(12); Func<double, double, float> U = (a, b) => (float)(a + (b - a) * r.NextDouble());
+        for (int q = 0; q < 7; q++) { float a = q * .9f + .2f; Prop(props, "BloomGrowth", 17 * Mathf.Cos(a), 6 + 17 * Mathf.Sin(a), q * 50, .95f, -.06f); }
+        foreach (var e in new[] { new Vector3(6, 40, .8f), new Vector3(-14, 44, .7f), new Vector3(22, 38, .65f), new Vector3(-32, 24, .7f), new Vector3(33, 20, .7f), new Vector3(-24, -20, .7f), new Vector3(20, -24, .7f) }) Prop(props, "BloomGrowth", e.x, e.y, e.x * 9, e.z, -.06f);
+        var kinds = "CoralTree CoralFan GlowStalks EggClutch TubeWorms GlowStalks CoralTree ReefShard".Split(' '); var used = new List<Vector2>(); int k = 0;
+        for (int i = 0; i < 900 && k < 54; i++)
+        {
+            float a = U(0, 6.2832), d = 15 + 30 * Mathf.Pow(U(0, 1), 1.2f), x = d * Mathf.Cos(a), z = 4 + d * Mathf.Sin(a);
+            if (Mathf.Abs(x) < 8f && z > 0 || used.Any(p => (p - new Vector2(x, z)).sqrMagnitude < 16)) continue;
+            used.Add(new Vector2(x, z)); Prop(props, kinds[k % kinds.Length], x, z, U(0, 360), U(.75, 1.5), .05f); k++;
+        }
+        var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 4f, "capturable", false);
+        Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 600f, "armorProperties.pierceTolerance", 400f, "armorProperties.blastArmor", 160f, "armorProperties.blastTolerance", 18f);
+        Edit(Need(g, "VehicleDepot"), "spawnCooldown", 4f); var hb = Need(g, "TerrainHeightMapBlocker"); Edit(hb, "Renderers.Array.data[0].Renderer", mr);
+        var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Hive.asset", "jsonKey", "Bloom_Hive", "unitName", "Bloom Hive", "code", "HIVE", "description", "A piece of the seabed hive. Bloom beasts keep walking out of it until it is destroyed.");
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Hive.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); log.AppendLine("hive ok props " + k); return log.ToString();
+    }
+
+    // ---------- flyers: a stock aircraft flies the animal. Its parts stay as hit boxes, wings and engines, but none of its meshes, lights, flames or sounds are left
+    class Flyer { public string id, donor, data, param, name, code, desc, idle, move, act, sound; public float moveAt, pierceArmor, pierceTol, blastArmor, blastTol, over, value, tier, len, wid, hgt, visible, radar, surf, air, maxSpeed, cruise; }
+    static readonly Flyer quillback = new Flyer { id = "Quillback", donor = "AttackHelo1", data = "AttackHelo1", param = "AttackHelo1_Parameters", name = "Quillback", code = "QUIL", desc = "A four winged hunter that hovers over the front. It shoots quills from the racks on its flanks and spits acid from its mouth.",
+        idle = "Hover", move = "Cruise", act = "Volley", sound = "wings", moveAt = 40, pierceArmor = 60, pierceTol = 26, blastArmor = 60, blastTol = 14, over = 25, value = 26, tier = 2, len = 15.5f, wid = 14.4f, hgt = 6, visible = 3500, radar = .06f, surf = .85f, air = .35f, maxSpeed = 75, cruise = .85f };
+    static readonly Flyer skate = new Flyer { id = "GreatSkate", donor = "Darkreach", data = "SFB", param = "SFBParameters", name = "Great Skate", code = "GSKT", desc = "A flying ray thirty metres across. It carries sacs of acid under its belly and lets them fall on whatever is below.",
+        idle = "Glide", move = "Fly", act = "Drop", sound = "glide", moveAt = 1, pierceArmor = 30, pierceTol = 60, blastArmor = 50, blastTol = 30, over = 30, value = 60, tier = 2, len = 34, wid = 32, hgt = 6, visible = 7000, radar = .5f, surf = 1, air = 0, maxSpeed = 190, cruise = .7f };
+
+    static AnimatorController AnimFly(Flyer f)
+    {
+        var path = M + "Animation/Bloom_" + f.id + ".controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path);
+        ac.AddParameter("speed", AnimatorControllerParameterType.Float); ac.AddParameter(new AnimatorControllerParameter { name = "pace", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+        ac.AddParameter("attack", AnimatorControllerParameterType.Trigger); ac.AddParameter("act", AnimatorControllerParameterType.Trigger); ac.AddParameter("dead", AnimatorControllerParameterType.Bool);
+        BlendTree bt; var st = ac.CreateBlendTreeInController("Move", out bt, 0); bt.blendType = BlendTreeType.Simple1D; bt.blendParameter = "speed"; bt.useAutomaticThresholds = false; bt.AddChild(Clip(f.id, f.idle), 0f); bt.AddChild(Clip(f.id, f.move), f.moveAt); st.speedParameterActive = true; st.speedParameter = "pace";
+        var sm = ac.layers[0].stateMachine; sm.defaultState = st;
+        foreach (var x in new[] { new { t = "attack", c = "Attack" }, new { t = "act", c = f.act } })
+        {
+            var a = sm.AddState(x.c); a.motion = Clip(f.id, x.c); var go = st.AddTransition(a); go.AddCondition(AnimatorConditionMode.If, 0, x.t); go.duration = .12f; go.hasExitTime = false; var back = a.AddTransition(st); back.hasExitTime = true; back.exitTime = .9f; back.duration = .2f;
+        }
+        var fall = sm.AddState("Fall"); fall.motion = Clip(f.id, "Fall"); var die = sm.AddAnyStateTransition(fall); die.AddCondition(AnimatorConditionMode.If, 0, "dead"); die.duration = .5f; die.hasExitTime = false; die.canTransitionToSelf = false;
+        EditorUtility.SetDirty(ac); return ac;
+    }
+    static ScriptableObject Mount(string donor, string id, string name, ScriptableObject info, int ammo, GameObject prefab)
+    {
+        return CloneData(donor, M + "Weapons/Bloom_" + id + "_mount.asset", "jsonKey", "Bloom_" + id, "mountName", name, "description", name, "info", info, "ammo", ammo, "prefab", prefab, "emptyMass", 0f, "emptyCost", 0f, "drag", 0f, "emptyDrag", 0f, "RCS", 0f, "emptyRCS", 0f);
+    }
+    // leaves one hardpoint set per weapon, each with a single choice
+    static void Hardpoint(SerializedProperty set, string name, ScriptableObject mount, UnityEngine.Object[] at, UnityEngine.Object[] parts, UnityEngine.Object[] guns, UnityEngine.Object[] turrets)
+    {
+        set.FindPropertyRelative("name").stringValue = name; set.FindPropertyRelative("SymmetryWithPrev").boolValue = false; set.FindPropertyRelative("SymmetryName").stringValue = ""; set.FindPropertyRelative("precludingHardpointSets").arraySize = 0;
+        var o = set.FindPropertyRelative("weaponOptions"); o.arraySize = 2; o.GetArrayElementAtIndex(0).objectReferenceValue = null; o.GetArrayElementAtIndex(1).objectReferenceValue = mount; var hp = set.FindPropertyRelative("hardpoints"); hp.arraySize = at.Length;
+        for (int i = 0; i < at.Length; i++)
+        {
+            var h = hp.GetArrayElementAtIndex(i); h.FindPropertyRelative("transform").objectReferenceValue = at[i]; h.FindPropertyRelative("part").objectReferenceValue = parts[i]; h.FindPropertyRelative("bayDoors").arraySize = 0; h.FindPropertyRelative("doorOpenDuration").floatValue = 0; h.FindPropertyRelative("pylonOptions").arraySize = 0; h.FindPropertyRelative("Pylon").objectReferenceValue = null; h.FindPropertyRelative("Plug").objectReferenceValue = null;
+            foreach (var x in new[] { new { n = "BuiltInWeapons", l = guns }, new { n = "BuiltInTurrets", l = turrets } }) { var p = h.FindPropertyRelative(x.n); p.arraySize = x.l == null ? 0 : 1; if (x.l != null) p.GetArrayElementAtIndex(0).objectReferenceValue = x.l[i]; }
+        }
+    }
+    static void Loadout(ScriptableObject par, params ScriptableObject[] mounts)
+    {
+        var so = new SerializedObject(par); so.FindProperty("StandardLoadouts").arraySize = 1; var one = so.FindProperty("StandardLoadouts").GetArrayElementAtIndex(0); one.FindPropertyRelative("disabled").boolValue = false; one.FindPropertyRelative("Name").stringValue = "Natural"; one.FindPropertyRelative("FuelRatio").floatValue = 1f;
+        foreach (var l in new[] { so.FindProperty("DefaultPlayerLoadout"), one.FindPropertyRelative("loadout") })
+        {
+            var m = l.FindPropertyRelative("_mounts"); m.arraySize = mounts.Length; for (int i = 0; i < mounts.Length; i++) { var e = m.GetArrayElementAtIndex(i); e.FindPropertyRelative("WeaponMount").objectReferenceValue = mounts[i]; e.FindPropertyRelative("CargoLoad.Units").arraySize = 0; }
+        }
+        so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(par);
+    }
+    static Transform Deep(GameObject g, string n) => g.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n) ?? throw new Exception("no " + n + " in " + g.name);
+    // the game reads the length of its engine sounds and starts copies of its fuel effects, so both are replaced and not removed
+    static AudioClip Silence => AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/silence.wav") ?? throw new Exception("no silence");
+    static GameObject NoEffect()
+    {
+        var path = M + "Effects/Bloom_NoEffect.prefab"; var p = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (p != null) return p;
+        var g = new GameObject("Bloom_NoEffect"); var ps = g.AddComponent<ParticleSystem>(); var em = ps.emission; em.enabled = false; var main = ps.main; main.maxParticles = 0; main.playOnAwake = false; var au = g.AddComponent<AudioSource>(); au.clip = Silence; au.playOnAwake = false; g.GetComponent<ParticleSystemRenderer>().enabled = false; return Save(g, "Effects/Bloom_NoEffect.prefab");
+    }
+    static GameObject FlyerBody(Flyer f, out Component unit, bool animal = true)
+    {
+        var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab(f.donor)); g.name = "Bloom_" + f.id; g.transform.position = Vector3.zero; g.transform.rotation = Quaternion.identity;
+        foreach (var x in g.GetComponentsInChildren<MeshFilter>(true)) x.sharedMesh = null; foreach (var x in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) x.sharedMesh = null;
+        foreach (var x in g.GetComponentsInChildren<Light>(true)) { x.color = Color.black; x.intensity = 0; x.range = .01f; }
+        foreach (var x in g.GetComponentsInChildren<ParticleSystem>(true)) { if (x.name == "downwash" || x.name == "waterRipples" || x.name == "water_spray") continue; var em = x.emission; em.enabled = false; var main = x.main; main.maxParticles = 0; }
+        foreach (var x in g.GetComponentsInChildren<LODGroup>(true)) x.enabled = false;
+        foreach (var x in g.GetComponentsInChildren<AudioSource>(true)) x.clip = Silence;
+        foreach (var c in g.GetComponentsInChildren<Component>(true).Where(c => c != null).ToArray())
+        {
+            var t = c.GetType().Name;
+            if (t == "AeroPart")
+            {
+                Edit(c, "armorProperties.pierceArmor", f.pierceArmor, "armorProperties.pierceTolerance", f.pierceTol, "armorProperties.blastArmor", f.blastArmor, "armorProperties.blastTolerance", f.blastTol, "armorProperties.overpressureLimit", f.over);
+                Size(c, "damageEffects", 0); Size(c, "disintegrationEffects", 0); Size(c, "disintegrateObjects", 0); Size(c, "damageMaterial.renderers", 0); Size(c, "damageMaterial.indices", 0);
+            }
+            else if (t == "FuelTank") Edit(c, "leakThreshold", -1000f, "leakPerHP", 0f, "maxLeakRate", 0f, "ruptureGMin", 1000000f, "ruptureGMax", 2000000f, "ignitionGMin", 1000000f, "ignitionGMax", 2000000f, "ignitionPierceMin", 1000000f, "ignitionPierceMax", 2000000f, "ignitionBlastMin", 1000000f, "ignitionBlastMax", 2000000f, "leakEffect", NoEffect(), "fireEffect", NoEffect(), "fireball", NoEffect());
+        }
+        unit = Need(g, "Aircraft"); var so = new SerializedObject(unit); so.FindProperty("groundEquipment").arraySize = 0; foreach (var n in new[] { "scrapeSound", "turbineAirInteriorSound", "turbineAirExteriorSound" }) { var p = so.FindProperty(n); if (p != null) p.objectReferenceValue = Silence; } so.ApplyModifiedPropertiesWithoutUndo();
+        if (!animal) return g;
+        var model = Model(g, f.id, 0, AnimFly(f), .003f); foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>()) { var b = s.localBounds; b.Expand(b.size * .35f); s.localBounds = b; }
+        var au = model.AddComponent<AudioSource>(); au.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/" + f.sound + ".wav"); au.loop = true; au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 18; au.maxDistance = 900; au.volume = .7f; au.dopplerLevel = .4f;
+        return g;
+    }
+    // one skin for both sides, because the animal has its own colours
+    static void Skin(ScriptableObject par, string id)
+    {
+        var path = M + "Definitions/Bloom_" + id + "_Skin.asset"; var skin = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path); if (skin == null) { skin = ScriptableObject.CreateInstance("LiveryData"); AssetDatabase.CreateAsset(skin, path); }
+        Edit(skin, "Texture", AssetDatabase.LoadAssetAtPath<Texture2D>(M + "Textures/" + id + "_albedo.png"), "Glossiness", .4f); EditorUtility.SetDirty(skin); AssetDatabase.SaveAssets();
+        var so = new SerializedObject(par); var l = so.FindProperty("liveries"); l.arraySize = 1; var e = l.GetArrayElementAtIndex(0); e.FindPropertyRelative("name").stringValue = "Natural"; e.FindPropertyRelative("faction").objectReferenceValue = null; e.FindPropertyRelative("assetReference.m_AssetGUID").stringValue = AssetDatabase.AssetPathToGUID(path); so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(par);
+    }
+    static void FlyerSave(Flyer f, GameObject g, Component unit, ScriptableObject par)
+    {
+        Skin(par, f.id);
+        var def = CloneData(f.data, M + "Definitions/Bloom_" + f.id + ".asset", "jsonKey", "Bloom_" + f.id, "WorkshopTag", "", "unitName", "Bloom " + f.name, "code", f.code, "description", f.desc, "visibleRange", f.visible, "radarSize", f.radar, "length", f.len, "width", f.wid, "height", f.hgt, "value", f.value, "manpower", 0f, "armorTier", f.tier, "captureCapacity", 0, "roleIdentity.antiSurface", f.surf, "roleIdentity.antiAir", f.air, "roleIdentity.antiRadar", 0f, "aircraftParameters", par, "aircraftInfo.maxSpeed", f.maxSpeed * 3.6f, "mapIcon", Icon("Icon" + f.id));
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Units/Bloom_" + f.id + ".prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("flyer " + f.id + " ok");
+    }
+    static void BuildQuillback()
+    {
+        var f = quillback; Component unit; var g = FlyerBody(f, out unit); var rb = g.GetComponent<Rigidbody>(); var lcv = StockPrefab("LCV45").transform.Find("mgTurret/mgBarrel").gameObject;
+        Edit(Need(Deep(g, "rotorhub").gameObject, "RotorShaft"), "exteriorSound", Silence, "interiorSound", Silence, "rotorStrikeSound", Silence, "volume", 0f);
+        // the chin turret is the mouth
+        var tu = Deep(g, "turret").gameObject; tu.transform.position = new Vector3(0, -.1f, 5.4f); var old = Deep(g, "gun").gameObject;
+        var spit = new Wpn { id = "Quillback_Spit", name = "Acid spit", range = 1500, minRange = 0, vel = 420, grav = 1, pierce = 420, blast = .5f, rate = 150, mag = 5, reload = 5, life = 8, tracer = 1, size = 4, spread = 3, surf = .55f, air = .25f, tier = 5, sound = "spit", hit = "grenadeHit", muzzle = new Vector3(0, 0, 1f) };
+        var gun = MakeGun(lcv, tu.transform, unit, rb, spit); UnityEngine.Object.DestroyImmediate(old); var turret = Need(tu, "Turret"); var ts = new SerializedObject(turret); ts.FindProperty("aimSafetyWeapon").objectReferenceValue = gun; var w = ts.FindProperty("weaponStations").GetArrayElementAtIndex(0).FindPropertyRelative("Weapons"); w.arraySize = 1; w.GetArrayElementAtIndex(0).objectReferenceValue = gun; ts.ApplyModifiedPropertiesWithoutUndo();
+        // quill racks on both flanks shoot straight ahead
+        var quill = new Wpn { id = "Quillback_Quills", name = "Quill volley", range = 2200, minRange = 150, vel = 620, grav = 1, pierce = 560, blast = .12f, rate = 700, mag = 14, reload = 9, life = 6, tracer = 1, size = 1.4f, spread = 7, surf = .7f, air = .4f, tier = 6, sound = "spines", muzzle = Vector3.zero };
+        var racks = new List<UnityEngine.Object>(); var parts = new List<UnityEngine.Object>(); var at = new List<UnityEngine.Object>();
+        foreach (var side in new[] { -1, 1 }) { var bay = Deep(g, side < 0 ? "weaponbay_L" : "weaponbay_R"); var h = new GameObject("rack" + (side < 0 ? "_L" : "_R")).transform; h.SetParent(bay, false); h.position = new Vector3(1.95f * side, 0, 4.6f); h.rotation = Quaternion.identity; racks.Add(MakeGun(lcv, h, unit, rb, quill)); parts.Add(Need(bay.gameObject, "AeroPart")); at.Add(h); }
+        var empty = StockPrefab("gun_30mmHE_750_turret"); var mSpit = Mount("gun_30mmHE_750_turret", "Quillback_Spit", "Acid spit", Load("Quillback_Spit"), 5000, empty); var mQuill = Mount("gun_30mmHE_750_turret", "Quillback_Quills", "Quill volley", Load("Quillback_Quills"), 5000, empty);
+        var wm = g.GetComponentsInChildren<Component>(true).First(c => c != null && c.GetType().Name == "WeaponManager"); var so = new SerializedObject(wm); var sets = so.FindProperty("hardpointSets"); sets.arraySize = 2;
+        Hardpoint(sets.GetArrayElementAtIndex(0), "Mouth", mSpit, new UnityEngine.Object[] { Deep(g, "turretMount") }, new UnityEngine.Object[] { Need(Deep(g, "turretMount").gameObject, "AeroPart") }, new UnityEngine.Object[] { gun }, new UnityEngine.Object[] { turret });
+        Hardpoint(sets.GetArrayElementAtIndex(1), "Quill racks", mQuill, at.ToArray(), parts.ToArray(), racks.ToArray(), null); so.ApplyModifiedPropertiesWithoutUndo();
+        var par = CloneData(f.param, M + "Definitions/Bloom_Quillback_Parameters.asset", "aircraftName", "Bloom Quillback", "minimumRadarAlt", 55f, "maxSpeed", f.maxSpeed, "cruiseThrottle", f.cruise, "takeoffMusic", null); Loadout(par, mSpit, mQuill); FlyerSave(f, g, unit, par);
+    }
+    static ScriptableObject Load(string id) => AssetDatabase.LoadAssetAtPath<ScriptableObject>(M + "Weapons/Bloom_" + id + ".asset") ?? throw new Exception("no weapon " + id);
+    static GameObject Sac(string name)
+    {
+        var m = (GameObject)UnityEngine.Object.Instantiate(Fbx("AcidSac")); m.name = name; Kill(m, "Animator"); NoLod(m); foreach (var r in m.GetComponentsInChildren<Renderer>()) r.sharedMaterials = new[] { Mat("AcidSac", 3f) }; return m;
+    }
+    static void BuildSkate()
+    {
+        // the falling sac: a stock 500 kg bomb with its own body
+        var b = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb500")); b.name = "Bloom_AcidSac"; b.transform.position = Vector3.zero; Kill(b, "MeshRenderer", "MeshFilter"); var s = Sac("sac"); s.transform.SetParent(b.transform, false); var info = CloneData("info_blastFrag500", M + "Weapons/Bloom_AcidSac_Info.asset", "weaponName", "Acid sac", "shortName", "ACID SAC", "description", "A sac of acid that bursts where it lands.", "costPerRound", 0f, "targetRequirements.maxSpeed", 30f);
+        var mis = Need(b, "Missile"); Edit(mis, "blastYield", 70f, "pierceDamage", 300f, "info", info); var bd = CloneData("Bomb500", M + "Definitions/Bloom_AcidSac.asset", "jsonKey", "Bloom_AcidSac", "unitName", "Bloom Acid Sac", "code", "SAC", "description", "A sac of acid dropped by a Great Skate."); Edit(mis, "definition", bd); var bp = Save(b, "Prefabs/Units/Bloom_AcidSac.prefab"); Edit(bd, "unitPrefab", bp); Edit(info, "weaponPrefab", bp);
+        // the same sac while it still hangs under the belly
+        var hang = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb_500_internal")); hang.name = "Bloom_AcidSac_hung"; var one = hang.transform.Find("bomb_500"); one.localPosition = Vector3.zero; one.GetComponent<MeshFilter>().sharedMesh = null; var hs = Sac("sac"); hs.transform.SetParent(one, false); var lg = one.GetComponent<LODGroup>(); if (lg != null) UnityEngine.Object.DestroyImmediate(lg); Edit(Need(one.gameObject, "MountedMissile"), "info", info, "railLength", 1f, "deploySound", AssetDatabase.LoadAssetAtPath<AudioClip>(M + "Sounds/lob.wav")); var hp = Save(hang, "Prefabs/Units/Bloom_AcidSac_hung.prefab");
+        var f = skate; Component unit; var g = FlyerBody(f, out unit); var sacs = Mount("bomb_500_internal", "AcidSacs", "Acid sacs", info, 1, hp); Edit(sacs, "missileBay", false);
+        var body = Need(Deep(g, "fuselage_R").gameObject, "AeroPart"); var wm = g.GetComponentsInChildren<Component>(true).First(c => c != null && c.GetType().Name == "WeaponManager"); var so = new SerializedObject(wm); var sets = so.FindProperty("hardpointSets"); sets.arraySize = 1;
+        var pts = new[] { new Vector3(-.95f, -2.1f, 2.6f), new Vector3(.95f, -2.1f, 2.6f), new Vector3(-1.15f, -2.1f, .3f), new Vector3(1.15f, -2.1f, .3f), new Vector3(-1f, -2.1f, -2f), new Vector3(1f, -2.1f, -2f) }; var at = new List<UnityEngine.Object>();
+        foreach (var p in pts) { var h = new GameObject("sac" + at.Count).transform; h.SetParent(((Component)body).transform, false); h.position = p; h.rotation = Quaternion.identity; at.Add(h); }
+        Hardpoint(sets.GetArrayElementAtIndex(0), "Acid sacs", sacs, at.ToArray(), at.Select(x => (UnityEngine.Object)body).ToArray(), null, null); so.ApplyModifiedPropertiesWithoutUndo();
+        var par = CloneData(f.param, M + "Definitions/Bloom_GreatSkate_Parameters.asset", "aircraftName", "Bloom Great Skate", "maxSpeed", f.maxSpeed, "cruiseThrottle", f.cruise, "takeoffMusic", null); Loadout(par, sacs); FlyerSave(f, g, unit, par);
+    }
+    [MenuItem("The Bloom/8 Build flyers")]
+    public static string Flyers() { log.Clear(); BuildQuillback(); BuildSkate(); AssetDatabase.SaveAssets(); return log.ToString(); }
+
+    // ---------- carriers: unseen units that stand for a whole pack or flock, so that radar, missiles and the map have something to hold on to. Swarm code moves them
+    [MenuItem("The Bloom/A Build carriers")]
+    public static string Carriers()
+    {
+        log.Clear();
+        var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("Truck2-L")); g.name = "Bloom_PackCarrier"; g.transform.position = Vector3.zero; g.transform.rotation = Quaternion.identity;
+        foreach (var x in g.GetComponentsInChildren<MeshRenderer>(true)) UnityEngine.Object.DestroyImmediate(x); foreach (var x in g.GetComponentsInChildren<MeshFilter>(true)) UnityEngine.Object.DestroyImmediate(x); foreach (var x in g.GetComponentsInChildren<LODGroup>(true)) UnityEngine.Object.DestroyImmediate(x); foreach (var x in g.GetComponentsInChildren<AudioSource>(true)) x.clip = null;
+        var unit = Need(g, "GroundVehicle"); Edit(unit, "wreckage", null, "engineIdleSound", null, "engineDriveSound", null); Size(Need(g, "UnitPart"), "damageEffects", 0);
+        var def = CloneData("Truck2-L", M + "Definitions/Bloom_PackCarrier.asset", "jsonKey", "Bloom_PackCarrier", "unitName", "Bloom Pack", "code", "PACK", "description", "A pack of Bloom animals.", "isEventContent", true, "ShowInEncyclopedia", false, "manpower", 0f, "captureCapacity", 0, "CanSlingLoad", false, "IsObstacle", false);
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Units/Bloom_PackCarrier.prefab"); Edit(def, "unitPrefab", pre); log.AppendLine("pack carrier ok");
+
+        var f = new Flyer { id = "FlockCarrier", donor = "COIN", pierceArmor = 0, pierceTol = 100, blastArmor = 0, blastTol = 100, over = 100 }; Component air; g = FlyerBody(f, out air, false);
+        var wm = g.GetComponentsInChildren<Component>(true).First(c => c != null && c.GetType().Name == "WeaponManager"); Size(wm, "hardpointSets", 0);
+        var par = CloneData("COINParameters", M + "Definitions/Bloom_FlockCarrier_Parameters.asset", "aircraftName", "Bloom Flock", "takeoffMusic", null); Loadout(par); Skin(par, "GreatSkate");
+        var ad = CloneData("CI-22", M + "Definitions/Bloom_FlockCarrier.asset", "jsonKey", "Bloom_FlockCarrier", "WorkshopTag", "", "unitName", "Bloom Flock", "code", "FLCK", "description", "A flock of Skates.", "isEventContent", true, "ShowInEncyclopedia", false, "manpower", 0f, "captureCapacity", 0, "aircraftParameters", par, "mapIcon", Icon("IconGreatSkate"));
+        Edit(air, "definition", ad); pre = Save(g, "Prefabs/Units/Bloom_FlockCarrier.prefab"); Edit(ad, "unitPrefab", pre); log.AppendLine("flock carrier ok"); AssetDatabase.SaveAssets(); return log.ToString();
+    }
+
+    // ---------- loose rocks and corals to dress a mission with; they belong to nobody
+    [MenuItem("The Bloom/9 Build scenery")]
+    public static string Scatter()
+    {
+        log.Clear(); var kinds = new Dictionary<string, string> { { "RockSlab", "Rock Slab" }, { "RockTooth", "Rock Tooth" }, { "RockPile", "Rock Pile" }, { "BrainCoral", "Brain Coral" }, { "StagCoral", "Stag Coral" }, { "TableCoral", "Table Coral" }, { "TubeSponge", "Tube Sponge" }, { "SmallFan", "Small Fan" }, { "EggNest", "Egg Nest" }, { "WormTubes", "Worm Tubes" }, { "CoralSpike", "Coral Spike" }, { "Whips", "Sea Whips" } };
+        foreach (var k in kinds)
+        {
+            var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("ConcreteBarrier1")); g.name = "Bloom_" + k.Key; g.transform.position = Vector3.zero; Strip(g, new Transform[0]); Kill(g, "MeshRenderer", "MeshFilter", "BoxCollider", "TerrainHeightMapBlocker");
+            var m = Place(g.transform, "BloomScatter", "BloomReefB"); foreach (var r in m.GetComponentsInChildren<Renderer>().ToArray()) if (r.name != k.Key && r.name != k.Key + "_LOD1") UnityEngine.Object.DestroyImmediate(r.gameObject);
+            var rr = m.GetComponentsInChildren<Renderer>(); var body = rr.First(r => r.name == k.Key); var mid = body.bounds.center; m.transform.position -= new Vector3(mid.x, 0, mid.z); var size = body.bounds.size; RootCollider(g, body, k.Key + "_collider"); Lods(g, rr, .06f, .006f);
+            var part = Need(g, "UnitPart"); Size(part, "damageEffects", 0); Edit(part, "armorProperties.pierceArmor", k.Key.StartsWith("Rock") ? 300f : 20f, "armorProperties.pierceTolerance", k.Key.StartsWith("Rock") ? 400f : 60f, "armorProperties.blastTolerance", k.Key.StartsWith("Rock") ? 12f : 3f); var unit = Need(g, "Scenery"); Edit(unit, "destroyedPrefab", null);
+            var def = CloneData("ConcreteBarrier1", M + "Definitions/Bloom_" + k.Key + ".asset", "jsonKey", "Bloom_" + k.Key, "unitName", "Bloom " + k.Value, "description", "Part of a Bloom reef.", "length", size.z, "width", size.x, "height", size.y); Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_" + k.Key + ".prefab"); Edit(def, "unitPrefab", pre); log.AppendLine(k.Key + " " + size.ToString("F1"));
+        }
+        AssetDatabase.SaveAssets(); return log.ToString();
+    }
+}

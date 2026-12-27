@@ -1,0 +1,433 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "None",
+  "Path": ""
+ },
+ "missionSettings": {
+  "description": "Two Quillbacks hunt a few trucks.",
+  "allowEventContent": false,
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 1,
+  "rankMultiplier": 1.0,
+  "successfulSortieBonus": 0.25,
+  "nuclearEscalationThreshold": 0.0,
+  "strategicEscalationThreshold": 0.0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0,
+  "cameraStartPosition": {
+   "IsOverride": false,
+   "Value": {
+    "Position": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "Rotation": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "w": 0.0
+    }
+   }
+  },
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "wrecksMaxNumber": 0,
+  "wrecksDecayTime": 0.0
+ },
+ "environment": {
+  "timeOfDay": 16.5,
+  "timeFactor": 0.0,
+  "weatherIntensity": 0.45,
+  "cloudAltitude": 1300.0,
+  "windSpeed": 0.0,
+  "windTurbulence": 0.0,
+  "windHeading": 0.0,
+  "windRandomHeading": 0.0,
+  "moonPhase": 14.0
+ },
+ "aircraft": [
+  {
+   "type": "Bloom_Quillback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34350.0,
+    "y": 140.0,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Quillback 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_Quillback_Spit"
+     },
+     {
+      "Key": "Bloom_Quillback_Quills"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "Bloom_Quillback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34350.0,
+    "y": 140.0,
+    "z": -36180.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Quillback 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "Bloom_Quillback_Spit"
+     },
+     {
+      "Key": "Bloom_Quillback_Quills"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 22850.0,
+    "y": 110.0,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": []
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  }
+ ],
+ "vehicles": [
+  {
+   "type": "Truck2-L",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36350.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Truck 1",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Truck2-L",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36310.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Truck 2",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Truck2-L",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36270.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Truck 3",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Truck2-L",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31850.0,
+    "y": 21.5,
+    "z": -36230.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Truck 4",
+   "holdPosition": true,
+   "skill": 0.7,
+   "waypoints": []
+  }
+ ],
+ "ships": [],
+ "buildings": [],
+ "scenery": [],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   }
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  }
+ ],
+ "airbases": [],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "start"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Stop the column",
+   "Faction": "Primeva",
+   "DisplayName": "Stop the column",
+   "Hidden": false,
+   "Outcomes": [
+    "end lost"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 0.5,
+   "targetUnits": [
+    "BDF Truck 1",
+    "BDF Truck 2",
+    "BDF Truck 3",
+    "BDF Truck 4"
+   ]
+  }
+ ],
+ "outcomes": [
+  {
+   "Type": "StartObjective",
+   "UniqueName": "start",
+   "objectivesToStart": [
+    "Stop the column"
+   ]
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end win",
+   "endType": "Victory",
+   "endDelay": 8.0
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end lost",
+   "endType": "Victory",
+   "endDelay": 8.0
+  }
+ ]
+}

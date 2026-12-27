@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TheBloom
+{
+    // Bloom blood is the glowing amber of their ground growth (#FFB040) and their insides are orange and purple. There is no red in it on purpose: red blood gets games censored in China.
+    // Two particle systems are shared by every animal, in the map's own coordinates so they stay put when the world origin moves.
+    internal static class Gore
+    {
+        private static ParticleSystem drops, mist;
+        private static Material dropMat, mistMat;
+        private static bool broken;
+        private static float lastBurst;
+        private static int close;
+
+        private static readonly Color32 Amber = new Color32(255, 150, 40, 255), AmberDark = new Color32(255, 118, 20, 255);
+        private static readonly Color32 Purple = new Color32(120, 40, 170, 255), PurpleDark = new Color32(70, 20, 110, 255);
+
+        private static bool Ready()
+        {
+            if (broken || Datum.origin == null) return false;
+            if (drops != null && mist != null) return true;
+            try
+            {
+                if (dropMat == null)
+                {
+                    // made in Unity and stored on the Skitter, so their shader variants are in the bundle
+                    if (!Encyclopedia.i.TryGetPrefab("Bloom_Skitter", out var kit)) throw new Exception("no Bloom_Skitter prefab");
+                    dropMat = kit.transform.Find("goreDrops").GetComponent<MeshRenderer>().sharedMaterial;
+                    mistMat = kit.transform.Find("goreMist").GetComponent<MeshRenderer>().sharedMaterial;
+                }
+                drops = Make("BloomDrops", dropMat, 5000, 1.6f);
+                mist = Make("BloomMist", mistMat, 600, 0.12f);
+                return true;
+            }
+            catch (Exception e)
+            {
+                broken = true;
+                Plugin.Log.LogWarning("Bloom gore is off: " + e.Message);
+                return false;
+            }
+        }
+
+        private static ParticleSystem Make(string name, Material mat, int max, float gravity)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(Datum.origin, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.maxParticles = max;
+            main.simulationSpace = ParticleSystemSimulationSpace.Custom;
+            main.customSimulationSpace = Datum.origin;
+            main.gravityModifier = gravity;
+            var em = ps.emission; em.enabled = false;
+            var shape = ps.shape; shape.enabled = false;
+            var g = new Gradient();
+            g.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) };
+            g.alphaKeys = new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.65f), new GradientAlphaKey(0f, 1f) };
+            var col = ps.colorOverLifetime; col.enabled = true; col.color = g;
+            var drag = ps.limitVelocityOverLifetime; drag.enabled = true; drag.drag = 0.6f; drag.limit = 1000f;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = mat;
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            var sheet = ps.textureSheetAnimation;
+            sheet.enabled = true; sheet.numTilesX = 4; sheet.numTilesY = 4; sheet.animation = ParticleSystemAnimationType.WholeSheet;
+            sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f, 0.999f);
+            if (name == "BloomDrops")
+            {
+                // drops are drawn out along their flight
+                r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 1.1f; r.velocityScale = 0.035f;
+            }
+            else
+            {
+                var grow = ps.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.45f, 1f, 1f));
+            }
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.maxParticleSize = name == "BloomDrops" ? 0.05f : 0.35f;
+            ps.Play();
+            return ps;
+        }
+
+        private static void Emit(ParticleSystem ps, Vector3 at, Vector3 vel, float size, float life, Color32 c)
+        {
+            ps.Emit(new ParticleSystem.EmitParams { position = Datum.origin.InverseTransformPoint(at), velocity = vel, startSize = size, startLifetime = life, startColor = c, rotation = ps == mist ? UnityEngine.Random.Range(0f, 360f) : 0f }, 1);
+        }
+
+        private static bool Seen(Vector3 at, float far)
+        {
+            var c = CameraStateManager.i != null ? CameraStateManager.i.mainCamera : null;
+            return c == null || (c.transform.position - at).sqrMagnitude < far * far;
+        }
+
+        // big is the length of the animal in metres
+        internal static void Spurt(Vector3 at, Vector3 outward, Vector3 carry, float big)
+        {
+            if (!Seen(at, 1500f) || !Ready()) return;
+            float k = Mathf.Clamp(big / 10f, 0.8f, 3f);
+            for (int i = 0; i < 26; i++)
+                Emit(drops, at, carry + (outward + UnityEngine.Random.insideUnitSphere * 0.6f).normalized * UnityEngine.Random.Range(3f, 9f) * Mathf.Sqrt(k), UnityEngine.Random.Range(0.12f, 0.42f) * k, UnityEngine.Random.Range(0.6f, 1.2f), UnityEngine.Random.value < 0.7f ? Amber : AmberDark);
+            Emit(mist, at, carry + outward * 2f, UnityEngine.Random.Range(1.2f, 2.2f) * k, UnityEngine.Random.Range(0.4f, 0.8f), new Color32(255, 140, 40, 120));
+        }
+
+        internal static void Burst(Vector3 at, Vector3 carry, float big)
+        {
+            if (!Seen(at, 4000f) || !Ready()) return;
+            float k = Mathf.Clamp(big / 10f, 0.8f, 4f), fast = Mathf.Sqrt(k);
+            // the rest of a pack that dies in the same instant shares one cloud and throws fewer drops
+            int crowd = Time.time - lastBurst < 0.25f ? ++close : close = 0;
+            lastBurst = Time.time;
+            int n = Mathf.Max(60, 230 - crowd * 45);
+            for (int i = 0; i < n; i++)
+            {
+                Color32 c = i % 5 >= 3 ? (UnityEngine.Random.value < 0.5f ? Purple : PurpleDark) : (UnityEngine.Random.value < 0.6f ? Amber : AmberDark);
+                Vector3 v = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(3f, 11f);
+                v.y = Mathf.Abs(v.y) * 1.3f;
+                Emit(drops, at + UnityEngine.Random.insideUnitSphere * k, carry * 0.5f + v * fast, (i % 9 == 0 ? UnityEngine.Random.Range(0.5f, 0.9f) : UnityEngine.Random.Range(0.15f, 0.6f)) * k, UnityEngine.Random.Range(1.2f, 2.6f), c);
+            }
+            for (int i = 0; i < Mathf.Max(3, 12 - crowd * 3); i++)
+                Emit(mist, at + UnityEngine.Random.insideUnitSphere * 1.5f * k, carry * 0.4f + UnityEngine.Random.insideUnitSphere * 3f * fast, UnityEngine.Random.Range(2.5f, 5f) * k, UnityEngine.Random.Range(0.9f, 1.8f), (i & 1) == 1 ? new Color32(110, 40, 160, 160) : new Color32(255, 140, 40, 150));
+        }
+    }
+
+    // blood from every hit that does damage, on the server and on clients
+    internal class Bleed : MonoBehaviour
+    {
+        private Unit unit;
+        private float next;
+
+        internal static void On(Unit u)
+        {
+            var b = u.gameObject.AddComponent<Bleed>();
+            b.unit = u;
+            foreach (var p in u.GetComponentsInChildren<UnitPart>()) { var part = p; part.onApplyDamage += d => b.Hit(part, d); }
+        }
+
+        private void Hit(UnitPart part, UnitPart.OnApplyDamage d)
+        {
+            if (this == null || unit == null || unit.disabled || Time.time < next || d.pierceDamage + d.blastDamage < 0.3f) return;
+            next = Time.time + 0.07f;
+            var col = part.GetComponent<Collider>();
+            Vector3 way = UnityEngine.Random.onUnitSphere;
+            way.y = Mathf.Abs(way.y);
+            Vector3 mid = col != null ? col.bounds.center : part.transform.position, at = col != null ? col.ClosestPoint(mid + way * 60f) : mid;
+            Gore.Spurt(at, way, unit.rb != null ? unit.rb.linearVelocity * 0.8f : Vector3.zero, unit.definition.length);
+        }
+    }
+
+    [HarmonyPatch(typeof(Unit), nameof(Unit.UnitDisabled))]
+    internal static class DeathPatch
+    {
+        private static void Postfix(Unit __instance, bool nowDisabled)
+        {
+            if (!nowDisabled || !Plugin.InGame || __instance.definition == null) return;
+            string key = __instance.definition.jsonKey;
+            if (key == null || !key.StartsWith("Bloom_") || key == "Bloom_HiveBoulder" || key.EndsWith("Carrier") || key.StartsWith("Bloom_ReefWall")) return;
+            bool building = __instance is Building;
+            Gore.Burst(__instance.transform.position + Vector3.up * (building ? __instance.definition.height * 0.35f : 0.5f), __instance.rb != null && !building ? __instance.rb.linearVelocity : Vector3.zero, __instance.definition.length);
+        }
+    }
+}

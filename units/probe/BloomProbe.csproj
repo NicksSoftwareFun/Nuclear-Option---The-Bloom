@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>BloomProbe</AssemblyName>
+    <RootNamespace>BloomProbe</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <Lib Condition="'$(Lib)' == ''">lib</Lib>
+    <NobpFile Condition="'$(NobpFile)' == ''">TheBloom.nobp</NobpFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(Lib)\*.dll" Private="false" />
+  </ItemGroup>
+</Project>

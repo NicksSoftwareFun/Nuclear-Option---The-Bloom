@@ -162,7 +162,7 @@ namespace TheBloom.Swarm
         /// </summary>
         public static bool ClampToDeck(ref Vector3 g, float y, float halfWidth)
         {
-            DeckHeight(g, out _); // builds the deck cells on first use
+            if (deckCells.Count == 0) { DeckHeight(g, out _); if (deckCells.Count == 0) return false; } // builds the deck cells on first use
             long key = Cell(g.x, g.z);
             if (!deckCells.TryGetValue(key, out List<int> segs)) return false;
             float best = 12f * 12f;

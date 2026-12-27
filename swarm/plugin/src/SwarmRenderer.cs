@@ -58,7 +58,8 @@ namespace TheBloom.Swarm
                 if (s == CreatureState.Free) continue;
                 Vector3 p = Swarm.Pos[i] + origin;
                 if (cam != null && (p - camPos).sqrMagnitude > maxDistSq) continue;
-                float yaw = Swarm.Yaw[i];
+                // A fixed per-creature twist so a halted crowd doesn't all face exactly the same way.
+                float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 1f ? 40f : 8f);
                 float ph = Swarm.Phase[i];
                 int bk;
                 Quaternion rot;

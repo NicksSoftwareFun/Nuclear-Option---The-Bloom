@@ -475,10 +475,10 @@ namespace TheBloom.Swarm
                     float j1 = ((h >> 8) & 1023) / 1023f - 0.5f;
                     float j2 = ((h >> 18) & 1023) / 1023f - 0.5f;
                     float sway = Mathf.Sin(Time.time * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
-                    float lateral = (col - (cols - 1) * 0.5f + ((row & 1) == 1 ? 0.5f : 0f) + j1 * 0.9f + sway * 0.25f) * ColSpacing;
+                    float lateral = (col - (cols - 1) * 0.5f + ((row & 1) == 1 ? 0.5f : 0f) + j1 * 1.6f + sway * 0.35f) * ColSpacing;
                     float maxLat = width * 0.5f;
                     lateral = Mathf.Clamp(lateral, -maxLat, maxLat);
-                    Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 1.8f);
+                    Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 2.6f);
                     Swarm.Desired[i] = Steer(i, slot, follow, Swarm.MaxSpeed[i] * 1.15f);
                     float dx = slot.x - Swarm.Pos[i].x, dz = slot.z - Swarm.Pos[i].z;
                     if (dx * dx + dz * dz < 20f * 20f) close++;

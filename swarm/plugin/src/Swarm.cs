@@ -383,7 +383,7 @@ namespace TheBloom.Swarm
                 }
 
                 // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
-                if (s == CreatureState.Moving && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
+                if (s == CreatureState.Moving && ((i + Time.frameCount) & 3) == 0 && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
 
                 // Height follows the terrain samples, smoothed.
                 float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];

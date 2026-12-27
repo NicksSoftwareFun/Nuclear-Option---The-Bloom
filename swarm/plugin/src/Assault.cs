@@ -539,11 +539,21 @@ namespace TheBloom.Swarm
                 e.y = h.point.y - origin.y + 5f;
 
             // Lift the eye until nothing solid (towers, piers, hillsides) is between it and the pack.
-            for (int tries = 0; tries < (lowShot ? 0 : 4); tries++)
+            // A fat ray, so a tower right beside the lens (filling half the frame) also counts as in the way.
+            for (int tries = 0; tries < (lowShot ? 0 : 6); tries++)
             {
                 Vector3 a = e + origin, b = target + origin;
-                if (!Physics.Linecast(a, b + (a - b).normalized * 6f, 1 << PhysicsLayers.Statics)) break;
-                e += Vector3.up * 12f + (e - target).normalized * -6f;
+                Vector3 ab = b - a;
+                Shot cur = Order[shotIndex % Order.Length];
+                bool high = cur == Shot.BridgeSide || cur == Shot.Aerial || cur == Shot.CreepView;
+                float dist = ab.magnitude - (high ? 15f : 6f);
+                bool blocked = dist > 1f && (high
+                    ? Physics.SphereCast(a, 4f, ab.normalized, out _, dist, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)
+                    : Physics.Linecast(a, a + ab.normalized * dist, 1 << PhysicsLayers.Statics));
+                if (!blocked) break;
+                // Slide along the column first (past the tower), then go higher.
+                if ((tries & 1) == 0) e += fwd * 25f;
+                else e += Vector3.up * 12f + (e - target).normalized * -6f;
             }
 
             bool fresh = now - shotStart < 0.05f;

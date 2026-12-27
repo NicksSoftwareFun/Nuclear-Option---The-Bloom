@@ -31,6 +31,11 @@ namespace TheBloom.Swarm
         public const float ModelScale = 0.42f * Swarm.SizeScale;
         private static Matrix4x4[][] buckets;
         private static int[] bucketCount;
+        // Legs follow how far each creature really moved since the last frame. Pushed along by the crowd
+        // its sim velocity can be near zero, which left it gliding with still legs (Nick 12-27, seen in the targeting view).
+        private static readonly Vector3[] lastPos = new Vector3[Swarm.Capacity];
+        private static readonly float[] legSpeed = new float[Swarm.Capacity], legPhase = new float[Swarm.Capacity];
+        private static readonly Vector3[] camPts = new Vector3[4];
 
         public static void Draw()
         {
@@ -47,7 +52,12 @@ namespace TheBloom.Swarm
             if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
             float maxDistSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
-            float now = Time.time;
+            // Also draw around any other camera that is on, such as the targeting camera looking at a far pack.
+            int ncam = 0;
+            if (cam != null) camPts[ncam++] = camPos;
+            foreach (Camera c in Camera.allCameras)
+                if (ncam < camPts.Length && c != cam && (c.transform.position - camPos).sqrMagnitude > 1f) camPts[ncam++] = c.transform.position;
+            float now = Time.time, dt = Mathf.Max(Time.deltaTime, 0.0001f);
             int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0, nem = emerge != null ? emerge.Length : 0, nst = strafe != null ? strafe.Length : 0, nid = idle != null ? idle.Length : 0;
             for (int b = 0; b < bucketCount.Length; b++) bucketCount[b] = 0;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
@@ -58,7 +68,18 @@ namespace TheBloom.Swarm
                 CreatureState s = Swarm.State[i];
                 if (s == CreatureState.Free) continue;
                 Vector3 p = Swarm.Pos[i] + origin;
-                if (cam != null && (p - camPos).sqrMagnitude > maxDistSq) continue;
+                Vector3 mv = Swarm.Pos[i] - lastPos[i];
+                lastPos[i] = Swarm.Pos[i];
+                float moved = Mathf.Sqrt(mv.x * mv.x + mv.z * mv.z) / dt;
+                if (moved > 40f) moved = legSpeed[i]; // respawned or teleported
+                legSpeed[i] = Mathf.Lerp(legSpeed[i], moved, Mathf.Clamp01(8f * dt));
+                legPhase[i] += legSpeed[i] * 1.9f / Swarm.SizeScale * dt;
+                if (ncam > 0)
+                {
+                    bool near = false;
+                    for (int k = 0; k < ncam && !near; k++) near = (p - camPts[k]).sqrMagnitude <= maxDistSq;
+                    if (!near) continue;
+                }
                 // A fixed per-creature twist so a halted crowd doesn't all face exactly the same way.
                 float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 2.25f ? 140f : 8f);
                 uint hz = (uint)i * 2654435761u;
@@ -97,8 +118,11 @@ namespace TheBloom.Swarm
                     default:
                     {
                         Vector3 v = Swarm.Vel[i];
-                        float spd = v.x * v.x + v.z * v.z;
-                        int f = spd > 1.5f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
+                        float vs = Mathf.Max(Mathf.Sqrt(v.x * v.x + v.z * v.z), legSpeed[i]);
+                        float spd = vs * vs;
+                        // The faster of sim speed and real ground speed picks the clip; the real one drives the legs.
+                        float lp = legSpeed[i] > 1f ? legPhase[i] : ph;
+                        int f = spd > 1.5f ? Mathf.FloorToInt(lp * 3.5f) % nr : (i % nr);
                         if (f < 0) f += nr;
                         bk = f;
                         // Standing still: the idle clip, each creature at its own point in it.

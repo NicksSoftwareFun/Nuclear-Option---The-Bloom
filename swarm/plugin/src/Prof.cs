@@ -65,7 +65,7 @@ namespace TheBloom.Swarm
             sb.Append($" | bloom total={ours:0.0}ms frame={frame:0.0}ms rest(game+gpu)={frame - ours:0.0}ms units={units} carriers={Carriers.Count} alive={Swarm.AliveCount}");
             int gcs = System.GC.CollectionCount(0);
             sb.Append($" | engine: mainThread={sumMain / 1e6 / frames:0.0}ms (max {maxMain / 1e6:0}) gcAlloc/frame={sumGc / 1024.0 / frames:0}KB gcUsed={Last(recGcUsed) / 1048576.0:0}MB collections/10s={(gcAtLog < 0 ? 0 : gcs - gcAtLog)} draws={sumDraws / frames} batches={sumBatches / frames} setpass={sumSetPass / frames} tris={sumTris / frames / 1000}k");
-            sb.Append($" fx particles={BloomFx.LiveParticles()} creepChunks full/mid/far={CreepRenderer.ChunksFull}/{CreepRenderer.ChunksMid}/{CreepRenderer.ChunksFar} cells={global::TheBloom.Swarm.Creep.CellCount} scatter={global::TheBloom.Swarm.Scatter.Pieces}");
+            sb.Append($" fx particles={BloomFx.LiveParticles()} creepChunks full/mid/far={CreepRenderer.ChunksFull}/{CreepRenderer.ChunksMid}/{CreepRenderer.ChunksFar} cells={(global::TheBloom.Swarm.Creep.CellCount)} scatter={(global::TheBloom.Swarm.Scatter.Pieces)}");
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

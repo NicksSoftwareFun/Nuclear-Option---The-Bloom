@@ -104,7 +104,7 @@ namespace TheBloom.Swarm
                 for (int dx = -r; dx <= r; dx++)
                 {
                     float d = Mathf.Sqrt(dx * dx + dz * dz) * CellSize;
-                    float edge = radius * (0.75f + 0.5f * Mathf.PerlinNoise((cx + dx) * 0.37f + 3.1f, (cz + dz) * 0.37f));
+                    float edge = radius * (0.75f + 0.5f * Noise.At((cx + dx) * 0.37f + 3.1f, (cz + dz) * 0.37f));
                     if (d > edge) continue;
                     long k = Key(cx + dx, cz + dz);
                     if (!Cells.TryGetValue(k, out CreepCell c)) c.Since = Time.time;
@@ -241,7 +241,7 @@ namespace TheBloom.Swarm
                 for (int q = 0; q < 4; q++)
                 {
                     int nx = cx + (q == 0 ? 1 : q == 1 ? -1 : 0), nz = cz + (q == 2 ? 1 : q == 3 ? -1 : 0);
-                    float rate = 0.01f * r * (0.4f + Mathf.PerlinNoise(nx * 0.29f + 7.7f, nz * 0.29f + 1.3f));
+                    float rate = 0.01f * r * (0.4f + Noise.At(nx * 0.29f + 7.7f, nz * 0.29f + 1.3f));
                     long nk = Key(nx, nz);
                     Cells.TryGetValue(nk, out CreepCell m);
                     if (m.Strength >= c.Strength - 0.1f) continue;

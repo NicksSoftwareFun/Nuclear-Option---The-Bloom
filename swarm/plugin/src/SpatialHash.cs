@@ -33,16 +33,20 @@ namespace TheBloom.Swarm
         {
             cell = Mathf.Max(0.5f, cellSize);
             invCell = 1f / cell;
-            Clear();
+            float ic = invCell;
             int hw = Swarm.HighWater;
             CreatureState[] st = Swarm.State;
-            for (int i = 0; i < hw; i++)
+            Par.For(TableSize, 16384, (a, b) => { for (int k = a; k < b; k++) head[k] = -1; });
+            // Lock-free push onto each cell's list, on worker threads.
+            Par.For(hw, 4096, (a, b) =>
             {
-                if (st[i] != CreatureState.Moving && st[i] != CreatureState.Clinging) continue;
-                int h = Hash(Mathf.FloorToInt(points[i].x * invCell), Mathf.FloorToInt(points[i].z * invCell));
-                next[i] = head[h];
-                head[h] = i;
-            }
+                for (int i = a; i < b; i++)
+                {
+                    if (st[i] != CreatureState.Moving && st[i] != CreatureState.Clinging) continue;
+                    int h = Hash((int)System.Math.Floor(points[i].x * ic), (int)System.Math.Floor(points[i].z * ic));
+                    next[i] = System.Threading.Interlocked.Exchange(ref head[h], i);
+                }
+            });
         }
 
         /// <summary>One Jacobi pass of sphere separation on the x/z plane, split over worker threads.

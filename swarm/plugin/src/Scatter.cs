@@ -138,6 +138,8 @@ namespace TheBloom.Swarm
             return m;
         }
 
+        private const int MaxPieces = 24000;
+
         public static void Tick()
         {
             if (!Settings.ScatterEnabled.Value || (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value)) { Pieces = 0; return; }
@@ -179,9 +181,14 @@ namespace TheBloom.Swarm
                     s = MakeSpots(kv.Key, cx, cz); spots[kv.Key] = s; built++;
                 }
                 float strength = Mathf.Clamp01((c.Strength - 0.15f) * 1.6f);
+                // Past the near ring only every third piece shows, and there is a hard cap: at 80k creatures
+                // the creep reached 81,000 cells and 81,400 pieces (stress80k2).
+                bool farCell = d2 >= near2;
                 for (int k = 0; k < s.Length; k++)
                 {
                     if (!s[k].Ok || age < s[k].Appear) continue;
+                    if (farCell && (k % 3) != 0) continue;
+                    if (made >= MaxPieces) break;
                     int stage = StageAt(s[k], age, out float grow);
                     grow *= strength;
                     if (grow < 0.06f)

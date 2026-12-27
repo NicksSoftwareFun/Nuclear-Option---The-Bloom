@@ -129,12 +129,26 @@ namespace TheBloom.Swarm
                 if (!fresh[i] && s != CreatureState.Moving && ((i + frame) & 7) != 0) continue;
                 // Far creatures move every few frames, so they need ground only as often.
                 if (!fresh[i] && s == CreatureState.Moving && Swarm.Far[i] && ((i + frame) & (Swarm.FarStride - 1)) != 0) continue;
-                Vector3 p = Swarm.Pos[i] + origin;
-                p.y = Mathf.Max(p.y, Swarm.GroundY[i] + origin.y) + RayStart;
-                commands[n] = new RaycastCommand(p, Vector3.down, query, RayLength);
-                rayOwner[n] = i;
-                n++;
+                // Near creatures: every other frame is plenty (they move under a metre a frame; heights are smoothed).
+                if (!fresh[i] && s == CreatureState.Moving && !Swarm.Far[i] && ((i + frame) & 1) != 0) continue;
+                rayOwner[n++] = i;
             }
+            // One command built the normal way (its constructor asks Unity for the physics scene), then copied:
+            // the constructor per creature was a Unity call each.
+            RaycastCommand template = new RaycastCommand(Vector3.zero, Vector3.down, query, RayLength);
+            var cmds = commands;
+            Par.For(n, 4096, (a, b) =>
+            {
+                for (int k = a; k < b; k++)
+                {
+                    int i = rayOwner[k];
+                    Vector3 p = Swarm.Pos[i] + origin;
+                    p.y = Mathf.Max(p.y, Swarm.GroundY[i] + origin.y) + RayStart;
+                    RaycastCommand c = template;
+                    c.from = p;
+                    cmds[k] = c;
+                }
+            });
             rayCount = n;
             if (n == 0) return;
             var cmdSlice = commands.GetSubArray(0, n);

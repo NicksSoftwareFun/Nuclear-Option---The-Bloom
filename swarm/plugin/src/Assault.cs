@@ -167,8 +167,9 @@ namespace TheBloom.Swarm
                 made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
                 // Bridge packs go down the deck centre line in narrow strips so none land in the water.
                 // Most of them bunched on the northern half, so they hit the bridge guard together.
-                made += SpawnOnDeck(0.05f, 0.45f, 3 * k, size, speed);
-                made += SpawnOnDeck(0.55f, 0.93f, 7 * k, size, speed);
+                made += SpawnOnDeck(0.05f, 0.5f, 3 * k, size, speed);
+                // A dense mass on the last stretch of deck, several packs abreast at each spot.
+                for (int r = 0; r < 3; r++) made += SpawnOnDeck(0.72f + r * 0.01f, 0.93f + r * 0.01f, 3 * k, size, speed);
             }
             else
             {
@@ -222,6 +223,9 @@ namespace TheBloom.Swarm
             float front = float.MaxValue;
             for (int i = 0; i < Swarm.HighWater; i++) if (Swarm.IsAlive(i)) front = Mathf.Min(front, Flat(Swarm.Pos[i] - Airport));
             SwarmPlugin.Log.LogInfo($"ASSAULT front {front:0} m from the airport");
+            Pack slow = null;
+            foreach (Pack q in Director.Packs) if (q.Members.Count >= 5 && !q.Engaged && (slow == null || q.AnchorSpeed < slow.AnchorSpeed)) slow = q;
+            if (slow != null) SwarmPlugin.Log.LogInfo($"ASSAULT slowest pack {slow.Id} n={slow.Members.Count} at ({slow.Centroid.x:0},{slow.Centroid.y:0},{slow.Centroid.z:0}) speed={slow.AnchorSpeed:0.0} coh={slow.Cohesion:0.00} wp={(slow.Waypoints != null ? slow.Waypoints.Count : 0)} s={slow.S:0}/{(slow.Route != null ? slow.Route.Length : 0f):0} target={(slow.Target >= 0 ? "yes" : "-")}");
             for (int li = 0; li < lead.Count && li < 3; li++)
             {
                 Pack p = lead[li];
@@ -244,7 +248,7 @@ namespace TheBloom.Swarm
         private static Unit defender;
 
         private enum Shot { PassLedge, LowChase, BridgeSide, DefenderView, Aerial, BridgeEnd }
-        private static readonly Shot[] Order = { Shot.PassLedge, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.Aerial, Shot.BridgeEnd, Shot.LowChase, Shot.DefenderView };
+        private static readonly Shot[] Order = { Shot.BridgeEnd, Shot.LowChase, Shot.BridgeSide, Shot.DefenderView, Shot.BridgeEnd, Shot.Aerial, Shot.LowChase, Shot.DefenderView };
         private const float ShotLength = 8f;
 
         public static void LateTick()
@@ -431,7 +435,7 @@ namespace TheBloom.Swarm
                 {
                     if (p.Members.Count < 5) continue;
                     Vector3 d = p.Centroid - up; d.y = 0f;
-                    if (d.sqrMagnitude < bd && d.sqrMagnitude > 60f * 60f) { bd = d.sqrMagnitude; best = p; def = u; }
+                    if (d.sqrMagnitude < bd && d.sqrMagnitude > 60f * 60f && d.sqrMagnitude < 450f * 450f) { bd = d.sqrMagnitude; best = p; def = u; }
                 }
             }
             return best;

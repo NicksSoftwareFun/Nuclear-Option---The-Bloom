@@ -10,7 +10,7 @@
   "Tags": [],
   "playerMode": "SingleAndMultiplayer",
   "allowRespawn": true,
-  "playerStartingRank": 0,
+  "playerStartingRank": 5,
   "rankMultiplier": 0.75,
   "successfulSortieBonus": 0.75,
   "nuclearEscalationThreshold": 657.0,
@@ -23601,10 +23601,10 @@
      "Count": 4
     }
    ],
-   "startingBalance": 1002.71649,
-   "playerJoinAllowance": 45.0,
-   "playerTaxRate": 0.25,
-   "regularIncome": 2.0603683,
+   "startingBalance": 20000.0,
+   "playerJoinAllowance": 2000.0,
+   "playerTaxRate": 0.0,
+   "regularIncome": 20.0,
    "excessFundsDistributePercent": 0.25,
    "killReward": 3.0,
    "airSkillMultiplier": 1.0,

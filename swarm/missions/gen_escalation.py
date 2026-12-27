@@ -46,7 +46,14 @@ m['buildings'] += B
 
 for a in m['airbases']:
     if a['faction'] in (BLOOM, 'None', None) and 'Carrier' in a['UniqueName']: a['Disabled'] = True
+# Nick 12-27: start at rank 5 with plenty of money to fly what you like.
+m['missionSettings']['playerStartingRank'] = 5
 for f in m['factions']:
+    if f['factionName'] == 'Boscali':
+        f['playerJoinAllowance'] = 2000.0
+        f['startingBalance'] = 20000.0
+        f['regularIncome'] = 20.0
+        f['playerTaxRate'] = 0.0
     if f['factionName'] == BLOOM:
         f['supplies'] = [{"UnitType": "Bloom_Skitter", "Count": 40}, {"UnitType": "Bloom_Lobber", "Count": 12},
                          {"UnitType": "Bloom_Ironback", "Count": 6}, {"UnitType": "Bloom_Matron", "Count": 3}]

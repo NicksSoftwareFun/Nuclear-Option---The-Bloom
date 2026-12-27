@@ -122,7 +122,44 @@ namespace TheBloom.Swarm
                 Hide(c, p.Bodies);
             }
             Vector3 fwd = p.Heading.sqrMagnitude > 0.01f ? p.Heading : Vector3.forward;
-            c.transform.SetPositionAndRotation(p.Centroid + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+            if (now >= p.NextAim) { p.NextAim = now + 0.4f; p.AimPoint = DensestSpot(p); }
+            c.transform.SetPositionAndRotation(p.AimPoint + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+        }
+
+        /// <summary>
+        /// Where a lock on this pack should point: the creature with the most others close around it. The centroid of a
+        /// pack strung along a bending road can be open ground with no creature on it (Nick 12-27: laser-guided bombs hit
+        /// the middle of packs, not the creatures).
+        /// </summary>
+        private static Vector3 DensestSpot(Pack p)
+        {
+            List<int> m = p.Members;
+            int n = m.Count;
+            if (n == 0) return p.Centroid;
+            int samples = Mathf.Min(n, 24), stride = Mathf.Max(1, n / samples);
+            int best = -1, bestCount = -1;
+            for (int s = 0; s < n; s += stride)
+            {
+                int i = m[s];
+                if (!Swarm.IsAlive(i)) continue;
+                Vector3 a = Swarm.Pos[i];
+                int count = 0;
+                for (int k = 0; k < n; k += 2)
+                {
+                    Vector3 d = Swarm.Pos[m[k]] - a;
+                    if (d.x * d.x + d.z * d.z < 144f) count++;
+                }
+                if (count > bestCount) { bestCount = count; best = i; }
+            }
+            if (best < 0) return p.Centroid;
+            // Average of the knot itself, so the spot sits among the creatures rather than on one at its edge.
+            Vector3 c = Swarm.Pos[best], sum = Vector3.zero; int ns = 0;
+            for (int k = 0; k < n; k++)
+            {
+                Vector3 q = Swarm.Pos[m[k]], d = q - c;
+                if (d.x * d.x + d.z * d.z < 144f) { sum += q; ns++; }
+            }
+            return ns > 0 ? sum / ns : c;
         }
 
         public static void Clear()

@@ -40,7 +40,7 @@ namespace TheBloom.Swarm
             }
             if (Array.IndexOf(args, "-bloomnorec") >= 0) record = false;
             int c = Array.IndexOf(args, "-bloomcap");
-            if (c >= 0 && c + 1 < args.Length && int.TryParse(args[c + 1], out int cap)) capArg = Mathf.Clamp(cap, 50, 2000);
+            if (c >= 0 && c + 1 < args.Length && int.TryParse(args[c + 1], out int cap)) capArg = Mathf.Clamp(cap, 50, 8000);
         }
 
         public static bool Active => auto && stage == 1;
@@ -48,11 +48,17 @@ namespace TheBloom.Swarm
         private static bool MissionLoaded()
         {
             foreach (Unit u in UnitRegistry.allUnits)
-                if (u != null && u.unitName != null && u.unitName.StartsWith("BDF Bridge")) return true;
+                if (u != null && ((u.UniqueName != null && u.UniqueName.StartsWith("BDF Bridge")) || (u.unitName != null && u.unitName.StartsWith("BDF Bridge")))) return true;
+            if (Time.realtimeSinceStartup >= nextWaitLog)
+            {
+                nextWaitLog = Time.realtimeSinceStartup + 10f;
+                SwarmPlugin.Log.LogInfo("ASSAULT waiting for mission");
+            }
             return false;
         }
 
         private static float recordAt;
+        private static float nextWaitLog;
 
         public static void Tick()
         {
@@ -102,21 +108,23 @@ namespace TheBloom.Swarm
         {
             float speed = Settings.RunSpeed.Value * 1.3f;
             int size = 30;
+            // Bigger caps get proportionally bigger waves.
+            int k = Mathf.Max(1, Mathf.RoundToInt(Settings.Cap / 800f));
             int made = 0;
             if (wave == 0)
             {
                 // Opening: the column already stretches from the pass to the middle of the bridge.
-                made += Director.SpawnPacks(PassTop, 5, size, true, Airport, speed);
-                made += Director.SpawnPacks(PassExit, 5, size, true, Airport, speed);
-                made += Director.SpawnPacks(BridgeSouth, 4, size, true, Airport, speed);
+                made += Director.SpawnPacks(PassTop, 5 * k, size, true, Airport, speed);
+                made += Director.SpawnPacks(PassExit, 5 * k, size, true, Airport, speed);
+                made += Director.SpawnPacks(BridgeSouth, 4 * k, size, true, Airport, speed);
                 made += Director.SpawnPacks(Vector3.Lerp(BridgeSouth, BridgeMid, 0.6f), 2, size, true, Airport, speed);
                 made += Director.SpawnPacks(BridgeMid, 2, size, true, Airport, speed);
             }
             else
             {
                 Vector3 at = (wave % 3) == 0 ? BridgeSouth : ((wave % 3) == 1 ? PassExit : PassTop);
-                made += Director.SpawnPacks(at, 3, size, true, Airport, speed);
-                made += Director.SpawnPacks(PassSouth, 2, size, true, Airport, speed);
+                made += Director.SpawnPacks(at, 3 * k, size, true, Airport, speed);
+                made += Director.SpawnPacks(PassSouth, 2 * k, size, true, Airport, speed);
             }
             wave++;
             SwarmPlugin.Log.LogInfo($"ASSAULT wave {wave} at {t:0} s: {made} spawned, {Swarm.AliveCount} alive, {Director.Packs.Count} packs, {Carriers.Count} carriers");

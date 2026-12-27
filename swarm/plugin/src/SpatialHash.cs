@@ -7,7 +7,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class SpatialHash
     {
-        private const int TableSize = 8192;
+        private const int TableSize = 32768;
         private const int Mask = TableSize - 1;
 
         private static readonly int[] head = new int[TableSize];

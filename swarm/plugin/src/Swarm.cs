@@ -18,7 +18,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Swarm
     {
-        public const int Capacity = 2048;
+        public const int Capacity = 8192;
         public const float BodyHeight = 0.6f;
         public const float HitRadius = 0.75f;
         public const float CorpseSeconds = 25f;

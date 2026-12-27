@@ -19,8 +19,11 @@ namespace TheBloom.Swarm
     internal static class Swarm
     {
         public const int Capacity = 8192;
-        public const float BodyHeight = 0.6f;
-        public const float HitRadius = 0.75f;
+        /// <summary>Overall size of the land swarm creatures (Nick 12-27: 50% larger so they read in combat).</summary>
+        public const float SizeScale = 1.5f;
+        public const float BodyHeight = 0.6f * SizeScale;
+        public const float HitRadius = 0.75f * SizeScale;
+        public static float Radius => Settings.CreatureRadius.Value * SizeScale;
         public const float CorpseSeconds = 25f;
 
         public static readonly Vector3[] Pos = new Vector3[Capacity];
@@ -183,7 +186,7 @@ namespace TheBloom.Swarm
         public static void Step(float dt)
         {
             if (dt <= 0f) return;
-            float r = Settings.CreatureRadius.Value;
+            float r = Swarm.Radius;
             float minDist = 2f * r;
             float accel = Mathf.Clamp01(4f * dt);
 

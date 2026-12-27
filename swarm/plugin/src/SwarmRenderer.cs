@@ -27,7 +27,7 @@ namespace TheBloom.Swarm
         private static Mesh[] run, attack;
         private static Material skin;
         private static bool baked;
-        public const float ModelScale = 0.42f;
+        public const float ModelScale = 0.42f * Swarm.SizeScale;
         private static Matrix4x4[][] buckets;
         private static int[] bucketCount;
 

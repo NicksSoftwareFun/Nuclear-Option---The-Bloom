@@ -253,7 +253,7 @@ namespace TheBloom.Swarm
             e.DamageAccum = 0f;
             e.DamageDealt = 0f;
 
-            float r = Settings.CreatureRadius.Value;
+            float r = Swarm.Radius;
             float a = e.HalfWidth + r, b = e.HalfLength + r;
             float perimeter = 4f * (a + b);
             e.SlotCount = Mathf.Clamp(Mathf.FloorToInt(perimeter / (2.04f * r)), 3, 64);
@@ -323,7 +323,7 @@ namespace TheBloom.Swarm
 
         public static Vector3 SlotPosition(TargetEntry e, int slot, float y)
         {
-            float r = Settings.CreatureRadius.Value;
+            float r = Swarm.Radius;
             float a = e.HalfWidth + r, b = e.HalfLength + r;
             float perimeter = 4f * (a + b);
             float u = (slot + 0.5f) / e.SlotCount * perimeter;
@@ -391,7 +391,7 @@ namespace TheBloom.Swarm
             {
                 TargetEntry e = Entries[k];
                 if (!e.Active || e.Kind == TargetKind.Pilot) continue;
-                float reach = e.Radius + r + 1f;
+                float reach = e.Radius + r + 1f * Swarm.SizeScale;
                 if (e.Pos.x + reach < bmin.x - 20f || e.Pos.x - reach > bmax.x + 20f) continue;
                 if (e.Pos.z + reach < bmin.z - 20f || e.Pos.z - reach > bmax.z + 20f) continue;
                 if (SpatialHash.CellsFor(reach) > 4000) continue;

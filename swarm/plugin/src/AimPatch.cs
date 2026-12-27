@@ -118,7 +118,7 @@ namespace TheBloom.Swarm
             if (owner != null) OwnerMember[owner] = cur;
             float v0 = Mathf.Max(50f, info.muzzleVelocity);
             float drag = Mathf.Max(0f, info.dragCoef);
-            Vector3 body = Swarm.Pos[cur] + Vector3.up * 0.8f;
+            Vector3 body = Swarm.Pos[cur] + Vector3.up * (0.8f * Swarm.SizeScale);
             Vector3 aimPoint = body;
             float t = 0f;
             for (int it = 0; it < 3; it++)

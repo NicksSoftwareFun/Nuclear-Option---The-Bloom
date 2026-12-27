@@ -42,8 +42,8 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Director
     {
-        public const float RowSpacing = 2.3f;
-        public const float ColSpacing = 2.0f;
+        public const float RowSpacing = 2.3f * Swarm.SizeScale;
+        public const float ColSpacing = 2.0f * Swarm.SizeScale;
         public const float EngageExtra = 120f;
         public const float DirectRange = 250f;
 
@@ -379,8 +379,8 @@ namespace TheBloom.Swarm
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
-            float wide = Settings.RibbonWidth.Value;
-            float narrow = Assault.Active ? Mathf.Max(8f, Settings.BridgeRibbonWidth.Value) : Settings.BridgeRibbonWidth.Value;
+            float wide = Settings.RibbonWidth.Value * Swarm.SizeScale;
+            float narrow = Mathf.Min(11f, (Assault.Active ? Mathf.Max(8f, Settings.BridgeRibbonWidth.Value) : Settings.BridgeRibbonWidth.Value) * Swarm.SizeScale);
             int placed = 0, row = 0, close = 0;
             while (placed < m.Count)
             {
@@ -419,7 +419,7 @@ namespace TheBloom.Swarm
             List<int> m = pack.Members;
             int target = pack.Target;
             Vector3 follow = new Vector3(e.Vel.x, 0f, e.Vel.z);
-            float waitRadius = e.Radius + 3.5f;
+            float waitRadius = e.Radius + 3.5f * Swarm.SizeScale;
             for (int k = 0; k < m.Count; k++)
             {
                 int i = m[k];
@@ -497,7 +497,7 @@ namespace TheBloom.Swarm
                 var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
                 float ang = p * 2.39996f + Random.value;
                 Vector3 pc = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * (p == 0 ? 0f : 12f + 6f * Mathf.Sqrt(p) * 4f);
-                float discR = Mathf.Sqrt(count) * 1.3f;
+                float discR = Mathf.Sqrt(count) * 1.3f * Swarm.SizeScale;
                 for (int k = 0; k < count; k++)
                 {
                     Vector2 off = Random.insideUnitCircle * discR;
@@ -530,7 +530,7 @@ namespace TheBloom.Swarm
                 int count = Mathf.Min(size, budget);
                 var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
                 Vector3 pc = Vector3.Lerp(a, b, packs == 1 ? 0.5f : p / (float)(packs - 1));
-                float halfLen = Mathf.Max(6f, count * 1.6f / (halfWidth * 2f) * 1.6f);
+                float halfLen = Mathf.Max(6f, count * 1.6f / (halfWidth * 2f) * 1.6f * Swarm.SizeScale * Swarm.SizeScale);
                 for (int k = 0; k < count; k++)
                 {
                     Vector3 pos = pc + dir * Random.Range(-halfLen, halfLen) + right * Random.Range(-halfWidth, halfWidth);
@@ -566,7 +566,7 @@ namespace TheBloom.Swarm
                 var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now };
                 float ang = p * 2.39996f;
                 Vector3 pc = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * (p == 0 ? 0f : 25f + 8f * p);
-                float discR = Mathf.Sqrt(count) * 1.3f;
+                float discR = Mathf.Sqrt(count) * 1.3f * Swarm.SizeScale;
                 for (int k = 0; k < count; k++)
                 {
                     Vector2 off = Random.insideUnitCircle * discR;

@@ -108,6 +108,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> DynamicPacks;
         public static ConfigEntry<bool> CreepEnabled;
         public static ConfigEntry<bool> BurrowSpawn;
+        public static ConfigEntry<bool> MeleeStrafe;
         public static ConfigEntry<float> LethalFall;
         public static ConfigEntry<float> BlastKnockback;
         public static ConfigEntry<bool> ContainersExplode;
@@ -183,6 +184,7 @@ namespace TheBloom.Swarm
             ContainerBlastYield = cfg.Bind(prefix + "Targets", "ContainerBlastYield", 3f, "Blast size of an exploding container against the swarm.");
             LethalFall = cfg.Bind(prefix + "Physics", "LethalFallMetres", 9f, "Creatures that fall further than this die on landing.");
             BlastKnockback = cfg.Bind(prefix + "Physics", "BlastKnockback", 1f, "How hard blasts throw creatures and bodies around (0 = off).");
+            MeleeStrafe = cfg.Bind(prefix + "Swarm", "MeleeStrafe", true, "Creatures in a fight break off, strafe sideways and lunge back in, and the ones waiting for room circle the target.");
             BurrowSpawn = cfg.Bind(prefix + "Swarm", "BurrowSpawn", true, "New creatures dig up out of the ground and Skates burst up from it, instead of appearing.");
             CreepEnabled = cfg.Bind(prefix + "Creep", "Enabled", true, "Grow and draw Bloom creep on the ground.");
             CreepHiveGrowth = cfg.Bind(prefix + "Creep", "HiveGrowthMetresPerSecond", 1.0f, "How fast creep spreads outward from a hive.");

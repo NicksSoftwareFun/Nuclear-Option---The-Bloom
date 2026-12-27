@@ -189,6 +189,23 @@ namespace TheBloom.Swarm
             return true;
         }
 
+        /// <summary>True when a creature at g stands on (or at the edge of) a bridge deck.</summary>
+        public static bool NearDeck(Vector3 g)
+        {
+            if (deckCells.Count == 0) return false;
+            if (!deckCells.TryGetValue(Cell(g.x, g.z), out List<int> segs)) return false;
+            foreach (int k in segs)
+            {
+                Vector3 a = deckA[k], b = deckB[k];
+                float abx = b.x - a.x, abz = b.z - a.z;
+                float len2 = abx * abx + abz * abz;
+                float t = len2 > 0.01f ? Mathf.Clamp01(((g.x - a.x) * abx + (g.z - a.z) * abz) / len2) : 0f;
+                float px = a.x + abx * t - g.x, pz = a.z + abz * t - g.z;
+                if (px * px + pz * pz < 14f * 14f && Mathf.Abs(g.y - (a.y + (b.y - a.y) * t)) < 4f) return true;
+            }
+            return false;
+        }
+
         private static bool Ready()
         {
             LevelInfo li = LevelInfo.i;

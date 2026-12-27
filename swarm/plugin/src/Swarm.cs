@@ -440,6 +440,14 @@ namespace TheBloom.Swarm
 
                 // Height follows the terrain samples, smoothed.
                 float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i] && Roads.NearDeck(Pos[i]))
+                {
+                    // Pushed to a deck edge by the crowd: stay on the deck. Only blasts throw creatures off.
+                    Vector3 keep = Pos[i];
+                    Roads.ClampToDeck(ref keep, Pos[i].y, DeckHalfWidth - 1f);
+                    Pos[i] = keep; Pred[i] = keep; Vel[i] *= 0.3f;
+                    continue;
+                }
                 if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i])
                 {
                     // Ground fell away (stepped off a ledge, deck edge or cliff): fall instead of snapping down.

@@ -11,6 +11,7 @@ namespace TheBloom.Swarm
         public readonly List<int> Members = new List<int>();
         public Route Route;
         public float S;
+        public float NextSort;
         public float AnchorSpeed;
         public float Cohesion = 1f;
         public int Target = -1;
@@ -378,7 +379,10 @@ namespace TheBloom.Swarm
             {
                 TargetEntry e = Targets.Entries[pack.Target];
                 float d = Flat(e.Pos - pack.Centroid);
-                pack.Engaged = d < e.Radius + EngageExtra;
+                // A route that ends short of the target (target off the road graph) must not leave the pack waiting
+                // at the end of it: go straight for the target from there.
+                bool routeDone = pack.Route != null && pack.S >= pack.Route.Length - 1f;
+                pack.Engaged = d < e.Radius + EngageExtra || (routeDone && d < 700f);
 
                 bool anyClinging = false;
                 foreach (int i in pack.Members)
@@ -462,6 +466,23 @@ namespace TheBloom.Swarm
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
+            // Front slots go to the creatures already in front. Without this, creatures at the back are
+            // handed front spots and try to push through the whole crowd, which jams narrow decks.
+            float tnow = Time.time;
+            if (tnow >= pack.NextSort && m.Count > 1)
+            {
+                pack.NextSort = tnow + 0.5f;
+                Vector3 ac = route.PointAt(pack.S, out Vector3 at, out _);
+                sortKeys.Clear();
+                for (int k = 0; k < m.Count; k++)
+                {
+                    Vector3 dp = Swarm.Pos[m[k]] - ac;
+                    sortKeys.Add(new KeyValuePair<float, int>(-(dp.x * at.x + dp.z * at.z), m[k]));
+                }
+                sortKeys.Sort((x, y) => x.Key.CompareTo(y.Key));
+                for (int k = 0; k < m.Count; k++) m[k] = sortKeys[k].Value;
+            }
+
             // Big packs spread into a field off the road instead of a long thin column.
             float wide = Mathf.Clamp(Mathf.Sqrt(m.Count) * ColSpacing * 1.3f, Mathf.Min(40f, Settings.RibbonWidth.Value * Swarm.SizeScale), 90f);
             float narrow = Mathf.Min(14f, (Assault.Active ? Mathf.Max(8f, Settings.BridgeRibbonWidth.Value) : Settings.BridgeRibbonWidth.Value) * Swarm.SizeScale);
@@ -501,12 +522,16 @@ namespace TheBloom.Swarm
             pack.Cohesion = close / (float)m.Count;
         }
 
+        private const float StrafeSeconds = 1.1f;
+        private static readonly List<KeyValuePair<float, int>> sortKeys = new List<KeyValuePair<float, int>>(256);
+
         private static void UpdateEngaged(Pack pack, TargetEntry e)
         {
             List<int> m = pack.Members;
             int target = pack.Target;
             Vector3 follow = new Vector3(e.Vel.x, 0f, e.Vel.z);
             float waitRadius = e.Radius + 3.5f * Swarm.SizeScale;
+            float now = Time.time;
             for (int k = 0; k < m.Count; k++)
             {
                 int i = m[k];
@@ -525,7 +550,24 @@ namespace TheBloom.Swarm
                 if (Swarm.ClingSlot[i] >= 0)
                 {
                     Vector3 sp = Targets.SlotPosition(e, Swarm.ClingSlot[i], pos.y);
-                    if (Swarm.State[i] == CreatureState.Clinging)
+                    // Strike-and-strafe cycle: claw for a few seconds, then break off sideways and back,
+                    // circle a little and lunge in again, so the ring keeps moving instead of standing still.
+                    float period = 3.6f + (i % 7) * 0.35f;
+                    float cyc = (now + i * 0.613f) % period;
+                    bool strafing = Settings.MeleeStrafe.Value && cyc > period - StrafeSeconds;
+                    if (strafing)
+                    {
+                        if (Swarm.State[i] == CreatureState.Clinging) { Swarm.State[i] = CreatureState.Moving; Swarm.Vel[i] = Vector3.zero; }
+                        Vector3 outw = sp - e.Pos; outw.y = 0f;
+                        if (outw.sqrMagnitude < 0.01f) outw = Vector3.forward;
+                        outw.Normalize();
+                        Vector3 tang = new Vector3(outw.z, 0f, -outw.x) * ((i & 1) == 0 ? 1f : -1f);
+                        float k01 = (cyc - (period - StrafeSeconds)) / StrafeSeconds; // 0..1 through the strafe
+                        float back = Mathf.Sin(k01 * Mathf.PI) * 2.2f * Swarm.SizeScale;
+                        Vector3 dodge = sp + outw * back + tang * (k01 * 3f * Swarm.SizeScale);
+                        Swarm.Desired[i] = Steer(i, dodge, follow, Swarm.MaxSpeed[i] * 1.3f);
+                    }
+                    else if (Swarm.State[i] == CreatureState.Clinging)
                     {
                         Swarm.ClingPos[i] = sp;
                         Vector3 look = e.Pos - sp;
@@ -552,7 +594,14 @@ namespace TheBloom.Swarm
                     Vector3 away = pos - e.Pos;
                     away.y = 0f;
                     if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
-                    Vector3 ringPoint = e.Pos + away.normalized * waitRadius;
+                    // Circle the fight while waiting, each creature at its own pace and distance, feinting in and out.
+                    away.Normalize();
+                    float dir = (i & 1) == 0 ? 1f : -1f;
+                    float lead = dir * (0.5f + (i % 5) * 0.08f);
+                    float ca = Mathf.Cos(lead), sa = Mathf.Sin(lead);
+                    Vector3 orbit = new Vector3(away.x * ca - away.z * sa, 0f, away.x * sa + away.z * ca);
+                    float feint = Settings.MeleeStrafe.Value ? Mathf.Sin(now * 1.3f + i * 1.7f) * 1.5f * Swarm.SizeScale : 0f;
+                    Vector3 ringPoint = e.Pos + (Settings.MeleeStrafe.Value ? orbit : away) * (waitRadius + feint);
                     Swarm.Desired[i] = Steer(i, ringPoint, follow, Swarm.MaxSpeed[i]);
                 }
             }

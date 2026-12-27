@@ -13,7 +13,9 @@ namespace TheBloom.Swarm
     {
         private const int MaxLines = 40;
         private static readonly List<string> lines = new List<string>();
-        private static bool visible = true;
+        // Starts hidden; F10 shows it.
+        private static bool visible = false;
+        private static readonly bool filming = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bloomfilm") >= 0;
         private static Rect window = new Rect(20f, 120f, 430f, 520f);
         private static Vector2 scroll;
         private static string banner;
@@ -59,6 +61,7 @@ namespace TheBloom.Swarm
 
         public static void Draw()
         {
+            if (filming) return;
             if (Time.time < bannerUntil && !string.IsNullOrEmpty(banner) && !Recorder.Recording)
             {
                 if (bannerStyle == null)

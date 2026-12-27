@@ -279,6 +279,8 @@ namespace TheBloom.Swarm
             pem.EmitParticles(dustId, 1, new GlobalPosition(globalPos), vel * 0.3f, 2f, 2.5f, 0.5f, 4.5f, 0.4f, 1f, 0.14f, 0.06f);
         }
 
+        public static int LiveParticles() => (drops != null ? drops.particleCount : 0) + (mist != null ? mist.particleCount : 0);
+
         public static void Clear()
         {
             if (drops != null) drops.Clear();

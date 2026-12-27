@@ -48,7 +48,7 @@ namespace TheBloom
                 deep = unit.definition.height * 1.05f + 1f;
                 takes = Mathf.Clamp(unit.definition.height * 0.35f, 3f, 6f);
                 // props have their own growth, and lights stay where they are
-                foreach (Transform t in transform) if (t.name != "props" && t.name != "ImpactRim" && t.GetComponentInChildren<Renderer>(true) != null) Take(t);
+                foreach (Transform t in transform) if (!t.name.EndsWith("_exit") && !t.name.EndsWith("_spawn") && t.name != "props" && t.name != "ImpactRim" && t.GetComponentInChildren<Renderer>(true) != null) Take(t);
             }
             else
             {
@@ -71,7 +71,7 @@ namespace TheBloom
                     hive = Opening(out mouth) ?? Mouth(out mouth);
                     if ((Plugin.Is(unit, "Bloom_Matron") || Plugin.Is(unit, "Bloom_Plower") || Plugin.Is(unit, "Bloom_Ironback")) && hive?.name.EndsWith("_spawn") != true && !AtDoor() && Lay()) { way = Way.Egg; takes = Ripe + Unfold; Show(0f); return; }
                     way = hive != null ? Way.Pour : Way.Dig;
-                    takes = way == Way.Pour ? Mathf.Clamp((transform.position - hive.TransformPoint(mouth)).magnitude / 11f, 1.2f, 4.5f) : 1.8f + len * 0.06f;
+                    takes = way == Way.Pour ? Mathf.Clamp((transform.position - hive.TransformPoint(mouth)).magnitude / 13f, 1.2f, 8f) : 1.8f + len * 0.06f;
                     deep = unit.definition.height * 1.15f + 0.5f;
                     if (way == Way.Dig && Hole()) { Show(0f); return; }
                 }
@@ -371,6 +371,7 @@ namespace TheBloom
     {
         private static void Postfix(Unit __instance)
         {
+            Sprawl.On(__instance);
             if (Plugin.InGame && !GameManager.IsHeadless) Emerge.On(__instance);
         }
     }

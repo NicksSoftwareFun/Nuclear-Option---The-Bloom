@@ -95,13 +95,14 @@ json.dump(k,open(B+'TEST - The Bloom Missile Skate Spectator.json','w'),indent=1
 
 # 7. the warren, the rookery and a hive side by side, to watch how everything comes into the world
 w=json.load(open(B+'TEST - The Bloom Missile Skate Spectator.json')); w['aircraft']=[]; w['ships']=[]
-w['buildings']=[building('Bloom_Warren','Brood Warren',32750,-36250,270,'bloom:wave=15,first=8,every=60,alive=40,mix=1'),building('Bloom_Rookery','Skate Rookery',32950,-36020,270,'bloom:wave=3,first=14,every=60,alive=6,mix=1'),building('Bloom_Hive','Main hive',32950,-36470,270,'bloom:wave=9,first=10,every=60,alive=20,mix=2')]
+w['buildings']=[building('Bloom_Warren','Brood Warren',33000,-36250,270,'bloom:wave=20,first=8,every=45,alive=50,mix=1'),building('Bloom_Rookery','Skate Rookery',33250,-36870,270,'bloom:wave=4,first=14,every=60,alive=8,mix=1'),building('Bloom_Hive','Main hive',33000,-35720,270,'bloom:wave=9,first=10,every=60,alive=20,mix=2')]
+w['aircraft']=copy.deepcopy([a for a in k['aircraft'] if a['type'] in ('CAS1','SmallFighter1')])
 w['objectives']=[x for x in w['objectives'] if x['UniqueName']=='Mission Start']+[E('Destroy the structures','Boscali','Destroy the warren, the rookery and the hive',[b['UniqueName'] for b in w['buildings']],'end win')]; w['outcomes']=[dict(Type='StartObjective',UniqueName='start',objectivesToStart=['Destroy the structures'])]+END
 w['missionSettings']['description']='A brood warren, a skate rookery and a hive send out their animals against a tank platoon.'
 json.dump(w,open(B+'TEST - The Bloom Warren Spectator.json','w'),indent=1); print('warren mission',len(w['vehicles']))
 
 # 8. close combat: animals start beside lightly armed vehicles
-q=json.load(open(B+'TEST - The Bloom Warren Spectator.json')); base=copy.deepcopy(q['vehicles'][0]); q['vehicles']=[]; q['buildings']=[]
+q=json.load(open(B+'TEST - The Bloom Warren Spectator.json')); base=copy.deepcopy(q['vehicles'][0]); q['vehicles']=[]; q['buildings']=[]; q['aircraft']=[]
 def beast(t,n,x,z,side='Primeva',h=270): v=copy.deepcopy(base); v.update(type=t,faction=side,UniqueName=n,globalPosition=P(x,21.5,z),rotation=rot(h),holdPosition=side=='Boscali'); q['vehicles'].append(v)
 for i in range(12): beast('Bloom_Skitter',f'Skitter {i+1}',32230+(i%4)*14,-36340+i*16)
 for i in range(2): beast('Bloom_Ironback',f'Ironback {i+1}',32190,-36290+i*90)

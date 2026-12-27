@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.29")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.30")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -437,15 +437,23 @@ namespace TheBloom
             Count(hive);
         }
 
-        private static readonly string[] Doors = { "Main", "Side1", "Side2", "Side3", "Side4" };
+        private List<Transform> gates, holes;
 
-        // The animals run out of all five tunnels in turn. Only the great mouth is wide enough for a Matron.
+        private List<Transform> Exits(params string[] kinds)
+        {
+            var found = new List<Transform>();
+            foreach (Transform t in transform) if (t.name.EndsWith("_exit")) foreach (var k in kinds) if (t.name.StartsWith(k)) found.Add(t);
+            return found;
+        }
+
+        // The animals run out of all the tunnels in turn. Only the great gates in the middle are wide enough for the big ones.
         private void March(Building warren, string[] mix, int i)
         {
             string kind = mix[i % mix.Length];
-            string door = kind == "Bloom_Matron" || kind == "Bloom_Plower" ? Doors[0] : Doors[turn++ % Doors.Length];
-            Transform exit = transform.Find(door + "_exit");
-            if (exit == null || !Encyclopedia.i.TryGetPrefab(kind, out var prefab)) return;
+            if (gates == null) { gates = Exits("Main"); holes = Exits("Side", "Main"); }
+            var ways = kind == "Bloom_Skitter" || kind == "Bloom_Lobber" ? holes : gates;
+            if (ways.Count == 0 || !Encyclopedia.i.TryGetPrefab(kind, out var prefab)) return;
+            Transform exit = ways[turn++ % ways.Count];
             var def = prefab.GetComponent<Unit>().definition;
             for (int k = 0; k < 9; k++)
             {
@@ -459,15 +467,18 @@ namespace TheBloom
             }
         }
 
-        // Quillbacks leave through the slots on both sides, a Great Skate rises out of the pool.
+        // Quillbacks leave through the arches, a Great Skate through the great hall in the middle.
         private void Launch(Building rookery, string[] mix, int i)
         {
             bool great = mix[i % mix.Length] == "Bloom_GreatSkate";
-            Transform exit = transform.Find((great ? "GreatSkate" : turn++ % 2 == 0 ? "Quillback1" : "Quillback2") + "_exit");
-            if (exit == null || !Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab)) return;
-            Vector3 way = great ? transform.forward : exit.forward, p = exit.position + (great ? Vector3.up * 12f : way * 8f + Vector3.up * 4f);
+            var ways = Exits(great ? "GreatSkate" : "Quillback");
+            if (ways.Count == 0 || !Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab)) return;
+            Transform exit = ways[turn++ % ways.Count];
+            Vector3 way = exit.forward;
             way.y = 0f;
-            Quaternion facing = Quaternion.LookRotation(way) * Quaternion.Euler(great ? -30f : 0f, 0f, 0f);
+            way.Normalize();
+            Vector3 p = exit.position + way * (great ? 14f : 8f) + Vector3.up * (great ? 22f : 4f);
+            Quaternion facing = Quaternion.LookRotation(way) * Quaternion.Euler(great ? -18f : 0f, 0f, 0f);
             var a = NetworkSceneSingleton<Spawner>.i.SpawnAircraft(null, prefab, null, 1f, default, p.ToGlobalPosition(), facing, facing * Vector3.forward * (great ? 120f : 15f), null, rookery.NetworkHQ, null, 0.8f, 0.8f);
             alive.Add(a);
             Count(rookery);

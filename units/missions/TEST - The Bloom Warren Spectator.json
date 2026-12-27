@@ -53,7 +53,295 @@
   "windRandomHeading": 0.0,
   "moonPhase": 14.0
  },
- "aircraft": [],
+ "aircraft": [
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 24500.0,
+    "y": 900.0,
+    "z": -36600.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 22000.0,
+    "y": 1050.0,
+    "z": -36250.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 19500.0,
+    "y": 1200.0,
+    "z": -35900.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 21000.0,
+    "y": 1600.0,
+    "z": -36100.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Fighter 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 18500.0,
+    "y": 1800.0,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Fighter 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  }
+ ],
  "vehicles": [
   {
    "type": "MBT1",
@@ -279,7 +567,7 @@
    "faction": "Primeva",
    "UniqueName": "Brood Warren",
    "globalPosition": {
-    "x": 32750.0,
+    "x": 33000.0,
     "y": 19.9,
     "z": -36250.0
    },
@@ -299,7 +587,7 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "bloom:wave=15,first=8,every=60,alive=40,mix=1",
+    "productionType": "bloom:wave=20,first=8,every=45,alive=50,mix=1",
     "productionTime": 0.0
    }
   },
@@ -308,9 +596,9 @@
    "faction": "Primeva",
    "UniqueName": "Skate Rookery",
    "globalPosition": {
-    "x": 32950.0,
+    "x": 33250.0,
     "y": 19.9,
-    "z": -36020.0
+    "z": -36870.0
    },
    "rotation": {
     "x": 0.0,
@@ -328,7 +616,7 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "bloom:wave=3,first=14,every=60,alive=6,mix=1",
+    "productionType": "bloom:wave=4,first=14,every=60,alive=8,mix=1",
     "productionTime": 0.0
    }
   },
@@ -337,9 +625,9 @@
    "faction": "Primeva",
    "UniqueName": "Main hive",
    "globalPosition": {
-    "x": 32950.0,
+    "x": 33000.0,
     "y": 19.9,
-    "z": -36470.0
+    "z": -35720.0
    },
    "rotation": {
     "x": 0.0,

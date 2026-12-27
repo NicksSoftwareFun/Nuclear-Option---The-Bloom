@@ -8,7 +8,7 @@ using UnityEngine;
 namespace BloomProbe
 {
     // Test tool only. Start the game with -bloomfilm: flies a film camera through the Bloom demo and logs when each shot starts.
-    [BepInPlugin("nick.nuclearoption.bloomfilm", "The Bloom Film TEST BUILD", "0.1.27")]
+    [BepInPlugin("nick.nuclearoption.bloomfilm", "The Bloom Film TEST BUILD", "0.1.30")]
     [DefaultExecutionOrder(32000)]
     public class Film : BaseUnityPlugin
     {
@@ -17,7 +17,8 @@ namespace BloomProbe
         private bool rolling, fixedEye, fresh, ride;
         private readonly HashSet<Unit> seen = new HashSet<Unit>();
         private float nextBirth;
-        private float nextHole, nextLaunch;
+        private float nextHole, nextLaunch, nextGreat;
+        private int greatTurn;
         private int skateTurn;
         private Unit toward;
         private Vector3 offset;
@@ -144,7 +145,24 @@ namespace BloomProbe
                 {
                     nextLaunch = Time.time + 25f;
                     var roost = All("Bloom_Rookery").FirstOrDefault();
-                    if (roost != null) { Shoot("launch " + nestling.definition.jsonKey, roost, new Vector3(1f, 0.3f, 0.5f), 115f, 22f, 55f, 2f); yield return new WaitForSeconds(7f); continue; }
+                    if (roost != null) { Shoot("launch " + nestling.definition.jsonKey, roost, new Vector3(1f, 0.3f, 0.5f), 240f, 30f, 55f, 2f); yield return new WaitForSeconds(7f); continue; }
+                }
+                // the big reefs: from the air, from the ground in front of a gate, along the flank and from high above
+                var great = All("Bloom_Warren").Concat(All("Bloom_Rookery")).ToList();
+                if (great.Count > 0 && Time.time > nextGreat)
+                {
+                    nextGreat = Time.time + 17f;
+                    var w = great[greatTurn % great.Count];
+                    int view = greatTurn++ / great.Count % 5;
+                    float g1 = rnd.Next(2) * 2 - 1;
+                    if (view == 0) Shoot("reef air " + w.definition.jsonKey, w, new Vector3(0.55f * g1, 0.42f, 1f), 430f, 20f, 52f, 2.5f * g1);
+                    else if (view == 1) Shoot("reef gate " + w.definition.jsonKey, w, new Vector3(0.16f * g1, 0.02f, 1f), 185f, 30f, 62f, 1.5f * g1);
+                    else if (view == 2) Shoot("reef flank " + w.definition.jsonKey, w, new Vector3(1f * g1, 0.1f, 0.35f), 330f, 30f, 50f, 2f * g1);
+                    else if (view == 3) Shoot("reef above " + w.definition.jsonKey, w, new Vector3(0.1f, 1f, 0.35f), 560f, 0f, 50f, 1f);
+                    else Shoot("reef back " + w.definition.jsonKey, w, new Vector3(0.7f * g1, 0.22f, -1f), 300f, 25f, 55f, 2f * g1);
+                    for (float t = 0f; t < 8f && w != null && !w.disabled; t += Time.deltaTime) yield return null;
+                    if (w == null || w.disabled) yield return new WaitForSeconds(6f);
+                    continue;
                 }
                 // something new comes out of the ground, the hive or the sea
                 Unit birth = null;

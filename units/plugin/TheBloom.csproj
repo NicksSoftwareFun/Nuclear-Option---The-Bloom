@@ -7,11 +7,14 @@
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
     <Lib Condition="'$(Lib)' == ''">lib</Lib>
+    <Audio Condition="'$(Audio)' == ''">..\..\audio</Audio>
     <NobpFile Condition="'$(NobpFile)' == ''">TheBloom.nobp</NobpFile>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(NobpFile)" Condition="Exists('$(NobpFile)')"><LogicalName>TheBloom.TheBloom.nobp</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="art\*.jpg"><LogicalName>TheBloom.art.%(Filename).jpg</LogicalName></EmbeddedResource>
+    <Compile Include="$(Audio)\*.cs" />
+    <EmbeddedResource Include="$(Audio)\BloomSounds.bin"><LogicalName>TheBloom.Audio.BloomSounds.bin</LogicalName></EmbeddedResource>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="$(Lib)\*.dll" Private="false" />
   </ItemGroup>

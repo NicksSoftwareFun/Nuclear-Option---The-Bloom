@@ -1,0 +1,15 @@
+mission [User,TEST - The Bloom Crumble Spectator] ready
+FELL 01 Nest by damage: True
+FPS 01 Nest mean 167 lowest 38
+FELL 02 Warren piecewise by damage: True
+FPS 02 Warren piecewise mean 158 lowest 71
+FELL 03 CoralSpire by damage: True
+FPS 03 CoralSpire mean 163 lowest 73
+FELL 04 ReefMaw close by damage: True
+FPS 04 ReefMaw close mean 166 lowest 64
+FELL 05 Rookery by damage: True
+FPS 05 Rookery mean 190 lowest 76
+FELL 06 Mortar close by damage: True
+FPS 06 Mortar close mean 162 lowest 72
+FELL 07 AcidWell by damage: True
+No Crumble: lines. No exceptions or errors naming The Bloom.

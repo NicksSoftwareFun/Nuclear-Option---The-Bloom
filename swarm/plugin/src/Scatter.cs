@@ -13,12 +13,12 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Scatter
     {
-        private const int Types = 12;
+        private const int Kinds = 9, Types = Kinds * 3; // kind * 3 + growth stage (sprout, young, grown)
         private static Mesh[] lod0, lod1;
         private static Material mat;
         private static bool tried;
 
-        private struct Spot { public Vector3 G; public Quaternion Rot; public byte Type; public float Size, Appear; public bool Ok; }
+        private struct Spot { public Vector3 G; public Quaternion Rot; public byte Kind, MaxStage; public float Size, Appear, ToB, ToC; public bool Ok; }
         private static readonly Dictionary<long, Spot[]> spots = new Dictionary<long, Spot[]>();
         private static readonly List<Matrix4x4>[] list0 = new List<Matrix4x4>[Types], list1 = new List<Matrix4x4>[Types];
         private static readonly Matrix4x4[] batch = new Matrix4x4[1023];
@@ -27,9 +27,10 @@ namespace TheBloom.Swarm
         public static int Pieces;
 
         // Rocks first, then corals, the strangest growths only on old creep.
-        private static readonly byte[] early = { 0, 1, 2, 2, 3, 10 };
-        private static readonly byte[] mid = { 3, 4, 5, 6, 7, 9, 10, 0 };
-        private static readonly byte[] late = { 4, 6, 8, 9, 11, 5, 8 };
+        // Rocks, Crust, Fangs, Tubes, Fans, Whips, Antler, Pods, Table: rocks and crust most common, pods and tables rarest.
+        private static readonly byte[] pool = { 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8 };
+        // Rough height of each stage relative to the one before, so a swap keeps the same size on screen.
+        private const float StageRatio = 2.5f, SwapSecs = 8f, SettleSecs = 20f, SproutSecs = 40f;
 
         private static void Load()
         {
@@ -72,7 +73,7 @@ namespace TheBloom.Swarm
                     mat.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.25f) * 1.6f);
                 }
                 for (int k = 0; k < Types; k++) { list0[k] = new List<Matrix4x4>(); list1[k] = new List<Matrix4x4>(); }
-                SwarmPlugin.Log.LogInfo("Creep scatter ready: 12 coral and rock pieces");
+                SwarmPlugin.Log.LogInfo("Creep scatter ready: 9 kinds in 3 growth sizes");
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogError("Creep scatter load failed: " + ex.Message); lod0 = null; }
         }
@@ -92,8 +93,13 @@ namespace TheBloom.Swarm
                 float gx = (cx + r1) * Creep.CellSize, gz = (cz + r2) * Creep.CellSize;
                 // Later spots appear on older creep and grow bigger.
                 float appear = 15f + 300f * (k / (float)Mathf.Max(1, per - 1)) * (0.6f + 0.4f * r3);
-                byte[] pool = appear < 80f ? early : appear < 200f ? mid : late;
-                Spot sp = new Spot { Type = pool[(int)(r4 * pool.Length) % pool.Length], Appear = appear, Size = (0.55f + 0.9f * r3) * (1f + appear / 300f) };
+                h = h * 1664525u + 1013904223u; float r5 = (h >> 8) / 16777216f;
+                h = h * 1664525u + 1013904223u; float r6 = (h >> 8) / 16777216f;
+                // About a third of spots grow all the way, the rest stop as sprouts or young growths.
+                byte maxStage = (byte)(r5 < 0.33f ? 2 : r5 < 0.7f ? 1 : 0);
+                float toB = Mathf.Max(appear + SproutSecs + 20f, 102f + r6 * 60f);
+                float toC = Mathf.Max(toB + SettleSecs + 20f, 186f + r6 * 90f);
+                Spot sp = new Spot { Kind = pool[(int)(r4 * pool.Length) % pool.Length], MaxStage = maxStage, Appear = appear, ToB = toB, ToC = toC, Size = 0.75f + 0.5f * r3 };
                 if (Physics.Raycast(new Vector3(gx + o.x, 4000f + o.y, gz + o.z), Vector3.down, out RaycastHit hit, 8000f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore)
                     && IsGround(hit.collider) && hit.point.y - o.y > 0.5f && hit.normal.y > 0.75f)
                 {
@@ -159,16 +165,37 @@ namespace TheBloom.Swarm
                 for (int k = 0; k < s.Length; k++)
                 {
                     if (!s[k].Ok || age < s[k].Appear) continue;
-                    float grow = Mathf.Clamp01((age - s[k].Appear) / 60f) * strength;
+                    int stage = StageAt(s[k], age, out float grow);
+                    grow *= strength;
                     if (grow < 0.06f) continue;
                     float sc = s[k].Size * grow;
                     Vector3 p = s[k].G + origin;
                     Matrix4x4 m = Matrix4x4.TRS(p, s[k].Rot, new Vector3(sc, sc, sc));
-                    if (d2 < near2) list0[s[k].Type].Add(m); else list1[s[k].Type].Add(m);
+                    int type = s[k].Kind * 3 + stage;
+                    if (d2 < near2) list0[type].Add(m); else list1[type].Add(m);
                     made++;
                 }
             }
             Pieces = made;
+        }
+
+        /// <summary>
+        /// Which growth stage a spot shows at this creep age, and its scale. A sprout grows from nothing; before moving
+        /// up a stage the old piece swells to 1.6x, then the bigger piece takes over at the same size and settles.
+        /// </summary>
+        private static int StageAt(in Spot sp, float age, out float scale)
+        {
+            float t = age - sp.Appear;
+            int stage = 0;
+            if (sp.MaxStage >= 1 && age >= sp.ToB) stage = 1;
+            if (sp.MaxStage >= 2 && age >= sp.ToC) stage = 2;
+            float start = stage == 0 ? sp.Appear : stage == 1 ? sp.ToB : sp.ToC;
+            float since = age - start;
+            if (stage == 0) scale = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / SproutSecs));
+            else scale = Mathf.Lerp(1.6f / StageRatio, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(since / SettleSecs)));
+            float next = stage == 0 && sp.MaxStage >= 1 ? sp.ToB : stage == 1 && sp.MaxStage >= 2 ? sp.ToC : -1f;
+            if (next > 0f && age > next - SwapSecs) scale *= Mathf.Lerp(1f, 1.6f, (age - (next - SwapSecs)) / SwapSecs);
+            return stage;
         }
 
         public static void Draw()

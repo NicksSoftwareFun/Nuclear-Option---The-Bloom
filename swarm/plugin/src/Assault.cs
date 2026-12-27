@@ -45,6 +45,15 @@ namespace TheBloom.Swarm
 
         public static bool Active => auto && stage == 1;
 
+        private static bool MissionLoaded()
+        {
+            foreach (Unit u in UnitRegistry.allUnits)
+                if (u != null && u.unitName != null && u.unitName.StartsWith("BDF Bridge")) return true;
+            return false;
+        }
+
+        private static float recordAt;
+
         public static void Tick()
         {
             if (!auto || stage == 2) return;
@@ -52,7 +61,9 @@ namespace TheBloom.Swarm
             float now = Time.time;
             if (stage == 0)
             {
-                if (Time.timeSinceLevelLoad < 10f) return;
+                if (Time.timeSinceLevelLoad < 8f) return;
+                // Only once the assault mission itself is loaded (its bridge guard exists).
+                if (!MissionLoaded()) return;
                 FactionHQ boscali = FactionRegistry.HqFromName("Boscali");
                 if (boscali == null) { SwarmPlugin.Log.LogWarning("ASSAULT: no Boscali faction"); stage = 2; return; }
                 Targets.ForcedHQ = boscali;
@@ -65,12 +76,13 @@ namespace TheBloom.Swarm
                 wave = 0;
                 camOn = true;
                 shotIndex = -1;
-                if (record) Recorder.Start();
+                recordAt = now + 4f;
                 SwarmPlugin.Log.LogInfo($"ASSAULT start: {duration:0} s, cap {Settings.Cap}, target {Flocks.Name(boscali)}");
                 return;
             }
 
             float t = now - start;
+            if (recordAt > 0f && now >= recordAt) { recordAt = 0f; if (record) Recorder.Start(); }
             if (now >= nextWave)
             {
                 nextWave = now + 10f;
@@ -88,20 +100,23 @@ namespace TheBloom.Swarm
 
         private static void SpawnWave(float t)
         {
-            float speed = Settings.RunSpeed.Value;
+            float speed = Settings.RunSpeed.Value * 1.3f;
             int size = 30;
             int made = 0;
             if (wave == 0)
             {
-                // Opening: the pass is full and the head of the column is already at the bridge.
-                made += Director.SpawnPacks(PassSouth, 7, size, true, Airport, speed);
+                // Opening: the column already stretches from the pass to the middle of the bridge.
+                made += Director.SpawnPacks(PassTop, 5, size, true, Airport, speed);
                 made += Director.SpawnPacks(PassExit, 5, size, true, Airport, speed);
                 made += Director.SpawnPacks(BridgeSouth, 4, size, true, Airport, speed);
+                made += Director.SpawnPacks(Vector3.Lerp(BridgeSouth, BridgeMid, 0.6f), 2, size, true, Airport, speed);
+                made += Director.SpawnPacks(BridgeMid, 2, size, true, Airport, speed);
             }
             else
             {
-                made += Director.SpawnPacks(PassSouth, 4, size, true, Airport, speed);
-                if (wave % 2 == 0) made += Director.SpawnPacks(PassExit, 2, size, true, Airport, speed);
+                Vector3 at = (wave % 3) == 0 ? BridgeSouth : ((wave % 3) == 1 ? PassExit : PassTop);
+                made += Director.SpawnPacks(at, 3, size, true, Airport, speed);
+                made += Director.SpawnPacks(PassSouth, 2, size, true, Airport, speed);
             }
             wave++;
             SwarmPlugin.Log.LogInfo($"ASSAULT wave {wave} at {t:0} s: {made} spawned, {Swarm.AliveCount} alive, {Director.Packs.Count} packs, {Carriers.Count} carriers");
@@ -164,14 +179,15 @@ namespace TheBloom.Swarm
             switch (Order[shotIndex % Order.Length])
             {
                 case Shot.PassLedge:
-                    e = PassTop + new Vector3(70f, 45f, 30f) + new Vector3(0f, 0f, st * 2f);
-                    target = c + Vector3.up * 2f;
-                    fov = 45f;
+                    // Up on the pass wall, beside the column, tracking it.
+                    e = c + side * 75f - fwd * 30f + Vector3.up * 45f;
+                    target = c + fwd * 15f + Vector3.up * 2f;
+                    fov = 50f;
                     break;
                 case Shot.LowChase:
-                    e = c - fwd * 28f + side * 6f + Vector3.up * 4f;
-                    target = c + fwd * 30f + Vector3.up * 1.5f;
-                    fov = 60f;
+                    e = c - fwd * 45f + side * 10f + Vector3.up * 10f;
+                    target = c + fwd * 25f + Vector3.up * 1.5f;
+                    fov = 55f;
                     break;
                 case Shot.BridgeSide:
                 {
@@ -209,9 +225,9 @@ namespace TheBloom.Swarm
                     break;
                 }
                 default: // Aerial
-                    e = c - fwd * 160f + side * 90f + Vector3.up * 120f + fwd * st * 6f;
-                    target = c + fwd * 40f;
-                    fov = 55f;
+                    e = c - fwd * 90f + side * 60f + Vector3.up * 55f;
+                    target = c + fwd * 30f;
+                    fov = 50f;
                     break;
             }
 
@@ -241,12 +257,12 @@ namespace TheBloom.Swarm
                 Pack p = null;
                 switch (s)
                 {
-                    case Shot.PassLedge: p = Nearest(PassTop, 700f); break;
+                    case Shot.PassLedge: p = Nearest(PassTop, 450f) ?? Nearest(PassExit, 400f); break;
                     case Shot.BridgeSide: p = NearestToSegment(BridgeSouth, BridgeNorth, 120f); break;
                     case Shot.BridgeEnd: p = NearestToSegment(BridgeSouth, BridgeNorth, 120f); break;
                     case Shot.DefenderView: p = PackNearDefender(out defender); break;
-                    case Shot.LowChase: p = Biggest(); break;
-                    default: p = Biggest(); break;
+                    case Shot.LowChase: p = Lead(); break;
+                    default: p = Lead(); break;
                 }
                 if (p == null) continue;
                 focus = p;
@@ -286,6 +302,20 @@ namespace TheBloom.Swarm
                 if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = p; }
             }
             return best;
+        }
+
+        /// <summary>The healthy pack nearest the airport: the head of the column.</summary>
+        private static Pack Lead()
+        {
+            Pack best = null;
+            float bd = float.MaxValue;
+            foreach (Pack p in Director.Packs)
+            {
+                if (p.Members.Count < 10) continue;
+                Vector3 d = p.Centroid - Airport; d.y = 0f;
+                if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = p; }
+            }
+            return best ?? Biggest();
         }
 
         private static Pack Biggest()

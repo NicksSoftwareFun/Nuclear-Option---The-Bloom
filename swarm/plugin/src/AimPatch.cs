@@ -114,6 +114,8 @@ namespace TheBloom.Swarm
                 picks[solver] = pick;
                 cur = best;
             }
+            Unit owner = ownerRef(solver);
+            if (owner != null) OwnerMember[owner] = cur;
             float v0 = Mathf.Max(50f, info.muzzleVelocity);
             float drag = Mathf.Max(0f, info.dragCoef);
             Vector3 body = Swarm.Pos[cur] + Vector3.up * 0.8f;

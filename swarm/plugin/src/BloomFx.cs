@@ -200,7 +200,7 @@ namespace TheBloom.Swarm
             if (pem == null) return;
             if (dustId == -2) { try { dustId = pem.GetSystemID("ContactDust"); } catch { dustId = -1; } }
             if (dustId < 0) return;
-            pem.EmitParticles(dustId, 1, new GlobalPosition(globalPos), vel * 0.3f, 2f, 3f, 0.5f, 6f, 0.4f, 1f, 0.25f, 0.1f);
+            pem.EmitParticles(dustId, 1, new GlobalPosition(globalPos), vel * 0.3f, 2f, 2.5f, 0.5f, 4.5f, 0.4f, 1f, 0.14f, 0.06f);
         }
 
         public static void Clear()

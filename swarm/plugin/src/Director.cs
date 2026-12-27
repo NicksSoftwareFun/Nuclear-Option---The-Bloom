@@ -114,7 +114,7 @@ namespace TheBloom.Swarm
                 }
                 Carriers.MovePackCarrier(pack, now);
                 // A little dust from the moving crowd: about one puff per 8 creatures per second.
-                if (!pack.Engaged && pack.Members.Count > 0 && Random.value < pack.Members.Count * dt / 8f)
+                if (!pack.Engaged && pack.Members.Count > 0 && Random.value < pack.Members.Count * dt / 20f)
                 {
                     int i = pack.Members[Random.Range(0, pack.Members.Count)];
                     if (Swarm.Vel[i].sqrMagnitude > 4f && !Swarm.InWater[i]) BloomFx.Dust(Swarm.Pos[i], Swarm.Vel[i]);

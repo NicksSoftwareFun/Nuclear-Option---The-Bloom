@@ -13,12 +13,16 @@ namespace TheBloom.Swarm
     internal static class FlockRenderer
     {
         private const int Batch = 1023;
+        // frames[lod][frame]: full detail, LOD1, LOD2 of the baked Fly clip.
+        private static Mesh[][] lods;
         private static Mesh[] frames;
+        public const float Lod1Distance = 300f, Lod2Distance = 900f;
+        private static readonly string[] LodFiles = { "skate_fly.bin.gz", "skate_fly_LOD1.bin.gz", "skate_fly_LOD2.bin.gz" };
         private static Mesh chunk;
         private static Material skin, glowMat, chunkMat;
         private static bool tried, ready;
-        private static readonly Matrix4x4[][] buckets = new Matrix4x4[32][];
-        private static readonly int[] bucketCount = new int[32];
+        private static readonly Matrix4x4[][] buckets = new Matrix4x4[96][];
+        private static readonly int[] bucketCount = new int[96];
         private static readonly Matrix4x4[] tmp = new Matrix4x4[Batch];
         private static readonly Matrix4x4[] debris = new Matrix4x4[Flocks.DebrisCap];
         private static readonly Matrix4x4[] debrisGlow = new Matrix4x4[Flocks.DebrisCap];
@@ -30,7 +34,13 @@ namespace TheBloom.Swarm
             if (!ready) return;
             Vector3 origin = Datum.originPosition;
             int nf = frames.Length;
-            for (int b = 0; b < nf; b++) bucketCount[b] = 0;
+            int nl = lods.Length;
+            for (int b = 0; b < nf * nl; b++) bucketCount[b] = 0;
+            Camera cam = Camera.main;
+            CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
+            if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
+            Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
+            float l1 = Lod1Distance * Lod1Distance, l2 = Lod2Distance * Lod2Distance;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
 
             for (int i = 0; i < Flocks.HighWater; i++)
@@ -43,7 +53,11 @@ namespace TheBloom.Swarm
                 var m = Matrix4x4.TRS(p, Quaternion.Euler(pitch, yaw, Flocks.Bank[i]), Vector3.one);
                 int f = ((int)Flocks.Phase[i]) % nf;
                 if (f < 0) f += nf;
-                buckets[f][bucketCount[f]++] = m;
+                float d2 = cam != null ? (p - camPos).sqrMagnitude : 0f;
+                int lod = d2 < l1 ? 0 : (d2 < l2 ? 1 : 2);
+                if (lod >= nl) lod = nl - 1;
+                int bk = lod * nf + f;
+                buckets[bk][bucketCount[bk]++] = m;
                 mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
             }
 
@@ -59,16 +73,19 @@ namespace TheBloom.Swarm
 
             var bounds = new Bounds((mn + mx) * 0.5f, (mx - mn) + new Vector3(10f, 10f, 10f));
             var rp = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
-            for (int f = 0; f < nf; f++)
-            {
-                int c = bucketCount[f];
-                for (int s = 0; s < c; s += Batch)
+            var rpFar = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
+            for (int lod = 0; lod < nl; lod++)
+                for (int f = 0; f < nf; f++)
                 {
-                    int n = Mathf.Min(Batch, c - s);
-                    System.Array.Copy(buckets[f], s, tmp, 0, n);
-                    Graphics.RenderMeshInstanced(rp, frames[f], 0, tmp, n, 0);
+                    int bk = lod * nf + f;
+                    int c = bucketCount[bk];
+                    for (int s = 0; s < c; s += Batch)
+                    {
+                        int n = Mathf.Min(Batch, c - s);
+                        System.Array.Copy(buckets[bk], s, tmp, 0, n);
+                        Graphics.RenderMeshInstanced(lod < 2 ? rp : rpFar, lods[lod][f], 0, tmp, n, 0);
+                    }
                 }
-            }
             var rpc = new RenderParams(chunkMat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off };
             var rpg = new RenderParams(glowMat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off };
             for (int s = 0; s < nd; s += Batch) { int n = Mathf.Min(Batch, nd - s); System.Array.Copy(debris, s, tmp, 0, n); Graphics.RenderMeshInstanced(rpc, chunk, 0, tmp, n, 0); }
@@ -93,9 +110,18 @@ namespace TheBloom.Swarm
             {
                 Shader shader = SwarmRenderer.FindLit();
                 if (shader == null) { BloomLog.Add("Flock rendering off: no URP shader"); return; }
-                frames = LoadFrames();
-                if (frames == null) { BloomLog.Add("Flock rendering off: Skate mesh missing"); return; }
-                for (int b = 0; b < frames.Length; b++) buckets[b] = new Matrix4x4[Flocks.Capacity];
+                var list = new System.Collections.Generic.List<Mesh[]>();
+                foreach (string file in LodFiles)
+                {
+                    Mesh[] m = LoadFrames(file);
+                    if (m == null) break;
+                    if (list.Count > 0 && m.Length != list[0].Length) break;
+                    list.Add(m);
+                }
+                if (list.Count == 0) { BloomLog.Add("Flock rendering off: Skate mesh missing"); return; }
+                lods = list.ToArray();
+                frames = lods[0];
+                for (int b = 0; b < frames.Length * lods.Length; b++) buckets[b] = new Matrix4x4[Flocks.Capacity];
 
                 Texture2D albedo = LoadTex("Skate_albedo.png", false);
                 Texture2D glow = LoadTex("Skate_glow.png", false);
@@ -122,7 +148,7 @@ namespace TheBloom.Swarm
                 glowMat.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.1f) * 5f);
                 chunk = BuildChunk();
                 ready = true;
-                SwarmPlugin.Log.LogInfo($"Flock renderer ready: {frames.Length} Skate frames, {frames[0].vertexCount} verts");
+                SwarmPlugin.Log.LogInfo($"Flock renderer ready: {frames.Length} Skate frames, {lods.Length} LODs, {frames[0].vertexCount} verts");
             }
             catch (System.Exception ex)
             {
@@ -141,9 +167,9 @@ namespace TheBloom.Swarm
             return t;
         }
 
-        private static Mesh[] LoadFrames()
+        private static Mesh[] LoadFrames(string file)
         {
-            byte[] gz = Resource("skate_fly.bin.gz");
+            byte[] gz = Resource(file);
             if (gz == null) return null;
             byte[] raw;
             using (var src = new GZipStream(new MemoryStream(gz), CompressionMode.Decompress))

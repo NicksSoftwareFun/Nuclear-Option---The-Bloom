@@ -29,7 +29,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Flocks
     {
-        public const int Capacity = 512;
+        public const int Capacity = 1024;
         public const float HitRadius = 2.5f;   // bounding reach for flock spheres
 
         public static readonly Vector3[] Pos = new Vector3[Capacity];

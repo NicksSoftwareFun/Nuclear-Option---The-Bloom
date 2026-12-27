@@ -14,6 +14,8 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="res\skate_fly_LOD1.bin.gz" LogicalName="skate_fly_LOD1.bin.gz" />
+    <EmbeddedResource Include="res\skate_fly_LOD2.bin.gz" LogicalName="skate_fly_LOD2.bin.gz" />
     <EmbeddedResource Include="res\skate_fly.bin.gz" LogicalName="skate_fly.bin.gz" />
     <EmbeddedResource Include="res\Skate_albedo.png" LogicalName="Skate_albedo.png" />
     <EmbeddedResource Include="res\Skate_glow.png" LogicalName="Skate_glow.png" />

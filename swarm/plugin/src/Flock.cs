@@ -457,6 +457,16 @@ namespace TheBloom.Swarm
                 Vector3 aim = tp + tv * Mathf.Min(4f, dist / Mathf.Max(30f, dive));
                 bool air = u is Aircraft && Airborne(u);
                 if (!air) aim.y = Mathf.Max(aim.y, tp.y + 1.5f);
+                // Each Skate weaves its own way in, the swing shrinking to nothing at contact (Nick 12-28 22:42).
+                Vector3 to = aim - Pos[i];
+                Vector3 sideA = Vector3.Cross(to, Vector3.up);
+                if (sideA.sqrMagnitude < 0.01f) sideA = Vector3.right;
+                sideA.Normalize();
+                Vector3 sideB = Vector3.Cross(sideA, to).normalized;
+                uint hh = (uint)i * 2654435761u;
+                float fq = 0.6f + ((hh >> 8) & 255) / 255f * 0.9f, ph = ((hh >> 16) & 255) / 255f * 6.283f;
+                float swing = Mathf.Min(dist * 0.3f, 70f);
+                aim += (sideA * Mathf.Sin(now * fq + ph) + sideB * Mathf.Cos(now * fq * 0.7f + ph) * 0.6f) * swing;
                 Vector3 want = (aim - Pos[i]).normalized * dive;
                 v = Vector3.MoveTowards(v, want, 90f * dt);
                 float contact = Mathf.Max(3f, u.maxRadius * 0.8f) + 2f;
@@ -473,6 +483,8 @@ namespace TheBloom.Swarm
                     }
                     HitUnit(u, Settings.FlockBiteDamage.Value, f);
                     GroundBites++;
+                    // Some don't pull out of the dive in time and burst on the target.
+                    if (Random.value < 0.35f) { Vel[i] = v; Splat(i, tv - v); return; }
                     Climbing[i] = true;
                     v = Vector3.Reflect(v, Vector3.up) * 0.6f + Vector3.up * 25f;
                 }

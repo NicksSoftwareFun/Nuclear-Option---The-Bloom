@@ -206,6 +206,14 @@ namespace TheBloom
             if (UnityEngine.Random.value < 0.4f) Emit(drops, at, Vector3.up * UnityEngine.Random.Range(9f, 16f) + UnityEngine.Random.insideUnitSphere * 3f, UnityEngine.Random.Range(0.3f, 0.7f), UnityEngine.Random.Range(1.5f, 2.5f), Amber);
         }
 
+        // the chimneys of the great floating reef, which are to be seen from far out at sea
+        internal static void Plume(Vector3 at)
+        {
+            if (!Seen(at, 40000f) || !Ready()) return;
+            Emit(mist, at, Vector3.up * UnityEngine.Random.Range(9f, 14f) + UnityEngine.Random.insideUnitSphere * 2f + new Vector3(5f, 0f, 2f), UnityEngine.Random.Range(34f, 58f), UnityEngine.Random.Range(17f, 24f), new Color32(36, 31, 42, 165));
+            if (Seen(at, 6000f)) for (int i = 0; i < 2; i++) Emit(drops, at, Vector3.up * UnityEngine.Random.Range(12f, 24f) + UnityEngine.Random.insideUnitSphere * 5f, UnityEngine.Random.Range(0.6f, 1.3f), UnityEngine.Random.Range(2f, 3.5f), Amber);
+        }
+
         // the smear behind an artillery glob, seen from far away
         internal static void Trail(Vector3 at, Vector3 speed, float size)
         {

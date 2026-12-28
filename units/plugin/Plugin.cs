@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.44")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.45")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -704,13 +704,14 @@ namespace TheBloom
         }
     }
 
-    // The arm winds up, lets go of the boulder and puts it on a low arc to a spot on land in front of the enemy.
+    // The arm turns in its crater, winds up, lets go of the boulder and puts it on a low arc to a spot on land in front of the enemy.
+    // Without its arm the reef throws nothing.
     internal class ReefHurler : MonoBehaviour
     {
-        private const float ReleaseAt = 2.8f, Reload = 40f, Elevation = 30f, MaxRange = 20000f, StandOff = 700f;
+        private const float ReleaseAt = 5.5f, Reload = 40f, Elevation = 30f, MaxRange = 20000f, StandOff = 700f;
         private Building unit;
         private Animator anim;
-        private Transform held;
+        private Transform held, arm;
         private HiveSettings settings;
 
         private IEnumerator Start()
@@ -718,6 +719,13 @@ namespace TheBloom
             unit = GetComponent<Building>();
             anim = GetComponentInChildren<Animator>();
             foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "held") held = t;
+            arm = transform.Find("arm");
+            if (arm != null)
+            {
+                unit.onDisableUnit += Drop;
+                var part = arm.GetComponent<UnitPart>();
+                if (part != null) part.onApplyDamage += d => { if (d.hitPoints <= 0f && arm != null) { Plugin.Log.LogInfo(unit.unitName + " lost its arm"); Drop(unit); } };
+            }
             if (held == null || NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) yield break;
             settings = HiveSettings.Read(unit.SavedUnit as SavedBuilding);
             var s = settings ?? HiveSettings.Default(HiveSettings.Reef);
@@ -725,7 +733,7 @@ namespace TheBloom
             var told = WaveSwitch.Of(unit);
             if (s["hold"] != 0) told.On = false;
             float due = Time.time + s["throw"];
-            for (int n = 0; !unit.disabled;)
+            for (int n = 0; !unit.disabled && arm != null;)
             {
                 bool extra = told.Extra > 0;
                 told.Finished = n >= throws;
@@ -736,6 +744,16 @@ namespace TheBloom
                 due = Time.time + s["again"];
             }
         }
+
+        private void Drop(Unit _)
+        {
+            if (arm == null) return;
+            var a = arm;
+            arm = null;
+            if (Plugin.InGame) ArmFall.On(a);
+        }
+
+        private void OnDestroy() { if (unit != null) unit.onDisableUnit -= Drop; }
 
         private bool PickSpot(out Vector3 spot)
         {
@@ -763,11 +781,13 @@ namespace TheBloom
             var aim = spot.ToGlobalPosition();
             Vector3 dir = spot - transform.position;
             dir.y = 0f;
-            Quaternion from = transform.rotation, to = Quaternion.LookRotation(dir);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 6f) { transform.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            Quaternion from = arm.rotation, to = Quaternion.LookRotation(dir);
+            float turn = Mathf.Max(Quaternion.Angle(from, to) / 18f, 1f);
+            for (float t = 0f; t < 1f && arm != null; t += Time.deltaTime / turn) { arm.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            if (arm == null) yield break;
             anim.SetTrigger("fling");
             yield return new WaitForSeconds(ReleaseAt);
-            if (unit.disabled) yield break;
+            if (unit.disabled || arm == null) yield break;
             if (Encyclopedia.i.TryGetPrefab("Bloom_HiveBoulder", out var prefab))
             {
                 Vector3 p = held.position, target = aim.ToLocalPosition(), flat = target - p;
@@ -782,7 +802,7 @@ namespace TheBloom
                 Plugin.Log.LogInfo($"Reef threw a boulder {x:0} m at {v:0} m/s, flight time {x / (v * Mathf.Cos(a)):0} s, aimed at {aim.AsVector3()}");
             }
             yield return new WaitForSeconds(Reload);
-            if (!unit.disabled) held.gameObject.SetActive(true);
+            if (!unit.disabled && arm != null) held.gameObject.SetActive(true);
         }
     }
 

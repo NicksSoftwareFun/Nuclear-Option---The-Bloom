@@ -131,7 +131,7 @@ namespace BloomProbe
                 }
                 if (hive == null)
                 {
-                    if (reef != null) { Aim(reef, new Vector3(-0.75f, 0.2f, 0.65f), 90f, 50f, 15f); yield return Snap("reef", 1f); }
+                    if (reef != null) { Aim(reef, new Vector3(-0.75f, 0.2f, 0.65f), 900f, 50f, 90f); yield return Snap("reef", 1f); }
                     yield return new WaitForSeconds(0.6f);
                     continue;
                 }

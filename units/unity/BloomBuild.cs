@@ -468,7 +468,8 @@ public static class BloomBuild
     }
 
     // ---------- Bloom structures: turrets, nest and the buildings of a captured base
-    class Struct { public string id, name, code, desc, mesh, sheet, node, ruin, layout, blocked = "", ruinSheet = "BloomReefC"; public float value, tier = 3, pierceArmor = 60, pierceTol = 200, blastArmor = 60, blastTol = 8, len, wid, hgt, visible = 6000, minEl, maxEl; public Wpn gun; public float surf, air, missile; }
+    class Struct { public string id, name, code, desc, mesh, sheet, node, ruin, layout, blocked = "", ruinSheet = "BloomReefC"; public float value, tier = 3, pierceArmor = 60, pierceTol = 200, blastArmor = 60, blastTol = 8, len, wid, hgt, visible = 6000, minEl, maxEl, cull = .004f; public Wpn gun; public float surf, air, missile; }
+    // The game divides blast damage by the size of the part, so the wide hearts need a small blastTol. A heart takes 3 to 5 GPO-500 bombs, the reef hurler 12
     static readonly Struct[] structs =
     {
         new Struct { id = "SpitterPolyp", name = "Spitter Polyp", code = "SPIT", sheet = "BloomReefC", ruin = "SpitterPolyp_Ruin", desc = "A rooted mouth that spits acid at anything on the ground.", value = .8f, tier = 2, pierceArmor = 30, pierceTol = 60, blastArmor = 20, blastTol = 45, len = 7, wid = 7, hgt = 7, visible = 2500, minEl = -10, maxEl = 60, surf = .6f, air = .1f,
@@ -477,15 +478,15 @@ public static class BloomBuild
             gun = new Wpn { id = "Spore_Burst", name = "Spore burst", range = 2200, minRange = 40, vel = 210, grav = .1f, pierce = 60, blast = .45f, rate = 60, mag = 6, reload = 5, life = 13, tracer = 1, size = 3f, spread = 10, surf = .05f, air = .9f, tier = 2, sound = "spines", hit = "grenadeHit", muzzle = new Vector3(0, 0, 5.6f) } },
         new Struct { id = "AcidSprayer", name = "Acid Sprayer", code = "SPRY", sheet = "ReefKitArtillery", ruin = "AcidSprayer_Ruin", ruinSheet = "ReefKitArtillery", desc = "A cluster of throats on a stalk that hoses missiles and aircraft with a dense jet of acid.", value = 4, tier = 3, pierceArmor = 60, pierceTol = 110, blastArmor = 40, blastTol = 40, len = 14, wid = 14, hgt = 15, visible = 5000, minEl = -5, maxEl = 85, surf = .25f, air = .8f, missile = .9f,
             gun = new Wpn { id = "Sprayer_Acid", name = "Acid jet", range = 1700, minRange = 15, vel = 380, grav = .25f, pierce = 260, blast = .12f, rate = 1200, mag = 40, reload = 1.6f, life = 5, tracer = 1, size = 2f, spread = 5, surf = .25f, air = .75f, missile = .9f, tier = 4, sound = "spit", hit = "bulletHit", muzzle = new Vector3(0, 0, 6f) } },
-        new Struct { id = "Mortar", name = "Mortar Reef", code = "MORT", layout = MortarPlan, blocked = "", desc = "A reef with wide throats that point at the sky. It coughs up globs of glowing acid that fall on vehicles up to eight kilometres away.", value = 14, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, visible = 9000, len = 191, wid = 289, hgt = 100 },
-        new Struct { id = "ReefMaw", name = "Reef Maw", code = "MAW", layout = MawPlan, blocked = "0:Side1", desc = "A cavern with teeth, wide enough for the largest beasts.", value = 12, tier = 4, pierceArmor = 400, pierceTol = 350, blastArmor = 100, blastTol = 12, len = 187, wid = 250, hgt = 100 },
-        new Struct { id = "CoralSpire", name = "Coral Spire", code = "SPIRE", layout = SpirePlan, blocked = "", desc = "A living tower that watches the ground for kilometres around it.", value = 8, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, visible = 12000, len = 177, wid = 207, hgt = 139 },
-        new Struct { id = "ReefNursery", name = "Reef Nursery", code = "NURS", layout = NurseryPlan, blocked = "1:Side7", desc = "Halls of rock on thick pillars where young Bloom grow.", value = 15, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, len = 201, wid = 284, hgt = 86 },
-        new Struct { id = "AcidWell", name = "Acid Basins", code = "WELL", layout = AcidPlan, blocked = "", desc = "Terraces of stored acid.", value = 6, tier = 3, pierceArmor = 100, pierceTol = 150, blastArmor = 20, blastTol = 6, len = 194, wid = 278, hgt = 49 },
-        new Struct { id = "SmokerVents", name = "Smoker Ridge", code = "VENT", layout = SmokerPlan, blocked = "", desc = "A ridge of hot mineral chimneys that keeps a colony warm.", value = 10, tier = 4, pierceArmor = 300, pierceTol = 300, blastArmor = 80, blastTol = 10, visible = 10000, len = 174, wid = 260, hgt = 99 },
-        new Struct { id = "SeaFan", name = "Fan Ridge", code = "FAN", layout = FanPlan, blocked = "", desc = "Fans a hundred metres tall that feel movement in the air.", value = 8, tier = 3, pierceArmor = 150, pierceTol = 200, blastArmor = 30, blastTol = 7, len = 165, wid = 230, hgt = 113 },
-        new Struct { id = "Warren", name = "Brood Warren", code = "WARN", layout = WarrenPlan, blocked = "0:Side1 2:Side7", desc = "A living reef that has grown over half a kilometre of ground. Packs of land animals run out of its tunnels. It dies with the tall heart in the middle.", value = 20, tier = 4, pierceArmor = 500, pierceTol = 400, blastArmor = 140, blastTol = 16, len = 212, wid = 226, hgt = 118 },
-        new Struct { id = "Rookery", name = "Skate Rookery", code = "ROOK", layout = RookeryPlan, desc = "A sprawling reef of arches, chimneys and cliffs full of holes. Quillbacks and Great Skates fly out of it. It dies with the great hall in the middle.", value = 25, tier = 4, pierceArmor = 400, pierceTol = 400, blastArmor = 120, blastTol = 14, len = 170, wid = 207, hgt = 130 },
+        new Struct { id = "Mortar", name = "Mortar Reef", code = "MORT", layout = MortarPlan, blocked = "", desc = "A reef with wide throats that point at the sky. It coughs up globs of glowing acid that fall on vehicles up to eight kilometres away.", value = 14, tier = 4, pierceArmor = 300, pierceTol = 120, blastArmor = 80, blastTol = 1.16f, visible = 9000, len = 191, wid = 289, hgt = 100 },
+        new Struct { id = "ReefMaw", name = "Reef Maw", code = "MAW", layout = MawPlan, blocked = "0:Side1", desc = "A cavern with teeth, wide enough for the largest beasts.", value = 12, tier = 4, pierceArmor = 400, pierceTol = 140, blastArmor = 100, blastTol = 1.08f, len = 187, wid = 250, hgt = 100 },
+        new Struct { id = "CoralSpire", name = "Coral Spire", code = "SPIRE", layout = SpirePlan, blocked = "", desc = "A living tower that watches the ground for kilometres around it.", value = 8, tier = 4, pierceArmor = 300, pierceTol = 120, blastArmor = 80, blastTol = 1.02f, visible = 12000, len = 177, wid = 207, hgt = 139 },
+        new Struct { id = "ReefNursery", name = "Reef Nursery", code = "NURS", layout = NurseryPlan, blocked = "1:Side7", desc = "Halls of rock on thick pillars where young Bloom grow.", value = 15, tier = 4, pierceArmor = 300, pierceTol = 120, blastArmor = 80, blastTol = 0.86f, len = 201, wid = 284, hgt = 86 },
+        new Struct { id = "AcidWell", name = "Acid Basins", code = "WELL", layout = AcidPlan, blocked = "", desc = "Terraces of stored acid.", value = 6, tier = 3, pierceArmor = 100, pierceTol = 60, blastArmor = 20, blastTol = 2.15f, len = 194, wid = 278, hgt = 49 },
+        new Struct { id = "SmokerVents", name = "Smoker Ridge", code = "VENT", layout = SmokerPlan, blocked = "", desc = "A ridge of hot mineral chimneys that keeps a colony warm.", value = 10, tier = 4, pierceArmor = 300, pierceTol = 120, blastArmor = 80, blastTol = 0.99f, visible = 10000, len = 174, wid = 260, hgt = 99 },
+        new Struct { id = "SeaFan", name = "Fan Ridge", code = "FAN", layout = FanPlan, blocked = "", desc = "Fans a hundred metres tall that feel movement in the air.", value = 8, tier = 3, pierceArmor = 150, pierceTol = 80, blastArmor = 30, blastTol = 1.79f, len = 165, wid = 230, hgt = 113 },
+        new Struct { id = "Warren", name = "Brood Warren", code = "WARN", layout = WarrenPlan, blocked = "0:Side1 2:Side7", desc = "A living reef that has grown over half a kilometre of ground. Packs of land animals run out of its tunnels. It dies with the tall heart in the middle.", value = 20, tier = 4, pierceArmor = 500, pierceTol = 160, blastArmor = 140, blastTol = 0.94f, len = 212, wid = 226, hgt = 118 },
+        new Struct { id = "Rookery", name = "Skate Rookery", code = "ROOK", layout = RookeryPlan, desc = "A sprawling reef of arches, chimneys and cliffs full of holes. Quillbacks and Great Skates fly out of it. It dies with the great hall in the middle.", value = 25, tier = 4, pierceArmor = 400, pierceTol = 160, blastArmor = 120, blastTol = 1.35f, len = 170, wid = 207, hgt = 130 },
         new Struct { id = "ReefWallA", mesh = "ReefWall", node = "ReefWall_A", name = "Reef Wall", code = "WALL", sheet = "BloomReefB", desc = "A ridge of rock and spines.", value = .4f, tier = 5, pierceArmor = 300, pierceTol = 500, blastArmor = 200, blastTol = 12, len = 6, wid = 18, hgt = 7 },
         new Struct { id = "ReefWallB", mesh = "ReefWall", node = "ReefWall_B", name = "Reef Wall, tall", code = "WALL", sheet = "BloomReefB", desc = "A ridge of rock and spines.", value = .4f, tier = 5, pierceArmor = 300, pierceTol = 500, blastArmor = 200, blastTol = 12, len = 6, wid = 18, hgt = 9 },
     };
@@ -519,7 +520,7 @@ public static class BloomBuild
     const string MortarPlan = "MortarHeart 0 0 0 1; ReefTerraces -20 -122 180 0.9; ReefSpur 196 -64 60 0.85; ReefSpur -196 20 100 0.8; ReefFingers 128 -112 214 0.8; ReefNeedle -138 -96 160 0.9; ReefOutcrops 0 122 0 0.8; ReefOutcrops -120 120 60 0.8; ReefOutcrops 130 110 130 0.9; ReefOutcrops 60 -200 20 1; ReefOutcrops -120 -190 200 1";
     // heading and scale of the five throats of the mortar
     static readonly float[,] throats = { { 6f, 0.78f }, { 2f, 1.02f }, { 0f, 1.28f }, { -3f, 0.98f }, { -7f, 0.74f } };
-    static readonly Dictionary<string, string> kitSheets = new Dictionary<string, string> { { "MortarHeart", "ReefKitArtillery" }, { "AcidBasins", "ReefKitWorks" }, { "BroodGallery", "ReefKitWarren" }, { "FanRidge", "ReefKitWorks" }, { "FlyerHeart", "ReefKitFlyer" }, { "MawHeart", "ReefKitHearts" }, { "NestHeart", "ReefKitHearts" }, { "NurseryHeart", "ReefKitHearts" }, { "ReefArches", "ReefKitFlyer" }, { "ReefFingers", "ReefKitShared" }, { "ReefNeedle", "ReefKitShared" }, { "ReefOutcrops", "ReefKitShared" }, { "ReefSpur", "ReefKitShared" }, { "ReefTerraces", "ReefKitWarren" }, { "RibTrench", "ReefKitWarren" }, { "SkateCliff", "ReefKitFlyer" }, { "SmokerRidge", "ReefKitWorks" }, { "SpireHeart", "ReefKitHearts" }, { "TubeStand", "ReefKitFlyer" }, { "WarrenHeart", "ReefKitWarren" } };
+    static readonly Dictionary<string, string> kitSheets = new Dictionary<string, string> { { "HurlerHeart", "ReefKitHurler" }, { "HurlerStack", "ReefKitHurler" }, { "MortarHeart", "ReefKitArtillery" }, { "AcidBasins", "ReefKitWorks" }, { "BroodGallery", "ReefKitWarren" }, { "FanRidge", "ReefKitWorks" }, { "FlyerHeart", "ReefKitFlyer" }, { "MawHeart", "ReefKitHearts" }, { "NestHeart", "ReefKitHearts" }, { "NurseryHeart", "ReefKitHearts" }, { "ReefArches", "ReefKitFlyer" }, { "ReefFingers", "ReefKitShared" }, { "ReefNeedle", "ReefKitShared" }, { "ReefOutcrops", "ReefKitShared" }, { "ReefSpur", "ReefKitShared" }, { "ReefTerraces", "ReefKitWarren" }, { "RibTrench", "ReefKitWarren" }, { "SkateCliff", "ReefKitFlyer" }, { "SmokerRidge", "ReefKitWorks" }, { "SpireHeart", "ReefKitHearts" }, { "TubeStand", "ReefKitFlyer" }, { "WarrenHeart", "ReefKitWarren" } };
     // A reef of many rocks on one building. Every rock is hit and broken on its own; the plugin (Sprawl.cs) sets them on the terrain and swaps in the ruins
     static void Rocks(GameObject g, Struct b, Component unit)
     {
@@ -543,10 +544,10 @@ public static class BloomBuild
             }
             foreach (var t in all.Where(t => t != null && t.name.StartsWith("smoke_")).ToArray()) { var top = new GameObject(t.name).transform; top.SetParent(rock.transform, false); top.position = t.position; UnityEngine.Object.DestroyImmediate(t.gameObject); }
             if (n == "MortarHeart") Throats(rock, m, all);
-            var rr = m.GetComponentsInChildren<Renderer>(); Lods(rock, rr, .1f, .004f);
+            var rr = m.GetComponentsInChildren<Renderer>(); Lods(rock, rr, .1f, b.cull);
             if (File.Exists(M + "Meshes/" + n + "_Ruin.fbx"))
             {
-                var ruin = new GameObject("ruin"); ruin.layer = g.layer; ruin.transform.SetParent(rock.transform, false); var w = Place(ruin.transform, n + "_Ruin", n == "MortarHeart" ? "ReefKitArtillery" : "ReefKitRuins", 1f); var wr = w.GetComponentsInChildren<Renderer>(); RootCollider(ruin, wr[0], n + "_Ruin_collider"); Lods(ruin, wr, .05f, .004f); ruin.SetActive(false);
+                var ruin = new GameObject("ruin"); ruin.layer = g.layer; ruin.transform.SetParent(rock.transform, false); var w = Place(ruin.transform, n + "_Ruin", n == "MortarHeart" || n.StartsWith("Hurler") ? kitSheets[n] : "ReefKitRuins", 1f); var wr = w.GetComponentsInChildren<Renderer>(); RootCollider(ruin, wr[0], n + "_Ruin_collider"); Lods(ruin, wr, .05f, .004f); ruin.SetActive(false);
             }
             var part = AddLike(rock, "UnitPart"); EditorUtility.CopySerialized(root, part); Edit(part, "parentUnit", unit, "criticalPart", heart, "armorProperties.pierceArmor", b.pierceArmor, "armorProperties.pierceTolerance", b.pierceTol, "armorProperties.blastArmor", b.blastArmor, "armorProperties.blastTolerance", heart ? b.blastTol : b.blastTol * .6f); Size(part, "damageEffects", 0); Size(part, "damageMaterial.renderers", 0);
             rock.transform.localPosition = new Vector3(F(1), 0, F(2)); rock.transform.localEulerAngles = new Vector3(0, -F(3), 0); rock.transform.localScale = Vector3.one * F(4);
@@ -617,7 +618,7 @@ public static class BloomBuild
     // a small spawner: the hive without the crash site around it
     static void Nest()
     {
-        var b = new Struct { id = "Nest", layout = NestPlan, blocked = "1:Side1", pierceArmor = 400, pierceTol = 350, blastArmor = 100, blastTol = 12 };
+        var b = new Struct { id = "Nest", layout = NestPlan, blocked = "1:Side1", pierceArmor = 400, pierceTol = 140, blastArmor = 100, blastTol = 0.83f };
         var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Nest"; g.transform.position = Vector3.zero;
         var spawn = (Transform)new SerializedObject(Need(g, "VehicleDepot")).FindProperty("spawnTransform").objectReferenceValue; spawn.SetParent(g.transform, false); Strip(g, new[] { spawn, g.transform.Find("scanner") }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "LODGroup");
         var unit = Need(g, "Building"); Rocks(g, b, unit); var gate = g.transform.Find("Main1_exit"); spawn.SetPositionAndRotation(gate.position, gate.rotation);
@@ -631,13 +632,13 @@ public static class BloomBuild
     public static string Boulder()
     {
         log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("bomb500")); g.name = "Bloom_HiveBoulder"; g.transform.position = Vector3.zero; Kill(g, "MeshRenderer", "MeshFilter"); Strip(g, new Transform[0]);
-        var m = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); m.name = "rock"; Kill(m, "Animator"); NoLod(m); m.transform.SetParent(g.transform, false); var rr = m.GetComponentsInChildren<Renderer>(); foreach (var r in rr) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
-        var col = g.GetComponent<CapsuleCollider>(); col.radius = 4.4f; col.height = 9f; col.center = Vector3.zero;
+        var m = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); m.name = "rock"; Kill(m, "Animator"); NoLod(m); m.transform.localScale *= RockScale; m.transform.SetParent(g.transform, false); var rr = m.GetComponentsInChildren<Renderer>(); foreach (var r in rr) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
+        var col = g.GetComponent<CapsuleCollider>(); col.radius = 9.6f; col.height = 19.8f; col.center = Vector3.zero;
         var mis = Need(g, "Missile"); Edit(mis, "mass", 400000f, "blastYield", 400f, "finArea", .0001f, "torque", 0f, "supersonicDrag", 0f, "armorProperties.pierceArmor", 430f, "armorProperties.pierceTolerance", 35f, "armorProperties.blastArmor", 250f, "armorProperties.blastTolerance", 10f, "armorProperties.fireTolerance", 30f, "RCS", 6f, "maxPitchSpeed", 500f);
         Edit(Need(g, "OpticalSeekerBomb"), "triggerMissileWarning", false, "tangibleDelay", .5f, "armDelay", 1f, "finDelay", 100000f, "guidanceDelay", 100000f);
-        Glow(g.transform, Vector3.zero, 40, 60);
+        Glow(g.transform, Vector3.zero, 80, 200);
         var info = CloneData("info_blastFrag500", M + "Weapons/Bloom_HiveBoulder_Info.asset", "weaponName", "Hive boulder", "shortName", "BOULDER", "description", "A piece of hive thrown from the sea.");
-        var def = CloneData("Bomb500", M + "Definitions/Bloom_HiveBoulder.asset", "jsonKey", "Bloom_HiveBoulder", "unitName", "Bloom Hive Boulder", "code", "ROCK", "description", "A piece of living hive thrown from the sea. If it reaches the ground it grows into a new hive. Break it in the air to stop that.", "visibleRange", 25000f, "radarSize", 6f, "length", 9f, "width", 9f, "height", 9f, "value", 8f, "mass", 400000f);
+        var def = CloneData("Bomb500", M + "Definitions/Bloom_HiveBoulder.asset", "jsonKey", "Bloom_HiveBoulder", "unitName", "Bloom Hive Boulder", "code", "ROCK", "description", "A piece of living hive thrown from the sea. If it reaches the ground it grows into a new hive. Break it in the air to stop that.", "visibleRange", 30000f, "radarSize", 12f, "length", 20f, "width", 20f, "height", 20f, "value", 8f, "mass", 400000f);
         Edit(mis, "definition", def, "info", info); var pre = Save(g, "Prefabs/Units/Bloom_HiveBoulder.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "boulder ok";
     }
 
@@ -657,30 +658,48 @@ public static class BloomBuild
         Edit(mis, "definition", def, "info", info); var pre = Save(g, "Prefabs/Units/Bloom_MortarGlob.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "glob ok";
     }
 
-    // ---------- the reef: a floating rock with one long arm that throws boulders
+    // ---------- the reef hurler: a broken-off mountain of sea floor, 650 m across, with an arm in its crater that throws boulders
+    const float RockScale = 2.2f;
+    const string HurlerPlan = "HurlerHeart 0 0 0 1; HurlerStack 236 66 24 1; ReefNeedle -236 34 200 1.75; ReefArches -178 -58 196 1.15; ReefSpur 60 -196 14 1.25; ReefFingers -84 176 0 1.2; ReefTerraces 130 164 40 1.15; ReefSpur 178 -84 118 1.15; ReefNeedle -96 -186 40 1.25; ReefOutcrops 30 232 0 1.3; ReefOutcrops -270 -110 60 1.3; ReefOutcrops 300 -60 130 1.3; ReefOutcrops -230 150 200 1.2";
     [MenuItem("The Bloom/5 Build reef")]
     public static string Reef()
     {
-        log.Clear(); var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Reef"; g.transform.position = Vector3.zero; var scan = g.transform.Find("scanner"); Strip(g, new[] { scan }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "LODGroup", "TerrainHeightMapBlocker", "VehicleDepot");
-        var ac = AnimatorController.CreateAnimatorControllerAtPath(M + "Animation/Bloom_ReefFlinger.controller"); ac.AddParameter("fling", AnimatorControllerParameterType.Trigger); var sm = ac.layers[0].stateMachine; var idle = sm.AddState("Idle"); idle.motion = Clip("ReefFlinger", "Idle"); var fl = sm.AddState("Fling"); fl.motion = Clip("ReefFlinger", "Fling"); sm.defaultState = idle;
+        log.Clear(); var b = new Struct { id = "Reef", layout = HurlerPlan, pierceArmor = 620, pierceTol = 450, blastArmor = 100, blastTol = 1.24f, cull = .0008f };
+        var g = (GameObject)UnityEngine.Object.Instantiate(StockPrefab("VehicleDepot1")); g.name = "Bloom_Reef"; g.transform.position = Vector3.zero; var scan = g.transform.Find("scanner"); Strip(g, new[] { scan }); Kill(g, "MeshRenderer", "MeshFilter", "MeshCollider", "LODGroup", "TerrainHeightMapBlocker", "VehicleDepot");
+        var unit = Need(g, "Building"); Rocks(g, b, unit);
+        // nothing walks out of it, and it has no openings on the ground
+        foreach (var t in g.GetComponentsInChildren<Transform>(true).Where(t => t != null && (t.name.StartsWith("mark ") || t.parent == g.transform && (t.name.EndsWith("_spawn") || t.name.EndsWith("_exit")))).ToArray()) UnityEngine.Object.DestroyImmediate(t.gameObject);
+        var path = M + "Animation/Bloom_HurlerArm.controller"; AssetDatabase.DeleteAsset(path); var ac = AnimatorController.CreateAnimatorControllerAtPath(path); ac.AddParameter("fling", AnimatorControllerParameterType.Trigger); var sm = ac.layers[0].stateMachine; var idle = sm.AddState("Idle"); idle.motion = Clip("HurlerArm", "Idle"); var fl = sm.AddState("Fling"); fl.motion = Clip("HurlerArm", "Fling"); sm.defaultState = idle; if (idle.motion == null || fl.motion == null) throw new Exception("arm clips missing");
         var go = idle.AddTransition(fl); go.AddCondition(AnimatorConditionMode.If, 0, "fling"); go.duration = .2f; go.hasExitTime = false; var back = fl.AddTransition(idle); back.hasExitTime = true; back.exitTime = .97f; back.duration = .3f;
-        var model = Model(g, "ReefFlinger", Awash, ac, .002f, 2.8f); model.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate; var smr = model.GetComponentInChildren<SkinnedMeshRenderer>(); RootCollider(g, smr, "Reef_collider"); Foam(g, "ReefFlinger");
-        // held boulder sits in the claw; the point is given in the bind pose
-        int bi = Array.FindIndex(smr.bones, b => b.name == "arm5"); var arm = smr.bones[bi]; var pose = smr.sharedMesh.bindposes[bi] * smr.transform.worldToLocalMatrix * model.transform.localToWorldMatrix; var held = new GameObject("held").transform; held.position = arm.localToWorldMatrix.MultiplyPoint3x4(pose.MultiplyPoint3x4(new Vector3(0, 35, 3))); held.SetParent(arm, true);
-        var rock = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); Kill(rock, "Animator"); NoLod(rock); rock.transform.position = held.position; rock.transform.SetParent(held, true); foreach (var r in rock.GetComponentsInChildren<Renderer>()) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
-        Glow(g.transform, new Vector3(0, 9, 9), 60, 120);
-        var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 9f, "capturable", false); Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 620f, "armorProperties.blastArmor", 300f, "armorProperties.pierceTolerance", 1400f, "armorProperties.blastTolerance", 8f);
-        var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Reef.asset", "jsonKey", "Bloom_Reef", "unitName", "Bloom Reef Hurler", "code", "REEF", "description", "A floating piece of the seabed hive with one arm long enough to throw boulders onto land.", "visibleRange", 20000f, "height", 38f, "length", 36f, "width", 36f, "value", 25f, "minEditorHeight", -1000f);
-        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Reef.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "reef ok, held at " + pre.GetComponentsInChildren<Transform>().First(t => t.name == "held").position;
+        // the arm turns in its crater and can be shot off on its own
+        var arm = new GameObject("arm"); arm.layer = g.layer; arm.transform.SetParent(g.transform, false); arm.transform.localPosition = new Vector3(0, 96, 0);
+        var model = Place(arm.transform, "HurlerArm", "ReefKitHurler", 2.8f); model.name = "model"; var an = model.AddComponent<Animator>(); an.runtimeAnimatorController = ac; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>()) { s.updateWhenOffscreen = false; s.quality = SkinQuality.Bone4; var lb = s.localBounds; lb.Expand(260f); s.localBounds = lb; }
+        Lods(arm, model.GetComponentsInChildren<Renderer>(), .08f, .0008f);
+        var cap = arm.AddComponent<CapsuleCollider>(); cap.center = new Vector3(0, 58, 0); cap.radius = 13f; cap.height = 150f;
+        var root = Need(g, "UnitPart"); var part = AddLike(arm, "UnitPart"); EditorUtility.CopySerialized(root, part); Edit(part, "parentUnit", unit, "criticalPart", false, "armorProperties.pierceArmor", 420f, "armorProperties.pierceTolerance", 400f, "armorProperties.blastArmor", 220f, "armorProperties.blastTolerance", 4f); Size(part, "damageEffects", 0); Size(part, "damageMaterial.renderers", 0);
+        // the held boulder sits between the fingers; the point is given in the bind pose
+        var smr = model.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => !r.name.EndsWith("_LOD1")); int bi = Array.FindIndex(smr.bones, q => q.name == "arm5"); var hand = smr.bones[bi]; var pose = smr.sharedMesh.bindposes[bi] * smr.transform.worldToLocalMatrix * model.transform.localToWorldMatrix; var held = new GameObject("held").transform; held.position = hand.localToWorldMatrix.MultiplyPoint3x4(pose.MultiplyPoint3x4(new Vector3(0, 140, 0))); held.SetParent(hand, true);
+        var rock = (GameObject)UnityEngine.Object.Instantiate(Fbx("HiveBoulder")); Kill(rock, "Animator"); NoLod(rock); rock.transform.localScale *= RockScale; rock.transform.position = held.position; rock.transform.SetParent(held, true); foreach (var r in rock.GetComponentsInChildren<Renderer>()) r.sharedMaterials = new[] { Mat("HiveBoulder", 3f) };
+        // foam round every rock at the waterline, modelled to fit the plan
+        var foam = Place(g.transform, "HurlerFoam", "HiveBoulder"); foam.name = "foam"; foreach (var r in foam.GetComponentsInChildren<Renderer>()) { r.sharedMaterials = new[] { FoamMat() }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+        Glow(g.transform, new Vector3(0, 120, 0), 130, 500); Glow(g.transform, new Vector3(0, 12, 60), 90, 250); Glow(g.transform, new Vector3(236, 14, 20), 90, 250); Glow(g.transform, new Vector3(20, 12, -120), 90, 250);
+        Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 0f, "capturable", false);
+        var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Reef.asset", "jsonKey", "Bloom_Reef", "unitName", "Bloom Reef Hurler", "code", "REEF", "description", "A mountain of seabed hive, torn loose and floating. The arm in its crater throws boulders onto land that grow into hives. The arm can be shot off.", "visibleRange", 50000f, "height", 250f, "length", 620f, "width", 680f, "value", 60f, "minEditorHeight", -1000f);
+        Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Reef.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); return "reef ok, held at " + pre.GetComponentsInChildren<Transform>().First(t => t.name == "held").position + "\n" + log;
     }
 
     // Reefs float with the deck just awash, and a ring of foam follows the outline of the rock.
     const float Awash = -1.1f;
-    static void Foam(GameObject g, string id)
+    static Material FoamMat()
     {
         const string tex = M + "Effects/ReefFoam.png"; var ti = (TextureImporter)AssetImporter.GetAtPath(tex); if (ti.wrapModeV != TextureWrapMode.Clamp || !ti.alphaIsTransparency) { ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp; ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.SaveAndReimport(); }
         var mp = M + "Effects/Bloom_ReefFoam.mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(mp); var sh = Shader.Find("Universal Render Pipeline/Lit"); if (mat == null) { mat = new Material(sh); AssetDatabase.CreateAsset(mat, mp); }
-        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetColor("_BaseColor", new Color(.86f, .92f, .92f, 1f)); mat.SetFloat("_Smoothness", .1f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat);
+        mat.shader = sh; mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); mat.SetColor("_BaseColor", new Color(.86f, .92f, .92f, 1f)); mat.SetFloat("_Smoothness", .1f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0); mat.SetFloat("_SrcBlend", 5); mat.SetFloat("_DstBlend", 10); mat.SetFloat("_SrcBlendAlpha", 1); mat.SetFloat("_DstBlendAlpha", 10); mat.SetFloat("_ZWrite", 0); mat.SetOverrideTag("RenderType", "Transparent"); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; EditorUtility.SetDirty(mat); return mat;
+    }
+    static void Foam(GameObject g, string id)
+    {
+        var mat = FoamMat();
         // the widest rock at the waterline in each direction
         const int N = 72; var rim = new float[N]; var body = g.GetComponent<MeshCollider>().sharedMesh; var bv = body.vertices; var bt = body.triangles;
         for (int i = 0; i < bt.Length; i += 3) for (int e = 0; e < 3; e++)
@@ -757,7 +776,7 @@ public static class BloomBuild
             used.Add(new Vector2(x, z)); Prop(props, kinds[k % kinds.Length], x, z, U(0, 360), U(.75, 1.5), .05f); k++;
         }
         var unit = Need(g, "Building"); Edit(unit, "wreckage", null, "repairPrefab", null, "repairTime", 1000000f, "collapseTime", 4f, "capturable", false);
-        Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 600f, "armorProperties.pierceTolerance", 400f, "armorProperties.blastArmor", 160f, "armorProperties.blastTolerance", 18f);
+        Edit(Need(g, "UnitPart"), "armorProperties.pierceArmor", 600f, "armorProperties.pierceTolerance", 180f, "armorProperties.blastArmor", 160f, "armorProperties.blastTolerance", 8f);
         Edit(Need(g, "VehicleDepot"), "spawnCooldown", 4f); var hb = Need(g, "TerrainHeightMapBlocker"); Edit(hb, "Renderers.Array.data[0].Renderer", mr);
         var def = CloneData("VehicleDepot1", M + "Definitions/Bloom_Hive.asset", "jsonKey", "Bloom_Hive", "unitName", "Bloom Hive", "code", "HIVE", "description", "A piece of the seabed hive. Bloom beasts keep walking out of it until it is destroyed.");
         Edit(unit, "definition", def); var pre = Save(g, "Prefabs/Buildings/Bloom_Hive.prefab"); Edit(def, "unitPrefab", pre); AssetDatabase.SaveAssets(); log.AppendLine("hive ok props " + k); return log.ToString();

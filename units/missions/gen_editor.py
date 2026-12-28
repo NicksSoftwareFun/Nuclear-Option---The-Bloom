@@ -17,7 +17,7 @@ d=copy.deepcopy(col); d['aircraft']=copy.deepcopy(land['aircraft']); X,Z=33150,-
 d['buildings'].append(building('Bloom_Hive','Main hive',X+150,Z-20,270,'bloom:wave=10,first=15,every=100,alive=24,mix=1'))
 for b in d['buildings']:
     if b['type']=='Bloom_Nest': b['factoryOptions']['productionType']='bloom:wave=4,first=40,every=80,alive=8,mix=0'
-d['buildings'].append(building('Bloom_Reef','Reef Hurler',39600,-36300,-90,'bloom:throw=45,again=150,count=2,wave=8,every=0,alive=20,mix=0',y=0))
+d['buildings'].append(building('Bloom_Reef','Reef Hurler',40900,-37000,-90,'bloom:throw=45,again=150,count=2,wave=8,every=0,alive=20,mix=0',y=0))
 kinds='RockSlab RockTooth RockPile BrainCoral StagCoral TableCoral TubeSponge SmallFan EggNest WormTubes CoralSpike Whips'.split(); used=[(b['globalPosition']['x'],b['globalPosition']['z']) for b in d['buildings']]; n=0
 while n<48:
     a=rnd.uniform(0,6.283); r=rnd.uniform(60,190); x,z=X+45+r*math.cos(a),Z+r*math.sin(a)*.8

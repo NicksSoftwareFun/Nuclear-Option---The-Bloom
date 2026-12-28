@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TheBloom
 {
     // The large reefs are one building made of many pieces of rock. Each piece follows the ground under it, can be broken on its own
-    // and leaves its own ruin. When the heart dies the rest breaks up from the middle outward.
+    // and leaves its own ruin. When the heart dies the rest breaks up from the middle outward. A floating reef stays at sea level, and
+    // what breaks off it sinks.
     internal class Sprawl : MonoBehaviour
     {
         private class Rock
@@ -27,6 +28,7 @@ namespace TheBloom
         private Unit unit;
         private Vector3 fitted;
         private float turned;
+        private bool sea;
 
         internal static void On(Unit u)
         {
@@ -40,6 +42,7 @@ namespace TheBloom
         private void Begin(Unit u)
         {
             unit = u;
+            sea = u.definition != null && u.definition.jsonKey == HiveSettings.Reef;
             foreach (Transform t in transform)
             {
                 if (t.name.EndsWith("_spawn") || t.name.EndsWith("_exit")) doors[t.name] = t;
@@ -61,9 +64,9 @@ namespace TheBloom
         {
             if (vents.Count > 0 && Time.time > nextSmoke)
             {
-                nextSmoke = Time.time + 0.5f / vents.Count;
+                nextSmoke = Time.time + (sea ? 1.6f : 0.5f) / vents.Count;
                 var v = vents[vent++ % vents.Count];
-                if (v != null && v.parent.IsChildOf(transform)) Gore.Smoke(v.position);
+                if (v != null && v.parent.IsChildOf(transform)) { if (sea) Gore.Plume(v.position); else Gore.Smoke(v.position); }
             }
             if (GameManager.gameState != GameState.Editor) { if (vents.Count == 0) enabled = false; return; }
             Vector3 at = transform.position - Datum.originPosition;
@@ -74,6 +77,13 @@ namespace TheBloom
         {
             fitted = transform.position - Datum.originPosition;
             turned = transform.eulerAngles.y;
+            if (sea)
+            {
+                foreach (var r in rocks) r.t.position = new Vector3(r.t.position.x, Datum.LocalSeaY, r.t.position.z);
+                foreach (Transform t in transform) if (t.name == "foam") t.position = new Vector3(t.position.x, Datum.LocalSeaY, t.position.z);
+                if (Plugin.InGame) LogDepth();
+                return;
+            }
             float low = 0f, high = 0f;
             foreach (var r in rocks)
             {
@@ -87,6 +97,14 @@ namespace TheBloom
             }
             foreach (var r in rocks) if (!r.dead) foreach (var m in r.marks) Hang(m, m.name.Substring(5));
             if (Plugin.InGame) Plugin.Log.LogInfo(unit.unitName + ": " + rocks.Count + " pieces set on the ground, " + low.ToString("0") + " to " + high.ToString("0") + " m from the middle, " + doors.Count / 2 + " openings");
+        }
+
+        // for the author of a mission: whether the whole reef has water under it
+        private void LogDepth()
+        {
+            float shallow = float.MaxValue;
+            foreach (var r in rocks) if (Ground.Find(r.t.position, out var hit)) shallow = Mathf.Min(shallow, Datum.LocalSeaY - hit.point.y);
+            Plugin.Log.LogInfo(unit.unitName + ": floats, " + rocks.Count + " pieces, " + (shallow == float.MaxValue ? "no sea floor below" : "least depth " + shallow.ToString("0") + " m"));
         }
 
         // moves the opening of this name to a point on a rock. The ones at the foot of the rock stay on the ground.
@@ -103,7 +121,7 @@ namespace TheBloom
             if (r.dead || r.heart || unit == null || unit.disabled) return;
             r.dead = true;
             Plugin.Log.LogInfo(unit.unitName + " lost " + r.t.name);
-            Shatter(r.t, r.reach);
+            Shatter(r.t, r.reach, sea);
             // what came out of this piece now comes out of another one
             foreach (var m in r.marks)
             {
@@ -122,7 +140,7 @@ namespace TheBloom
         }
 
         // swaps the living rock for its ruin behind a burst of goo
-        private static void Shatter(Transform rock, float reach)
+        private static void Shatter(Transform rock, float reach, bool sea)
         {
             foreach (Transform t in rock) if (t.name.StartsWith("smoke_") || t.name == "glow") Destroy(t.gameObject);
             var col = rock.GetComponent<MeshCollider>();
@@ -131,7 +149,7 @@ namespace TheBloom
             var rest = rock.Find("ruin");
             bool cut = false;
             if (alive != null && Crumble.Worth(mid))
-                try { cut = Crumble.Start(alive.GetComponentsInChildren<Renderer>(), new Vector3(mid.x, mid.y - half.y, mid.z), reach, rest != null ? rest.gameObject : null, 1.9f); }
+                try { cut = Crumble.Start(alive.GetComponentsInChildren<Renderer>(), new Vector3(mid.x, mid.y - half.y, mid.z), reach, rest != null ? rest.gameObject : null, 1.9f, sea); }
                 catch (System.Exception e) { Plugin.Log.LogError("Crumble: " + e); }
             for (int i = 0; i < (cut ? 1 : 5); i++)
             {
@@ -140,7 +158,7 @@ namespace TheBloom
                 Gore.Dust(at, 26f);
             }
             // loose boulders have no ruin and stay
-            if (rest == null && !cut) return;
+            if (rest == null && !cut) { if (sea) rock.gameObject.AddComponent<Sinking>().Begin(reach); return; }
             foreach (var c in rock.GetComponents<Collider>()) c.enabled = false;
             var living = rock.Find("living");
             var ruin = rock.Find("ruin");
@@ -159,6 +177,7 @@ namespace TheBloom
                 Destroy(living.gameObject);
             }
             if (ruin != null && !cut) ruin.gameObject.SetActive(true);
+            if (sea) rock.gameObject.AddComponent<Sinking>().Begin(reach);
         }
 
         // the building is removed at once, so its rocks are handed to a wreck that lives on
@@ -174,7 +193,7 @@ namespace TheBloom
                 if (r.t == null) continue;
                 r.t.SetParent(wreck.transform, true);
                 if (r.part != null) Destroy(r.part);
-                if (!r.dead) w.Add(r.t, r.reach, (r.t.position - transform.position).magnitude / WaveSpeed);
+                if (!r.dead) w.Add(r.t, r.reach, (r.t.position - transform.position).magnitude / WaveSpeed, sea);
             }
             Plugin.Log.LogInfo(unit.unitName + " breaks up, " + rocks.Count + " pieces");
             rocks.Clear();
@@ -184,13 +203,95 @@ namespace TheBloom
 
         private class SprawlWreck : MonoBehaviour
         {
-            internal void Add(Transform rock, float reach, float wait) => StartCoroutine(Later(rock, reach, wait));
+            internal void Add(Transform rock, float reach, float wait, bool sea) => StartCoroutine(Later(rock, reach, wait, sea));
 
-            private static IEnumerator Later(Transform rock, float reach, float wait)
+            private static IEnumerator Later(Transform rock, float reach, float wait, bool sea)
             {
                 yield return new WaitForSeconds(wait);
-                if (rock != null) Shatter(rock, reach);
+                if (rock != null) Shatter(rock, reach, sea);
             }
+        }
+    }
+
+    // What is left of a floating rock: it stays awash for a moment, then leans over and goes down in white water.
+    internal class Sinking : MonoBehaviour
+    {
+        private float age, speed, reach, nextSpray;
+        private Vector3 lean;
+
+        internal void Begin(float wide)
+        {
+            reach = wide;
+            lean = Vector3.Cross(Vector3.up, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward);
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            if (age < 5f) return;
+            speed = Mathf.Min(speed + 0.7f * Time.deltaTime, 6f);
+            transform.position += Vector3.down * speed * Time.deltaTime;
+            transform.rotation = Quaternion.AngleAxis(speed * 0.35f * Time.deltaTime, lean) * transform.rotation;
+            float under = Datum.LocalSeaY - transform.position.y;
+            if (Time.time > nextSpray && under < 60f)
+            {
+                nextSpray = Time.time + 0.15f;
+                Vector3 at = transform.position + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * reach * Random.Range(0.3f, 0.95f);
+                at.y = Datum.LocalSeaY + 0.5f;
+                Gore.Spray(at, Mathf.Clamp(reach * 0.09f, 3f, 12f), 0.7f);
+            }
+            if (under > 160f) Destroy(gameObject);
+        }
+    }
+
+    // The arm of the reef when it is shot off or its rock breaks up: it goes limp, falls over the edge and sinks.
+    internal class ArmFall : MonoBehaviour
+    {
+        private float turned, speed, down, nextDrip;
+        private bool wet;
+        private Vector3 lean;
+
+        internal static void On(Transform arm)
+        {
+            if (arm == null || arm.GetComponent<ArmFall>() != null) return;
+            Vector3 way = arm.forward;
+            arm.SetParent(Datum.origin, true);
+            foreach (var a in arm.GetComponentsInChildren<Animator>()) a.enabled = false;
+            foreach (var c in arm.GetComponentsInChildren<Collider>()) c.enabled = false;
+            var part = arm.GetComponent<UnitPart>();
+            if (part != null) Destroy(part);
+            arm.gameObject.AddComponent<ArmFall>().lean = Vector3.Cross(Vector3.up, Quaternion.Euler(0f, Random.Range(-70f, 70f), 0f) * way);
+            for (int i = 0; i < 4; i++) Gore.Burst(arm.position + Vector3.up * (8f + i * 14f), Vector3.zero, 26f);
+        }
+
+        private void Update()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            // a tall thing falls slowly at first
+            speed += (4f + 26f * Mathf.Sin(Mathf.Min(turned + 4f, 90f) * Mathf.Deg2Rad)) * dt;
+            if (turned < 118f)
+            {
+                float step = Mathf.Min(speed, 60f) * dt;
+                turned += step;
+                transform.rotation = Quaternion.AngleAxis(step, lean) * transform.rotation;
+            }
+            if (turned > 35f) { down += 9.81f * dt; transform.position += (Vector3.Cross(lean, Vector3.up) * 14f + Vector3.down * Mathf.Min(down, 38f)) * dt; }
+            if (Time.time > nextDrip)
+            {
+                nextDrip = Time.time + 0.2f;
+                Gore.Spurt(transform.position + transform.up * Random.Range(0f, 20f), Random.onUnitSphere, Vector3.zero, 30f);
+            }
+            if (!wet && transform.position.y + transform.up.y * 60f < Datum.LocalSeaY)
+            {
+                wet = true;
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector3 at = transform.position + transform.up * (i * 13f);
+                    at.y = Datum.LocalSeaY + 0.5f;
+                    Gore.Spray(at, 11f, 1.6f);
+                }
+            }
+            if (transform.position.y < Datum.LocalSeaY - 170f) Destroy(gameObject);
         }
     }
 

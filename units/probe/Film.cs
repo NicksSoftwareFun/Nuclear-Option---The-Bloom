@@ -121,7 +121,7 @@ namespace BloomProbe
                 string id = u.UniqueName;
                 float len = Mathf.Max(u.definition.length, u.definition.width, 12f), sg = id.GetHashCode() % 2 == 0 ? 1f : -1f;
                 bool reef = u.transform.Cast<Transform>().Any(t => t.name.StartsWith("rock_")), close = id.Contains("close");
-                if (reef) Shoot("fall " + id, u, new Vector3(0.6f * sg, close ? 0.16f : 0.3f, 1f), close ? 190f : 360f, close ? 28f : 18f, 55f, 1.6f * sg);
+                if (reef) Shoot("fall " + id, u, new Vector3(0.6f * sg, close ? 0.16f : 0.3f, 1f), u.definition.jsonKey == "Bloom_Reef" ? 850f : close ? 190f : 360f, close ? 28f : 18f, 55f, 1.6f * sg);
                 else Shoot("fall " + id, u, new Vector3(0.6f * sg, 0.25f, 1f), 12f + len * 1.7f, u.definition.height * 0.35f, 52f, 2f * sg);
                 yield return new WaitForSeconds(3.5f);
                 if (u == null) continue;
@@ -130,6 +130,7 @@ namespace BloomProbe
                     // rocks shot off one after another while the heart still stands
                     foreach (var p in parts.Where(p => p.name.StartsWith("rock_") && !p.name.StartsWith("rock_0") && !p.name.Contains("Outcrop")).Take(3)) { Hurt(p); yield return new WaitForSeconds(3.5f); }
                 // the camera stays where it is, also when the building sinks away
+                bool sea = u != null && u.definition.jsonKey == "Bloom_Reef";
                 subject = null;
                 Hurt(parts.FirstOrDefault(p => p != null && p.name.StartsWith("rock_0_")) ?? (u != null ? u.GetComponent<UnitPart>() : null));
                 yield return null;
@@ -137,7 +138,7 @@ namespace BloomProbe
                 if (u != null && !u.disabled) u.Networkdisabled = true;
                 float low = 999f, sum = 0f;
                 int n = 0;
-                for (float t = 0f; t < (reef ? 17f : 11f); t += Time.unscaledDeltaTime) { low = Mathf.Min(low, 1f / Mathf.Max(Time.unscaledDeltaTime, 0.001f)); sum += Time.unscaledDeltaTime; n++; yield return null; }
+                for (float t = 0f; t < (sea ? 45f : reef ? 17f : 11f); t += Time.unscaledDeltaTime) { low = Mathf.Min(low, 1f / Mathf.Max(Time.unscaledDeltaTime, 0.001f)); sum += Time.unscaledDeltaTime; n++; yield return null; }
                 Logger.LogInfo($"FPS {id} mean {n / sum:0} lowest {low:0}");
             }
             Logger.LogInfo("DEMOLISH done");
@@ -373,7 +374,7 @@ namespace BloomProbe
                 }
                 if (hive == null)
                 {
-                    if (reef != null && (!rolling || subject != reef)) Shoot("reef", reef, new Vector3(-0.75f, 0.12f, 0.65f), 105f, 16f, 50f, 1.5f);
+                    if (reef != null && (!rolling || subject != reef)) Shoot("reef", reef, new Vector3(-0.75f, 0.16f, 0.65f), 900f, 90f, 50f, 1.2f);
                     yield return null;
                     continue;
                 }

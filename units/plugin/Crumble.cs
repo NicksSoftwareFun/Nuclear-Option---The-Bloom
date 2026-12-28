@@ -19,7 +19,7 @@ namespace TheBloom
         internal static bool Worth(Vector3 at) => !GameManager.IsHeadless && Falling < MostChunks && Gore.Seen(at, Farthest);
 
         // Breaks up what these renderers show. False if a model cannot be cut, and then nothing has changed.
-        internal static bool Start(IEnumerable<Renderer> shown, Vector3 centre, float reach, GameObject ruin, float ruinAfter)
+        internal static bool Start(IEnumerable<Renderer> shown, Vector3 centre, float reach, GameObject ruin, float ruinAfter, bool sea = false)
         {
             var use = new List<Renderer>();
             foreach (var r in shown)
@@ -36,6 +36,7 @@ namespace TheBloom
             var pile = g.AddComponent<Rubble>();
             pile.centre = g.transform.InverseTransformPoint(centre);
             pile.reach = Mathf.Max(reach, 4f);
+            pile.sea = sea;
             foreach (var r in use)
             {
                 Vector3 scale = r.transform.lossyScale;
@@ -73,7 +74,7 @@ namespace TheBloom
                 var mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r is MeshRenderer && r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
                 if (mesh == null || !mesh.isReadable || shapes.ContainsKey(mesh)) continue;
                 var props = building.Find("props");
-                if (props != null && r.transform.IsChildOf(props)) continue;
+                if (props != null && r.transform.IsChildOf(props) || r.GetComponentInParent<Animator>() != null && building.Find("arm") != null) continue;
                 try { ShapeOf(r); } catch (System.Exception e) { Plugin.Log.LogError("Crumble: " + e); yield break; }
                 yield return null;
             }
@@ -291,13 +292,14 @@ namespace TheBloom
             public Vector3 home, speed, axis;
             public Quaternion set;
             public float spin, due, rest, big;
-            public bool loose, sinks, still;
+            public bool loose, sinks, still, wet;
             public int bounces;
         }
         private class Plant_ { public GameObject g; public Vector3 at; public float due, size; public int hue; }
 
         internal Vector3 centre;
         internal float reach;
+        internal bool sea; // everything goes under water and is gone
         private readonly List<Stone_> stones = new List<Stone_>();
         private readonly List<Plant_> plants = new List<Plant_>();
         private GameObject ruin;
@@ -336,6 +338,11 @@ namespace TheBloom
             // the foot of the rock has nowhere to fall: it cracks, leans outward and settles into the ground
             s.sinks = p.y < s.rest + 1.5f;
             if (s.sinks) { s.rest = p.y - b.extents.y * Random.Range(0.35f, 0.7f); s.spin = Random.Range(6f, 16f); }
+            if (sea)
+            {
+                s.rest = transform.InverseTransformPoint(new Vector3(0f, Datum.LocalSeaY, 0f)).y - b.extents.magnitude - 12f;
+                if (s.sinks) s.spin = Random.Range(3f, 9f);
+            }
             stones.Add(s);
         }
 
@@ -396,6 +403,15 @@ namespace TheBloom
                 }
                 if (!s.loose) { s.loose = true; s.t.localPosition = s.home; }
                 Vector3 p = s.t.localPosition;
+                if (sea && !s.sinks && !s.wet && s.t.position.y < Datum.LocalSeaY + s.big * 0.3f)
+                {
+                    // the water takes most of its speed
+                    s.wet = true;
+                    Gore.Spray(new Vector3(s.t.position.x, Datum.LocalSeaY + 0.5f, s.t.position.z), Mathf.Clamp(s.big, 3f, 14f), Mathf.Clamp(-s.speed.y / 16f, 0.5f, 2f));
+                    s.speed *= 0.35f;
+                    s.spin *= 0.4f;
+                }
+                if (s.wet && p.y < s.rest) { Settle(s, 0f); continue; }
                 if (s.sinks)
                 {
                     p.y = Mathf.MoveTowards(p.y, s.rest, (0.4f + (age - s.due) * 5f) * dt);
@@ -404,7 +420,7 @@ namespace TheBloom
                     if (p.y <= s.rest + 0.01f) Settle(s, 0.7f);
                     continue;
                 }
-                s.speed.y -= 9.81f * dt;
+                s.speed.y = s.wet ? Mathf.MoveTowards(s.speed.y, -7f, 5f * dt) : s.speed.y - 9.81f * dt;
                 p += s.speed * dt;
                 s.t.localRotation = Quaternion.AngleAxis(s.spin * dt, s.axis) * s.t.localRotation;
                 if (p.y < s.rest && s.speed.y < 0f)
@@ -439,6 +455,7 @@ namespace TheBloom
         // the stones that lie still become one mesh, so a field of ruins costs next to nothing
         private void Rest()
         {
+            if (sea) { Destroy(gameObject); return; }
             var by = new Dictionary<Material, List<CombineInstance>>();
             foreach (var s in stones)
             {

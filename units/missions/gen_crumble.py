@@ -9,7 +9,7 @@ big='Nest|Warren piecewise|CoralSpire|ReefMaw close|Rookery|Mortar close|AcidWel
 for i,s in enumerate(big): put(s.split()[0],s,32480+(i%4)*560,-36880+(i//4)*560)
 X,Z=31700,-36500
 put('Hive','Hive',X,Z); put('SpitterPolyp','SpitterPolyp',X,Z+220); put('SporePolyp','SporePolyp',X,Z+420); put('AcidSprayer','AcidSprayer',X,Z+620); put('ReefWallA','ReefWallA',X,Z+860); put('ReefWallB','ReefWallB',X,Z+1100)
-for i,s in enumerate(['Reef','ReefSpawner','ReefSporeColony','ReefHarvester']): put(s,s,39700,-36900+i*400,270,0.0)
+for i,s in enumerate(['Reef','ReefSpawner','ReefSporeColony','ReefHarvester']): put(s,s,40900 if i==0 else 39700,-37000 if i==0 else -36900+i*400,270,0.0)
 sc=json.load(open('TEST - Bloom Colony Assault Spectator.json'))['scenery']; k=0
 for s in sc:                                                                          # corals around the hive
     if not s['type'].startswith('Bloom_') or k>=24: continue

@@ -393,6 +393,7 @@ namespace TheBloom.Swarm
                     bucketMesh = new Mesh[nb * 3];
                     for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
                     bucketCount = new int[nb * 3]; bucketStart = new int[nb * 3]; bucketFill = new int[nb * 3];
+                    SwarmPlugin.Log.LogInfo($"Swarm mesh normals repaired: {MeshLod.Fixed}");
                     SwarmPlugin.Log.LogInfo($"Swarm LODs: {all[0].vertexCount} / {mid[0].vertexCount} / {far[0].vertexCount} verts, {all[0].triangles.Length / 3} / {mid[0].triangles.Length / 3} / {far[0].triangles.Length / 3} triangles");
                     foreach (Mesh fm in all) fm.UploadMeshData(true); // the CPU copy was only needed for the simpler models
                     baked = true;

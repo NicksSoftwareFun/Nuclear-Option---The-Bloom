@@ -61,11 +61,30 @@ namespace TheBloom.Swarm
                 m.uv = uv;
                 m.triangles = triArr;
                 m.RecalculateNormals();
+                m.normals = SafeNormals(m.normals);
                 m.RecalculateBounds();
                 m.UploadMeshData(false); // kept readable only until the size line is logged; small anyway
                 result[f] = m;
             }
             return result;
+        }
+
+        public static int Fixed;
+
+        /// <summary>
+        /// Every normal made unit length; zero or broken ones point up. A zero normal lights as NaN, and one NaN pixel
+        /// blows up in the game's bloom into a white sun-sized glare (playtest 12-28: glare over big packs).
+        /// </summary>
+        public static Vector3[] SafeNormals(Vector3[] n)
+        {
+            for (int i = 0; i < n.Length; i++)
+            {
+                Vector3 v = n[i];
+                float m = v.sqrMagnitude;
+                if (!(m > 1e-6f) || float.IsNaN(m) || float.IsInfinity(m)) { n[i] = Vector3.up; Fixed++; }
+                else n[i] = v / Mathf.Sqrt(m);
+            }
+            return n;
         }
     }
 }

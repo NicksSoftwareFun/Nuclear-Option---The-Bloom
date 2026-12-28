@@ -10,10 +10,10 @@ HIVE = [b for b in TMPL['buildings'] if b['type'] == 'Bloom_Hive'][0]
 
 # Endless land waves as in Escalation; guard flocks stay over the offshore reef once it exists.
 SETTINGS = ("bloom:wave=8,first=90,every=30,alive=30,mix=1,"
-            "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=2/2/3/3/4,swarmflocksize=80,swarmflockcap=12,swarmaircap=GreatSkate:4+Quillback:6,"
+            "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=0,swarmflocksize=80,swarmflockcap=6,swarmaircap=GreatSkate:4+Quillback:6,"
             "swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60")
 # After the reef appears: 3000 a wave on land, no growth, no new hive rocks, no land flocks.
-CALM = "do=set,swarm=" + "/".join(["3000"] * 30) + ",swarmgrow=0,swarmexpand=0,swarmflocks=0,swarmflockcap=4,swarmaircap=GreatSkate:2+Quillback:3"
+CALM = "do=set,swarm=" + "/".join(["3000"] * 30) + ",swarmgrow=0,swarmexpand=0,swarmflocks=0,swarmflockcap=2,swarmaircap=GreatSkate:2+Quillback:3"
 # The other hives send their own large animals too (only a hive with a wave setting refills).
 SIDE_HIVE = "bloom:wave=4,first=60,every=30,alive=10,mix=1"
 SUPPLIES = [{"UnitType": "Bloom_Skitter", "Count": 40}, {"UnitType": "Bloom_Lobber", "Count": 12},

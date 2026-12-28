@@ -3,7 +3,7 @@
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>TheBloom</AssemblyName>
     <RootNamespace>TheBloom</RootNamespace>
-    <Version>0.1.58</Version>
+    <Version>0.1.59</Version>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
     <Lib Condition="'$(Lib)' == ''">lib</Lib>
@@ -17,6 +17,8 @@
   <ItemGroup Condition="'$(Swarm)' != ''">
     <Compile Include="$(Swarm)\src\*.cs" LinkBase="Swarm" />
     <EmbeddedResource Include="$(Swarm)\res\*.*" LogicalName="%(Filename)%(Extension)" />
+    <!-- newer than the copies in the bundle, see MissionTextPatch -->
+    <EmbeddedResource Include="$(Swarm)\..\missions\*\[BLOOM]*.json"><LogicalName>TheBloom.mission.%(Filename)</LogicalName></EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(NobpFile)" Condition="Exists('$(NobpFile)')"><LogicalName>TheBloom.TheBloom.nobp</LogicalName></EmbeddedResource>

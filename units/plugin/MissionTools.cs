@@ -13,6 +13,26 @@ using UnityEngine;
 
 namespace TheBloom
 {
+    // The missions are assets in the bundle. A mission that changed after the bundle was built also lies in the dll as text, and that text is used.
+    [HarmonyPatch(typeof(MissionGroup.ResourceGroup), nameof(MissionGroup.ResourceGroup.TryGetJson))]
+    internal static class MissionTextPatch
+    {
+        private static readonly Dictionary<string, string> texts = new Dictionary<string, string>();
+
+        private static void Postfix(MissionKey key, ref string json, bool __result)
+        {
+            if (!__result || key.Key == null || !key.Key.StartsWith("[BLOOM]")) return;
+            if (!texts.TryGetValue(key.Key, out string text))
+            {
+                using (var file = typeof(Plugin).Assembly.GetManifestResourceStream("TheBloom.mission." + key.Key))
+                    if (file != null) using (var read = new System.IO.StreamReader(file, Encoding.UTF8)) text = read.ReadToEnd();
+                texts[key.Key] = text;
+                if (text != null) Plugin.Log.LogInfo("Mission text from the dll: " + key.Key);
+            }
+            if (text != null) json = text;
+        }
+    }
+
     // What a mission author can set on a hive, a nest or a reef.
     // It is kept as text in the building's factory entry of the mission file. The game saves that entry for every building and reads it only for factories,
     // so a mission made with the mod still opens without it.

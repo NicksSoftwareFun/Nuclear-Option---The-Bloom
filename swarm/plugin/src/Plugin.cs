@@ -132,6 +132,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> Garrisons;
         public static ConfigEntry<bool> Overrun;
         public static ConfigEntry<bool> SwarmOutlines;
+        public static ConfigEntry<int> MaxFlocks;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
         public static ConfigEntry<int> MaxPack;
@@ -223,6 +224,7 @@ namespace TheBloom.Swarm
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
+            MaxFlocks = cfg.Bind(prefix + "Flock", "MaxFlocks", 16, "Most Skate flocks alive at once. Each flock is one hidden aircraft for the game, so more Skates come in bigger flocks past this.");
             SwarmOutlines = cfg.Bind(prefix + "Swarm", "HudOutlines", true, "Swarm packs and flocks show on the HUD as a wobbling outline around the ground they cover instead of a diamond.");
             Overrun = cfg.Bind(prefix + "Swarm", "Overrun", true, "The Bloom capture airbases and depots they have cleared of defenders, and keep a garrison there.");
             Garrisons = cfg.Bind(prefix + "Swarm", "Garrisons", true, "Packs leave part of their number behind on ground they have won, roaming slowly and fighting what comes close.");

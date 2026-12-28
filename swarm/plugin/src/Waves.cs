@@ -576,7 +576,16 @@ namespace TheBloom.Swarm
             // Past the end of the list, later waves keep the last flock count (growing missions run on for many waves).
             int flocks = plan.Flocks.Length == 0 ? 0 : plan.Flocks[Mathf.Min(Wave - 1, plan.Flocks.Length - 1)];
             Vector3 c = sourcePos;
-            int fsize = Mathf.Clamp(plan.FlockSize, 10, 120);
+            int fsize = Mathf.Clamp(plan.FlockSize, 10, 400);
+            // Each flock is one hidden aircraft the game simulates and shoots at; 64 of them sank the frame rate
+            // (takeover1). Past MaxFlocks alive, the same Skates come in fewer, bigger flocks.
+            int room = Mathf.Max(0, Settings.MaxFlocks.Value - Flocks.All.Count);
+            if (flocks > room)
+            {
+                int total = flocks * fsize;
+                flocks = room;
+                if (flocks > 0) fsize = Mathf.Min(400, Mathf.CeilToInt(total / (float)flocks));
+            }
             for (int k = 0; k < flocks; k++)
             {
                 // Flocks rise from every hive in turn, not only the first, so the sky fills over the whole Bloom front.

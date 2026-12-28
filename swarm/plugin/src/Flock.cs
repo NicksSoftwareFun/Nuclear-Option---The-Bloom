@@ -339,7 +339,10 @@ namespace TheBloom.Swarm
                 Vector3 goal = f.Anchor + rot * Offset[i] + wander;
                 Vector3 acc = (goal - Pos[i]) * 0.6f + (f.AnchorVel - Vel[i]) * 1.2f;
                 // Keep clear of neighbours.
-                for (int q = 0; q < m.Count; q++)
+                // Neighbours by list position only (formation slots are laid out in order): the full all-pairs
+                // check grew as the square of the flock size.
+                int q0 = Mathf.Max(0, k - 10), q1 = Mathf.Min(m.Count, k + 11);
+                for (int q = q0; q < q1; q++)
                 {
                     int j = m[q];
                     if (j == i) continue;

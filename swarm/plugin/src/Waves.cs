@@ -41,6 +41,8 @@ namespace TheBloom.Swarm
             public int Grow;                // swarmgrow=n: after the listed waves, keep coming, each n bigger (up to Swarm.MaxAlive)
             public bool Held;               // hold=1: waits for a start order from a mission editor node
             public bool Stopped;            // a stop order ended it
+            public int Guard;               // swarmguard=n: flocks kept circling each Bloom_ReefSpawner of the Bloom side
+            public int GuardSize = 60;      // swarmguardsize: Skates per guard flock
         }
 
         private static Plan plan;
@@ -64,6 +66,27 @@ namespace TheBloom.Swarm
                 if (!(k.StartsWith("Bloom_Hive") || k.StartsWith("Bloom_Warren")) || k.StartsWith("Bloom_HiveBoulder")) continue;
                 if (hq != null && u.NetworkHQ != hq) continue;
                 hives.Add(u);
+            }
+        }
+
+        // Reefs at sea get flocks that stay over them (Nick 12-28 20:50: the offshore hive is defended by sea creatures and flocks).
+        private static float guardsAt;
+        private static void TickGuards(float now)
+        {
+            if (plan.Guard <= 0 || now < guardsAt) return;
+            guardsAt = now + 20f;
+            FactionHQ hq = plan.Source != null ? plan.Source.NetworkHQ : null;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.definition == null || u.definition.jsonKey != "Bloom_ReefSpawner") continue;
+                if (hq != null && u.NetworkHQ != hq) continue;
+                int have = 0;
+                foreach (Flock f in Flocks.All) if (f.Guard == u) have++;
+                // One new flock per reef per pass, so lost guards come back over a minute or two instead of all at once.
+                if (have >= plan.Guard || Flocks.All.Count >= Settings.MaxFlocks.Value + plan.Guard) continue;
+                Vector3 c = G(u) + new Vector3(Random.Range(-600f, 600f), 180f, Random.Range(-600f, 600f));
+                Flock nf = Flocks.Spawn(c, plan.GuardSize);
+                if (nf != null) { nf.Guard = u; BloomLog.Add($"Guard flock {nf.Id} over {u.unitName} ({have + 1}/{plan.Guard})"); }
             }
         }
 
@@ -312,6 +335,8 @@ namespace TheBloom.Swarm
                     case "swarmflocks": p.Flocks = Ints(v); break;
                     case "swarmflocksize": int.TryParse(v, out p.FlockSize); break;
                     case "swarmair": p.Air = v; break;
+                    case "swarmguard": p.Guard = Mathf.Clamp((int)F(v, 0f), 0, 8); break;
+                    case "swarmguardsize": p.GuardSize = Mathf.Clamp((int)F(v, 60f), 10, 400); break;
                     case "swarmfirst": p.First = F(v, p.First); break;
                     case "swarmstartwave": p.StartWave = Mathf.Clamp((int)F(v, 1f), 1, 999); break;
                     case "swarmrest": p.Rest = F(v, p.Rest); break;
@@ -409,6 +434,7 @@ namespace TheBloom.Swarm
         {
             if (plan.Held) return;
             RefreshHives(now);
+            TickGuards(now);
             if (plan.Expand > 0f && !plan.Stopped) Expand(now);
             if (plan.Grow > 0 && !plan.Stopped && Wave > 0 && Wave >= plan.Sizes.Length && toSpawn == 0)
             {

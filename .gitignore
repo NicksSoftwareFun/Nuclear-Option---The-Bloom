@@ -2,3 +2,4 @@ captures/
 swarm/plugin/lib_game/
 swarm/plugin/bin/
 swarm/plugin/obj/
+__pycache__/

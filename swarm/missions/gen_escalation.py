@@ -1,6 +1,7 @@
 # Heartland Escalation retooled: BDF (Boscali) as in the stock mission, against an expanding Bloom in PALA's place.
 # Stock AI. Waves grow without end until the frame rate or the defenders give out.
 import json, math, copy, os
+from bloom_offshore import reef, objectives
 SRC = 'source/Heartland Escalation/Escalation.json'
 U = '/mnt/project-files/raptorswarm/units/unity/Missions/'
 m = json.load(open(SRC))
@@ -25,7 +26,7 @@ bos = [(v['globalPosition']['x'], v['globalPosition']['z']) for v in m['vehicles
 # Nick 12-28 16:35 play settings: fewer, smaller flocks and no Bloom aircraft in the waves (frame rate).
 settings = ("bloom:wave=3,first=90,every=150,alive=12,mix=1,"
             "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/2,swarmflocksize=80,"
-            "swarmexpand=180,swarmexpandmax=14")
+            "swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60")
 
 # Nick 12-28 17:54: every custom mission starts with [BLOOM] so they sit together in the list. Hard mode is at night and
 # opens on wave 3 straight away.
@@ -61,6 +62,9 @@ def build(name, hard):
             B.append(bld("Bloom_CoralSpire", -460, -60, "Bloom Hive 1 Spire"))
             B.append(bld("Bloom_SmokerVents", 460, 60, "Bloom Hive 1 Vents"))
     m['buildings'] += B
+    # Nick 12-28 20:50: the normal mission ends when the offshore hive (after wave 3, off Vigil Cay) is sunk.
+    # Hard mode keeps endless waves.
+    if not hard: m['buildings'] += reef(BLOOM, -29698, -14448)
 
     for a in m['airbases']:
         if a['faction'] in (BLOOM, 'None', None) and 'Carrier' in a['UniqueName']: a['Disabled'] = True
@@ -85,15 +89,8 @@ def build(name, hard):
     m['missionSettings']['nuclearEscalationThreshold'] = 10.0
     m['missionSettings']['strategicEscalationThreshold'] = 40.0
     m['missionSettings']['description'] = (("Hard mode: night, and the Bloom opens on its third wave at once. " if hard else "") + "Heartland Escalation with PALA gone. The BDF holds the north as in the stock mission. "
-        "In the south five Bloom hives stand where PALA's forward depots were. Their waves keep growing and they fling new hives toward the front.")
-    m['objectives'] = [
-        {"Type": "None", "UniqueName": "Mission Start", "Faction": "", "DisplayName": "", "Hidden": True, "Outcomes": ["start"]},
-        {"Type": "WaitSeconds", "UniqueName": "wait intro", "Faction": "Boscali", "DisplayName": "wait intro", "Hidden": True, "Outcomes": ["msg intro"], "seconds": 3.0},
-    ]
-    m['outcomes'] = [
-        {"Type": "StartObjective", "UniqueName": "start", "objectivesToStart": ["wait intro"]},
-        {"Type": "ShowMessage", "UniqueName": "msg intro", "Message": "PALA's south has gone quiet. The Bloom holds it now, and it is spreading north.", "PlaySound": True, "ObjectiveFactionOnly": False},
-    ]
+        "In the south five Bloom hives stand where PALA's forward depots were. Their waves keep growing and they fling new hives toward the front." + ("" if hard else " After the third wave a hive surfaces off Vigil Cay: sink it to win."))
+    objectives(m, 'Boscali', "PALA's south has gone quiet. The Bloom holds it now, and it is spreading north.", not hard)
     os.makedirs(name, exist_ok=True)
     json.dump(m, open(f'{name}/{name}.json', 'w'), indent=1)
     meta = json.load(open('TEST - Bloom Assault South Boscali/meta.json'))

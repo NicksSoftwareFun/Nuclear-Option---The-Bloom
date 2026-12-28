@@ -20,6 +20,7 @@ namespace TheBloom.Swarm
         public List<Rigidbody> Bodies;
         public float NextHide;
         public Unit AirTarget;
+        public Unit Guard;          // a reef this flock stays over (swarmguard); null = roams like any flock
         public float NextAirScan, NextDive;
     }
 
@@ -87,6 +88,8 @@ namespace TheBloom.Swarm
                 if (hq != null && hq != target) return hq;
             return null;
         }
+
+        public const float GuardRange = 7000f;
 
         public static Flock Spawn(Vector3 center, int count)
         {
@@ -296,12 +299,14 @@ namespace TheBloom.Swarm
                 f.Anchor += f.AnchorVel * dt;
                 return;
             }
-            int ti = Targets.Nearest(f.Anchor, 1e7f, null);
+            bool guarding = f.Guard != null && !f.Guard.disabled;
+            int ti = guarding ? -1 : Targets.Nearest(f.Anchor, 1e7f, null);
             float desiredHeading = f.Heading;
             float agl = Settings.FlockAltitude.Value;
-            if (ti >= 0)
+            if (ti >= 0 || guarding)
             {
-                Vector3 to = Targets.Entries[ti].Pos - f.Anchor;
+                // A guard flock circles its reef instead of heading for the nearest defenders.
+                Vector3 to = (guarding ? f.Guard.transform.position - Datum.originPosition : Targets.Entries[ti].Pos) - f.Anchor;
                 to.y = 0f;
                 float d = to.magnitude;
                 float orbitR = Settings.FlockOrbitRadius.Value;
@@ -379,12 +384,16 @@ namespace TheBloom.Swarm
             Unit pick = f.AirTarget;
             if (pick != null) best = Mathf.Min(best, ((pick.transform.position - Datum.originPosition) - f.Center).sqrMagnitude * 0.7f);
             FactionHQ bloom = BloomHQ();
+            bool guarding = f.Guard != null && !f.Guard.disabled;
+            Vector3 gp = guarding ? f.Guard.transform.position - Datum.originPosition : Vector3.zero;
+            if (guarding && pick != null && ((pick.transform.position - Datum.originPosition) - gp).sqrMagnitude > GuardRange * GuardRange * 1.5f) { pick = null; best = range * range; }
             foreach (Unit u in UnitRegistry.allUnits)
             {
                 if (!(u is Aircraft a) || u.disabled || Carriers.Is(u) || !Airborne(u)) continue;
                 if (u.NetworkHQ == null || u.NetworkHQ == bloom) continue;
                 if (!Targets.IsEnemyHQ(u.NetworkHQ)) continue;
                 float d2 = ((u.transform.position - Datum.originPosition) - f.Center).sqrMagnitude;
+                if (guarding && ((u.transform.position - Datum.originPosition) - gp).sqrMagnitude > GuardRange * GuardRange) continue;
                 if (d2 < best) { best = d2; pick = u; }
             }
             if (pick != f.AirTarget && pick != null) BloomLog.Add($"Flock {f.Id} chasing {pick.unitName}");

@@ -78,6 +78,7 @@ namespace TheBloom.Swarm
             Prof.Add(Prof.Director, t); t = Prof.Now;
             Demo.Tick();
             Assault.Tick();
+            Overrun.Tick();
             Nests.Tick(Time.time);
             Prof.Add(Prof.Other, t); t = Prof.Now;
             Waves.Tick();
@@ -128,6 +129,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> StressCap;
         public static ConfigEntry<bool> FrameGuardOn;
         public static ConfigEntry<bool> Garrisons;
+        public static ConfigEntry<bool> Overrun;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
         public static ConfigEntry<int> MaxPack;
@@ -219,6 +221,7 @@ namespace TheBloom.Swarm
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
+            Overrun = cfg.Bind(prefix + "Swarm", "Overrun", true, "The Bloom capture airbases and depots they have cleared of defenders, and keep a garrison there.");
             Garrisons = cfg.Bind(prefix + "Swarm", "Garrisons", true, "Packs leave part of their number behind on ground they have won, roaming slowly and fighting what comes close.");
             FrameGuardOn = cfg.Bind(prefix + "Performance", "FrameGuard", true, "Lower the creature cap while frames are slow, so the game never runs in slow motion. Turn off only for stress tests.");
             LiveCap = cfg.Bind(prefix + "Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");

@@ -35,6 +35,8 @@ namespace TheBloom.Swarm
             public Vector2 ReinforceAt;
             public float Expand;            // swarmexpand=s: every s seconds a hive flings a hive rock toward the front
             public int ExpandMax = 16;      // swarmexpandmax: no more flinging once this many hives stand
+            public int FlockSize = 40;      // swarmflocksize: Skates per flock
+            public string Air;              // swarmair: full Bloom aircraft per wave, e.g. GreatSkate:2+Quillback:4 (grows with the wave)
             public int Grow;                // swarmgrow=n: after the listed waves, keep coming, each n bigger (up to Swarm.MaxAlive)
             public bool Held;               // hold=1: waits for a start order from a mission editor node
             public bool Stopped;            // a stop order ended it
@@ -307,6 +309,8 @@ namespace TheBloom.Swarm
                     case "swarmgrow": p.Grow = Mathf.Clamp((int)F(v, 0f), 0, 4000); break;
                     case "swarm": p.Sizes = Ints(v); break;
                     case "swarmflocks": p.Flocks = Ints(v); break;
+                    case "swarmflocksize": int.TryParse(v, out p.FlockSize); break;
+                    case "swarmair": p.Air = v; break;
                     case "swarmfirst": p.First = F(v, p.First); break;
                     case "swarmrest": p.Rest = F(v, p.Rest); break;
                     case "swarmmax": p.Max = F(v, p.Max); break;
@@ -572,8 +576,16 @@ namespace TheBloom.Swarm
             // Past the end of the list, later waves keep the last flock count (growing missions run on for many waves).
             int flocks = plan.Flocks.Length == 0 ? 0 : plan.Flocks[Mathf.Min(Wave - 1, plan.Flocks.Length - 1)];
             Vector3 c = sourcePos;
-            for (int k = 0; k < flocks; k++) Flocks.Spawn(c + new Vector3(Random.Range(-200f, 200f), 150f + 40f * k, Random.Range(-200f, 200f)), 40);
-            string extra = flocks > 0 ? $" and {flocks * 40} Skates" : "";
+            int fsize = Mathf.Clamp(plan.FlockSize, 10, 120);
+            for (int k = 0; k < flocks; k++)
+            {
+                // Flocks rise from every hive in turn, not only the first, so the sky fills over the whole Bloom front.
+                Vector3 fc = hives.Count > 0 && hives[k % hives.Count] != null ? G(hives[k % hives.Count]) : c;
+                Flocks.Spawn(fc + new Vector3(Random.Range(-200f, 200f), 150f + 40f * (k / Mathf.Max(1, hives.Count)), Random.Range(-200f, 200f)), fsize);
+            }
+            string extra = flocks > 0 ? $" and {flocks * fsize} Skates" : "";
+            int air = SpawnAir(plan.Air, Wave);
+            if (air > 0) extra += $" and {air} flyers";
             Banner($"Wave {Wave} of {plan.Sizes.Length}: {size} Bloom{extra}", 8f);
             BloomLog.Add($"WAVE {Wave}: {size} creatures, {flocks} flocks");
             if (plan.Reinforce.TryGetValue(Wave, out string[] keys)) Reinforce(keys);
@@ -619,7 +631,45 @@ namespace TheBloom.Swarm
             return g.y;
         }
 
-        private static void Banner(string text, float secs)
+        /// <summary>Full Bloom aircraft (Great Skates, Quillbacks) for a wave, flown by the game's own AI from above the hives.</summary>
+        private static int SpawnAir(string spec, int wave)
+        {
+            if (string.IsNullOrEmpty(spec) || plan == null || plan.Source == null) return 0;
+            FactionHQ hq = plan.Source.NetworkHQ;
+            Spawner sp = NetworkSceneSingleton<Spawner>.i;
+            if (hq == null || sp == null) return 0;
+            int made = 0;
+            Vector3 toward = defenders != null && Targets.Entries.Count > 0 ? Targets.Entries[0].Pos - sourcePos : Vector3.forward;
+            toward.y = 0f;
+            if (toward.sqrMagnitude < 1f) toward = Vector3.forward;
+            toward.Normalize();
+            foreach (string part in spec.Split('+'))
+            {
+                string[] kv = part.Split(':');
+                if (kv.Length != 2 || !int.TryParse(kv[1], out int baseCount)) continue;
+                string key = kv[0].StartsWith("Bloom_") ? kv[0] : "Bloom_" + kv[0];
+                UnitDefinition def = Carriers.FindByKey(key);
+                if (def == null || def.unitPrefab == null) { BloomLog.Add($"swarmair: no unit {key}"); continue; }
+                int count = Mathf.Min(24, baseCount + baseCount * (wave - 1) / 3);
+                for (int k = 0; k < count; k++)
+                {
+                    Unit h = hives.Count > 0 ? hives[(made + k) % hives.Count] : plan.Source;
+                    Vector3 p = (h != null ? G(h) : sourcePos) + new Vector3(Random.Range(-300f, 300f), 500f + 40f * k, Random.Range(-300f, 300f));
+                    try
+                    {
+                        Aircraft a = sp.SpawnAircraft(null, def.unitPrefab, new Loadout(), 1f, default(LiveryKey), new GlobalPosition(p),
+                            Quaternion.LookRotation(toward), toward * 90f, null, hq, $"Bloom {def.unitName} W{wave}-{k + 1}", 0.6f, 0.6f);
+                        if (a != null) made++;
+                    }
+                    catch (System.Exception ex) { SwarmPlugin.Log.LogWarning($"swarmair spawn {key} failed: {ex.Message}"); break; }
+                }
+            }
+            if (made > 0) SwarmPlugin.Log.LogInfo($"WAVE {wave}: {made} Bloom aircraft from {spec}");
+            return made;
+        }
+
+        public static FactionHQ BloomHQ => plan != null && plan.Source != null ? plan.Source.NetworkHQ : null;
+        public static void Banner(string text, float secs)
         {
             banner = text;
             bannerUntil = Time.time + secs;

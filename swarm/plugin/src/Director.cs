@@ -536,6 +536,23 @@ namespace TheBloom.Swarm
             SwarmPlugin.Log.LogInfo($"GARRISON left {k} at ({c.x:0},{c.z:0}); garrisons {GarrisonCount + 1}");
         }
 
+        /// <summary>Makes the nearest idle pack within 1.5 km hold this spot (taken bases), unless a garrison already does.</summary>
+        public static void PlaceGarrison(Vector3 c)
+        {
+            foreach (Pack q in Packs) if (q.Garrison && !q.Dead && Flat(q.Home - c) < 600f) return;
+            Pack best = null; float bd = 1500f;
+            foreach (Pack q in Packs)
+            {
+                if (q.Dead || q.Garrison || q.Engaged || q.Members.Count < 40) continue;
+                float d = Flat(q.Centroid - c);
+                if (d < bd) { bd = d; best = q; }
+            }
+            if (best == null) return;
+            float now = Time.time;
+            best.Garrison = true; best.Home = c; best.SpeedScale = 0.35f; best.NextRegroup = 1e9f; best.NextWander = now; best.Target = -1; best.Route = null; best.HasGoal = false; best.Waypoints = null;
+            SwarmPlugin.Log.LogInfo($"GARRISON pack {best.Id} ({best.Members.Count}) holds ({c.x:0},{c.z:0})");
+        }
+
         // Slow roaming around Home: a new spot within 300 m every 25-50 s.
         private static void Wander(Pack pack, float now)
         {

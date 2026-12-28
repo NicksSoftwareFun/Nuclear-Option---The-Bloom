@@ -57,6 +57,7 @@ namespace TheBloom.Swarm
                 int lod = d2 < l1 ? 0 : (d2 < l2 ? 1 : 2);
                 if (lod >= nl) lod = nl - 1;
                 int bk = lod * nf + f;
+                if (bucketCount[bk] == buckets[bk].Length) System.Array.Resize(ref buckets[bk], buckets[bk].Length * 2);
                 buckets[bk][bucketCount[bk]++] = m;
                 mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
             }
@@ -121,7 +122,7 @@ namespace TheBloom.Swarm
                 if (list.Count == 0) { BloomLog.Add("Flock rendering off: Skate mesh missing"); return; }
                 lods = list.ToArray();
                 frames = lods[0];
-                for (int b = 0; b < frames.Length * lods.Length; b++) buckets[b] = new Matrix4x4[Flocks.Capacity];
+                for (int b = 0; b < frames.Length * lods.Length; b++) buckets[b] = new Matrix4x4[256]; // grow on demand
 
                 Texture2D albedo = LoadTex("Skate_albedo.png", false);
                 Texture2D glow = LoadTex("Skate_glow.png", false);

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.45")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.46")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -785,6 +785,7 @@ namespace TheBloom
             float turn = Mathf.Max(Quaternion.Angle(from, to) / 18f, 1f);
             for (float t = 0f; t < 1f && arm != null; t += Time.deltaTime / turn) { arm.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             if (arm == null) yield break;
+            Plugin.Log.LogInfo($"{unit.unitName}: arm turned {Quaternion.Angle(from, arm.rotation):0} degrees, throwing");
             anim.SetTrigger("fling");
             yield return new WaitForSeconds(ReleaseAt);
             if (unit.disabled || arm == null) yield break;
@@ -812,6 +813,7 @@ namespace TheBloom
         private Missile rock;
         private Vector3 velocity;
         private Transform mesh;
+        private float wide;
 
         internal HiveSettings Settings { get; private set; }
 
@@ -821,6 +823,7 @@ namespace TheBloom
             rock = m;
             velocity = v;
             mesh = transform.Find("rock");
+            wide = TryGetComponent<CapsuleCollider>(out var c) ? c.radius : 0f;
         }
 
         private void FixedUpdate()
@@ -828,6 +831,14 @@ namespace TheBloom
             if (rock == null || rock.disabled) { enabled = false; return; }
             velocity += Physics.gravity * Time.fixedDeltaTime;
             rock.rb.linearVelocity = velocity;
+            // the rock is so wide that it would skid along on its sides: the game only looks a few metres ahead of its middle
+            if (wide < 6f || !rock.LocalSim || !rock.IsArmed() || velocity.y > 0f) return;
+            Vector3 p = transform.position, way = velocity.normalized;
+            if (!Physics.Linecast(p, p + way * (wide * 1.6f) + velocity * Time.fixedDeltaTime, out var hit, PhysicsLayers.StaticsMask)) return;
+            enabled = false;
+            transform.position = hit.point;
+            rock.rb.position = hit.point;
+            rock.Detonate(hit.normal, false, hit.point.y > Datum.LocalSeaY);
         }
 
         private void Update()

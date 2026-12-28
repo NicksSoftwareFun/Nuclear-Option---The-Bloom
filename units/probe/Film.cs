@@ -94,6 +94,9 @@ namespace BloomProbe
             cam.fieldOfView = lens;
         }
 
+        private float nextMountain;
+        private int mountainTurn;
+        private static bool Flinging(Unit u) => u != null && u.GetComponentsInChildren<Animator>().Any(a => a.GetCurrentAnimatorStateInfo(0).IsName("Fling") || a.IsInTransition(0) && a.GetNextAnimatorStateInfo(0).IsName("Fling"));
         private int airTurn, roostTurn;
         private readonly Dictionary<Unit, float> deadAt = new Dictionary<Unit, float>();
         private void Update()
@@ -236,6 +239,27 @@ namespace BloomProbe
                     }
                     else { Shoot("sprayer", sprayers[0], new Vector3(0.7f * gs, 0.2f, 1f), 110f, 14f, 60f, 3f * gs); yield return new WaitForSeconds(5f); }
                     yield return null;
+                    continue;
+                }
+                // the floating mountain: the throw from the front, otherwise a look at it from near and far every 30 seconds
+                var mountain = All("Bloom_Reef").FirstOrDefault();
+                if (mountain != null && !All("Bloom_HiveBoulder").Any() && (Flinging(mountain) || Time.time > nextMountain))
+                {
+                    nextMountain = Time.time + 30f;
+                    float ms = rnd.Next(2) * 2 - 1;
+                    if (!Flinging(mountain))
+                    {
+                        if (mountainTurn % 3 == 0) Shoot("mountain far", mountain, new Vector3(0.6f * ms, 0.05f, 1f), 2600f, 90f, 30f, 0.6f * ms);
+                        else if (mountainTurn % 3 == 1) Shoot("mountain air", mountain, new Vector3(0.6f * ms, 0.35f, 1f), 900f, 70f, 55f, 1.5f * ms);
+                        else Shoot("mountain water", mountain, new Vector3(1f * ms, 0.04f, 0.5f), 620f, 110f, 62f, 1.2f * ms);
+                        mountainTurn++;
+                        for (float t = 0f; t < 9f && !Flinging(mountain) && !mountain.disabled; t += Time.deltaTime) yield return null;
+                    }
+                    if (Flinging(mountain))
+                    {
+                        Shoot("mountain throw", mountain, new Vector3(0.75f * ms, 0.22f, 1f), 640f, 170f, 58f, 1f * ms);
+                        for (float t = 0f; t < 9f && mountain != null && !mountain.disabled; t += Time.deltaTime) yield return null;
+                    }
                     continue;
                 }
                 // the big reefs: from the air, from the ground in front of a gate, along the flank and from high above

@@ -1,0 +1,680 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "None",
+  "Path": ""
+ },
+ "missionSettings": {
+  "description": "Two Brawlers fire the stock and the anti-swarm 30 mm gun pod into the same swarm.",
+  "allowEventContent": false,
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 1,
+  "rankMultiplier": 1.0,
+  "successfulSortieBonus": 0.25,
+  "nuclearEscalationThreshold": 0.0,
+  "strategicEscalationThreshold": 0.0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0,
+  "cameraStartPosition": {
+   "IsOverride": false,
+   "Value": {
+    "Position": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "Rotation": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "w": 0.0
+    }
+   }
+  },
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "wrecksMaxNumber": 0,
+  "wrecksDecayTime": 0.0
+ },
+ "environment": {
+  "timeOfDay": 15.5,
+  "timeFactor": 0.0,
+  "weatherIntensity": 0.45,
+  "cloudAltitude": 1300.0,
+  "windSpeed": 0.0,
+  "windTurbulence": 0.0,
+  "windHeading": 0.0,
+  "windRandomHeading": 0.0,
+  "moonPhase": 14.0
+ },
+ "aircraft": [
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 27650.0,
+    "y": 900.0,
+    "z": -18500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9860318202955788,
+    "z": 0.0,
+    "w": 0.16655704537661398
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Brawler AP",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Weapon",
+      "Key": "gun_30mm_rotary_pod"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 1.0,
+   "bravery": 0.5,
+   "startingSpeed": 140.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 28050.0,
+    "y": 1000.0,
+    "z": -18500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9860318202955788,
+    "z": 0.0,
+    "w": 0.16655704537661398
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Brawler HE",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Weapon",
+      "Key": "Bloom_gun_30mm_rotary_pod_HE"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 1.0,
+   "bravery": 0.5,
+   "startingSpeed": 140.0
+  }
+ ],
+ "vehicles": [
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 27325.0,
+    "y": 109.0,
+    "z": -20880.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9492835866761055,
+    "z": 0.0,
+    "w": 0.31442116987783897
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Sandrift MBT1 1",
+   "holdPosition": true,
+   "skill": 0.8,
+   "waypoints": []
+  }
+ ],
+ "ships": [],
+ "buildings": [
+  {
+   "type": "Bloom_Hive",
+   "faction": "Primeva",
+   "UniqueName": "Sandrift Hive",
+   "globalPosition": {
+    "x": 29520.0,
+    "y": 86.0,
+    "z": -23830.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.1665570453766139,
+    "z": 0.0,
+    "w": 0.9860318202955788
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "bloom:wave=3,first=600,every=600,alive=3,mix=0,swarm=2500/2500/2500,swarmfirst=15,swarmrest=20,swarmmax=200",
+    "productionTime": 0.0
+   }
+  }
+ ],
+ "scenery": [],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [
+    {
+     "UnitType": "CAS1",
+     "Count": 8
+    }
+   ],
+   "startingBalance": 400.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   }
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [
+    {
+     "UnitType": "Bloom_Skitter",
+     "Count": 40
+    },
+    {
+     "UnitType": "Bloom_Lobber",
+     "Count": 12
+    },
+    {
+     "UnitType": "Bloom_Ironback",
+     "Count": 6
+    },
+    {
+     "UnitType": "Bloom_Matron",
+     "Count": 3
+    }
+   ],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  }
+ ],
+ "airbases": [
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "Maris Airport",
+   "DisplayName": "Maris Airport",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 1473.0,
+   "Center": {
+    "x": 13042.0,
+    "y": 135.430023,
+    "z": 19565.0
+   },
+   "SelectionPosition": {
+    "x": 12651.2295,
+    "y": 136.2511,
+    "z": 19059.41
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "North Boscali Airbase",
+   "DisplayName": "North Boscali Airbase",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 1561.0,
+   "Center": {
+    "x": -18632.0,
+    "y": 138.76001,
+    "z": 32049.0
+   },
+   "SelectionPosition": {
+    "x": -18550.0,
+    "y": 137.057,
+    "z": 32192.7
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "Vigil Cay Naval Airbase",
+   "DisplayName": "Vigil Cay Naval Airbase",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 1332.0,
+   "Center": {
+    "x": -33994.5,
+    "y": 18.3999939,
+    "z": -12111.0
+   },
+   "SelectionPosition": {
+    "x": -34213.5664,
+    "y": 19.985,
+    "z": -12459.1035
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Primeva",
+   "UniqueName": "Agrapol Airbase",
+   "DisplayName": "Agrapol Airbase",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 1463.0,
+   "Center": {
+    "x": -1178.0,
+    "y": 140.0,
+    "z": -26941.0
+   },
+   "SelectionPosition": {
+    "x": -1300.6,
+    "y": 141.48,
+    "z": -26787.9
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Primeva",
+   "UniqueName": "South Boscali General Aviation",
+   "DisplayName": "South Boscali General Aviation",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 900.0,
+   "Center": {
+    "x": -9895.2,
+    "y": 136.6,
+    "z": -6309.6
+   },
+   "SelectionPosition": {
+    "x": -10265.02,
+    "y": 136.43,
+    "z": -6532.09
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "Sandrift Airbase",
+   "DisplayName": "Sandrift Airbase",
+   "Disabled": false,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 975.0,
+   "Center": {
+    "x": 27807.9238,
+    "y": 135.42601,
+    "z": -18907.1738
+   },
+   "SelectionPosition": {
+    "x": 27574.7129,
+    "y": 135.38501,
+    "z": -19348.623
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Primeva",
+   "UniqueName": "Dustbowl Highway Strip",
+   "DisplayName": "Dustbowl Highway Strip",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 746.0,
+   "Center": {
+    "x": 13326.0,
+    "y": 146.12,
+    "z": -7450.0
+   },
+   "SelectionPosition": {
+    "x": 13351.44,
+    "y": 145.872009,
+    "z": -7709.05
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "K92 Highway Strip",
+   "DisplayName": "K92 Highway Strip",
+   "Disabled": true,
+   "Capturable": true,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 746.0,
+   "Center": {
+    "x": 18756.0,
+    "y": 136.16,
+    "z": 12406.0
+   },
+   "SelectionPosition": {
+    "x": 18943.8867,
+    "y": 132.815,
+    "z": 12574.958
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  }
+ ],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "start"
+   ]
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "wait intro",
+   "Faction": "Boscali",
+   "DisplayName": "wait intro",
+   "Hidden": true,
+   "Outcomes": [
+    "reveal",
+    "msg intro"
+   ],
+   "seconds": 3.0
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "wait tip",
+   "Faction": "Boscali",
+   "DisplayName": "wait tip",
+   "Hidden": true,
+   "Outcomes": [
+    "msg tip"
+   ],
+   "seconds": 25.0
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Hold Sandrift",
+   "Faction": "Primeva",
+   "DisplayName": "Overrun Sandrift",
+   "Hidden": false,
+   "Outcomes": [
+    "msg lost",
+    "end lost"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 1.0,
+   "targetUnits": [
+    "Sandrift MBT1 1",
+    "Sandrift MBT1 2",
+    "Sandrift Linebreaker_IFV 1",
+    "Sandrift Linebreaker_IFV 2",
+    "Sandrift AFV8_IFV 1",
+    "Sandrift MBT1 3",
+    "Sandrift AFV8_IFV 2",
+    "Sandrift AFV8_IFV 3",
+    "Sandrift SPAAG1 1",
+    "Sandrift SPAAG2 1",
+    "Sandrift AFV8_SAM 1",
+    "Sandrift HLT-MART 1",
+    "Sandrift HLT-MART 2"
+   ]
+  }
+ ],
+ "outcomes": [
+  {
+   "Type": "StartObjective",
+   "UniqueName": "start",
+   "objectivesToStart": [
+    "wait intro",
+    "wait tip",
+    "Hold Sandrift"
+   ]
+  },
+  {
+   "Type": "RevealUnit",
+   "UniqueName": "reveal",
+   "UnitsToReveal": [
+    "Sandrift Hive"
+   ]
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "msg intro",
+   "Message": "A Bloom hive has broken out of the ground on the coast 5 km south of Sandrift. Four waves are coming, from 800 up to 4000. Hold the base.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "msg tip",
+   "Message": "Bombs work best on the packs while they are bunched on the road. Your ground forces hold the line at the top of the hill.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "msg lost",
+   "Message": "Sandrift's defenders have been wiped out.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end lost",
+   "endType": "Victory",
+   "endDelay": 8.0
+  }
+ ]
+}

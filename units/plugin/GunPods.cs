@@ -14,12 +14,19 @@ namespace TheBloom
     {
         private class Pod
         {
-            public string stock, key, name, shortName, text; // stock is the key of the mount that is copied
+            public string stock, key, name, weapon, shortName, text; // stock is the key of the mount that is copied
+            public string effects;                           // the mount whose impact effects the shells borrow
             public string aircraft;                          // unit names or keys that can carry it, separated by |
             public float pierce, blast, spread, speed, burst; // pierce, blast (kg), spread (m/s), muzzle velocity (m/s), burst in the crowd (kg)
         }
 
-        private static readonly Pod[] pods = new Pod[0];
+        private static readonly Pod[] pods =
+        {
+            // stock: pierce 650, blast 0.03, spread 7.5, 1100 m/s. One burst clears about 7 m of crowd, and it fires 50 a second
+            new Pod { stock = "gun_30mm_rotary_pod", key = "Bloom_gun_30mm_rotary_pod_HE", name = "30mm Rotary Cannon HE (1200 rounds)", weapon = "30mm Rotary Cannon HE", shortName = "GUN 30MM HE", aircraft = "CAS1", effects = "gun_57mm_pod",
+                text = "The 30mm rotary gun pod loaded with anti-swarm shells. They scatter more and barely scratch armor, but every shell bursts where it lands and clears the crowd around it.",
+                pierce = 120f, blast = 0.1f, spread = 22f, speed = 950f, burst = 0.3f },
+        };
 
         private static readonly Dictionary<WeaponInfo, Pod> shells = new Dictionary<WeaponInfo, Pod>();
         private static readonly AccessTools.FieldRef<Gun, float> spreadOf = AccessTools.FieldRefAccess<Gun, float>("bulletSpread");
@@ -37,7 +44,7 @@ namespace TheBloom
                 if (book.weaponMounts.Any(m => m != null && m.jsonKey == p.key)) continue;
                 var stock = book.weaponMounts.FirstOrDefault(m => m != null && m.jsonKey == p.stock);
                 if (stock == null || stock.prefab == null || stock.info == null) { Plugin.Log.LogWarning("Gun pods: no stock mount " + p.stock); continue; }
-                var mount = Copy(stock, p);
+                var mount = Copy(stock, p, book.weaponMounts.FirstOrDefault(m => m != null && m.jsonKey == p.effects));
                 book.weaponMounts.Add(mount);
                 int fits = 0;
                 foreach (var a in book.aircraft)
@@ -52,7 +59,7 @@ namespace TheBloom
             }
         }
 
-        private static WeaponMount Copy(WeaponMount stock, Pod p)
+        private static WeaponMount Copy(WeaponMount stock, Pod p, WeaponMount big)
         {
             if (shelf == null)
             {
@@ -64,7 +71,7 @@ namespace TheBloom
             var info = UnityEngine.Object.Instantiate(stock.info);
             info.name = p.key + "_info";
             info.hideFlags = HideFlags.HideAndDontSave;
-            info.weaponName = p.name;
+            info.weaponName = p.weapon;
             info.shortName = p.shortName;
             info.description = p.text;
             info.pierceDamage = p.pierce;
@@ -79,7 +86,7 @@ namespace TheBloom
                 if (gun.info != stock.info) continue;
                 gun.info = info;
                 spreadOf(gun) = p.spread;
-                Dress(gun);
+                Dress(gun, big);
             }
             var mount = UnityEngine.Object.Instantiate(stock);
             mount.name = p.key;
@@ -92,14 +99,15 @@ namespace TheBloom
             return mount;
         }
 
-        // the shells burst like the rounds of the stock grenade launcher
-        private static void Dress(Gun gun)
+        // a larger stock burst, so that the pilot sees where the shells go off
+        private static void Dress(Gun gun, WeaponMount big)
         {
-            foreach (var e in new[] { new[] { "impactEffectGround", "grenadeHit_dirt" }, new[] { "impactEffectConcrete", "grenadeHit_concrete" }, new[] { "impactEffectArmor", "grenadeHit_armour" } })
+            var from = big != null && big.prefab != null ? big.prefab.GetComponentInChildren<Gun>(true) : null;
+            if (from == null) return;
+            foreach (var name in new[] { "impactEffectGround", "impactEffectConcrete", "impactEffectArmor", "impactEffectWater" })
             {
-                var found = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(g => g.name == e[1] && g.transform.parent == null && !g.scene.IsValid());
-                if (found != null) AccessTools.Field(typeof(Gun), e[0]).SetValue(gun, found);
-                else Plugin.Log.LogInfo("Gun pods: no effect " + e[1] + ", the stock one stays");
+                var f = AccessTools.Field(typeof(Gun), name);
+                f.SetValue(gun, f.GetValue(from));
             }
         }
 

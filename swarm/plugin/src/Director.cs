@@ -46,6 +46,8 @@ namespace TheBloom.Swarm
         public bool Garrison;
         public Vector3 Home;
         public float NextWander, LastFight = -1e9f;
+        // A member died to fire: the pack scrambles faster until then (Nick 12-28 20:17).
+        public float ScrambleUntil;
     }
 
     /// <summary>
@@ -84,8 +86,34 @@ namespace TheBloom.Swarm
         private static bool IsServer() =>
             NetworkManagerNuclearOption.i != null && NetworkManagerNuclearOption.i.Server.Active;
 
+        private static int[] packIdx = new int[Swarm.Capacity];
+
+        /// <summary>Packs that lost a creature to fire since last frame start scrambling.</summary>
+        private static void MarkScrambles(float now)
+        {
+            if (Swarm.RecentDeaths.Count == 0) return;
+            float secs = Settings.ScrambleSeconds.Value;
+            if (secs > 0f && Settings.ScrambleBoost.Value > 1f)
+            {
+                for (int k = 0; k < Swarm.RecentDeaths.Count; k++) packIdx[Swarm.RecentDeaths[k]] = -1;
+                for (int p = 0; p < Packs.Count; p++)
+                {
+                    List<int> m = Packs[p].Members;
+                    for (int k = 0; k < m.Count; k++) if (packIdx[m[k]] == -1) packIdx[m[k]] = p + 1;
+                }
+                for (int k = 0; k < Swarm.RecentDeaths.Count; k++)
+                {
+                    int p = packIdx[Swarm.RecentDeaths[k]];
+                    if (p > 0) Packs[p - 1].ScrambleUntil = now + secs;
+                    packIdx[Swarm.RecentDeaths[k]] = 0;
+                }
+            }
+            Swarm.RecentDeaths.Clear();
+        }
+
         public static void Tick(float dt)
         {
+            MarkScrambles(Time.time);
             bool inGame = InGame();
             if (!inGame)
             {
@@ -145,7 +173,8 @@ namespace TheBloom.Swarm
                 if (!pack.StepThisFrame) continue;
                 // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
                 List<int> pm = pack.Members;
-                for (int k = 0; k < pm.Count; k++) Swarm.Far[pm[k]] = far;
+                float boost = pack.ScrambleUntil > now ? Settings.ScrambleBoost.Value : 1f;
+                for (int k = 0; k < pm.Count; k++) { Swarm.Far[pm[k]] = far; Swarm.Boost[pm[k]] = boost; }
                 // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
                 pack.Marching = !UpdatePackMain(pack);
             }
@@ -588,6 +617,7 @@ namespace TheBloom.Swarm
             d.y = 0f;
             float dist = d.magnitude;
             if (Swarm.InWater[i]) maxSpeed *= Settings.SwimSpeedFactor.Value;
+            maxSpeed *= Swarm.Boost[i];
             if (dist < 0.25f) return follow;
             float speed = Mathf.Min(maxSpeed, dist * 1.4f + follow.magnitude);
             return d * (speed / dist);
@@ -626,6 +656,7 @@ namespace TheBloom.Swarm
             // Spread-out packs ease off so stragglers can catch up, but never crawl: big merged packs measured
             // cohesion near 0 for minutes and marched at 3 m/s (escal1).
             pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.5f ? 1f : (pack.Cohesion > 0.2f ? 0.85f : 0.7f));
+            if (pack.ScrambleUntil > tnow) pack.AnchorSpeed *= Settings.ScrambleBoost.Value;
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Jobs;
 using UnityEngine;
@@ -128,6 +129,10 @@ namespace TheBloom.Swarm
         // Stats for the Bloom Log.
         public static int KilledByBullets;
         public static int KilledByBlast;
+        /// <summary>Speed multiplier while the creature's pack scrambles under fire (1 = normal).</summary>
+        public static readonly float[] Boost = new float[Capacity];
+        /// <summary>Creatures killed by damage since the director last looked (it finds their packs).</summary>
+        public static readonly List<int> RecentDeaths = new List<int>();
         public static int ShockKills;
         public static int KilledByFall;
         public static int KilledByCrush;
@@ -164,6 +169,7 @@ namespace TheBloom.Swarm
             Yaw[i] = Random.Range(0f, 360f);
             Phase[i] = Random.Range(0f, 6.28f);
             MaxSpeed[i] = speed * Random.Range(0.9f, 1.1f);
+            Boost[i] = 1f;
             PackId[i] = pack;
             ClingTarget[i] = -1;
             ClingSlot[i] = -1;
@@ -381,6 +387,7 @@ namespace TheBloom.Swarm
             if (Hp[i] <= 0f)
             {
                 BloomFx.GroundGoo(Pos[i] + Datum.originPosition, Vector3.zero, Swarm.SizeScale * 0.6f);
+                if (RecentDeaths.Count < 20000) RecentDeaths.Add(i);
                 Kill(i);
                 return true;
             }
@@ -488,7 +495,7 @@ namespace TheBloom.Swarm
                     }
                     Vector3 nv = (np - Pos[i]) * invDt;
                     nv.y = 0f;
-                    float cap = MaxSpeed[i] * 1.6f;
+                    float cap = MaxSpeed[i] * Boost[i] * 1.6f;
                     if (s == CreatureState.Moving && nv.sqrMagnitude > cap * cap) nv = nv.normalized * cap;
                     if (s == CreatureState.Moving) Vel[i] = nv;
 

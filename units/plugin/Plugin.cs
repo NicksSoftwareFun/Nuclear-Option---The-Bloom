@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.60")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.64")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -133,6 +133,32 @@ namespace TheBloom
             anim.SetTrigger(Attack);
         }
 
+        // A hurt animal scrambles: it runs twice as fast until eight seconds have passed without another hit.
+        private const float Scramble = 2f, ScrambleTime = 8f;
+        private float hurt = -100f;
+        private bool scrambling;
+        internal float Haste => scrambling ? Scramble : 1f;
+
+        internal void Hurt()
+        {
+            hurt = Time.time;
+            if (!scrambling) Rush(true);
+        }
+
+        private void Rush(bool on)
+        {
+            if (self == null) return;
+            var job = jobs(self);
+            if (!job.IsCreated) return;
+            scrambling = on;
+            ref var f = ref job.Ref();
+            f.topSpeedOnroad = onroad(self) * Haste;
+            f.topSpeedOffroad = offroad(self) * Haste;
+            f.acceleration = pull(self) * Haste;
+        }
+        private static readonly AccessTools.FieldRef<GroundVehicle, NuclearOption.Jobs.PtrAllocation<NuclearOption.Jobs.GroundVehicleFields>> jobs = AccessTools.FieldRefAccess<GroundVehicle, NuclearOption.Jobs.PtrAllocation<NuclearOption.Jobs.GroundVehicleFields>>("JobFields");
+        private static readonly AccessTools.FieldRef<GroundVehicle, float> onroad = AccessTools.FieldRefAccess<GroundVehicle, float>("topSpeedOnroad"), offroad = AccessTools.FieldRefAccess<GroundVehicle, float>("topSpeedOffroad"), pull = AccessTools.FieldRefAccess<GroundVehicle, float>("acceleration");
+
         // A beast stops beside its prey instead of walking into it, and edges sideways away from its neighbours.
         internal bool Holding { get; private set; }
         private GroundVehicle self;
@@ -144,7 +170,7 @@ namespace TheBloom
             if (self == null) { self = GetComponent<GroundVehicle>(); if (self == null) { enabled = false; return; } half = GetComponent<BoxCollider>().size.x * 0.5f; }
             if (self.disabled) { enabled = false; self.rb.linearDamping = 4f; self.rb.angularDamping = 4f; if (anim != null) Plugin.Self.StartCoroutine(Fall(anim, half, transform.right.y > 0f ? 1f : -1f, Clear())); return; }
             if (transform.up.y < 0.4f && !self.rb.isKinematic) self.rb.MoveRotation(Quaternion.RotateTowards(self.rb.rotation, Quaternion.FromToRotation(transform.up, Vector3.up) * self.rb.rotation, 90f * Time.fixedDeltaTime));
-            if (Time.time >= nextLook) { nextLook = Time.time + 0.4f; Look(); }
+            if (Time.time >= nextLook) { nextLook = Time.time + 0.4f; Look(); if (scrambling && Time.time - hurt > ScrambleTime) Rush(false); }
             if (self.rb.isKinematic) return;
             if (Pour > 0f) Holding = true; // it cannot march off before it is out
             if (melee != null && melee.Busy) { Holding = true; return; } // it moves itself
@@ -258,7 +284,7 @@ namespace TheBloom
         private static void Postfix(GroundVehicle __instance, ref float __result)
         {
             var b = Beast.Of(__instance);
-            if (b != null && b.Holding) __result = 0.5f;
+            if (b != null) __result = b.Holding ? 0.5f : __result * b.Haste;
         }
     }
 
@@ -594,9 +620,14 @@ namespace TheBloom
     internal static class DepotPatch
     {
         private static readonly Dictionary<VehicleDepot, bool> waves = new Dictionary<VehicleDepot, bool>();
+        private static bool Native(UnitDefinition d) => d.jsonKey != null && d.jsonKey.StartsWith("Bloom_");
 
-        private static bool Prefix(VehicleDepot __instance, ref bool __result)
+        private static bool Prefix(VehicleDepot __instance, VehicleDefinition vehicleDefinition, ref bool __result)
         {
+            // The game sends a side's reserves out of whichever of its depots is free, so animals walked out of vehicle depots far in the rear, and
+            // tanks could drive out of a hive. A depot only sends out its own kind. The reserve waits when none is left.
+            var house = __instance.attachedUnit;
+            if (Plugin.InGame && vehicleDefinition != null && house != null && house.definition != null && Native(vehicleDefinition) != Native(house.definition)) { __result = false; return false; }
             if (!waves.TryGetValue(__instance, out bool own))
             {
                 foreach (var gone in new List<VehicleDepot>(waves.Keys)) if (gone == null) waves.Remove(gone);

@@ -316,6 +316,8 @@ namespace TheBloom
         {
             if (this == null || unit == null || unit.disabled || Time.time < next || d.pierceDamage + d.blastDamage < 0.3f) return;
             next = Time.time + 0.07f;
+            var beast = Beast.Of(unit);
+            if (beast != null) beast.Hurt();
             var col = part.GetComponent<Collider>();
             Vector3 way = UnityEngine.Random.onUnitSphere;
             way.y = Mathf.Abs(way.y);

@@ -2,19 +2,19 @@ using HarmonyLib;
 
 namespace TheBloom
 {
-    // A guided shell asks its side every physics step whether its target is still tracked. When the target was gone before the shell started, the game
-    // asks about nothing, and every step of that shell ends in an error. It then neither steers nor explodes. Packs of the swarm come and go all the
-    // time, so this happens a lot here. A target that does not exist is not tracked, and the shell goes on to the place it was fired at.
-    [HarmonyPatch(typeof(FactionHQ), nameof(FactionHQ.IsTargetBeingTracked))]
+    // A guided shell asks its side every physics step whether its target is still tracked. When it has no target at all, the game asks about nothing
+    // and every step of that shell ends in an error. Packs of the swarm come and go all the time, so this happens a lot here. Only that one case is
+    // skipped: the shell keeps the last place it knew. A shell with a target runs the game's own code untouched, and so does everything else that
+    // asks about tracking.
+    [HarmonyPatch(typeof(InertialSeekerShell), "UpdateTargetPosition")]
     internal static class LostTargetPatch
     {
         private static bool told;
 
-        private static bool Prefix(Unit target, ref bool __result)
+        private static bool Prefix(Unit ___targetUnit)
         {
-            if (!ReferenceEquals(target, null)) return true;
-            __result = false;
-            if (!told) { told = true; Plugin.Log.LogInfo("A weapon flies on without its lost target"); }
+            if (!ReferenceEquals(___targetUnit, null)) return true;
+            if (!told) { told = true; Plugin.Log.LogInfo("A shell flies on without its lost target"); }
             return false;
         }
     }

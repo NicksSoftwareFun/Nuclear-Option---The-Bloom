@@ -325,6 +325,28 @@ namespace TheBloom
         }
     }
 
+    // Nobody can join the Bloom, whatever the mission file says about the side it is on.
+    [HarmonyPatch(typeof(FactionHQ), "OnMissionLoad")]
+    internal static class ClosedSidePatch
+    {
+        private static void Prefix() => FactionDress.Refresh();
+        private static void Postfix(FactionHQ __instance)
+        {
+            if (!Closed(__instance)) return;
+            __instance.NetworkpreventJoin = __instance.NetworkpreventDonation = true;
+            Plugin.Log.LogInfo("Closed to players: " + __instance.faction.factionExtendedName);
+        }
+
+        internal static bool Closed(FactionHQ hq) => Plugin.InGame && hq.faction != null && (hq.faction == FactionDress.Worn || hq.faction.factionName == ThirdSide.Name);
+    }
+
+    // a mission event cannot open it either
+    [HarmonyPatch(typeof(FactionHQ), nameof(FactionHQ.NetworkpreventJoin), MethodType.Setter)]
+    internal static class ClosedSideSetPatch
+    {
+        private static void Prefix(FactionHQ __instance, ref bool value) { if (ClosedSidePatch.Closed(__instance)) value = true; }
+    }
+
     [HarmonyPatch(typeof(FactionHelper), nameof(FactionHelper.ToUIString), typeof(string))]
     internal static class NameTextPatch
     {

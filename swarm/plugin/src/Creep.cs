@@ -213,18 +213,26 @@ namespace TheBloom.Swarm
                 hiveSeen.Remove(id); hiveBorn.Remove(id);
                 Wither(h.G, h.Radius + 60f, now);
             }
-            if (deadHives.Count > 0 || withering)
+            if (witherList.Count > 0)
             {
-                withering = false;
-                scratch.Clear();
-                foreach (var kv in Cells) if (kv.Value.WitherAt > 0f) { withering = true; if (now >= kv.Value.WitherAt) scratch.Add(kv.Key); }
-                foreach (long k in scratch) Cells.Remove(k);
+                int w = 0;
+                for (int j = 0; j < witherList.Count; j++)
+                {
+                    long k = witherList[j];
+                    if (!Cells.TryGetValue(k, out CreepCell wc) || wc.WitherAt <= 0f) continue;
+                    if (now >= wc.WitherAt) { Cells.Remove(k); continue; }
+                    witherList[w++] = k;
+                }
+                witherList.RemoveRange(w, witherList.Count - w);
             }
+            withering = witherList.Count > 0;
 
             Parts[5] += Prof.Now - tq; tq = Prof.Now;
             // Start the next pass of spread, decay and flood over all cells once the last one is done.
             if (sliceAt >= slice.Count)
             {
+                // Publish this pass's chunk sums.
+                var done = chunkNext; chunkNext = ChunkSums; chunkNext.Clear(); ChunkSums = done; ChunkSumsVersion++;
                 slice.Clear();
                 foreach (var kv in Cells) slice.Add(kv.Key);
                 sliceAt = 0;
@@ -236,6 +244,31 @@ namespace TheBloom.Swarm
         }
 
         private static readonly List<Vector4> discs = new List<Vector4>();
+
+        /// <summary>
+        /// Creep strength and freshness summed per draw chunk, gathered by the sliced pass and published when a
+        /// pass ends. The renderer used to sum all cells itself once a second (15-24 ms at 90k creatures).
+        /// x = strength, y = freshness * strength.
+        /// </summary>
+        public static Dictionary<long, Vector2> ChunkSums = new Dictionary<long, Vector2>();
+        public static int ChunkSumsVersion;
+        private static Dictionary<long, Vector2> chunkNext = new Dictionary<long, Vector2>();
+        private static readonly int perChunk = Mathf.RoundToInt(CreepRenderer.ChunkSize / CellSize);
+
+        private static void AddToChunk(long k, CreepCell c, float now)
+        {
+            int cx = (int)(k >> 32), cz = (int)(uint)k;
+            long ck = ((long)FloorDiv(cx, perChunk) << 32) | (uint)FloorDiv(cz, perChunk);
+            chunkNext.TryGetValue(ck, out Vector2 v);
+            v.x += c.Strength;
+            v.y += Freshness(c, now) * c.Strength;
+            chunkNext[ck] = v;
+        }
+
+        private static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+
+        /// <summary>Cells dying back after their hive was destroyed (so they need not be searched for each second).</summary>
+        private static readonly List<long> witherList = new List<long>();
         private static readonly List<long> slice = new List<long>();
         private static int passNo;
         private static int sliceAt;
@@ -258,6 +291,7 @@ namespace TheBloom.Swarm
             {
                 long k = slice[sliceAt];
                 if (!Cells.TryGetValue(k, out CreepCell c)) continue;
+                AddToChunk(k, c, now);
                 if (Flooded(k, c))
                 {
                     c.Strength -= 0.3f * r * 4f;
@@ -312,12 +346,13 @@ namespace TheBloom.Swarm
                 CreepCell c = Cells[k];
                 c.WitherAt = now + 1f + d / Mathf.Max(1f, radius) * WitherSeconds + Random.Range(0f, 1.5f);
                 Cells[k] = c;
+                witherList.Add(k);
                 n++;
             }
-            withering = n > 0;
+            withering = witherList.Count > 0;
             SwarmPlugin.Log.LogInfo($"Creep: a hive at ({g.x:0},{g.z:0}) is gone, {n} cells die back over {WitherSeconds:0} s");
         }
 
-        public static void Clear() { Cells.Clear(); hiveBorn.Clear(); hiveSeen.Clear(); withering = false; Scatter.Clear(); }
+        public static void Clear() { Cells.Clear(); witherList.Clear(); chunkNext.Clear(); ChunkSums.Clear(); ChunkSumsVersion++; slice.Clear(); sliceAt = 0; hiveBorn.Clear(); hiveSeen.Clear(); withering = false; Scatter.Clear(); }
     }
 }

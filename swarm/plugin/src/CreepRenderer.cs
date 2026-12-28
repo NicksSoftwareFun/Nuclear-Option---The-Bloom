@@ -201,20 +201,15 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>Marks chunks whose cells changed enough, and works out their freshness.</summary>
+        private static int scanVersion = -1;
+        private static readonly List<long> gone = new List<long>();
+
         private static void Scan()
         {
-            var sums = new Dictionary<long, Vector2>();
-            int per = Mathf.RoundToInt(ChunkSize / Creep.CellSize);
-            float now = Time.time; // read once: per cell it was a Unity call for each of 90k cells
-            foreach (var kv in Creep.Cells)
-            {
-                int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
-                long ck = Key(FloorDiv(cx, per), FloorDiv(cz, per));
-                sums.TryGetValue(ck, out Vector2 s);
-                s.x += kv.Value.Strength;
-                s.y += Creep.Freshness(kv.Value, now) * kv.Value.Strength;
-                sums[ck] = s;
-            }
+            // Sums come from the creep's own sliced pass; nothing to do until a new pass is published.
+            if (Creep.ChunkSumsVersion == scanVersion) return;
+            scanVersion = Creep.ChunkSumsVersion;
+            Dictionary<long, Vector2> sums = Creep.ChunkSums;
             foreach (var kv in sums)
             {
                 if (!chunks.TryGetValue(kv.Key, out Chunk c))
@@ -232,7 +227,7 @@ namespace TheBloom.Swarm
                 }
             }
             // Chunks whose creep is gone.
-            var gone = new List<long>();
+            gone.Clear();
             foreach (var kv in chunks) if (!sums.ContainsKey(kv.Key)) gone.Add(kv.Key);
             foreach (long k in gone) { Kill(chunks[k]); chunks.Remove(k); }
         }

@@ -18,23 +18,67 @@ namespace TheBloom.Swarm
         public static int Count => all.Count;
 
         public static void Register(Unit u) { if (u != null) all.Add(u); }
-        public static void Unregister(Unit u) { if (u != null) { all.Remove(u); ByPack.Remove(u); } }
+        public static void Unregister(Unit u) { if (u != null) { all.Remove(u); ByPack.Remove(u); hideSets.Remove(u.GetInstanceID()); } }
+
+        private static void PruneHideSets()
+        {
+            var keep = new HashSet<int>();
+            foreach (Unit u in all) if (u != null) keep.Add(u.GetInstanceID());
+            var drop = new List<int>();
+            foreach (int k in hideSets.Keys) if (!keep.Contains(k)) drop.Add(k);
+            foreach (int k in drop) hideSets.Remove(k);
+        }
+
+        private sealed class HideSet
+        {
+            public Rigidbody[] Bodies;
+            public Collider[] Colliders;
+            public Renderer[] Renderers;
+            public AudioSource[] Audio;
+            public ParticleSystem[] Particles;
+            public Light[] Lights;
+            public TrailRenderer[] Trails;
+            public float Rescan;
+        }
+
+        // Component lists per stand-in. Hide runs every frame for a new carrier's first 5 s and every 2 s after,
+        // and walking the hierarchy eight times each call added up with 90 carriers swapping at the cap.
+        private static readonly Dictionary<int, HideSet> hideSets = new Dictionary<int, HideSet>();
 
         /// <summary>Makes a unit invisible, silent and inert. Safe to repeat.</summary>
         public static void Hide(Unit a, List<Rigidbody> bodies)
         {
+            int id = a.GetInstanceID();
+            float now = Time.time;
+            if (!hideSets.TryGetValue(id, out HideSet h) || now > h.Rescan)
+            {
+                if (h == null)
+                {
+                    if (hideSets.Count > 600) PruneHideSets();
+                    h = new HideSet();
+                    hideSets[id] = h;
+                }
+                h.Rescan = now + 10f;
+                h.Bodies = a.GetComponentsInChildren<Rigidbody>(true);
+                h.Colliders = a.GetComponentsInChildren<Collider>(true);
+                h.Renderers = a.GetComponentsInChildren<Renderer>(true);
+                h.Audio = a.GetComponentsInChildren<AudioSource>(true);
+                h.Particles = a.GetComponentsInChildren<ParticleSystem>(true);
+                h.Lights = a.GetComponentsInChildren<Light>(true);
+                h.Trails = a.GetComponentsInChildren<TrailRenderer>(true);
+            }
             bodies.Clear();
-            bodies.AddRange(a.GetComponentsInChildren<Rigidbody>(true));
+            foreach (Rigidbody rb in h.Bodies) if (rb != null) bodies.Add(rb);
             foreach (Rigidbody rb in bodies) { rb.isKinematic = true; rb.useGravity = false; rb.detectCollisions = false; }
             // A ground carrier's own vehicle code would still run its ground job and set velocities on the
             // kinematic body: 2-3 Unity warnings a frame in stress80k and work for nothing. It is moved by hand.
             if (a is GroundVehicle gv && gv.enabled) gv.enabled = false;
-            foreach (Collider c in a.GetComponentsInChildren<Collider>(true)) c.enabled = false;
-            foreach (Renderer r in a.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; r.forceRenderingOff = true; }
-            foreach (AudioSource s in a.GetComponentsInChildren<AudioSource>(true)) s.mute = true;
-            foreach (ParticleSystem ps in a.GetComponentsInChildren<ParticleSystem>(true)) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            foreach (Light l in a.GetComponentsInChildren<Light>(true)) l.enabled = false;
-            foreach (TrailRenderer t in a.GetComponentsInChildren<TrailRenderer>(true)) t.enabled = false;
+            foreach (Collider c in h.Colliders) if (c != null && c.enabled) c.enabled = false;
+            foreach (Renderer r in h.Renderers) if (r != null && (r.enabled || !r.forceRenderingOff)) { r.enabled = false; r.forceRenderingOff = true; }
+            foreach (AudioSource s in h.Audio) if (s != null) s.mute = true;
+            foreach (ParticleSystem ps in h.Particles) if (ps != null && ps.isPlaying) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            foreach (Light l in h.Lights) if (l != null && l.enabled) l.enabled = false;
+            foreach (TrailRenderer t in h.Trails) if (t != null && t.enabled) t.enabled = false;
             if (a is Aircraft ac && ac.pilots != null)
                 foreach (Pilot p in ac.pilots)
                     if (p != null && p.currentState != null) p.SwitchState(null);

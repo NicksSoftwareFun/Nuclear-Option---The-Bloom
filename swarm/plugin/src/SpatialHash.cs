@@ -8,7 +8,10 @@ namespace TheBloom.Swarm
     internal static class SpatialHash
     {
         private const int TableSize = 262144;
-        private const int Mask = TableSize - 1;
+        // Table in use: sized to the creature count at each build (clearing and scanning all
+        // 262,144 entries twice a frame cost about 0.7 ms with a few thousand creatures).
+        private static int size = TableSize;
+        private static int mask = TableSize - 1;
 
         private static readonly int[] head = new int[TableSize];
         private static readonly int[] next = new int[Swarm.Capacity];
@@ -25,7 +28,7 @@ namespace TheBloom.Swarm
             for (int i = 0; i < TableSize; i++) head[i] = -1;
         }
 
-        private static int Hash(int ix, int iz) => ((ix * 73856093) ^ (iz * 19349663)) & Mask;
+        private static int Hash(int ix, int iz) => ((ix * 73856093) ^ (iz * 19349663)) & mask;
 
         public static int CellX(float x) => Mathf.FloorToInt(x * invCell);
 
@@ -37,7 +40,10 @@ namespace TheBloom.Swarm
             int hw = Swarm.HighWater;
             CreatureState[] st = Swarm.State;
             Par.For(hw, 8192, (a, b) => { for (int k = a; k < b; k++) bucketOf[k] = -1; });
-            Par.For(TableSize, 16384, (a, b) => { for (int k = a; k < b; k++) head[k] = -1; });
+            int want = 4096;
+            while (want < hw * 2 && want < TableSize) want <<= 1;
+            size = want; mask = want - 1;
+            Par.For(size, 16384, (a, b) => { for (int k = a; k < b; k++) head[k] = -1; });
             // Lock-free push onto each cell's list, on worker threads.
             Par.For(hw, 4096, (a, b) =>
             {
@@ -68,10 +74,11 @@ namespace TheBloom.Swarm
         public static void SortByCell()
         {
             int hw = Swarm.HighWater;
-            System.Array.Clear(bucketStart, 0, bucketStart.Length);
+            int size = SpatialHash.size;
+            System.Array.Clear(bucketStart, 0, size + 1);
             for (int i = 0; i < hw; i++) { int b = bucketOf[i]; if (b >= 0) bucketStart[b + 1]++; }
-            for (int b = 0; b < TableSize; b++) bucketStart[b + 1] += bucketStart[b];
-            sortedCount = bucketStart[TableSize];
+            for (int b = 0; b < size; b++) bucketStart[b + 1] += bucketStart[b];
+            sortedCount = bucketStart[size];
             // Fill backwards from each bucket end, which leaves bucketStart[b + 1] at the start of bucket b.
             for (int i = hw - 1; i >= 0; i--)
             {
@@ -80,8 +87,8 @@ namespace TheBloom.Swarm
                 sortedIdx[--bucketStart[b + 1]] = i;
             }
             // bucketStart is now shifted by one: entry b+1 holds the start of b. Shift back.
-            System.Array.Copy(bucketStart, 1, bucketStart, 0, TableSize);
-            bucketStart[TableSize] = sortedCount;
+            System.Array.Copy(bucketStart, 1, bucketStart, 0, size);
+            bucketStart[size] = sortedCount;
         }
 
         /// <summary>One Jacobi pass of sphere separation on the x/z plane, split over worker threads.

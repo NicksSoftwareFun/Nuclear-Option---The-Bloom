@@ -806,23 +806,39 @@ namespace TheBloom.Swarm
         /// <summary>"Wave 4 of 5" when the list has an end; plain "Wave 15" when waves keep coming (Nick 12-28 20:47).</summary>
         private static string WaveLabel() => plan == null || plan.Grow > 0 ? $"Wave {Wave}" : $"Wave {Wave} of {plan.Sizes.Length}";
 
+        private static GUIStyle counterStyle, counterKills;
+        private static string counterText, killsText;
+        private static float counterNext;
+        private static int counterH;
+
         public static void DrawCounter()
         {
             if (plan == null || Wave == 0 || style == null) return;
             // Cockpit view only (Nick 12-28 18:58), and it can be switched off in the Bloom menu.
             if (Settings.ShowCounter != null && !Settings.ShowCounter.Value) return;
             if (CameraStateManager.cameraMode != CameraMode.cockpit) return;
-            var s = new GUIStyle(style) { fontSize = Mathf.RoundToInt(Screen.height / 60f), alignment = TextAnchor.UpperRight };
-            GUI.Label(new Rect(Screen.width - 420f, 12f, 400f, 40f), $"{WaveLabel()}   Bloom alive {Swarm.AliveCount + toSpawn}", s);
+            // Text and styles are rebuilt twice a second, not on every GUI event.
+            if (counterStyle == null || Time.unscaledTime > counterNext || counterH != Screen.height)
+            {
+                counterNext = Time.unscaledTime + 0.5f;
+                counterH = Screen.height;
+                counterStyle = new GUIStyle(style) { fontSize = Mathf.RoundToInt(Screen.height / 60f), alignment = TextAnchor.UpperRight };
+                counterKills = new GUIStyle(counterStyle);
+                counterText = $"{WaveLabel()}   Bloom alive {Swarm.AliveCount + toSpawn}";
+                killsText = $"Your kills {KillCredit.Player}";
+            }
+            var s = counterStyle;
+            GUI.Label(new Rect(Screen.width - 420f, 12f, 400f, 40f), counterText, s);
             // The player's own kills (Nick 12-28 16:57). On a gain the number brightens a little and eases back, with a
             // small dim "+N" beside it (Nick 17:14: no swelling or cartoon flash).
             float since = Time.unscaledTime - KillCredit.LastGain;
             float lift = since < 0.8f ? 0.35f * (1f - since / 0.8f) : 0f;
-            var k = new GUIStyle(s);
+            var k = counterKills;
             Color baseCol = s.normal.textColor;
             k.normal.textColor = Color.Lerp(baseCol, Color.white, lift);
             float y = 12f + Screen.height / 60f * 1.6f;
-            string line = $"Your kills {KillCredit.Player}";
+            if (since < 0.1f) killsText = $"Your kills {KillCredit.Player}";
+            string line = killsText;
             GUI.Label(new Rect(Screen.width - 420f, y, 400f, 40f), line, k);
             if (since < 2f && KillCredit.LastAmount > 0)
             {

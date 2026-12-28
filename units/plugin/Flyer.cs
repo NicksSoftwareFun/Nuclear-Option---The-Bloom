@@ -169,7 +169,10 @@ namespace TheBloom
                 flock.name = t.name;
                 flock.hideFlags = HideFlags.HideAndDontSave;
             }
-            __instance.definition.mapIcon = flock;
+            var def = __instance.definition;
+            if (def.mapIcon == flock) return;
+            def.mapIcon = flock;
+            def.mapIconSize *= 1.35f; // three small animals need more room than one
         }
 
         private static void Postfix(Aircraft __instance)

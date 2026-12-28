@@ -32,9 +32,10 @@ namespace TheBloom.Swarm
             return mine.Contains(id);
         }
 
-        public static void Credit(int before)
+        public static void Credit(int before) => Add(Snapshot() - before);
+
+        public static void Add(int n)
         {
-            int n = Snapshot() - before;
             if (n <= 0) return;
             Player += n;
             // Kills close together add up into one flash.
@@ -102,6 +103,36 @@ namespace TheBloom.Swarm
         private static void Postfix(int __state)
         {
             if (__state >= 0) KillCredit.Credit(__state);
+        }
+    }
+}
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// Full Bloom units (Ironbacks, Matrons, Great Skates, hives) count too when the player dealt at least a tenth of
+    /// the damage that killed them. A nuke kills these through its shockwave, which never passes the blast patches.
+    /// </summary>
+    [HarmonyPatch(typeof(Unit), nameof(Unit.ReportKilled), new[] { typeof(KillCause) })]
+    internal static class UnitKillCreditPatch
+    {
+        private static readonly AccessTools.FieldRef<Unit, System.Collections.Generic.Dictionary<PersistentID, float>> credit =
+            AccessTools.FieldRefAccess<Unit, System.Collections.Generic.Dictionary<PersistentID, float>>("damageCredit");
+
+        private static void Prefix(Unit __instance)
+        {
+            try
+            {
+                if (__instance == null || Carriers.Is(__instance) || __instance.definition == null) return;
+                string k = __instance.definition.jsonKey;
+                if (k == null || !k.StartsWith("Bloom_", System.StringComparison.Ordinal) || k == "Bloom_HiveBoulder") return;
+                var d = credit(__instance);
+                if (d == null || d.Count == 0) return;
+                float all = 0f, mineDmg = 0f;
+                foreach (var kv in d) { all += kv.Value; if (KillCredit.IsPlayer(kv.Key)) mineDmg += kv.Value; }
+                if (all > 0f && mineDmg / all >= 0.1f) KillCredit.Add(1);
+            }
+            catch { }
         }
     }
 }

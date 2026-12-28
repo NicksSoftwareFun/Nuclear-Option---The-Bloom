@@ -200,7 +200,8 @@ namespace TheBloom.Swarm
             lineMat.SetPass(0);
             GL.PushMatrix();
             GL.LoadPixelMatrix(0, Screen.width, Screen.height, 0);
-            GL.Begin(GL.LINES);
+            GL.Begin(GL.QUADS);
+            width = Mathf.Max(1.5f, 2.2f * Screen.height / 1080f);
             // Each pack's own polygon, then neighbours that overlap are cut apart along the line halfway between
             // their centres, so touching packs share a wall instead of drawing over each other (Nick 12-28).
             live.Clear();
@@ -246,25 +247,37 @@ namespace TheBloom.Swarm
                     // Segments drop out now and then, as if the track is lost for a moment.
                     if (Hash(seed, k + 17 + (int)(o.Centre.x)) % 11 == 0) continue;
                     GL.Color(c);
-                    GL.Vertex3(a.x, a.y, 0f); GL.Vertex3(b.x, b.y, 0f);
+                    Seg(a, b, width);
                     // A second, offset pass on some edges reads as the box being redrawn.
                     if (Hash(seed, k) % 4 == 0)
                     {
                         Vector2 off = new Vector2(Hash(seed, k + 3) % 5 - 2, Hash(seed, k + 5) % 5 - 2);
                         GL.Color(new Color(c.r, c.g, c.b, 0.4f * c.a));
-                        GL.Vertex3(a.x + off.x, a.y + off.y, 0f); GL.Vertex3(b.x + off.x, b.y + off.y, 0f);
+                        Seg(a + off, b + off, width * 0.6f);
                     }
                 }
                 GL.Color(c);
                 for (int k = 0; k < n; k++)
                 {
                     Vector2 a = Jit(o.Poly[k], seed);
-                    GL.Vertex3(a.x - 3f, a.y, 0f); GL.Vertex3(a.x + 3f, a.y, 0f);
+                    Seg(new Vector2(a.x - 3f, a.y), new Vector2(a.x + 3f, a.y), width);
                 }
             }
             GL.End();
             GL.PopMatrix();
             foreach (List<int> u in dead) outlines.Remove(u);
+        }
+
+        private static float width = 2f;
+
+        private static void Seg(Vector2 a, Vector2 b, float w)
+        {
+            Vector2 d = b - a;
+            float len = d.magnitude;
+            if (len < 0.01f) return;
+            Vector2 n = new Vector2(-d.y, d.x) / len * (w * 0.5f);
+            GL.Vertex3(a.x + n.x, a.y + n.y, 0f); GL.Vertex3(b.x + n.x, b.y + n.y, 0f);
+            GL.Vertex3(b.x - n.x, b.y - n.y, 0f); GL.Vertex3(a.x - n.x, a.y - n.y, 0f);
         }
 
         private static readonly List<Outline> live = new List<Outline>();
@@ -347,6 +360,21 @@ namespace TheBloom.Swarm
             if (!Carriers.Is(__instance.unit)) return;
             if (SwarmMarker.Take(__instance.unit, ((UnityEngine.UI.Graphic)__instance.image).color))
                 ((Behaviour)__instance.image).enabled = false;
+        }
+    }
+
+    /// <summary>
+    /// The cockpit HUD (PhysicalHUDMarkerManager) draws its own instanced diamonds. Swarm carriers that are not
+    /// selected get an invisible diamond (kept, so the marker can still be picked) and SwarmMarker draws the outline.
+    /// </summary>
+    [HarmonyPatch(typeof(global::NuclearOption.PhysicalHUD.PhysicalHUDMarkerManager), "SetupMarkerForUnit")]
+    internal static class PhysicalMarkerPatch
+    {
+        private static void Postfix(Unit unit, ref global::NuclearOption.PhysicalHUD.PhysicalHUDMarkerManager.MarkerInput __result)
+        {
+            if (__result.drawState == 0 || __result.isSelected != 0 || !Carriers.Is(unit)) return;
+            Vector4 c = __result.color;
+            if (SwarmMarker.Take(unit, new Color(c.x, c.y, c.z, 1f))) __result.color = new Vector4(c.x, c.y, c.z, 0f);
         }
     }
 }

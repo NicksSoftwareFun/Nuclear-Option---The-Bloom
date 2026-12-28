@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(AeroBreakPatch), typeof(CarrierSensePatch), typeof(GameTimers)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(AeroBreakPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>

@@ -202,7 +202,7 @@ namespace TheBloom.Swarm
             HighWater = 0;
             AliveCount = 0;
             DebrisCount = 0;
-            AimPatch.Clear();
+            AimPatch.Clear(); GuidedAim.Clear();
             BloomFx.Clear();
         }
 

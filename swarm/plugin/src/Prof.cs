@@ -83,6 +83,7 @@ namespace TheBloom.Swarm
                 sb.Append($" secondMax={TheBloom.Swarm.Creep.SecondMax * f:0.0} scan={CreepRenderer.ScanTicks * f / frames:0.00} scanMax={CreepRenderer.ScanMax * f:0.0}");
                 TheBloom.Swarm.Creep.SecondMax = 0; CreepRenderer.ScanTicks = 0; CreepRenderer.ScanMax = 0;
             }
+            sb.Append($" | guided: missiles={GuidedAim.Missiles} bombs={GuidedAim.Bombs} laserKills={GuidedAim.LaserKills}");
             GameTimers.Append(sb, frames);
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());

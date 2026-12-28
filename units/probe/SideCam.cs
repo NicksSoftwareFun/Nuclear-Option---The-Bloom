@@ -38,7 +38,7 @@ namespace BloomProbe
             }
         }
 
-        internal static void Name(string name) { shot = Regex.Replace(name, "[^A-Za-z0-9_]+", "_"); started = Time.time; next = Time.time + 0.4f; number++; }
+        internal static void Name(string name) { shot = Regex.Replace(name, "[^A-Za-z0-9_]+", "_"); started = Time.time; next = Time.time + 0.4f; number++; drawn = false; }
 
         // fast moments are taken ten times a second, the rest once a second
         private static float Step => shot.Contains("throw") || shot.StartsWith("impact") || shot.StartsWith("fall") || shot.StartsWith("burst") ? 0.1f : 1f;
@@ -54,6 +54,7 @@ namespace BloomProbe
                 cam.tag = "Untagged";
                 cam.targetTexture = target;
                 cam.depth = main.depth - 10f;
+                cam.enabled = false;
                 cam.aspect = 1280f / 720f;
                 var mine = cam.GetUniversalAdditionalCameraData();
                 var his = main.GetUniversalAdditionalCameraData();
@@ -68,12 +69,13 @@ namespace BloomProbe
                 var gore = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("TheBloom.Gore")).FirstOrDefault(t => t != null);
                 gore?.GetField("Second", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, cam.transform);
             }
-            else if (drawn && Time.time >= next && waiting < 4) { next = Time.time + Step; Save(); }
+            else if (drawn && waiting < 4) { next = Time.time + Step; Save(); }
             cam.nearClipPlane = main.nearClipPlane;
             cam.farClipPlane = main.farClipPlane;
             cam.transform.SetPositionAndRotation(at, facing);
             cam.fieldOfView = lens;
-            drawn = true;
+            // it draws only the frames that become pictures
+            drawn = cam.enabled = Time.time >= next;
         }
 
         private static void Save()
@@ -92,5 +94,21 @@ namespace BloomProbe
                 });
             });
         }
+
+        // a test in the background is no reason to run the machine flat out. -bloomfps sets another limit, 0 takes it off
+        internal static void Calm()
+        {
+            if (!On) return;
+            if (limit < 0)
+            {
+                var a = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(a, "-bloomfps");
+                limit = i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out int n) ? n : 30;
+            }
+            if (limit == 0) return;
+            if (QualitySettings.vSyncCount != 0) QualitySettings.vSyncCount = 0;
+            if (Application.targetFrameRate != limit) Application.targetFrameRate = limit;
+        }
+        private static int limit = -1;
     }
 }

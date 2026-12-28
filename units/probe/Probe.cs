@@ -169,7 +169,7 @@ namespace BloomProbe
             drive = true;
         }
 
-        private void LateUpdate() { Hold(); }
+        private void LateUpdate() { SideCam.Calm(); Hold(); }
 
         private void Hold()
         {

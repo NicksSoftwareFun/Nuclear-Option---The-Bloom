@@ -13,6 +13,22 @@ namespace TheBloom
         // looked up by name: the compiler for this framework cannot see past the method's newer overloads
         private static readonly System.Reflection.MethodInfo load = AccessTools.Method("UnityEngine.ImageConversion:LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
 
+        // a sheet of puffs for particles, with its transparency
+        internal static Texture2D Sheet(string name)
+        {
+            using (var file = typeof(Pictures).Assembly.GetManifestResourceStream("TheBloom.art." + name + ".png"))
+            {
+                if (file == null) return null;
+                var data = new byte[file.Length];
+                int at = 0, n;
+                while (at < data.Length && (n = file.Read(data, at, data.Length - at)) > 0) at += n;
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "Bloom_" + name, hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                if (load != null && (bool)load.Invoke(null, new object[] { t, data, true })) return t;
+                Object.Destroy(t);
+                return null;
+            }
+        }
+
         internal static Sprite Get(string name)
         {
             if (made.TryGetValue(name, out var s) && s != null) return s;

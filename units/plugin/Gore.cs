@@ -10,7 +10,7 @@ namespace TheBloom
     internal static class Gore
     {
         private static ParticleSystem drops, mist, wake;
-        private static Material dropMat, mistMat;
+        private static Material dropMat, mistMat, wakeMat;
         private static bool broken;
         private static float lastBurst;
         private static int close;
@@ -33,13 +33,20 @@ namespace TheBloom
                 }
                 drops = Make("BloomDrops", dropMat, 5000, 1.6f);
                 mist = Make("BloomMist", mistMat, 4000, 0.12f);
-                wake = Make("BloomWake", mistMat, 6000, -0.004f);
+                if (wakeMat == null)
+                {
+                    // the mist is too torn to join up into a trail, so the smoke has softer puffs of its own
+                    wakeMat = new Material(mistMat);
+                    var soft = Pictures.Sheet("smoke");
+                    if (soft != null) wakeMat.SetTexture("_BaseMap", soft); else Plugin.Log.LogWarning("Bloom smoke has no picture of its own");
+                }
+                wake = Make("BloomWake", wakeMat, 14000, -0.004f);
                 // the smoke curls where it hangs, spreads slowly and fades for most of its life
                 var curl = wake.noise; curl.enabled = true; curl.separateAxes = false; curl.strength = 1.6f; curl.frequency = 0.05f; curl.scrollSpeed = 0.25f; curl.octaveCount = 2; curl.quality = ParticleSystemNoiseQuality.Medium;
-                var widen = wake.sizeOverLifetime; widen.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.15f, 0.6f), new Keyframe(1f, 1.5f)));
+                var widen = wake.sizeOverLifetime; widen.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.08f, 0.7f), new Keyframe(0.4f, 1f), new Keyframe(1f, 1.6f)));
                 var fade = new Gradient();
-                fade.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.8f, 0.62f, 0.6f), 1f) };
-                fade.alphaKeys = new[] { new GradientAlphaKey(0.2f, 0f), new GradientAlphaKey(1f, 0.05f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) };
+                fade.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.88f, 0.76f, 0.7f), 1f) };
+                fade.alphaKeys = new[] { new GradientAlphaKey(0.4f, 0f), new GradientAlphaKey(1f, 0.02f), new GradientAlphaKey(0.55f, 0.35f), new GradientAlphaKey(0f, 1f) };
                 var tint = wake.colorOverLifetime; tint.color = fade;
                 return true;
             }
@@ -233,15 +240,14 @@ namespace TheBloom
         }
 
         // one puff of the smoke behind a Bloom missile. strong is 0 for a thin breath and 1 for a thick one
-        internal static void Breath(Vector3 at, Vector3 speed, float size, float life, float strong)
+        internal static void Breath(Vector3 at, Vector3 speed, float size, float life, float strong, float dark)
         {
             if (!Seen(at, 14000f) || !Ready()) return;
-            float shade = UnityEngine.Random.value;
-            Color32 c = shade < 0.1f ? new Color32(150, 70, 120, 150) : Color32.Lerp(new Color32(255, 176, 64, 205), new Color32(205, 96, 24, 190), UnityEngine.Random.value);
+            Color32 c = Color32.Lerp(new Color32(255, 176, 64, 153), new Color32(215, 106, 28, 153), dark + UnityEngine.Random.Range(-0.15f, 0.15f));
             c.a = (byte)(c.a * Mathf.Lerp(0.45f, 1f, strong));
-            Emit(wake, at, speed + UnityEngine.Random.insideUnitSphere * (0.6f + size * 0.12f), size, life, c);
+            Emit(wake, at, speed + UnityEngine.Random.insideUnitSphere * (0.5f + size * 0.05f), size, life, c);
             // sparks that fall out of the thick parts
-            if (strong > 0.5f && UnityEngine.Random.value < 0.35f && Seen(at, 3500f)) Emit(drops, at, speed * 2f + UnityEngine.Random.insideUnitSphere * 2.5f, size * UnityEngine.Random.Range(0.05f, 0.12f), UnityEngine.Random.Range(0.9f, 2f), Amber);
+            if (strong > 0.5f && UnityEngine.Random.value < 0.15f && Seen(at, 3500f)) Emit(drops, at, speed * 2f + UnityEngine.Random.insideUnitSphere * 2.5f, size * UnityEngine.Random.Range(0.015f, 0.035f), UnityEngine.Random.Range(0.9f, 2f), Amber);
         }
 
         // fewer and wider puffs for a missile that is far away

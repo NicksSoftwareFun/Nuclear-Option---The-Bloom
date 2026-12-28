@@ -3,7 +3,7 @@
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>TheBloom</AssemblyName>
     <RootNamespace>TheBloom</RootNamespace>
-    <Version>0.1.53</Version>
+    <Version>0.1.54</Version>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
     <Lib Condition="'$(Lib)' == ''">lib</Lib>
@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(NobpFile)" Condition="Exists('$(NobpFile)')"><LogicalName>TheBloom.TheBloom.nobp</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="art\smoke.png"><LogicalName>TheBloom.art.smoke.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="art\*.jpg"><LogicalName>TheBloom.art.%(Filename).jpg</LogicalName></EmbeddedResource>
     <Compile Include="$(Audio)\*.cs" />
     <EmbeddedResource Include="$(Audio)\BloomSounds.bin"><LogicalName>TheBloom.Audio.BloomSounds.bin</LogicalName></EmbeddedResource>

@@ -25,6 +25,7 @@ namespace TheBloom.Swarm
         private static int frame;
 
         private static readonly System.Collections.Generic.Dictionary<int, bool> waterById = new System.Collections.Generic.Dictionary<int, bool>();
+        private static readonly System.Collections.Generic.Dictionary<int, bool> landById = new System.Collections.Generic.Dictionary<int, bool>(); // terrain mesh, not an object on it
 
         public static void MarkFresh(int i) => fresh[i] = true;
 
@@ -75,15 +76,18 @@ namespace TheBloom.Swarm
             }
             bool wet;
             bool known;
-            known = waterById.TryGetValue(cid, out wet); // written only in the main-thread pass
+            bool land;
+            known = waterById.TryGetValue(cid, out wet) && landById.TryGetValue(cid, out land); // written only in the main-thread pass
             if (!known)
             {
                 if (worker) return 2;
                 Collider c = h.collider;
                 wet = c != null && c.gameObject.layer == WaterLayer;
-                if (waterById.Count > 20000) waterById.Clear();
+                if (waterById.Count > 20000) { waterById.Clear(); landById.Clear(); }
                 waterById[cid] = wet;
+                landById[cid] = !wet && Scatter.IsGround(c);
             }
+            landById.TryGetValue(cid, out land);
             Swarm.InWater[i] = wet;
             float y = h.point.y - oy;
             // Global sea level is y = 0.
@@ -101,7 +105,9 @@ namespace TheBloom.Swarm
             // In Nick's game (12-27) creatures walked up the bridge cables to 200 m and the packs jammed behind them.
             if (onDeck && was > deck - 10f && y > deck + 2.5f) y = deck;
             // Anywhere else, a sudden step up of more than a few metres is an obstacle top, not ground to stand on.
-            if (!fresh[i] && y > was + 6f && Swarm.State[i] == CreatureState.Moving) y = was;
+            // The terrain itself is always ground: on steep hillsides with far creatures sampled every few frames the
+            // rise between samples passed 6 m and packs crawled up a slope at 1-4 m/s (playtest 12-28, west of Feldspar).
+            if (!fresh[i] && !land && y > was + 6f && Swarm.State[i] == CreatureState.Moving) y = was;
             Swarm.GroundY[i] = y;
             if (fresh[i])
             {

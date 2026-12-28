@@ -27,6 +27,7 @@ namespace TheBloom.Swarm
             public int[] Flocks = new int[0];
             public float First = 45f, Rest = 40f, Max = 360f;
             public int Start;               // creatures already out at mission start
+            public int StartWave = 1;       // hard mode starts part way up the wave list (swarmstartwave=3)
             public float Spread = 600f;     // ...scattered this far around the source
             public float Hold = 0f;         // ...and holding still this long before they move
             public bool HasLine; public Vector2 LineA, LineB; // ...spread along this line instead of a circle
@@ -312,6 +313,7 @@ namespace TheBloom.Swarm
                     case "swarmflocksize": int.TryParse(v, out p.FlockSize); break;
                     case "swarmair": p.Air = v; break;
                     case "swarmfirst": p.First = F(v, p.First); break;
+                    case "swarmstartwave": p.StartWave = Mathf.Clamp((int)F(v, 1f), 1, 999); break;
                     case "swarmrest": p.Rest = F(v, p.Rest); break;
                     case "swarmmax": p.Max = F(v, p.Max); break;
                     case "swarmstart": p.Start = Mathf.Clamp((int)F(v, 0f), 0, Swarm.MaxAlive); break;
@@ -396,9 +398,11 @@ namespace TheBloom.Swarm
         private static void Begin(float now)
         {
                 nextWaveAt = now + plan.First;
+                // Earlier waves count as already sent, so the first one out is StartWave.
+                if (plan.StartWave > 1 && plan.Sizes.Length > 0) { Wave = Mathf.Min(plan.StartWave, plan.Sizes.Length) - 1; beatenUpTo = Wave; }
                 if (plan.Start > 0) PreSpawn(now);
                 BloomLog.Add($"WAVES planned from {plan.Source.definition.jsonKey}: {string.Join(", ", System.Array.ConvertAll(plan.Sizes, x => x.ToString()))}; first in {plan.First:0} s");
-                if (plan.Sizes.Length > 0) Banner($"The hive is stirring. First wave in {plan.First:0} seconds", 8f);
+                if (plan.Sizes.Length > 0) Banner(plan.First < 1f ? "The hive is already moving" : $"The hive is stirring. First wave in {plan.First:0} seconds", 8f);
         }
 
         private static void TickPlan(float now)

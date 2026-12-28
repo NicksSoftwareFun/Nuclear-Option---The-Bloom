@@ -18,6 +18,13 @@ tank=[v for v in w['vehicles'] if v['type']=='MBT1'][0]
 def put(kind,name,x,z,h,side): v=copy.deepcopy(tank); v.update(type=kind,UniqueName=name,globalPosition=P(x,z),rotation=rot(h),faction=side); w['vehicles'].append(v)
 for i,k in enumerate(['MBT','MBT','MBT','MBT','AFV8_IFV','AFV8_IFV','AFV8_APC','AFV8_APC']): put(k,f'PALA {k} {i+1}',34150+70*(i//4),-36420+125*(i%4),270,'Primeva')
 for i in range(3): put('MBT1',f'BDF North {i+1}',32450,-34700+60*i,90,'Boscali'); put('MBT',f'PALA North {i+1}',33650,-34700+60*i,270,'Primeva')
+# four more waves of each army drive up later, 80 seconds apart
+start=next(o for o in w['outcomes'] if o['UniqueName']=='start')
+for n in range(1,5):
+    new=[]
+    for i in range(6):
+        for kind,name,x,h,side in (('MBT1' if i<4 else 'Linebreaker_IFV',f'BDF Wave {n} {i+1}',31150-60*(i//3),90,'Boscali'),('MBT' if i<4 else 'AFV8_IFV',f'PALA Wave {n} {i+1}',34850+60*(i//3),270,'Primeva')): put(kind,name,x,-36500+130*(i%3),h,side); new.append(name)
+    w['objectives'].append(dict(Type='WaitSeconds',UniqueName=f'Wave {n}',Faction='',DisplayName=f'Wave {n}',Hidden=True,Outcomes=[f'spawn wave {n}'],seconds=80.0*n)); w['outcomes'].append(dict(Type='SpawnUnit',UniqueName=f'spawn wave {n}',UnitsToSpawn=new)); start['objectivesToStart'].append(f'Wave {n}')
 for v in w['vehicles']: v['holdPosition']=False
 jets=[a for a in w['aircraft'] if a['type']=='CAS1']
 for i,a in enumerate(jets): b=copy.deepcopy(a); b.update(UniqueName=f'PALA Brawler {i+1}',faction='Primeva',globalPosition=P(41500+2500*i,-36600+350*i,900+150*i),rotation=rot(270)); w['aircraft'].append(b)

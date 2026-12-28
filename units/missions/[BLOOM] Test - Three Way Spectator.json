@@ -1119,6 +1119,1302 @@
    "holdPosition": false,
    "skill": 0.7,
    "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 1 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 1 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 1 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 1 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 1 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 1 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 1 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 1 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 1 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 1 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 1 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 1 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 2 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 2 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 2 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 2 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 2 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 2 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 2 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 2 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 2 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 2 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 2 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 2 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 3 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 3 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 3 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 3 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 3 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 3 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 3 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 3 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 3 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 3 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 3 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 3 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 4 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 4 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 4 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 4 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31150.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 4 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34850.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 4 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 4 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 4 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 4 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36370.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 4 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Linebreaker_IFV",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31090.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Wave 4 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "AFV8_IFV",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 34910.0,
+    "y": 21.5,
+    "z": -36240.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "PALA Wave 4 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
   }
  ],
  "ships": [],
@@ -2588,6 +3884,50 @@
     "Skate Rookery",
     "Main hive"
    ]
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Wave 1",
+   "Faction": "",
+   "DisplayName": "Wave 1",
+   "Hidden": true,
+   "Outcomes": [
+    "spawn wave 1"
+   ],
+   "seconds": 80.0
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Wave 2",
+   "Faction": "",
+   "DisplayName": "Wave 2",
+   "Hidden": true,
+   "Outcomes": [
+    "spawn wave 2"
+   ],
+   "seconds": 160.0
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Wave 3",
+   "Faction": "",
+   "DisplayName": "Wave 3",
+   "Hidden": true,
+   "Outcomes": [
+    "spawn wave 3"
+   ],
+   "seconds": 240.0
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Wave 4",
+   "Faction": "",
+   "DisplayName": "Wave 4",
+   "Hidden": true,
+   "Outcomes": [
+    "spawn wave 4"
+   ],
+   "seconds": 320.0
   }
  ],
  "outcomes": [
@@ -2595,7 +3935,11 @@
    "Type": "StartObjective",
    "UniqueName": "start",
    "objectivesToStart": [
-    "Destroy the structures"
+    "Destroy the structures",
+    "Wave 1",
+    "Wave 2",
+    "Wave 3",
+    "Wave 4"
    ]
   },
   {
@@ -2609,6 +3953,78 @@
    "UniqueName": "end lost",
    "endType": "Victory",
    "endDelay": 8.0
+  },
+  {
+   "Type": "SpawnUnit",
+   "UniqueName": "spawn wave 1",
+   "UnitsToSpawn": [
+    "BDF Wave 1 1",
+    "PALA Wave 1 1",
+    "BDF Wave 1 2",
+    "PALA Wave 1 2",
+    "BDF Wave 1 3",
+    "PALA Wave 1 3",
+    "BDF Wave 1 4",
+    "PALA Wave 1 4",
+    "BDF Wave 1 5",
+    "PALA Wave 1 5",
+    "BDF Wave 1 6",
+    "PALA Wave 1 6"
+   ]
+  },
+  {
+   "Type": "SpawnUnit",
+   "UniqueName": "spawn wave 2",
+   "UnitsToSpawn": [
+    "BDF Wave 2 1",
+    "PALA Wave 2 1",
+    "BDF Wave 2 2",
+    "PALA Wave 2 2",
+    "BDF Wave 2 3",
+    "PALA Wave 2 3",
+    "BDF Wave 2 4",
+    "PALA Wave 2 4",
+    "BDF Wave 2 5",
+    "PALA Wave 2 5",
+    "BDF Wave 2 6",
+    "PALA Wave 2 6"
+   ]
+  },
+  {
+   "Type": "SpawnUnit",
+   "UniqueName": "spawn wave 3",
+   "UnitsToSpawn": [
+    "BDF Wave 3 1",
+    "PALA Wave 3 1",
+    "BDF Wave 3 2",
+    "PALA Wave 3 2",
+    "BDF Wave 3 3",
+    "PALA Wave 3 3",
+    "BDF Wave 3 4",
+    "PALA Wave 3 4",
+    "BDF Wave 3 5",
+    "PALA Wave 3 5",
+    "BDF Wave 3 6",
+    "PALA Wave 3 6"
+   ]
+  },
+  {
+   "Type": "SpawnUnit",
+   "UniqueName": "spawn wave 4",
+   "UnitsToSpawn": [
+    "BDF Wave 4 1",
+    "PALA Wave 4 1",
+    "BDF Wave 4 2",
+    "PALA Wave 4 2",
+    "BDF Wave 4 3",
+    "PALA Wave 4 3",
+    "BDF Wave 4 4",
+    "PALA Wave 4 4",
+    "BDF Wave 4 5",
+    "PALA Wave 4 5",
+    "BDF Wave 4 6",
+    "PALA Wave 4 6"
+   ]
   }
  ]
 }

@@ -1,0 +1,34 @@
+using HarmonyLib;
+using UnityEngine;
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// A broken-off aircraft part with no mass of its own leaves the game's AeroPart.CreateRB with no rigidbody
+    /// (it only adds one when mass &gt; 0). The part then throws in the aero jobs every physics step: thousands of
+    /// errors a minute and the frame rate falls away (stress80k6, 14, takeover2, mostly with Bloom aircraft shot
+    /// down). Give such a part a light body of its own before the game sets it up.
+    /// </summary>
+    [HarmonyPatch(typeof(AeroPart), nameof(AeroPart.CreateRB))]
+    internal static class AeroBreakPatch
+    {
+        public static int Fixed;
+
+        private static bool AttachValid(UnitPart p)
+        {
+            try { return Traverse.Create(p).Field("attachInfo").Field("Valid").GetValue<bool>(); }
+            catch { return true; }
+        }
+
+        private static void Prefix(AeroPart __instance)
+        {
+            if (__instance == null) return;
+            bool own = __instance.rb != null && __instance.rb.gameObject == __instance.gameObject;
+            if (own) return;
+            if (__instance.mass > 0f && AttachValid(__instance)) return; // the game adds one itself
+            if (__instance.mass <= 0f) __instance.mass = 50f;
+            __instance.rb = __instance.gameObject.GetComponent<Rigidbody>() ?? __instance.gameObject.AddComponent<Rigidbody>();
+            if (Fixed++ < 20) SwarmPlugin.Log.LogInfo($"AeroBreak: gave {__instance.name} on {(__instance.parentUnit != null ? __instance.parentUnit.unitName : "?")} its own body");
+        }
+    }
+}

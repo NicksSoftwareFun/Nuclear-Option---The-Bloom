@@ -322,6 +322,17 @@ namespace TheBloom.Swarm
             }
         }
 
+        /// <summary>Removes a creature with no death, corpse or score (FrameGuard).</summary>
+        public static void Retire(int i)
+        {
+            if (State[i] != CreatureState.Moving) return;
+            if (ClingTarget[i] >= 0) Targets.ReleaseSlot(ClingTarget[i], ClingSlot[i]);
+            ClingTarget[i] = -1;
+            ClingSlot[i] = -1;
+            AliveCount--;
+            Free(i);
+        }
+
         private static void Free(int i)
         {
             if (State[i] == CreatureState.Corpse) CorpseCount--;

@@ -113,6 +113,7 @@ namespace TheBloom.Swarm
             float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
             Director.DrawMs = Mathf.Lerp(Director.DrawMs, ms, 0.05f);
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
+            FrameGuard.Tick();
         }
 
         private void OnGUI() { BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
@@ -205,10 +206,12 @@ namespace TheBloom.Swarm
 
         /// <summary>Set by the assault demo for one session; not saved to the config.</summary>
         public static int CapOverride;
-        public static int Cap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
+        public static int BaseCap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
+        /// <summary>The cap in force: the configured one, lowered while frames are slow (FrameGuard).</summary>
+        public static int Cap => Mathf.Min(BaseCap, FrameGuard.Limit);
         /// <summary>Creatures per pack, grown with the cap so tens of thousands of creatures still make
         /// a few hundred packs (each pack has one hidden carrier unit the game has to run).</summary>
-        public static int PackUnit => Mathf.Clamp(Mathf.Max(PackSize.Value, Cap / 160), 4, 1000);
+        public static int PackUnit => Mathf.Clamp(Mathf.Max(PackSize.Value, BaseCap / 160), 4, 1000);
         public static int PackMax => Mathf.Clamp(Mathf.Max(MaxPack.Value, PackUnit * 2), PackUnit, 2500);
 
         public static void Bind(ConfigFile cfg, string prefix)

@@ -507,7 +507,7 @@ namespace TheBloom.Swarm
                 if (u == null || u.disabled || defenders == null || u.NetworkHQ != defenders) continue;
                 if (u is GroundVehicle) dv++; else if (u is Aircraft) da++; else if (u is Building) db++;
             }
-            SwarmPlugin.Log.LogInfo($"WAVES perf fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.0} ms draw={Director.DrawMs:0.0} ms (packs {Director.PacksMs:0.0} step {Director.StepMs:0.0} crowd {SwarmRenderer.RenderMs:0.0}) alive={Swarm.AliveCount} corpses={Swarm.CorpseCount} packs={Director.Packs.Count} packSize={Settings.PackUnit} drawn full/mid/far/culled={SwarmRenderer.DrawnFull}/{SwarmRenderer.DrawnMid}/{SwarmRenderer.DrawnFar}/{SwarmRenderer.Culled} threads={Par.Workers} cap={Settings.Cap} hives={hives.Count} defenders vehicles={dv} aircraft={da} buildings={db} killed={Swarm.TotalKilled}");
+            SwarmPlugin.Log.LogInfo($"WAVES perf fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.0} ms draw={Director.DrawMs:0.0} ms (packs {Director.PacksMs:0.0} step {Director.StepMs:0.0} crowd {SwarmRenderer.RenderMs:0.0}) alive={Swarm.AliveCount} corpses={Swarm.CorpseCount} packs={Director.Packs.Count} packSize={Settings.PackUnit} drawn full/mid/far/culled={SwarmRenderer.DrawnFull}/{SwarmRenderer.DrawnMid}/{SwarmRenderer.DrawnFar}/{SwarmRenderer.Culled} threads={Par.Workers} cap={Settings.Cap} retired={FrameGuard.Retired} hives={hives.Count} defenders vehicles={dv} aircraft={da} buildings={db} killed={Swarm.TotalKilled}");
             if (lead != null)
             {
                 // Why the front pack is where it is: its route, anchor speed, how spread out it is, and what it is after.

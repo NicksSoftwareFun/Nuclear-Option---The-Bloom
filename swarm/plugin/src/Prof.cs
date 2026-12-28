@@ -18,9 +18,36 @@ namespace TheBloom.Swarm
         private static ProfilerRecorder recMain, recGcAlloc, recDraws, recBatches, recTris, recSetPass, recGcUsed;
         private static long sumMain, sumGc, sumDraws, sumBatches, sumTris, sumSetPass, maxMain;
 
+        // The game's own phase timers (PlayerLoopPerformanceTracker), summed per frame.
+        private static bool phaseHooked;
+        private static double phUpdate, phFixed, phLate, phRecv, phSend; private static int phFrames;
+        private static void OnPhases(NuclearOption.Debugging.FrameTiming t)
+        {
+            phUpdate += t.UpdateTime; phFixed += t.FixedUpdateTime; phLate += t.LateUpdateTime; phRecv += t.ReceiveTime; phSend += t.SendTime; phFrames++;
+        }
+
+        private static object pcLoggedFor;
+        private static void LogPc()
+        {
+            object mission = MissionManager.CurrentMission;
+            if (ReferenceEquals(mission, pcLoggedFor)) return;
+            pcLoggedFor = mission;
+            try
+            {
+                SwarmPlugin.Log.LogInfo($"PC: cpu={UnityEngine.SystemInfo.processorType} logical={UnityEngine.SystemInfo.processorCount} MHz={UnityEngine.SystemInfo.processorFrequency} ram={UnityEngine.SystemInfo.systemMemorySize}MB gpu={UnityEngine.SystemInfo.graphicsDeviceName} vram={UnityEngine.SystemInfo.graphicsMemorySize}MB screen={UnityEngine.Screen.width}x{UnityEngine.Screen.height} vsync={UnityEngine.QualitySettings.vSyncCount} targetFps={UnityEngine.Application.targetFrameRate} jobWorkers={Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount} swarmWorkers={Par.Workers}");
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("PC details: " + ex.Message); }
+        }
+
         private static void StartRecorders()
         {
             recOn = true;
+            if (!phaseHooked)
+            {
+                phaseHooked = true;
+                try { NuclearOption.Debugging.PlayerLoopPerformanceTracker.OnFrameFinished += OnPhases; }
+                catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Phase timers unavailable: " + ex.Message); }
+            }
             try
             {
                 recMain = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", 15);
@@ -85,6 +112,7 @@ namespace TheBloom.Swarm
         public static void Frame(float unscaledDt, float now)
         {
             if (!recOn) StartRecorders();
+            LogPc();
             frames++;
             frameMsSum += unscaledDt * 1000.0;
             long mt = Last(recMain);
@@ -131,6 +159,12 @@ namespace TheBloom.Swarm
             fixedSteps = 0; fixedTicks = 0;
             sb.Append(Census());
             GameTimers.Append(sb, frames);
+            // New fields go at the end of the line (comparison scripts read the fields before).
+            if (phFrames > 0)
+                sb.Append($" | phases: update={phUpdate / phFrames:0.0}ms fixed={phFixed / phFrames:0.0}ms late={phLate / phFrames:0.0}ms receive={phRecv / phFrames:0.00}ms send={phSend / phFrames:0.00}ms");
+            else sb.Append(" | phases: none");
+            phUpdate = phFixed = phLate = phRecv = phSend = 0; phFrames = 0;
+            sb.Append($" speed={UnityEngine.Time.timeScale:0.##} guardLimit={(FrameGuard.Limit == int.MaxValue ? -1 : FrameGuard.Limit)} minFps={(Settings.MinFps != null ? Settings.MinFps.Value : 0f):0}");
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

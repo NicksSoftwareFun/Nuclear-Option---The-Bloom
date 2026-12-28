@@ -18,6 +18,9 @@ namespace TheBloom.Swarm
         public float TargetSince;
         public bool Engaged;
         public Vector3 Centroid;
+        public Vector3 AimPoint;    // global: middle of the densest knot of creatures, where the carrier (and lock) sits
+        public float NextAim;
+        public Vector3 AimOffset, AimOffsetGoal; // knot position relative to the centroid, eased so locks don't jump
         public Vector3 RouteGoal;
         public float LastRouteTime;
         public float NextThink;
@@ -25,6 +28,9 @@ namespace TheBloom.Swarm
         public readonly Dictionary<int, float> SkipUntil = new Dictionary<int, float>();
         public readonly HashSet<int> Skip = new HashSet<int>();
         public bool Dead;
+        public bool Far;
+        public bool StepThisFrame, Marching;
+        public float FoeDist = 1e9f; // to the nearest defender, refreshed by Think            // far from every camera and not fighting: moved every few frames
         // Hidden stand-in vehicle the game targets.
         public Unit Carrier;
         public List<UnityEngine.Rigidbody> Bodies;
@@ -36,6 +42,10 @@ namespace TheBloom.Swarm
         public float SpeedScale = 1f;
         public float NextRegroup;
         public Vector3 Goal;
+        // Garrison: stays on ground the swarm has taken, roams slowly around Home, fights what comes close.
+        public bool Garrison;
+        public Vector3 Home;
+        public float NextWander, LastFight = -1e9f;
     }
 
     /// <summary>
@@ -91,8 +101,11 @@ namespace TheBloom.Swarm
             watch.Start();
             dt = Mathf.Min(dt, 0.1f);
 
+            long tq = Prof.Now;
             Terrain.Complete();
+            Parts[0] += Prof.Now - tq; tq = Prof.Now;
             Targets.Tick(dt);
+            Parts[1] += Prof.Now - tq; tq = Prof.Now;
 
             float now = Time.time;
             for (int p = Packs.Count - 1; p >= 0; p--)
@@ -108,15 +121,59 @@ namespace TheBloom.Swarm
                 }
             }
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
+            int gc = 0, gn = 0;
+            foreach (Pack gp in Packs) if (gp.Garrison) { gc++; gn += gp.Members.Count; }
+            GarrisonCount = gc; GarrisonCreatures = gn;
 
+            Parts[2] += Prof.Now - tq; tq = Prof.Now;
             double tPacks = watch.Elapsed.TotalMilliseconds;
+            int ncam = CameraPoints(camPts);
+            float farSq = Settings.FarSimDistance.Value * Settings.FarSimDistance.Value;
+            int frame = Par.Frame;
             foreach (Pack pack in Packs)
             {
-                UpdatePack(pack, dt);
-                if (pack.Carrier == null && now - pack.CarrierBorn > 3f && Settings.PackCarriers.Value)
+                // Packs nobody is looking at closely and that are not fighting move every few frames.
+                bool far = !pack.Engaged && farSq > 0f && ncam > 0;
+                for (int c = 0; c < ncam && far; c++)
+                {
+                    float dx = pack.Centroid.x - camPts[c].x, dz = pack.Centroid.z - camPts[c].z;
+                    // Scaled by zoom: a pack watched through a zoomed targeting camera counts as close.
+                    if ((dx * dx + dz * dz) * camZoomD[c] < farSq) far = false;
+                }
+                pack.Far = far;
+                pack.StepThisFrame = !(far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0);
+                if (!pack.StepThisFrame) continue;
+                // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
+                List<int> pm = pack.Members;
+                for (int k = 0; k < pm.Count; k++) Swarm.Far[pm[k]] = far;
+                // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
+                pack.Marching = !UpdatePackMain(pack);
+            }
+            Roads.Prepare();
+            marching.Clear();
+            foreach (Pack pack in Packs) if (pack.StepThisFrame && pack.Marching) marching.Add(pack);
+            float tnowAll = now;
+            System.Threading.Tasks.Parallel.For(0, marching.Count, k =>
+            {
+                Pack pk = marching[k];
+                March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);
+            });
+            int maxCarriers = Settings.MaxCarriers.Value;
+            foreach (Pack pack in Packs)
+            {
+                // Hidden stand-in units are what the game's AI, radar and lock-on see. Each is a full game unit, so
+                // only packs near a fight get one, up to MaxCarriers (stress80k: 200 of them with 300 defenders).
+                bool wants = pack.Engaged || pack.Target >= 0 || pack.FoeDist < Settings.CarrierRange.Value;
+                if (pack.Carrier == null && now - pack.CarrierBorn > 3f && Settings.PackCarriers.Value && wants && Carriers.Count < maxCarriers)
                 {
                     pack.CarrierBorn = now;
                     Carriers.SpawnForPack(pack);
+                }
+                else if (pack.Carrier != null && !wants && now - pack.CarrierBorn > 30f && Carriers.Count > maxCarriers * 3 / 4)
+                {
+                    Carriers.Destroy(pack.Carrier);
+                    pack.Carrier = null;
+                    pack.CarrierBorn = now;
                 }
                 Carriers.MovePackCarrier(pack, now);
                 // A little dust from the moving crowd: about one puff per 8 creatures per second.
@@ -128,15 +185,21 @@ namespace TheBloom.Swarm
             }
 
             double tStep = watch.Elapsed.TotalMilliseconds;
+            Parts[3] += Prof.Now - tq; tq = Prof.Now;
             Swarm.Step(dt);
+            Parts[4] += Prof.Now - tq; tq = Prof.Now;
             Swarm.StepAirborne(dt);
+            Parts[5] += Prof.Now - tq; tq = Prof.Now;
             double tAfter = watch.Elapsed.TotalMilliseconds;
             PacksMs = Mathf.Lerp(PacksMs, (float)(tStep - tPacks), 0.05f);
             StepMs = Mathf.Lerp(StepMs, (float)(tAfter - tStep), 0.05f);
             Flocks.Tick(dt);
+            Parts[6] += Prof.Now - tq; tq = Prof.Now;
             Targets.CountClingers();
             Swarm.UpdateCorpses();
+            Parts[7] += Prof.Now - tq; tq = Prof.Now;
             Terrain.Schedule();
+            Parts[8] += Prof.Now - tq;
 
             if (AutoWaves && HasSpawnPoint && Settings.WaveInterval.Value > 0f && now >= nextAutoWave)
             {
@@ -151,6 +214,20 @@ namespace TheBloom.Swarm
         }
 
         public static float PacksMs, StepMs;
+        /// <summary>Timer ticks: ground read, targets, prune+think, pack moves, step, airborne, flocks, clingers+corpses, ground rays.</summary>
+        public static readonly long[] Parts = new long[9];
+        private static readonly Vector3[] camPts = new Vector3[ViewCams.Max];
+        private static readonly float[] camZoomD = new float[ViewCams.Max];
+
+        /// <summary>Global positions of the cameras that are drawing (main view, targeting camera...).</summary>
+        internal static int CameraPoints(Vector3[] pts)
+        {
+            Vector3 o = Datum.originPosition;
+            int n = 0;
+            foreach (Camera c in ViewCams.Get())
+                if (n < pts.Length) { camZoomD[n] = SwarmRenderer.Zoom(c); pts[n++] = c.transform.position - o; }
+            return n;
+        }
 
         public static void ResetAll()
         {
@@ -232,10 +309,10 @@ namespace TheBloom.Swarm
         private static bool Regroup(Pack pack, float now)
         {
             int n = pack.Members.Count;
-            if (pack.Engaged || now < pack.NextRegroup) return false;
+            if (pack.Garrison || pack.Engaged || now < pack.NextRegroup) return false;
             pack.NextRegroup = now + 4f;
-            int unit = Mathf.Clamp(Settings.PackSize.Value, 10, 200);
-            int max = Mathf.Clamp(Settings.MaxPack.Value, unit, 1000);
+            int unit = Mathf.Clamp(Settings.PackUnit, 10, 1000);
+            int max = Mathf.Clamp(Settings.PackMax, unit, 2500);
             bool enemyNear = Targets.Nearest(pack.Centroid, Settings.SplitRange.Value, pack.Skip) >= 0;
             bool choke = Roads.DeckHeight(pack.Centroid, out _);
             if ((enemyNear || choke) && n > unit * 3 / 2)
@@ -271,7 +348,7 @@ namespace TheBloom.Swarm
                 float best = 180f * 180f;
                 foreach (Pack q in Packs)
                 {
-                    if (q == pack || q.Dead || q.Engaged || q.Target >= 0 || q.Members.Count + n > max || q.Members.Count < n) continue;
+                    if (q == pack || q.Dead || q.Garrison || q.Engaged || q.Target >= 0 || q.Members.Count + n > max || q.Members.Count < n) continue;
                     if (Vector3.Dot(q.Heading, pack.Heading) < 0.5f) continue;
                     float d = (q.Centroid - pack.Centroid).sqrMagnitude;
                     if (d < best) { best = d; other = q; }
@@ -295,13 +372,13 @@ namespace TheBloom.Swarm
             int n = pack.Members.Count;
 
             // Worn-down packs join a neighbour.
-            if (n < 8 || n < Settings.PackSize.Value / 6)
+            if (n < 8 || n < Settings.PackUnit / 6)
             {
                 Pack other = null;
                 float best = 250f * 250f;
                 foreach (Pack q in Packs)
                 {
-                    if (q == pack || q.Dead || q.Members.Count + n > Settings.PackSize.Value * 5 / 4) continue;
+                    if (q == pack || q.Dead || q.Garrison != pack.Garrison || q.Members.Count + n > Settings.PackUnit * 5 / 4) continue;
                     float d = (q.Centroid - pack.Centroid).sqrMagnitude;
                     if (d < best) { best = d; other = q; }
                 }
@@ -329,10 +406,12 @@ namespace TheBloom.Swarm
                     foreach (int k in expired) { pack.SkipUntil.Remove(k); pack.Skip.Remove(k); }
             }
 
-            int target = Targets.Nearest(pack.Centroid, Settings.AggroRange.Value, pack.Skip);
+            int target = Targets.Nearest(pack.Garrison ? pack.Home : pack.Centroid, pack.Garrison ? GarrisonAggro : Settings.AggroRange.Value, pack.Skip);
+            if (pack.Engaged || target >= 0) pack.LastFight = now;
             if (target >= 0)
             {
                 TargetEntry e = Targets.Entries[target];
+                pack.FoeDist = Flat(e.Pos - pack.Centroid);
                 if (target != pack.Target)
                 {
                     pack.Target = target;
@@ -346,10 +425,20 @@ namespace TheBloom.Swarm
                 }
                 pack.IdleSince = now;
             }
-            else
+            else if (pack.Garrison)
             {
                 pack.Target = -1;
+                pack.FoeDist = 1e9f;
+                Wander(pack, now);
+                pack.IdleSince = now;
+            }
+            else
+            {
+                // The fight here is over: leave some of the pack behind to hold the ground.
+                if (pack.Target >= 0 || now - pack.LastFight < 15f) TryGarrison(pack, now);
+                pack.Target = -1;
                 int objective = Targets.Nearest(pack.Centroid, 1e7f, pack.Skip);
+                pack.FoeDist = objective >= 0 ? Flat(Targets.Entries[objective].Pos - pack.Centroid) : 1e9f;
                 while (pack.Waypoints != null && pack.Waypoints.Count > 0 && Flat(pack.Waypoints[0] - pack.Centroid) < 160f)
                     pack.Waypoints.RemoveAt(0);
                 Vector3 cg = pack.Waypoints != null && pack.Waypoints.Count > 0 ? pack.Waypoints[0] : pack.Goal;
@@ -409,6 +498,68 @@ namespace TheBloom.Swarm
             }
         }
 
+        public const float GarrisonAggro = 900f;
+        public const float GarrisonSpacing = 1400f;
+        public static int GarrisonCount, GarrisonCreatures;
+
+        /// <summary>
+        /// Splits a share of a pack off as a garrison where it has just won a fight, so taken ground stays
+        /// full of Bloom instead of going empty when the column moves on (Nick 12-28: the map should feel taken).
+        /// At most one garrison per GarrisonSpacing, and garrisons hold at most a quarter of the cap.
+        /// </summary>
+        private static void TryGarrison(Pack pack, float now)
+        {
+            if (!Settings.Garrisons.Value || pack.Garrison) return;
+            int n = pack.Members.Count;
+            if (n < 40) return;
+            if (GarrisonCreatures > Settings.Cap / 4) return;
+            Vector3 c = pack.Centroid;
+            foreach (Pack q in Packs)
+                if (q.Garrison && !q.Dead && Flat(q.Home - c) < GarrisonSpacing) return;
+            foreach (Pack q in Split)
+                if (q.Garrison && Flat(q.Home - c) < GarrisonSpacing) return;
+            int k = Mathf.Clamp(n / 3, 20, Mathf.Max(20, Settings.PackUnit / 2));
+            if (k >= n - 10) return;
+            // The rear of the pack stays.
+            Vector3 fwd = pack.Heading.sqrMagnitude > 0.01f ? pack.Heading : Vector3.forward;
+            pack.Members.Sort((a, b) => Vector3.Dot(Swarm.Pos[b], fwd).CompareTo(Vector3.Dot(Swarm.Pos[a], fwd)));
+            var g = new Pack { Id = nextPackId++, NextThink = now + 1f, IdleSince = now, CarrierBorn = now - 2.5f, SpeedScale = 0.35f,
+                Garrison = true, Home = c, NextWander = now + Random.Range(2f, 8f), NextRegroup = 1e9f, LastFight = now };
+            Vector3 sum = Vector3.zero;
+            for (int j = n - k; j < n; j++) { int i = pack.Members[j]; ReleaseCling(i); Swarm.PackId[i] = g.Id; g.Members.Add(i); sum += Swarm.Pos[i]; }
+            pack.Members.RemoveRange(n - k, k);
+            g.Centroid = sum / k;
+            g.Heading = -fwd;
+            Split.Add(g);
+            SwarmPlugin.Log.LogInfo($"GARRISON left {k} at ({c.x:0},{c.z:0}); garrisons {GarrisonCount + 1}");
+        }
+
+        /// <summary>Makes the nearest idle pack within 1.5 km hold this spot (taken bases), unless a garrison already does.</summary>
+        public static void PlaceGarrison(Vector3 c)
+        {
+            foreach (Pack q in Packs) if (q.Garrison && !q.Dead && Flat(q.Home - c) < 600f) return;
+            Pack best = null; float bd = 1500f;
+            foreach (Pack q in Packs)
+            {
+                if (q.Dead || q.Garrison || q.Engaged || q.Members.Count < 40) continue;
+                float d = Flat(q.Centroid - c);
+                if (d < bd) { bd = d; best = q; }
+            }
+            if (best == null) return;
+            float now = Time.time;
+            best.Garrison = true; best.Home = c; best.SpeedScale = 0.35f; best.NextRegroup = 1e9f; best.NextWander = now; best.Target = -1; best.Route = null; best.HasGoal = false; best.Waypoints = null;
+            SwarmPlugin.Log.LogInfo($"GARRISON pack {best.Id} ({best.Members.Count}) holds ({c.x:0},{c.z:0})");
+        }
+
+        // Slow roaming around Home: a new spot within 300 m every 25-50 s.
+        private static void Wander(Pack pack, float now)
+        {
+            if (now < pack.NextWander && pack.Route != null) return;
+            pack.NextWander = now + Random.Range(25f, 50f);
+            Vector2 r = Random.insideUnitCircle * 300f;
+            Replan(pack, pack.Home + new Vector3(r.x, 0f, r.y), now);
+        }
+
         private static void Replan(Pack pack, Vector3 goal, float now)
         {
             Roads.Use(pack.Route, -1);
@@ -442,19 +593,28 @@ namespace TheBloom.Swarm
             return d * (speed / dist);
         }
 
-        private static void UpdatePack(Pack pack, float dt)
+        private static readonly List<Pack> marching = new List<Pack>();
+        [System.ThreadStatic] private static List<KeyValuePair<float, int>> sortKeysT;
+
+        /// <summary>Main-thread part of a pack update. Returns true if the pack is done for this frame (fighting).</summary>
+        private static bool UpdatePackMain(Pack pack)
         {
             List<int> m = pack.Members;
-            if (m.Count == 0) return;
-
+            if (m.Count == 0) return true;
             if (pack.Engaged && pack.Target >= 0 && Targets.Entries[pack.Target].Active)
             {
                 UpdateEngaged(pack, Targets.Entries[pack.Target]);
-                return;
+                return true;
             }
+            for (int k = 0; k < m.Count; k++) if (Swarm.ClingTarget[m[k]] >= 0 || Swarm.State[m[k]] == CreatureState.Clinging) ReleaseCling(m[k]);
+            return false;
+        }
 
-            for (int k = 0; k < m.Count; k++) ReleaseCling(m[k]);
-
+        /// <summary>Marching pack: formation slots along its route. Runs on worker threads (one pack each).</summary>
+        private static void March(Pack pack, float dt, float tnow)
+        {
+            List<int> m = pack.Members;
+            if (m.Count == 0) return;
             Route route = pack.Route;
             if (route == null || route.Points.Count == 0)
             {
@@ -463,17 +623,19 @@ namespace TheBloom.Swarm
             }
 
             float run = Settings.RunSpeed.Value;
-            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.6f ? 1f : (pack.Cohesion > 0.3f ? 0.7f : 0.45f));
+            // Spread-out packs ease off so stragglers can catch up, but never crawl: big merged packs measured
+            // cohesion near 0 for minutes and marched at 3 m/s (escal1).
+            pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.5f ? 1f : (pack.Cohesion > 0.2f ? 0.85f : 0.7f));
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
             // Front slots go to the creatures already in front. Without this, creatures at the back are
             // handed front spots and try to push through the whole crowd, which jams narrow decks.
-            float tnow = Time.time;
             if (tnow >= pack.NextSort && m.Count > 1)
             {
                 pack.NextSort = tnow + 0.5f;
                 Vector3 ac = route.PointAt(pack.S, out Vector3 at, out _);
+                List<KeyValuePair<float, int>> sortKeys = sortKeysT ?? (sortKeysT = new List<KeyValuePair<float, int>>(1024));
                 sortKeys.Clear();
                 for (int k = 0; k < m.Count; k++)
                 {
@@ -506,7 +668,7 @@ namespace TheBloom.Swarm
                     uint h = (uint)i * 2654435761u;
                     float j1 = ((h >> 8) & 1023) / 1023f - 0.5f;
                     float j2 = ((h >> 18) & 1023) / 1023f - 0.5f;
-                    float sway = Mathf.Sin(Time.time * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
+                    float sway = Mathf.Sin(tnow * (0.7f + 0.6f * (j1 + 0.5f)) + i * 1.7f);
                     // Each creature keeps its own spot across the lane (hashed from its id), so there are
                     // no columns; separation spaces them out. Nick 12-27: no straight rows.
                     float j3 = ((((uint)i * 2246822519u + 374761393u) >> 20) & 1023) / 1023f - 0.5f;
@@ -516,7 +678,7 @@ namespace TheBloom.Swarm
                     Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 2.6f);
                     Swarm.Desired[i] = Steer(i, slot, follow, Swarm.MaxSpeed[i] * 1.15f);
                     float dx = slot.x - Swarm.Pos[i].x, dz = slot.z - Swarm.Pos[i].z;
-                    if (dx * dx + dz * dz < 20f * 20f) close++;
+                    if (dx * dx + dz * dz < 35f * 35f) close++;
                 }
                 row++;
             }
@@ -596,6 +758,8 @@ namespace TheBloom.Swarm
                     // Every slot is taken: crowd round in a second ring and wait for a gap.
                     Vector3 away = pos - e.Pos;
                     away.y = 0f;
+                    // The second ring lunges in through gaps and claws too, at a fraction of a clinger's rate.
+                    if (away.sqrMagnitude < (waitRadius + 3f * Swarm.SizeScale) * (waitRadius + 3f * Swarm.SizeScale)) e.Waiters++;
                     if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
                     // Circle the fight while waiting, each creature at its own pace and distance, feinting in and out.
                     away.Normalize();
@@ -698,7 +862,7 @@ namespace TheBloom.Swarm
             }
             WaveIndex++;
             int packs = Settings.PacksPerWave.Value + (auto ? (WaveIndex - 1) / 3 : 0);
-            int size = Mathf.Clamp(Settings.PackSize.Value, 4, 200);
+            int size = Mathf.Clamp(Settings.PackUnit, 4, 1000);
             int spawned = 0, made = 0;
             float now = Time.time;
             for (int p = 0; p < packs && budget > 0; p++)

@@ -26,6 +26,9 @@ namespace TheBloom.Swarm
             bodies.Clear();
             bodies.AddRange(a.GetComponentsInChildren<Rigidbody>(true));
             foreach (Rigidbody rb in bodies) { rb.isKinematic = true; rb.useGravity = false; rb.detectCollisions = false; }
+            // A ground carrier's own vehicle code would still run its ground job and set velocities on the
+            // kinematic body: 2-3 Unity warnings a frame in stress80k and work for nothing. It is moved by hand.
+            if (a is GroundVehicle gv && gv.enabled) gv.enabled = false;
             foreach (Collider c in a.GetComponentsInChildren<Collider>(true)) c.enabled = false;
             foreach (Renderer r in a.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; r.forceRenderingOff = true; }
             foreach (AudioSource s in a.GetComponentsInChildren<AudioSource>(true)) s.mute = true;
@@ -122,7 +125,54 @@ namespace TheBloom.Swarm
                 Hide(c, p.Bodies);
             }
             Vector3 fwd = p.Heading.sqrMagnitude > 0.01f ? p.Heading : Vector3.forward;
-            c.transform.SetPositionAndRotation(p.Centroid + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+            // The knot is found a few times a second, but the lock point eases toward it relative to the moving pack:
+            // snapping it made the targeting camera and HUD aim jump around (Nick 12-27).
+            if (now >= p.NextAim)
+            {
+                p.NextAim = now + 0.5f;
+                Vector3 goal = DensestSpot(p) - p.Centroid;
+                // Stay with the current knot unless the new one is clearly elsewhere.
+                if ((goal - p.AimOffsetGoal).sqrMagnitude > 15f * 15f || p.AimOffsetGoal == Vector3.zero) p.AimOffsetGoal = goal;
+            }
+            p.AimOffset = Vector3.MoveTowards(p.AimOffset, p.AimOffsetGoal, 6f * Time.deltaTime);
+            p.AimPoint = p.Centroid + p.AimOffset;
+            c.transform.SetPositionAndRotation(p.AimPoint + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+        }
+
+        /// <summary>
+        /// Where a lock on this pack should point: the creature with the most others close around it. The centroid of a
+        /// pack strung along a bending road can be open ground with no creature on it (Nick 12-27: laser-guided bombs hit
+        /// the middle of packs, not the creatures).
+        /// </summary>
+        private static Vector3 DensestSpot(Pack p)
+        {
+            List<int> m = p.Members;
+            int n = m.Count;
+            if (n == 0) return p.Centroid;
+            int samples = Mathf.Min(n, 24), stride = Mathf.Max(1, n / samples);
+            int best = -1, bestCount = -1;
+            for (int s = 0; s < n; s += stride)
+            {
+                int i = m[s];
+                if (!Swarm.IsAlive(i)) continue;
+                Vector3 a = Swarm.Pos[i];
+                int count = 0;
+                for (int k = 0; k < n; k += 2)
+                {
+                    Vector3 d = Swarm.Pos[m[k]] - a;
+                    if (d.x * d.x + d.z * d.z < 144f) count++;
+                }
+                if (count > bestCount) { bestCount = count; best = i; }
+            }
+            if (best < 0) return p.Centroid;
+            // Average of the knot itself, so the spot sits among the creatures rather than on one at its edge.
+            Vector3 c = Swarm.Pos[best], sum = Vector3.zero; int ns = 0;
+            for (int k = 0; k < n; k++)
+            {
+                Vector3 q = Swarm.Pos[m[k]], d = q - c;
+                if (d.x * d.x + d.z * d.z < 144f) { sum += q; ns++; }
+            }
+            return ns > 0 ? sum / ns : c;
         }
 
         public static void Clear()

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 
 namespace TheBloom.Swarm
@@ -17,7 +19,9 @@ namespace TheBloom.Swarm
         private const float Step = 2f;
         private const int N = (int)(ChunkSize / Step) + 1;
         private const float Lift = 0.22f;
-        private const float TexTile = 22f;
+        private const float TexTile = 26f;
+        // Low-frequency warp of the texture coordinates so the tile grid doesn't read as a repeating pattern from the air.
+        private const float WarpScale = 90f, WarpMetres = 16f;
 
         private sealed class Chunk
         {
@@ -25,10 +29,30 @@ namespace TheBloom.Swarm
             public GameObject Go;
             public Mesh Mesh;
             public MeshRenderer Renderer;
-            public float BuiltSum = -1f;
+            public float BuiltSum = -1f, Sum;
             public float Fresh;
             public bool Dirty = true;
+            // Ground under the chunk, found once by a batched raycast job and kept: rebuilds only redo
+            // which triangles show. Raycasting 6,561 points per rebuild cost 12-14 ms a frame at 30k+ creatures.
+            public float[] H;      // ground height (global) or NaN
+            public float[] Ny;     // ground normal y
+            public Vector2[] UV;
+            public float[] Noise;
+            // Coarser copies for distant chunks (8 m and 32 m grids): at 80k creatures the creep covered
+            // over a thousand chunks and 16+ million triangles at the full 2 m grid (stress80k3).
+            public Mesh Mid, Far;
+            public int Shown = -1;
         }
+        private static Vector3 placedOrigin = new Vector3(float.NaN, 0f, 0f);
+        public static int ChunksFull, ChunksMid, ChunksFar;
+        public static long ScanTicks, ScanMax;
+
+        private static NativeArray<RaycastCommand> rayCmds;
+        private static NativeArray<RaycastHit> rayHits;
+        private static JobHandle rayJob;
+        private static Chunk rayChunk;
+        private static Vector3 rayOrigin;
+        private static readonly float[] cellGrid = new float[12 * 12];
 
         private static readonly Dictionary<long, Chunk> chunks = new Dictionary<long, Chunk>();
         private static Material mat;
@@ -36,8 +60,6 @@ namespace TheBloom.Swarm
         private static float nextScan;
         private static MaterialPropertyBlock mpb;
         private static readonly Vector3[] verts = new Vector3[N * N];
-        private static readonly Vector3[] norms = new Vector3[N * N];
-        private static readonly Vector2[] uvs = new Vector2[N * N];
         private static readonly float[] str = new float[N * N];
         private static readonly bool[] hit = new bool[N * N];
         private static readonly List<int> tris = new List<int>(N * N * 6);
@@ -55,9 +77,15 @@ namespace TheBloom.Swarm
             Texture2D albedo = FlockRenderer.LoadTex("Creep_albedo.png", false);
             Texture2D glow = FlockRenderer.LoadTex("Creep_glow.png", false);
             if (albedo != null) { mat.SetTexture("_BaseMap", albedo); mat.SetTexture("_MainTex", albedo); }
-            mat.SetColor("_BaseColor", Color.white);
-            mat.SetFloat("_Smoothness", 0.35f);
+            // Dull and slightly darker: at 0.35 smoothness the sheet caught the sky and read as wet grey plastic (Nick 12-27).
+            mat.SetColor("_BaseColor", new Color(0.78f, 0.76f, 0.8f, 1f));
+            mat.SetFloat("_Smoothness", 0.04f);
+            mat.SetFloat("_Glossiness", 0.04f);
             mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_SpecularHighlights", 0f);
+            mat.SetFloat("_EnvironmentReflections", 0f);
+            mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             if (glow != null)
             {
                 mat.EnableKeyword("_EMISSION");
@@ -70,7 +98,7 @@ namespace TheBloom.Swarm
         }
 
         // Creep glow amber #FFB040, brighter with freshness.
-        private static Color Amber(float fresh) => new Color(1f, 176f / 255f, 64f / 255f) * Mathf.Lerp(0.15f, 2.2f, fresh);
+        private static Color Amber(float fresh) => new Color(1f, 176f / 255f, 64f / 255f) * Mathf.Lerp(0.03f, 0.45f, fresh); // dull amber: at 2.2 the creep lit up whole fields at night (Nick 12-27)
 
         public static void Tick()
         {
@@ -80,33 +108,115 @@ namespace TheBloom.Swarm
             if (now >= nextScan)
             {
                 nextScan = now + 1f;
+                long tq = Prof.Now;
                 Scan();
+                long el = Prof.Now - tq; ScanTicks += el; if (el > ScanMax) ScanMax = el;
             }
-            // One rebuild per frame at most.
-            foreach (Chunk c in chunks.Values)
-                if (c.Dirty) { Build(c); break; }
+            // Ground for a chunk comes from a raycast job scheduled the frame before.
+            if (rayChunk != null)
+            {
+                rayJob.Complete();
+                Chunk rc = rayChunk;
+                rayChunk = null;
+                if (chunks.TryGetValue(Key(rc.Cx, rc.Cz), out Chunk still) && still == rc) { TakeGround(rc); Build(rc); }
+            }
+            else
+            {
+                // One rebuild per frame at most: the dirty chunk nearest the camera. Taking the first dirty one
+                // in dictionary order starved the rest, which then stood as hard-edged squares (68k film).
+                Camera bc = Camera.main;
+                Vector3 bcg = bc != null ? bc.transform.position - Datum.originPosition : Vector3.zero;
+                Chunk pick = null;
+                float pd = float.MaxValue;
+                foreach (Chunk c in chunks.Values)
+                {
+                    if (!c.Dirty) continue;
+                    float dx = (c.Cx + 0.5f) * ChunkSize - bcg.x, dz = (c.Cz + 0.5f) * ChunkSize - bcg.z;
+                    float d = dx * dx + dz * dz - (c.Go == null ? 4e6f : 0f); // never-built chunks first nearby
+                    if (d < pd) { pd = d; pick = c; }
+                }
+                if (pick != null) { if (pick.H == null) ScheduleGround(pick); else Build(pick); }
+            }
             Vector3 origin = Datum.originPosition;
+            bool moved = origin != placedOrigin;
+            placedOrigin = origin;
+            Camera cam = Camera.main;
+            Vector3 camG = cam != null ? cam.transform.position - origin : Vector3.zero;
+            float zoom = cam != null ? SwarmRenderer.Zoom(cam) : 1f;
+            int f0 = 0, f1 = 0, f2 = 0;
             foreach (Chunk c in chunks.Values)
             {
-                if (c.Go == null) continue;
-                c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + origin;
+                if (c.Go == null || !c.Go.activeSelf) continue;
+                if (moved) c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + origin;
+                float dx = (c.Cx + 0.5f) * ChunkSize - camG.x, dz = (c.Cz + 0.5f) * ChunkSize - camG.z;
+                float d2 = (dx * dx + dz * dz) * zoom;
+                int want = d2 < 900f * 900f || c.Mid == null ? 0 : (d2 < 3500f * 3500f || c.Far == null ? 1 : 2);
+                if (want != c.Shown)
+                {
+                    c.Shown = want;
+                    c.Go.GetComponent<MeshFilter>().sharedMesh = want == 0 ? c.Mesh : want == 1 ? c.Mid : c.Far;
+                }
+                if (want == 0) f0++; else if (want == 1) f1++; else f2++;
             }
+            ChunksFull = f0; ChunksMid = f1; ChunksFar = f2;
+        }
+
+        private static readonly List<Vector3> lv = new List<Vector3>();
+        private static readonly List<Vector2> luv = new List<Vector2>();
+        private static readonly List<int> lt = new List<int>();
+        private static readonly int[] remap = new int[N * N];
+
+        /// <summary>Coarse copy of the current build: every 'step'-th grid point.</summary>
+        private static Mesh Coarse(Chunk c, Mesh into, int step)
+        {
+            lv.Clear(); luv.Clear(); lt.Clear();
+            int n = (N - 1) / step + 1;
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    int i = (z * step) * N + x * step;
+                    remap[z * n + x] = -1;
+                    if (!hit[i]) continue;
+                    remap[z * n + x] = lv.Count;
+                    lv.Add(verts[i]); luv.Add(c.UV[i]);
+                }
+            float tall = 1.8f * step;
+            for (int z = 0; z < n - 1; z++)
+                for (int x = 0; x < n - 1; x++)
+                {
+                    int a = z * n + x, b = a + 1, d = a + n, e = d + 1;
+                    int ia = (z * step) * N + x * step, ib = ia + step, id = ia + step * N, ie = id + step;
+                    if (remap[a] >= 0 && remap[b] >= 0 && remap[d] >= 0 && Mathf.Min(str[ia], Mathf.Min(str[id], str[ib])) > 0.3f && Span(ia, id, ib) < tall) { lt.Add(remap[a]); lt.Add(remap[d]); lt.Add(remap[b]); }
+                    if (remap[b] >= 0 && remap[d] >= 0 && remap[e] >= 0 && Mathf.Min(str[ib], Mathf.Min(str[id], str[ie])) > 0.3f && Span(ib, id, ie) < tall) { lt.Add(remap[b]); lt.Add(remap[d]); lt.Add(remap[e]); }
+                }
+            if (into == null) into = new Mesh { name = "BloomCreepLod" + step };
+            into.Clear();
+            if (lt.Count == 0) return into;
+            into.SetVertices(lv);
+            into.SetUVs(0, luv);
+            into.SetTriangles(lt, 0);
+            into.RecalculateNormals();
+            into.RecalculateBounds();
+            return into;
+        }
+
+        private static float Span(int a, int b, int d)
+        {
+            float lo = Mathf.Min(verts[a].y, Mathf.Min(verts[b].y, verts[d].y));
+            float hi = Mathf.Max(verts[a].y, Mathf.Max(verts[b].y, verts[d].y));
+            return hi - lo;
         }
 
         /// <summary>Marks chunks whose cells changed enough, and works out their freshness.</summary>
+        private static int scanVersion = -1;
+        private static readonly List<long> gone = new List<long>();
+
         private static void Scan()
         {
-            var sums = new Dictionary<long, Vector2>();
-            foreach (var kv in Creep.Cells)
-            {
-                int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
-                Vector3 g = new Vector3((cx + 0.5f) * Creep.CellSize, 0f, (cz + 0.5f) * Creep.CellSize);
-                long ck = Key(Mathf.FloorToInt(g.x / ChunkSize), Mathf.FloorToInt(g.z / ChunkSize));
-                sums.TryGetValue(ck, out Vector2 s);
-                s.x += kv.Value.Strength;
-                s.y += Creep.Freshness(kv.Value) * kv.Value.Strength;
-                sums[ck] = s;
-            }
+            // Sums come from the creep's own sliced pass; nothing to do until a new pass is published.
+            if (Creep.ChunkSumsVersion == scanVersion) return;
+            scanVersion = Creep.ChunkSumsVersion;
+            Dictionary<long, Vector2> sums = Creep.ChunkSums;
             foreach (var kv in sums)
             {
                 if (!chunks.TryGetValue(kv.Key, out Chunk c))
@@ -115,7 +225,8 @@ namespace TheBloom.Swarm
                     c = new Chunk { Cx = (int)(kv.Key >> 32), Cz = (int)(uint)kv.Key };
                     chunks[kv.Key] = c;
                 }
-                if (Mathf.Abs(kv.Value.x - c.BuiltSum) > 0.6f) c.Dirty = true;
+                c.Sum = kv.Value.x;
+                if (Mathf.Abs(kv.Value.x - c.BuiltSum) > Mathf.Max(0.6f, 0.08f * c.BuiltSum)) c.Dirty = true;
                 c.Fresh = kv.Value.x > 0f ? kv.Value.y / kv.Value.x : 0f;
                 if (c.Renderer != null)
                 {
@@ -123,22 +234,57 @@ namespace TheBloom.Swarm
                 }
             }
             // Chunks whose creep is gone.
-            var gone = new List<long>();
+            gone.Clear();
             foreach (var kv in chunks) if (!sums.ContainsKey(kv.Key)) gone.Add(kv.Key);
-            foreach (long k in gone) { Object.Destroy(chunks[k].Go); chunks.Remove(k); }
+            foreach (long k in gone) { Kill(chunks[k]); chunks.Remove(k); }
         }
 
-        private static float CellStrength(float gx, float gz)
+        private static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+
+        private static void ScheduleGround(Chunk c)
         {
-            // Bilinear over cell centres.
-            float fx = gx / Creep.CellSize - 0.5f, fz = gz / Creep.CellSize - 0.5f;
-            int x0 = Mathf.FloorToInt(fx), z0 = Mathf.FloorToInt(fz);
-            float tx = fx - x0, tz = fz - z0;
-            float a = S(x0, z0), b = S(x0 + 1, z0), c = S(x0, z0 + 1), d = S(x0 + 1, z0 + 1);
-            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz);
+            if (!rayCmds.IsCreated)
+            {
+                rayCmds = new NativeArray<RaycastCommand>(N * N, Allocator.Persistent);
+                rayHits = new NativeArray<RaycastHit>(N * N, Allocator.Persistent);
+            }
+            Vector3 origin = Datum.originPosition;
+            rayOrigin = origin;
+            float bx = c.Cx * ChunkSize, bz = c.Cz * ChunkSize;
+            var q = new QueryParameters(1 << PhysicsLayers.Statics, false, QueryTriggerInteraction.Ignore, false);
+            for (int z = 0; z < N; z++)
+                for (int x = 0; x < N; x++)
+                    rayCmds[z * N + x] = new RaycastCommand(new Vector3(bx + x * Step + origin.x, 4000f + origin.y, bz + z * Step + origin.z), Vector3.down, q, 8000f);
+            rayJob = RaycastCommand.ScheduleBatch(rayCmds, rayHits, 64, 1, default(JobHandle));
+            JobHandle.ScheduleBatchedJobs();
+            rayChunk = c;
         }
 
-        private static float S(int cx, int cz) => Creep.Cells.TryGetValue(Creep.Key(cx, cz), out CreepCell c) ? c.Strength : 0f;
+        private static void TakeGround(Chunk c)
+        {
+            float bx = c.Cx * ChunkSize, bz = c.Cz * ChunkSize;
+            c.H = new float[N * N]; c.Ny = new float[N * N]; c.UV = new Vector2[N * N]; c.Noise = new float[N * N];
+            for (int z = 0; z < N; z++)
+                for (int x = 0; x < N; x++)
+                {
+                    int i = z * N + x;
+                    float gx = bx + x * Step, gz = bz + z * Step;
+                    RaycastHit h = rayHits[i];
+#pragma warning disable 618
+                    bool got = h.colliderInstanceID != 0 && h.point.y - rayOrigin.y > 0.5f;
+#pragma warning restore 618
+                    c.H[i] = got ? h.point.y - rayOrigin.y : float.NaN;
+                    c.Ny[i] = got ? h.normal.y : 1f;
+                    // Two octaves of noise break the edge into fingers and islands.
+                    c.Noise[i] = ((Mathf.PerlinNoise(gx * 0.031f + 17.3f, gz * 0.031f + 4.1f) * 0.6f + Mathf.PerlinNoise(gx * 0.11f, gz * 0.11f) * 0.4f) - 0.5f) * 0.7f;
+                    float wx = (Mathf.PerlinNoise(gx / WarpScale + 13.1f, gz / WarpScale + 7.7f) - 0.5f) * 2f * WarpMetres;
+                    float wz = (Mathf.PerlinNoise(gx / WarpScale + 41.3f, gz / WarpScale + 29.9f) - 0.5f) * 2f * WarpMetres;
+                    // A second, slower warp breaks up the grid over whole fields.
+                    wx += (Mathf.PerlinNoise(gx / 350f + 3.3f, gz / 350f + 9.1f) - 0.5f) * 2f * 45f;
+                    wz += (Mathf.PerlinNoise(gx / 350f + 61.7f, gz / 350f + 17.5f) - 0.5f) * 2f * 45f;
+                    c.UV[i] = new Vector2((gx + wx) / TexTile, (gz + wz) / TexTile);
+                }
+        }
 
         private static void Build(Chunk c)
         {
@@ -146,37 +292,31 @@ namespace TheBloom.Swarm
             Rebuilds++;
             Vector3 origin = Datum.originPosition;
             float bx = c.Cx * ChunkSize, bz = c.Cz * ChunkSize;
-            int mask = 1 << PhysicsLayers.Statics;
+            // Cell strengths around the chunk, read once, then sampled bilinearly over cell centres.
+            int per = Mathf.RoundToInt(ChunkSize / Creep.CellSize);
+            int cx0 = c.Cx * per - 1, cz0 = c.Cz * per - 1, gw = per + 3;
+            for (int z = 0; z < gw; z++)
+                for (int x = 0; x < gw; x++)
+                    cellGrid[z * 12 + x] = Creep.Cells.TryGetValue(Creep.Key(cx0 + x, cz0 + z), out CreepCell cc) ? cc.Strength : 0f;
             for (int z = 0; z < N; z++)
                 for (int x = 0; x < N; x++)
                 {
                     int i = z * N + x;
                     float gx = bx + x * Step, gz = bz + z * Step;
-                    float s = CellStrength(gx, gz);
-                    // Two octaves of noise break the edge into fingers and islands.
-                    float n = Mathf.PerlinNoise(gx * 0.031f + 17.3f, gz * 0.031f + 4.1f) * 0.6f + Mathf.PerlinNoise(gx * 0.11f, gz * 0.11f) * 0.4f;
-                    str[i] = s * 1.4f + (n - 0.5f) * 0.7f;
-                    hit[i] = false;
-                    if (str[i] < 0.2f) continue;
-                    Vector3 from = new Vector3(gx + origin.x, 4000f + origin.y, gz + origin.z);
-                    if (Physics.Raycast(from, Vector3.down, out RaycastHit h, 8000f, mask, QueryTriggerInteraction.Ignore) && h.point.y - origin.y > 0.5f)
-                    {
-                        hit[i] = true;
-                        // Thin at the edges so the sheet tucks into the ground instead of ending in a lifted lip.
-                        float edge = Mathf.Clamp01((str[i] - 0.3f) / 0.35f);
-                        verts[i] = new Vector3(x * Step, h.point.y - origin.y + Mathf.Lerp(-0.15f, Lift + 0.6f * (1f - h.normal.y), edge), z * Step);
-                        norms[i] = h.normal;
-                    }
-                    uvs[i] = new Vector2(gx / TexTile, gz / TexTile);
+                    float fx = gx / Creep.CellSize - 0.5f - cx0, fz = gz / Creep.CellSize - 0.5f - cz0;
+                    int x0 = Mathf.Clamp((int)System.Math.Floor(fx), 0, gw - 2), z0 = Mathf.Clamp((int)System.Math.Floor(fz), 0, gw - 2);
+                    float tx = Mathf.Clamp01(fx - x0), tz = Mathf.Clamp01(fz - z0);
+                    float sa = cellGrid[z0 * 12 + x0], sb = cellGrid[z0 * 12 + x0 + 1], sc = cellGrid[(z0 + 1) * 12 + x0], sd = cellGrid[(z0 + 1) * 12 + x0 + 1];
+                    float st = (sa + (sb - sa) * tx) + ((sc + (sd - sc) * tx) - (sa + (sb - sa) * tx)) * tz;
+                    str[i] = st * 1.4f + c.Noise[i];
+                    float hy = c.H[i];
+                    hit[i] = str[i] >= 0.2f && !float.IsNaN(hy);
+                    if (!hit[i]) continue;
+                    // Thin at the edges so the sheet tucks into the ground instead of ending in a lifted lip.
+                    float edge = Mathf.Clamp01((str[i] - 0.3f) / 0.35f);
+                    verts[i] = new Vector3(x * Step, hy + Mathf.Lerp(-0.15f, Lift + 0.6f * (1f - c.Ny[i]), edge), z * Step);
                 }
-            c.BuiltSum = 0f;
-            // Track the chunk total in cell units for the change test.
-            foreach (var kv in Creep.Cells)
-            {
-                int cx = (int)(kv.Key >> 32), cz = (int)(uint)kv.Key;
-                if (Mathf.FloorToInt((cx + 0.5f) * Creep.CellSize / ChunkSize) == c.Cx && Mathf.FloorToInt((cz + 0.5f) * Creep.CellSize / ChunkSize) == c.Cz)
-                    c.BuiltSum += kv.Value.Strength;
-            }
+            c.BuiltSum = c.Sum;
             tris.Clear();
             for (int z = 0; z < N - 1; z++)
                 for (int x = 0; x < N - 1; x++)
@@ -195,6 +335,7 @@ namespace TheBloom.Swarm
                 c.Go = new GameObject("BloomCreep " + c.Cx + "," + c.Cz);
                 Object.DontDestroyOnLoad(c.Go);
                 c.Mesh = new Mesh { name = "BloomCreep", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                c.Mesh.MarkDynamic();
                 c.Go.AddComponent<MeshFilter>().sharedMesh = c.Mesh;
                 c.Renderer = c.Go.AddComponent<MeshRenderer>();
                 c.Renderer.sharedMaterial = mat;
@@ -203,10 +344,13 @@ namespace TheBloom.Swarm
             c.Go.SetActive(true);
             c.Mesh.Clear();
             c.Mesh.vertices = verts;
-            c.Mesh.normals = norms;
-            c.Mesh.uv = uvs;
+            c.Mesh.uv = c.UV;
             c.Mesh.SetTriangles(tris, 0);
+            c.Mesh.RecalculateNormals();
             c.Mesh.RecalculateBounds();
+            c.Mid = Coarse(c, c.Mid, 4);
+            c.Far = Coarse(c, c.Far, 16);
+            c.Go.GetComponent<MeshFilter>().sharedMesh = c.Shown == 1 ? c.Mid : c.Shown == 2 ? c.Far : c.Mesh;
             c.Go.transform.position = new Vector3(bx, 0f, bz) + origin;
             Tint(c);
         }
@@ -227,11 +371,20 @@ namespace TheBloom.Swarm
             return hi - lo < 1.8f; // 2 m grid: anything steeper is a wall or a ledge
         }
 
+        private static void Kill(Chunk c)
+        {
+            if (c.Go != null) Object.Destroy(c.Go);
+            if (c.Mesh != null) Object.Destroy(c.Mesh);
+            if (c.Mid != null) Object.Destroy(c.Mid);
+            if (c.Far != null) Object.Destroy(c.Far);
+        }
+
         private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
 
         public static void Clear()
         {
-            foreach (Chunk c in chunks.Values) if (c.Go != null) Object.Destroy(c.Go);
+            if (rayChunk != null) { rayJob.Complete(); rayChunk = null; }
+            foreach (Chunk c in chunks.Values) Kill(c);
             chunks.Clear();
         }
     }

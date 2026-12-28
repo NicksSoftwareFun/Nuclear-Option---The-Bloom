@@ -70,7 +70,7 @@ namespace TheBloom.Swarm
                 {
                     mat.EnableKeyword("_EMISSION");
                     mat.SetTexture("_EmissionMap", glow);
-                    mat.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.25f) * 1.6f);
+                    mat.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.25f) * 0.4f);
                 }
                 for (int k = 0; k < Types; k++) { list0[k] = new List<Matrix4x4>(); list1[k] = new List<Matrix4x4>(); }
                 SwarmPlugin.Log.LogInfo("Creep scatter ready: 9 kinds in 3 growth sizes");
@@ -115,7 +115,7 @@ namespace TheBloom.Swarm
         private static int namesLogged;
 
         /// <summary>Open ground only: the terrain, not roads, runways, buildings or bridge decks.</summary>
-        private static bool IsGround(Collider c)
+        internal static bool IsGround(Collider c)
         {
             if (c == null) return false;
             if (namesLogged < 4) { namesLogged++; SwarmPlugin.Log.LogInfo($"Creep scatter ground sample: {c.GetType().Name} '{c.gameObject.name}'"); }
@@ -125,6 +125,21 @@ namespace TheBloom.Swarm
             return n.Contains("terrain") || n.Contains("chunk");
         }
 
+        /// <summary>Matrix4x4.TRS without the Unity call (uniform scale).</summary>
+        private static Matrix4x4 Trs(Vector3 p, Quaternion q, float sc)
+        {
+            float x = q.x, y = q.y, z = q.z, w = q.w;
+            float xx = x * x, yy = y * y, zz = z * z, xy = x * y, xz = x * z, yz = y * z, wx = w * x, wy = w * y, wz = w * z;
+            Matrix4x4 m;
+            m.m00 = (1f - 2f * (yy + zz)) * sc; m.m01 = 2f * (xy - wz) * sc; m.m02 = 2f * (xz + wy) * sc; m.m03 = p.x;
+            m.m10 = 2f * (xy + wz) * sc; m.m11 = (1f - 2f * (xx + zz)) * sc; m.m12 = 2f * (yz - wx) * sc; m.m13 = p.y;
+            m.m20 = 2f * (xz - wy) * sc; m.m21 = 2f * (yz + wx) * sc; m.m22 = (1f - 2f * (xx + yy)) * sc; m.m23 = p.z;
+            m.m30 = 0f; m.m31 = 0f; m.m32 = 0f; m.m33 = 1f;
+            return m;
+        }
+
+        private const int MaxPieces = 24000;
+
         public static void Tick()
         {
             if (!Settings.ScatterEnabled.Value || (Settings.CreepEnabled != null && !Settings.CreepEnabled.Value)) { Pieces = 0; return; }
@@ -133,7 +148,7 @@ namespace TheBloom.Swarm
             float now = Time.time;
             Vector3 origin = Datum.originPosition;
             if (now < nextRebuild && (origin - builtOrigin).sqrMagnitude < 1f) return;
-            nextRebuild = now + 0.5f;
+            nextRebuild = now + 1f;
             builtOrigin = origin;
             for (int k = 0; k < Types; k++) { list0[k].Clear(); list1[k].Clear(); }
 
@@ -166,9 +181,14 @@ namespace TheBloom.Swarm
                     s = MakeSpots(kv.Key, cx, cz); spots[kv.Key] = s; built++;
                 }
                 float strength = Mathf.Clamp01((c.Strength - 0.15f) * 1.6f);
+                // Past the near ring only every third piece shows, and there is a hard cap: at 80k creatures
+                // the creep reached 81,000 cells and 81,400 pieces (stress80k2).
+                bool farCell = d2 >= near2;
                 for (int k = 0; k < s.Length; k++)
                 {
                     if (!s[k].Ok || age < s[k].Appear) continue;
+                    if (farCell && (k % 3) != 0) continue;
+                    if (made >= MaxPieces) break;
                     int stage = StageAt(s[k], age, out float grow);
                     grow *= strength;
                     if (grow < 0.06f)
@@ -180,7 +200,7 @@ namespace TheBloom.Swarm
                     float sc = s[k].Size * grow;
                     s[k].Shown = sc * StageSize[stage];
                     Vector3 p = s[k].G + origin;
-                    Matrix4x4 m = Matrix4x4.TRS(p, s[k].Rot, new Vector3(sc, sc, sc));
+                    Matrix4x4 m = Trs(p, s[k].Rot, sc);
                     int type = s[k].Kind * 3 + stage;
                     if (d2 < near2) list0[type].Add(m); else list1[type].Add(m);
                     made++;

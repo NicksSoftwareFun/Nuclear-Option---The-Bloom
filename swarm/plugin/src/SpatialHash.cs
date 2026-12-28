@@ -7,7 +7,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class SpatialHash
     {
-        private const int TableSize = 32768;
+        private const int TableSize = 262144;
         private const int Mask = TableSize - 1;
 
         private static readonly int[] head = new int[TableSize];
@@ -33,70 +33,137 @@ namespace TheBloom.Swarm
         {
             cell = Mathf.Max(0.5f, cellSize);
             invCell = 1f / cell;
-            Clear();
+            float ic = invCell;
             int hw = Swarm.HighWater;
             CreatureState[] st = Swarm.State;
-            for (int i = 0; i < hw; i++)
+            Par.For(hw, 8192, (a, b) => { for (int k = a; k < b; k++) bucketOf[k] = -1; });
+            Par.For(TableSize, 16384, (a, b) => { for (int k = a; k < b; k++) head[k] = -1; });
+            // Lock-free push onto each cell's list, on worker threads.
+            Par.For(hw, 4096, (a, b) =>
             {
-                if (st[i] != CreatureState.Moving && st[i] != CreatureState.Clinging) continue;
-                int h = Hash(Mathf.FloorToInt(points[i].x * invCell), Mathf.FloorToInt(points[i].z * invCell));
-                next[i] = head[h];
-                head[h] = i;
-            }
+                for (int i = a; i < b; i++)
+                {
+                    if (st[i] != CreatureState.Moving && st[i] != CreatureState.Clinging) continue;
+                    int h = Hash((int)System.Math.Floor(points[i].x * ic), (int)System.Math.Floor(points[i].z * ic));
+                    bucketOf[i] = h;
+                    next[i] = System.Threading.Interlocked.Exchange(ref head[h], i);
+                }
+            });
         }
 
-        /// <summary>One Jacobi pass of sphere separation on the x/z plane.</summary>
-        public static void Separate(Vector3[] p, float minDist)
+        private static readonly int[] bucketOf = new int[Swarm.Capacity];
+        private static readonly int[] bucketStart = new int[TableSize + 1];
+        private static readonly int[] sortedIdx = new int[Swarm.Capacity];
+        private static readonly float[] sx = new float[Swarm.Capacity], sz = new float[Swarm.Capacity];
+        private static readonly byte[] sClinging = new byte[Swarm.Capacity];
+        private static int sortedCount;
+        private static readonly int[] RingX = { 0, 1, -1, 0, 0, 1, -1, 1, -1 };
+        private static readonly int[] RingZ = { 0, 0, 0, 1, -1, 1, 1, -1, -1 };
+
+        /// <summary>
+        /// Lays the creatures of the last Build out by grid cell, so the spacing passes read neighbours from
+        /// consecutive memory instead of chasing a linked list across 100,000 entries (separate grew to 9.5 ms
+        /// at 88k in stress80k5).
+        /// </summary>
+        public static void SortByCell()
         {
             int hw = Swarm.HighWater;
-            CreatureState[] st = Swarm.State;
-            float minSq = minDist * minDist;
-            for (int i = 0; i < hw; i++) delta[i] = Vector3.zero;
-
-            for (int i = 0; i < hw; i++)
+            System.Array.Clear(bucketStart, 0, bucketStart.Length);
+            for (int i = 0; i < hw; i++) { int b = bucketOf[i]; if (b >= 0) bucketStart[b + 1]++; }
+            for (int b = 0; b < TableSize; b++) bucketStart[b + 1] += bucketStart[b];
+            sortedCount = bucketStart[TableSize];
+            // Fill backwards from each bucket end, which leaves bucketStart[b + 1] at the start of bucket b.
+            for (int i = hw - 1; i >= 0; i--)
             {
-                if (st[i] != CreatureState.Moving) continue;
-                float px = p[i].x, pz = p[i].z;
-                int cx = Mathf.FloorToInt(px * invCell), cz = Mathf.FloorToInt(pz * invCell);
-                float dx = 0f, dz = 0f;
-                for (int ox = -1; ox <= 1; ox++)
+                int b = bucketOf[i];
+                if (b < 0) continue;
+                sortedIdx[--bucketStart[b + 1]] = i;
+            }
+            // bucketStart is now shifted by one: entry b+1 holds the start of b. Shift back.
+            System.Array.Copy(bucketStart, 1, bucketStart, 0, TableSize);
+            bucketStart[TableSize] = sortedCount;
+        }
+
+        /// <summary>One Jacobi pass of sphere separation on the x/z plane, split over worker threads.
+        /// Only creatures taking a step this frame move; the rest still push as neighbours.</summary>
+        public static void Separate(Vector3[] p, float minDist)
+        {
+            int n = sortedCount;
+            CreatureState[] st = Swarm.State;
+            float[] sdt = Swarm.StepDt;
+            float minSq = minDist * minDist;
+            float ic = invCell;
+            // Current positions in cell order.
+            Par.For(n, 8192, (a, b) =>
+            {
+                for (int k = a; k < b; k++)
                 {
-                    for (int oz = -1; oz <= 1; oz++)
+                    int i = sortedIdx[k];
+                    sx[k] = p[i].x; sz[k] = p[i].z;
+                    sClinging[k] = st[i] == CreatureState.Clinging ? (byte)1 : (byte)0;
+                }
+            });
+            Par.For(n, 2048, (a, b) =>
+            {
+                for (int k = a; k < b; k++)
+                {
+                    int i = sortedIdx[k];
+                    if (st[i] != CreatureState.Moving || sdt[i] <= 0f) { delta[i] = Vector3.zero; continue; }
+                    float px = sx[k], pz = sz[k];
+                    int cx = (int)System.Math.Floor(px * ic), cz = (int)System.Math.Floor(pz * ic);
+                    float dx = 0f, dz = 0f;
+                    int touching = 0;
+                    // Own cell first, then the ring, at most 8 contacts read per cell and 16 in all, so a packed
+                    // cell cannot make the push lean to one side.
+                    int rot = i & 7; // ring start differs per creature so a crush pushes evenly
+                    for (int oc = 0; oc < 9 && touching < 16; oc++)
                     {
-                        for (int j = head[Hash(cx + ox, cz + oz)]; j >= 0; j = next[j])
                         {
-                            if (j == i) continue;
-                            float ex = px - p[j].x, ez = pz - p[j].z;
-                            float d2 = ex * ex + ez * ez;
-                            if (d2 >= minSq) continue;
-                            if (d2 < 1e-6f)
+                            int ri = oc == 0 ? 0 : 1 + ((oc - 1 + rot) & 7);
+                            int hb = Hash(cx + RingX[ri], cz + RingZ[ri]);
+                            int e = bucketStart[hb + 1];
+                            int inCell = 0;
+                            for (int q = bucketStart[hb]; q < e && inCell < 8; q++)
                             {
-                                // Exactly on top of each other: split on a stable axis.
-                                dx += (i < j ? 0.5f : -0.5f) * minDist;
-                                continue;
+                                if (q == k) continue;
+                                float ex = px - sx[q], ez = pz - sz[q];
+                                float d2 = ex * ex + ez * ez;
+                                if (d2 >= minSq) continue;
+                                touching++; inCell++;
+                                if (d2 < 1e-6f)
+                                {
+                                    // Exactly on top of each other: split on a stable axis.
+                                    dx += (k < q ? 0.5f : -0.5f) * minDist;
+                                    continue;
+                                }
+                                float d = (float)System.Math.Sqrt(d2);
+                                // Clinging creatures do not move, so the mover takes the whole correction.
+                                float share = sClinging[q] != 0 ? 1f : 0.5f;
+                                float kk = (minDist - d) * share / d;
+                                dx += ex * kk;
+                                dz += ez * kk;
                             }
-                            float d = Mathf.Sqrt(d2);
-                            // Clinging creatures do not move, so the mover takes the whole correction.
-                            float share = st[j] == CreatureState.Clinging ? 1f : 0.5f;
-                            float k = (minDist - d) * share / d;
-                            dx += ex * k;
-                            dz += ez * k;
                         }
                     }
+                    delta[i] = new Vector3(dx, 0f, dz);
                 }
-                delta[i] = new Vector3(dx, 0f, dz);
-            }
+            });
 
-            for (int i = 0; i < hw; i++)
+            int hw = Swarm.HighWater;
+            Par.For(hw, 4096, (a, b) =>
             {
-                if (st[i] != CreatureState.Moving) continue;
-                Vector3 d = delta[i];
-                // Limit how far one pass can shove a creature, which keeps dense crowds stable.
-                float m2 = d.x * d.x + d.z * d.z;
-                if (m2 > 0.36f) d *= 0.6f / Mathf.Sqrt(m2);
-                p[i].x += d.x;
-                p[i].z += d.z;
-            }
+                for (int i = a; i < b; i++)
+                {
+                    if (st[i] != CreatureState.Moving || bucketOf[i] < 0) continue;
+                    Vector3 d = delta[i];
+                    float m2 = d.x * d.x + d.z * d.z;
+                    if (m2 == 0f) continue;
+                    // Limit how far one pass can shove a creature, which keeps dense crowds stable.
+                    if (m2 > 0.36f) d *= 0.6f / (float)System.Math.Sqrt(m2);
+                    p[i].x += d.x;
+                    p[i].z += d.z;
+                }
+            });
         }
 
         public static readonly int[] QueryBuffer = new int[Swarm.Capacity];

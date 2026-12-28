@@ -79,7 +79,7 @@ namespace TheBloom.Swarm
             }
             if (Array.IndexOf(args, "-bloomnorec") >= 0) record = false;
             int c = Array.IndexOf(args, "-bloomcap");
-            if (c >= 0 && c + 1 < args.Length && int.TryParse(args[c + 1], out int cap)) capArg = Mathf.Clamp(cap, 50, 8000);
+            if (c >= 0 && c + 1 < args.Length && int.TryParse(args[c + 1], out int cap)) capArg = Mathf.Clamp(cap, 50, Swarm.MaxAlive);
         }
 
         public static bool Active => auto && stage == 1;
@@ -227,7 +227,7 @@ namespace TheBloom.Swarm
         private static void SpawnWave(float t)
         {
             float speed = Settings.RunSpeed.Value * 1.6f;
-            int size = Mathf.Clamp(Settings.PackSize.Value, 10, 200);
+            int size = Mathf.Clamp(Settings.PackUnit, 10, 1000);
             // Bigger caps get proportionally bigger waves.
             int k = Mathf.Max(1, Mathf.RoundToInt(Settings.Cap / 800f));
             int made = 0;
@@ -283,7 +283,7 @@ namespace TheBloom.Swarm
             FactionHQ hq = Targets.TargetHQ;
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || u.NetworkHQ != hq || Carriers.Is(u)) continue;
+                if (u == null || u.disabled || !Targets.IsEnemyHQ(u.NetworkHQ) || Carriers.Is(u)) continue;
                 if (u is GroundVehicle || u is Aircraft) defenders++;
                 if (AimPatch.OwnerMember.ContainsKey(u)) shooting++;
             }
@@ -718,7 +718,7 @@ namespace TheBloom.Swarm
             Vector3 origin = Datum.originPosition;
             var defs = new List<Unit>();
             foreach (Unit u in UnitRegistry.allUnits)
-                if (u is GroundVehicle && !u.disabled && u.NetworkHQ == hq && !Carriers.Is(u)) defs.Add(u);
+                if (u is GroundVehicle && !u.disabled && Targets.IsEnemyHQ(u.NetworkHQ) && !Carriers.Is(u)) defs.Add(u);
             foreach (Unit u in defs)
             {
                 Vector3 up = u.transform.position - origin;

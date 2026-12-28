@@ -20,6 +20,8 @@ namespace TheBloom.Swarm
         private static readonly Matrix4x4[] matrices = new Matrix4x4[Swarm.Capacity];
         private static readonly Matrix4x4[] chunk = new Matrix4x4[Batch];
         private static readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
+        /// <summary>Last Par.Frame each creature was drawn in a camera view (FrameGuard keeps these).</summary>
+        public static readonly int[] SeenFrame = new int[Swarm.Capacity];
         public static float RenderMs;
         public static string ShaderName = "none";
 
@@ -29,8 +31,24 @@ namespace TheBloom.Swarm
         private static Material skin;
         private static bool baked;
         public const float ModelScale = 0.42f * Swarm.SizeScale;
-        private static Matrix4x4[][] buckets;
-        private static int[] bucketCount;
+        // Instances are sorted by bucket (LOD x animation frame) into one array each frame.
+        private static Mesh[] bucketMesh;          // nb * 3: full, simple, simplest
+        private static int nb;                     // animation frames over all clips
+        private static int[] bucketCount, bucketStart, bucketFill;
+        private static readonly Matrix4x4[] work = new Matrix4x4[Swarm.Capacity];
+        private static readonly Matrix4x4[] sorted = new Matrix4x4[Swarm.Capacity];
+        private static readonly int[] bucketOf = new int[Swarm.Capacity];
+        private static readonly int[] order = new int[Swarm.Capacity];
+        // Legs follow how far each creature really moved. Pushed along by the crowd its sim velocity can be
+        // near zero, which left it gliding with still legs (Nick 12-27, seen in the targeting view).
+        private static readonly Vector3[] lastPos = new Vector3[Swarm.Capacity];
+        private static readonly float[] legSpeed = new float[Swarm.Capacity], legPhase = new float[Swarm.Capacity], legT = new float[Swarm.Capacity];
+        private static readonly Vector3[] camPts = new Vector3[ViewCams.Max];
+        private static readonly float[] planeData = new float[ViewCams.Max * 6 * 4];
+        // Zoom of each camera against a normal 60 degree view: a targeting camera zoomed in on a pack
+        // km away sees it as large as a close view, so it gets the full model (Nick 12-27).
+        private static readonly float[] camZoom = new float[ViewCams.Max];
+        public static int DrawnFull, DrawnMid, DrawnFar, Culled;
 
         public static void Draw()
         {
@@ -45,111 +63,251 @@ namespace TheBloom.Swarm
             Camera cam = Camera.main;
             CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
             if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
-            Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
+            // Every camera that is drawing (main view, targeting camera...): distance and view tests use the union.
+            int ncam = 0;
+            foreach (Camera c in ViewCams.Get()) AddCam(c, ref ncam);
             float maxDistSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
-            float now = Time.time;
+            float fullSq = Settings.FullDetailDistance.Value * Settings.FullDetailDistance.Value;
+            float midSq = Settings.MidDetailDistance.Value * Settings.MidDetailDistance.Value;
+            float now = Time.time, dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            int frame = Par.Frame;
             int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0, nem = emerge != null ? emerge.Length : 0, nst = strafe != null ? strafe.Length : 0, nid = idle != null ? idle.Length : 0;
-            for (int b = 0; b < bucketCount.Length; b++) bucketCount[b] = 0;
-            Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
-            Vector3 scale = Vector3.one * ModelScale;
+            int hw = Swarm.HighWater;
+            float ms = ModelScale;
 
-            for (int i = 0; i < Swarm.HighWater; i++)
+            // Pass 1 (worker threads): pose, LOD and view test for every creature.
+            Par.For(hw, 1024, (a0, a1) =>
             {
-                CreatureState s = Swarm.State[i];
-                if (s == CreatureState.Free) continue;
-                Vector3 p = Swarm.Pos[i] + origin;
-                if (cam != null && (p - camPos).sqrMagnitude > maxDistSq) continue;
-                // A fixed per-creature twist so a halted crowd doesn't all face exactly the same way.
-                float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 2.25f ? 140f : 8f);
-                uint hz = (uint)i * 2654435761u;
-                float sz = 0.9f + ((hz >> 9) & 255) / 255f * 0.22f; // each creature a slightly different size
-                float ph = Swarm.Phase[i];
-                int bk;
-                Quaternion rot;
-                switch (s)
+                for (int i = a0; i < a1; i++)
                 {
-                    case CreatureState.Clinging:
+                    bucketOf[i] = -1;
+                    CreatureState s = Swarm.State[i];
+                    if (s == CreatureState.Free) continue;
+                    Vector3 gp = Swarm.Pos[i];
+                    // Legs: real ground speed, sampled when the creature last took a step.
+                    if (Swarm.StepFrame[i] == frame || !Swarm.Far[i])
                     {
-                        int f = Mathf.FloorToInt(ph * 1.667f) % na; if (f < 0) f += na;
-                        bk = nr + f;
-                        rot = Quaternion.Euler(0f, yaw, 0f);
-                        break;
+                        float el = now - legT[i];
+                        if (el > 0.0001f)
+                        {
+                            Vector3 mv = gp - lastPos[i];
+                            float moved = (float)System.Math.Sqrt(mv.x * mv.x + mv.z * mv.z) / el;
+                            if (moved > 40f || el > 1f) moved = legSpeed[i]; // respawned, teleported or long gap
+                            legSpeed[i] += (moved - legSpeed[i]) * Mathf.Clamp01(8f * el);
+                            lastPos[i] = gp;
+                            legT[i] = now;
+                        }
                     }
-                    case CreatureState.Airborne:
+                    legPhase[i] += legSpeed[i] * 1.9f / Swarm.SizeScale * dt;
+                    Vector3 p = gp + origin;
+                    // Far creatures move every few frames: draw them where they would be by now.
+                    if (s == CreatureState.Moving && Swarm.Far[i] && Swarm.StepFrame[i] != frame)
                     {
-                        // Thrown or falling: tumble, and flail with the attack cycle played fast while alive.
-                        Vector3 tb = Swarm.Tumble[i];
-                        if (Swarm.AirDead[i]) bk = nr + na / 2;
-                        else if (nfl > 0) { int f = Mathf.FloorToInt(ph * 2.2f) % nfl; if (f < 0) f += nfl; bk = nr + na + f; }
-                        else { int f = Mathf.FloorToInt(ph * 4f) % na; if (f < 0) f += na; bk = nr + f; }
-                        rot = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(tb.x, tb.y, tb.z);
-                        break;
-                    }
-                    case CreatureState.Corpse:
-                    {
-                        float age = now - Swarm.DeathTime[i];
-                        p.y += -Mathf.Clamp01((age - 15f) / 10f) * 1.2f;
-                        bk = nr + na / 2;
-                        rot = Quaternion.Euler(0f, yaw, 80f + (i % 3) * 5f);
-                        p.y += 0.35f;
-                        break;
-                    }
-                    default:
-                    {
+                        float ahead = Mathf.Min(now - legT[i], 0.25f);
                         Vector3 v = Swarm.Vel[i];
-                        float spd = v.x * v.x + v.z * v.z;
-                        int f = spd > 1.5f ? Mathf.FloorToInt(ph * 3.5f) % nr : (i % nr);
-                        if (f < 0) f += nr;
-                        bk = f;
-                        // Standing still: the idle clip, each creature at its own point in it.
-                        if (spd <= 1.5f && nid > 0) bk = nr + na + nfl + nem + nst + (Mathf.FloorToInt(now * 15f * (0.85f + ((hz >> 17) & 63) / 210f) + (hz >> 3) % 977) % nid);
-                        if (Swarm.TunnelStart[i] >= 0f)
-                        {
-                            float t01 = Swarm.Tunnel01(i);
-                            if (t01 < 0f) continue; // still waiting inside the warren
-                            if (t01 < 1f) { int fr2 = Mathf.FloorToInt(ph * 3.5f) % nr; if (fr2 < 0) fr2 += nr; bk = fr2; }
-                        }
-                        float e01 = Swarm.Emerge01(i);
-                        // Digging out: nose up, clawing (attack cycle), levelling off as it climbs out.
-                        if (e01 < 1f && nem > 0) { bk = nr + na + nfl + Mathf.Min(nem - 1, Mathf.FloorToInt(e01 * nem)); rot = Quaternion.Euler(0f, yaw, 0f); }
-                        else if (e01 < 1f) { int fa = Mathf.FloorToInt(ph * 3f) % na; if (fa < 0) fa += na; bk = nr + fa; rot = Quaternion.Euler(-55f * (1f - e01), yaw, 0f); }
-                        else rot = Quaternion.Euler(0f, yaw, 0f);
-                        // Sidestepping in a fight: facing the target while moving sideways.
-                        if (e01 >= 1f && nst >= 2 && Swarm.StrafeUntil[i] > now && spd > 1.5f)
-                        {
-                            float yr = yaw * Mathf.Deg2Rad;
-                            float lat = v.x * Mathf.Cos(yr) - v.z * Mathf.Sin(yr); // + = to the creature's right
-                            int half = nst / 2;
-                            if (lat * lat > spd * 0.3f) {
-                            float rate = half * Mathf.Abs(lat) / (1.5721f * Swarm.SizeScale);
-                            int fs = Mathf.FloorToInt(now * rate + i * 0.37f) % half;
-                            bk = nr + na + nfl + nem + (lat >= 0f ? half : 0) + fs;
-                            }
-                        }
-                        break;
+                        p.x += v.x * ahead; p.z += v.z * ahead;
                     }
-                }
-                buckets[bk][bucketCount[bk]++] = Matrix4x4.TRS(p, rot, scale * sz);
-                mn = Vector3.Min(mn, p);
-                mx = Vector3.Max(mx, p);
-            }
+                    float best = float.MaxValue;
+                    bool seen = ncam == 0;
+                    for (int k = 0; k < ncam; k++)
+                    {
+                        Vector3 cp = camPts[k];
+                        float dx = p.x - cp.x, dy = p.y - cp.y, dz = p.z - cp.z;
+                        float d2 = dx * dx + dy * dy + dz * dz;
+                        d2 *= camZoom[k]; // distance as it looks on screen
+                        if (d2 > maxDistSq) continue;
+                        if (d2 < best) best = d2;
+                        if (!seen && InView(k, p, d2 < fullSq ? 25f : 8f)) seen = true;
+                    }
+                    if (best == float.MaxValue && ncam > 0) continue;
+                    if (!seen) continue;
+                    SeenFrame[i] = frame;
+                    // Each creature switches model at its own distance (within about 25%), so there is no line
+                    // across the crowd where they all change at once.
+                    float jit = 0.78f + ((((uint)i * 2654435761u) >> 16) & 1023) / 1023f * 0.44f;
+                    float bj = best * jit;
+                    int lod = bj < fullSq ? 0 : bj < midSq ? 1 : 2;
 
-            var bounds = new Bounds((mn + mx) * 0.5f, (mx - mn) + new Vector3(8f, 8f, 8f));
-            var rp = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
-            for (int b = 0; b < bucketCount.Length; b++)
+                    float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 2.25f ? 140f : 8f);
+                    uint hz = (uint)i * 2654435761u;
+                    float sz = (0.9f + ((hz >> 9) & 255) / 255f * 0.22f) * ms;
+                    float ph = Swarm.Phase[i];
+                    int bk;
+                    float rx = 0f, rz = 0f;
+                    Vector3 tumble = Vector3.zero;
+                    bool tumbling = false;
+                    switch (s)
+                    {
+                        case CreatureState.Clinging:
+                        {
+                            int f = Mathf.FloorToInt(ph * 1.667f) % na; if (f < 0) f += na;
+                            bk = nr + f;
+                            break;
+                        }
+                        case CreatureState.Airborne:
+                        {
+                            if (Swarm.AirDead[i]) bk = nr + na / 2;
+                            else if (nfl > 0) { int f = Mathf.FloorToInt(ph * 2.2f) % nfl; if (f < 0) f += nfl; bk = nr + na + f; }
+                            else { int f = Mathf.FloorToInt(ph * 4f) % na; if (f < 0) f += na; bk = nr + f; }
+                            tumble = Swarm.Tumble[i]; tumbling = true;
+                            break;
+                        }
+                        case CreatureState.Corpse:
+                        {
+                            float age = now - Swarm.DeathTime[i];
+                            p.y += -Mathf.Clamp01((age - 15f) / 10f) * 1.2f + 0.35f;
+                            bk = nr + na / 2;
+                            rz = 80f + (i % 3) * 5f;
+                            break;
+                        }
+                        default:
+                        {
+                            Vector3 v = Swarm.Vel[i];
+                            float vs = Mathf.Max((float)System.Math.Sqrt(v.x * v.x + v.z * v.z), legSpeed[i]);
+                            float spd = vs * vs;
+                            // The faster of sim speed and real ground speed picks the clip; the real one drives the legs.
+                            float lp = legSpeed[i] > 1f ? legPhase[i] : ph;
+                            int f = spd > 1.5f ? Mathf.FloorToInt(lp * 3.5f) % nr : (i % nr);
+                            if (f < 0) f += nr;
+                            bk = f;
+                            // Standing still: the idle clip, each creature at its own point in it.
+                            if (spd <= 1.5f && nid > 0) bk = nr + na + nfl + nem + nst + (Mathf.FloorToInt(now * 15f * (0.85f + ((hz >> 17) & 63) / 210f) + (hz >> 3) % 977) % nid);
+                            if (Swarm.TunnelStart[i] >= 0f)
+                            {
+                                float t01 = Swarm.Tunnel01(i, now);
+                                if (t01 < 0f) continue; // still waiting inside the warren
+                                if (t01 < 1f) { int fr2 = Mathf.FloorToInt(ph * 3.5f) % nr; if (fr2 < 0) fr2 += nr; bk = fr2; }
+                            }
+                            float e01 = Swarm.Emerge01(i, now);
+                            // Digging out: nose up, clawing, levelling off as it climbs out.
+                            if (e01 < 1f && nem > 0) bk = nr + na + nfl + Mathf.Min(nem - 1, Mathf.FloorToInt(e01 * nem));
+                            else if (e01 < 1f) { int fa = Mathf.FloorToInt(ph * 3f) % na; if (fa < 0) fa += na; bk = nr + fa; rx = -55f * (1f - e01); }
+                            // Sidestepping in a fight: facing the target while moving sideways.
+                            if (e01 >= 1f && nst >= 2 && Swarm.StrafeUntil[i] > now && spd > 1.5f)
+                            {
+                                float yr = yaw * Mathf.Deg2Rad;
+                                float lat = v.x * (float)System.Math.Cos(yr) - v.z * (float)System.Math.Sin(yr); // + = to the creature's right
+                                int half = nst / 2;
+                                if (lat * lat > spd * 0.3f)
+                                {
+                                    float rate = half * Mathf.Abs(lat) / (1.5721f * Swarm.SizeScale);
+                                    int fs = Mathf.FloorToInt(now * rate + i * 0.37f) % half;
+                                    bk = nr + na + nfl + nem + (lat >= 0f ? half : 0) + fs;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                    // Fewer distinct frames further out: every 2nd frame for the simpler model, every 4th for the
+                    // simplest. Each frame in use is a draw call (8,000 draws at 88k in stress80k5).
+                    if (lod == 1) bk -= bk & 1; else if (lod == 2) bk -= bk & 3;
+                    bucketOf[i] = lod * nb + bk;
+                    work[i] = Pose(p, yaw, rx, rz, tumbling, tumble, sz);
+                }
+            });
+
+            // Pass 2: counting sort by bucket.
+            int nbAll = bucketMesh.Length;
+            for (int b = 0; b < nbAll; b++) bucketCount[b] = 0;
+            for (int i = 0; i < hw; i++) { int bb = bucketOf[i]; if (bb >= 0) bucketCount[bb]++; }
+            int total = 0;
+            for (int b = 0; b < nbAll; b++) { bucketStart[b] = total; bucketFill[b] = total; total += bucketCount[b]; }
+            for (int i = 0; i < hw; i++) { int bb = bucketOf[i]; if (bb >= 0) order[bucketFill[bb]++] = i; }
+            Par.For(total, 4096, (a0, a1) => { for (int k = a0; k < a1; k++) sorted[k] = work[order[k]]; });
+            int c0 = 0, c1 = 0, c2 = 0;
+            for (int b = 0; b < nbAll; b++) { int lod = b / nb; if (lod == 0) c0 += bucketCount[b]; else if (lod == 1) c1 += bucketCount[b]; else c2 += bucketCount[b]; }
+            DrawnFull = c0; DrawnMid = c1; DrawnFar = c2; Culled = Swarm.AliveCount + Swarm.CorpseCount - total;
+            if (total == 0) { watch.Stop(); return; }
+
+            Vector3 bmin = Swarm.HasBounds ? Swarm.BoundsMin + origin : Vector3.zero, bmax = Swarm.HasBounds ? Swarm.BoundsMax + origin : Vector3.zero;
+            var bounds = new Bounds((bmin + bmax) * 0.5f, (bmax - bmin) + new Vector3(200f, 200f, 200f));
+            var rpNear = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
+            var rpFar = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
+            for (int b = 0; b < nbAll; b++)
             {
                 int c = bucketCount[b];
                 if (c == 0) continue;
-                Mesh mesh = b < nr ? run[b] : b < nr + na ? attack[b - nr] : b < nr + na + nfl ? flail[b - nr - na] : b < nr + na + nfl + nem ? emerge[b - nr - na - nfl] : b < nr + na + nfl + nem + nst ? strafe[b - nr - na - nfl - nem] : idle[b - nr - na - nfl - nem - nst];
+                Mesh mesh = bucketMesh[b];
+                int st0 = bucketStart[b];
                 for (int st = 0; st < c; st += Batch)
-                {
-                    int n = Mathf.Min(Batch, c - st);
-                    System.Array.Copy(buckets[b], st, chunk, 0, n);
-                    Graphics.RenderMeshInstanced(rp, mesh, 0, chunk, n, 0);
-                }
+                    Graphics.RenderMeshInstanced(b < nb ? rpNear : rpFar, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
             }
             watch.Stop();
             RenderMs = Mathf.Lerp(RenderMs, (float)watch.Elapsed.TotalMilliseconds, 0.05f);
+        }
+
+        private static void AddCam(Camera c, ref int n)
+        {
+            if (c == null) return;
+            camPts[n] = c.transform.position;
+            camZoom[n] = Zoom(c);
+            // Frustum planes from the view-projection matrix (Gribb-Hartmann), inward-facing, normalised.
+            Matrix4x4 m = c.projectionMatrix * c.worldToCameraMatrix;
+            for (int k = 0; k < 6; k++)
+            {
+                int row = k >> 1; float sg = (k & 1) == 0 ? 1f : -1f;
+                float nx = m.m30 + sg * (row == 0 ? m.m00 : row == 1 ? m.m10 : m.m20);
+                float ny = m.m31 + sg * (row == 0 ? m.m01 : row == 1 ? m.m11 : m.m21);
+                float nz = m.m32 + sg * (row == 0 ? m.m02 : row == 1 ? m.m12 : m.m22);
+                float dd = m.m33 + sg * (row == 0 ? m.m03 : row == 1 ? m.m13 : m.m23);
+                float len = Mathf.Sqrt(nx * nx + ny * ny + nz * nz);
+                if (len < 1e-6f) len = 1f;
+                int o = (n * 6 + k) * 4;
+                planeData[o] = nx / len; planeData[o + 1] = ny / len; planeData[o + 2] = nz / len; planeData[o + 3] = dd / len;
+            }
+            n++;
+        }
+
+        /// <summary>(tan of half the field of view / tan 30 degrees) squared, for scaling squared distances.</summary>
+        internal static float Zoom(Camera c)
+        {
+            float t = Mathf.Tan(Mathf.Clamp(c.fieldOfView, 0.5f, 170f) * 0.5f * Mathf.Deg2Rad) / 0.57735f;
+            return Mathf.Clamp(t * t, 1e-4f, 4f);
+        }
+
+        private static bool InView(int cam, Vector3 p, float radius)
+        {
+            int o = cam * 24;
+            for (int k = 0; k < 6; k++, o += 4)
+                if (planeData[o] * p.x + planeData[o + 1] * p.y + planeData[o + 2] * p.z + planeData[o + 3] < -radius) return false;
+            return true;
+        }
+
+        /// <summary>Translate * rotate (Unity Euler order: z, then x, then y; optional extra tumble) * scale, without Unity calls.</summary>
+        private static Matrix4x4 Pose(Vector3 p, float yawDeg, float xDeg, float zDeg, bool tumbling, Vector3 tumble, float scale)
+        {
+            Euler(xDeg, yawDeg, zDeg, out float a00, out float a01, out float a02, out float a10, out float a11, out float a12, out float a20, out float a21, out float a22);
+            if (tumbling)
+            {
+                Euler(tumble.x, tumble.y, tumble.z, out float b00, out float b01, out float b02, out float b10, out float b11, out float b12, out float b20, out float b21, out float b22);
+                float c00 = a00 * b00 + a01 * b10 + a02 * b20, c01 = a00 * b01 + a01 * b11 + a02 * b21, c02 = a00 * b02 + a01 * b12 + a02 * b22;
+                float c10 = a10 * b00 + a11 * b10 + a12 * b20, c11 = a10 * b01 + a11 * b11 + a12 * b21, c12 = a10 * b02 + a11 * b12 + a12 * b22;
+                float c20 = a20 * b00 + a21 * b10 + a22 * b20, c21 = a20 * b01 + a21 * b11 + a22 * b21, c22 = a20 * b02 + a21 * b12 + a22 * b22;
+                a00 = c00; a01 = c01; a02 = c02; a10 = c10; a11 = c11; a12 = c12; a20 = c20; a21 = c21; a22 = c22;
+            }
+            Matrix4x4 m;
+            m.m00 = a00 * scale; m.m01 = a01 * scale; m.m02 = a02 * scale; m.m03 = p.x;
+            m.m10 = a10 * scale; m.m11 = a11 * scale; m.m12 = a12 * scale; m.m13 = p.y;
+            m.m20 = a20 * scale; m.m21 = a21 * scale; m.m22 = a22 * scale; m.m23 = p.z;
+            m.m30 = 0f; m.m31 = 0f; m.m32 = 0f; m.m33 = 1f;
+            return m;
+        }
+
+        /// <summary>Rotation matrix of Quaternion.Euler(x, y, z): R = Ry * Rx * Rz.</summary>
+        private static void Euler(float xd, float yd, float zd, out float m00, out float m01, out float m02, out float m10, out float m11, out float m12, out float m20, out float m21, out float m22)
+        {
+            const float D = Mathf.Deg2Rad;
+            float cx = (float)System.Math.Cos(xd * D), sx = (float)System.Math.Sin(xd * D);
+            float cy = (float)System.Math.Cos(yd * D), sy = (float)System.Math.Sin(yd * D);
+            float cz = (float)System.Math.Cos(zd * D), sz = (float)System.Math.Sin(zd * D);
+            // Ry*Rx
+            float r00 = cy, r01 = sy * sx, r02 = sy * cx;
+            float r10 = 0f, r11 = cx, r12 = -sx;
+            float r20 = -sy, r21 = cy * sx, r22 = cy * cx;
+            // (Ry*Rx)*Rz, Rz = [[cz,-sz,0],[sz,cz,0],[0,0,1]]
+            m00 = r00 * cz + r01 * sz; m01 = -r00 * sz + r01 * cz; m02 = r02;
+            m10 = r10 * cz + r11 * sz; m11 = -r10 * sz + r11 * cz; m12 = r12;
+            m20 = r20 * cz + r21 * sz; m21 = -r20 * sz + r21 * cz; m22 = r22;
         }
 
         private static void DrawPlaceholder()
@@ -201,14 +359,14 @@ namespace TheBloom.Swarm
             glow = CreatureMesh.BuildGlow();
             try
             {
-                run = FlockRenderer.LoadFrames("skitter_run.bin.gz");
-                attack = FlockRenderer.LoadFrames("skitter_attack.bin.gz");
-                flail = FlockRenderer.LoadFrames("skitter_flail.bin.gz");
-                emerge = FlockRenderer.LoadFrames("skitter_emerge.bin.gz");
-                strafe = FlockRenderer.LoadFrames("skitter_strafe.bin.gz");
+                run = FlockRenderer.LoadFrames("skitter_run.bin.gz", true);
+                attack = FlockRenderer.LoadFrames("skitter_attack.bin.gz", true);
+                flail = FlockRenderer.LoadFrames("skitter_flail.bin.gz", true);
+                emerge = FlockRenderer.LoadFrames("skitter_emerge.bin.gz", true);
+                strafe = FlockRenderer.LoadFrames("skitter_strafe.bin.gz", true);
                 if (flail == null) emerge = null; // bucket layout assumes flail frames come first
                 if (flail == null || emerge == null) strafe = null;
-                idle = strafe != null ? FlockRenderer.LoadFrames("skitter_idle.bin.gz") : null;
+                idle = strafe != null ? FlockRenderer.LoadFrames("skitter_idle.bin.gz", true) : null;
                 if (run != null && attack != null)
                 {
                     skin = new Material(shader) { enableInstancing = true, name = "BloomSkitter" };
@@ -216,19 +374,27 @@ namespace TheBloom.Swarm
                     Texture2D albedo = FlockRenderer.LoadTex("Skitter_albedo.png", false);
                     Texture2D glowTex = FlockRenderer.LoadTex("Skitter_glow.png", false);
                     if (albedo != null) { skin.SetTexture("_BaseMap", albedo); skin.SetTexture("_MainTex", albedo); }
-                    skin.SetFloat("_Smoothness", 0.4f);
-                    skin.SetFloat("_Metallic", 0f);
+                    Matte(skin);
                     if (glowTex != null)
                     {
                         skin.EnableKeyword("_EMISSION");
                         skin.SetTexture("_EmissionMap", glowTex);
-                        skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
+                        skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 1.1f);
                         skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                     }
-                    int nb = run.Length + attack.Length + (flail != null ? flail.Length : 0) + (emerge != null ? emerge.Length : 0) + (strafe != null ? strafe.Length : 0) + (idle != null ? idle.Length : 0);
-                    buckets = new Matrix4x4[nb][];
-                    for (int b = 0; b < nb; b++) buckets[b] = new Matrix4x4[Swarm.Capacity];
-                    bucketCount = new int[nb];
+                    var all = new List<Mesh>();
+                    all.AddRange(run); all.AddRange(attack);
+                    if (flail != null) all.AddRange(flail);
+                    if (emerge != null) all.AddRange(emerge);
+                    if (strafe != null) all.AddRange(strafe);
+                    if (idle != null) all.AddRange(idle);
+                    nb = all.Count;
+                    Mesh[] mid = MeshLod.Simplify(all, 22f), far = MeshLod.Simplify(all, 9f); // finer than before (14/6) so the switch shows less
+                    bucketMesh = new Mesh[nb * 3];
+                    for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
+                    bucketCount = new int[nb * 3]; bucketStart = new int[nb * 3]; bucketFill = new int[nb * 3];
+                    SwarmPlugin.Log.LogInfo($"Swarm LODs: {all[0].vertexCount} / {mid[0].vertexCount} / {far[0].vertexCount} verts, {all[0].triangles.Length / 3} / {mid[0].triangles.Length / 3} / {far[0].triangles.Length / 3} triangles");
+                    foreach (Mesh fm in all) fm.UploadMeshData(true); // the CPU copy was only needed for the simpler models
                     baked = true;
                 }
             }
@@ -248,13 +414,27 @@ namespace TheBloom.Swarm
             return null;
         }
 
+        /// <summary>
+        /// Matte like the stock vehicles: no sun highlight and no sky reflection. Packed thousands deep, any shine
+        /// added up into a white glare across the whole view (Nick 12-28 16:59).
+        /// </summary>
+        internal static void Matte(Material m)
+        {
+            m.SetFloat("_Smoothness", 0.06f);
+            m.SetFloat("_Glossiness", 0.06f);
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_SpecularHighlights", 0f);
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        }
+
         private static Material MakeMaterial(Shader shader, Color baseColor, Color emission, float smooth)
         {
             var m = new Material(shader) { enableInstancing = true, name = "BloomSwarm" };
             m.SetColor("_BaseColor", baseColor);
             m.SetColor("_Color", baseColor);
-            m.SetFloat("_Smoothness", smooth);
-            m.SetFloat("_Metallic", 0f);
+            Matte(m);
             if (emission.maxColorComponent > 0f)
             {
                 m.EnableKeyword("_EMISSION");

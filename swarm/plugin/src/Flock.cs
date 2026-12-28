@@ -31,7 +31,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Flocks
     {
-        public const int Capacity = 1024;
+        public const int Capacity = 8192;
         public const float HitRadius = 2.5f;   // bounding reach for flock spheres
 
         public static readonly Vector3[] Pos = new Vector3[Capacity];
@@ -81,6 +81,7 @@ namespace TheBloom.Swarm
 
         public static FactionHQ BloomHQ()
         {
+            if (Targets.ThirdHQ != null && Targets.ThreeWay) return Targets.ThirdHQ;
             FactionHQ target = Targets.TargetHQ;
             foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
                 if (hq != null && hq != target) return hq;
@@ -202,7 +203,7 @@ namespace TheBloom.Swarm
             HighWater = 0;
             AliveCount = 0;
             DebrisCount = 0;
-            AimPatch.Clear();
+            AimPatch.Clear(); GuidedAim.Clear(); KillCredit.Clear(); HudOutlines.Clear(); SwarmShock.Clear();
             BloomFx.Clear();
         }
 
@@ -339,7 +340,10 @@ namespace TheBloom.Swarm
                 Vector3 goal = f.Anchor + rot * Offset[i] + wander;
                 Vector3 acc = (goal - Pos[i]) * 0.6f + (f.AnchorVel - Vel[i]) * 1.2f;
                 // Keep clear of neighbours.
-                for (int q = 0; q < m.Count; q++)
+                // Neighbours by list position only (formation slots are laid out in order): the full all-pairs
+                // check grew as the square of the flock size.
+                int q0 = Mathf.Max(0, k - 10), q1 = Mathf.Min(m.Count, k + 11);
+                for (int q = q0; q < q1; q++)
                 {
                     int j = m[q];
                     if (j == i) continue;
@@ -379,7 +383,7 @@ namespace TheBloom.Swarm
             {
                 if (!(u is Aircraft a) || u.disabled || Carriers.Is(u) || !Airborne(u)) continue;
                 if (u.NetworkHQ == null || u.NetworkHQ == bloom) continue;
-                if (Targets.TargetHQ != null && u.NetworkHQ != Targets.TargetHQ) continue;
+                if (!Targets.IsEnemyHQ(u.NetworkHQ)) continue;
                 float d2 = ((u.transform.position - Datum.originPosition) - f.Center).sqrMagnitude;
                 if (d2 < best) { best = d2; pick = u; }
             }

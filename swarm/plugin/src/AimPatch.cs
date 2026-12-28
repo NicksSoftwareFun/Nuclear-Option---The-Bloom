@@ -33,6 +33,12 @@ namespace TheBloom.Swarm
         private static void Postfix(AimSolver __instance, ref Vector3 __result, ref float targetRange)
         {
             if (Carriers.Count == 0 || targetRange <= 0f) return;
+            long t0 = Prof.Now;
+            try { Aim(__instance, ref __result, ref targetRange); } finally { Prof.Add(Prof.Aim, t0); }
+        }
+
+        private static void Aim(AimSolver __instance, ref Vector3 __result, ref float targetRange)
+        {
             Unit target = targetRef(__instance);
             if (target == null) return;
             // Artillery keeps its own high arc onto the carrier, which sits in the middle of the crowd.

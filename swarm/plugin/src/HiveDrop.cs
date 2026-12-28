@@ -35,7 +35,7 @@ namespace TheBloom.Swarm
             }
             Guide();
             if (rock == null && rockGoneAt < 0f && ring != null && !Placing && launchTime > 0f) rockGoneAt = Time.time;
-            if (rockGoneAt > 0f && Time.time > rockGoneAt + 4f) { HideRing(); rockGoneAt = -1f; launchTime = 0f; }
+            if (rockGoneAt > 0f && Time.time > rockGoneAt + 4f) { HideRing(); HideMapZone(); rockGoneAt = -1f; launchTime = 0f; }
         }
 
         // Test tool hooks (HudTest).
@@ -78,9 +78,17 @@ namespace TheBloom.Swarm
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (Encyclopedia.i == null || !Encyclopedia.i.TryGetPrefab("Bloom_HiveBoulder", out GameObject prefab)) { BloomLog.Add("Bloom_HiveBoulder not found: The Bloom mod must be installed", true); HideRing(); return; }
             Unit owner = BloomOwner();
-            if (owner == null) { BloomLog.Add("No Bloom unit on the map to own the hive rock", true); HideRing(); return; }
+            // With the Bloom on its own side (or no Bloom unit in a stock mission), TheBloom.dll throws the rock
+            // for that side with no owner unit; the hive takes its side from the rock.
+            bool third = Targets.FindThird() != null || owner == null;
+            if (third && throwMethod == null) { throwMethod = HarmonyLib.AccessTools.Method(HarmonyLib.AccessTools.TypeByName("TheBloom.ThirdSide"), "Throw"); }
+            if (third && throwMethod == null)
+            {
+                if (owner == null) { BloomLog.Add("No Bloom unit on the map to own the hive rock", true); HideRing(); return; }
+                third = false;
+            }
             // Comes in from the side of the Bloom's own ground, high and steep, so it can be seen and shot at.
-            Vector3 from = owner.transform.position - Datum.originPosition - target; from.y = 0f;
+            Vector3 from = owner != null ? owner.transform.position - Datum.originPosition - target : new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f)); from.y = 0f;
             from = from.sqrMagnitude > 1f ? from.normalized : Vector3.forward;
             p0G = target + from * 900f + Vector3.up * 1600f;
             targetG = target;
@@ -89,10 +97,19 @@ namespace TheBloom.Swarm
             try
             {
                 Vector3 local = p0G + Datum.originPosition;
-                rock = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, local, Quaternion.LookRotation(v0), v0, null, owner);
+                if (third)
+                {
+                    rock = throwMethod.Invoke(null, new object[] { prefab, local, Quaternion.LookRotation(v0), v0 }) as Missile;
+                    if (rock == null) { BloomLog.Add("Hive rock could not be thrown for the Bloom side", true); HideRing(); return; }
+                }
+                else rock = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, local, Quaternion.LookRotation(v0), v0, null, owner);
                 launchTime = Time.time;
                 rockGoneAt = -1f;
                 BloomLog.Add($"Hive rock dropped, lands at ({target.x:0},{target.z:0}) in {FlightTime:0} s");
+                // The ground ring is only for aiming. Once the rock is coming, warn like the game warns of a nuke:
+                // a zone on the map, in purple, and a line in the game messages (Nick 12-28 17:01).
+                HideRing();
+                ShowMapZone(target);
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogError("Hive rock drop failed: " + ex.Message); HideRing(); }
         }
@@ -103,6 +120,13 @@ namespace TheBloom.Swarm
             if (rock == null || launchTime <= 0f) return;
             if (rock.disabled) { rock = null; return; }
             float t = Time.time - launchTime;
+            if (t > FlightTime + 15f)
+            {
+                // Never hit anything we know of (fell in water, stuck): forget it so expansion carries on.
+                SwarmPlugin.Log.LogInfo($"Hive rock still about {t:0} s after launch at ({(rock.transform.position - Datum.originPosition).x:0},{(rock.transform.position - Datum.originPosition).y:0},{(rock.transform.position - Datum.originPosition).z:0}); letting it go");
+                rock = null;
+                return;
+            }
             Vector3 g = Physics.gravity;
             Vector3 want = p0G + v0 * t + 0.5f * g * t * t;
             Vector3 vel = v0 + g * t;
@@ -127,6 +151,7 @@ namespace TheBloom.Swarm
         }
 
         private static Unit preferOwner;
+        private static System.Reflection.MethodInfo throwMethod;
 
         private static Unit BloomOwner()
         {
@@ -195,6 +220,34 @@ namespace TheBloom.Swarm
                 lr.SetPosition(k, new Vector3(g.x - centre.x, y - centre.y + 2.5f, g.z - centre.z));
             }
         }
+
+        private static GameObject mapZone;
+        // Radius drawn on the map: the hive and its first creep, and large enough to read at map scale.
+        private const float MapZoneRadius = 2000f; // Nick 17:13: 5x, readable without zooming the map
+
+        private static void ShowMapZone(Vector3 g)
+        {
+            HideMapZone();
+            try
+            {
+                DynamicMap map = SceneSingleton<DynamicMap>.i;
+                if (map != null && GameAssets.i != null && GameAssets.i.exclusionZoneDisplay != null && map.iconLayer != null)
+                {
+                    mapZone = Object.Instantiate(GameAssets.i.exclusionZoneDisplay, map.iconLayer.transform);
+                    mapZone.transform.localPosition = new Vector3(g.x, g.z, 0f) * map.mapDisplayFactor;
+                    mapZone.transform.localScale = Vector3.one * (MapZoneRadius * map.mapDisplayFactor);
+                    Color purple = new Color(0.62f, 0.2f, 1f);
+                    foreach (UnityEngine.UI.Graphic gr in mapZone.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) { purple.a = gr.color.a; gr.color = purple; }
+                    foreach (SpriteRenderer sr in mapZone.GetComponentsInChildren<SpriteRenderer>(true)) { purple.a = sr.color.a; sr.color = purple; }
+                }
+                GameplayUI ui = SceneSingleton<GameplayUI>.i;
+                if (ui != null) ui.GameMessage("Bloom hive rock incoming, impact zone marked on the map!");
+                if (GameAssets.i != null && GameAssets.i.radioStatic != null) SoundManager.PlayInterfaceOneShot(GameAssets.i.radioStatic);
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Hive rock map warning failed: " + ex.Message); }
+        }
+
+        private static void HideMapZone() { if (mapZone != null) Object.Destroy(mapZone); mapZone = null; }
 
         private static void HideRing() { if (ring != null) ring.SetActive(false); }
     }

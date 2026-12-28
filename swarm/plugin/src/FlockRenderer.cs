@@ -57,6 +57,7 @@ namespace TheBloom.Swarm
                 int lod = d2 < l1 ? 0 : (d2 < l2 ? 1 : 2);
                 if (lod >= nl) lod = nl - 1;
                 int bk = lod * nf + f;
+                if (bucketCount[bk] == buckets[bk].Length) System.Array.Resize(ref buckets[bk], buckets[bk].Length * 2);
                 buckets[bk][bucketCount[bk]++] = m;
                 mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
             }
@@ -121,26 +122,25 @@ namespace TheBloom.Swarm
                 if (list.Count == 0) { BloomLog.Add("Flock rendering off: Skate mesh missing"); return; }
                 lods = list.ToArray();
                 frames = lods[0];
-                for (int b = 0; b < frames.Length * lods.Length; b++) buckets[b] = new Matrix4x4[Flocks.Capacity];
+                for (int b = 0; b < frames.Length * lods.Length; b++) buckets[b] = new Matrix4x4[256]; // grow on demand
 
                 Texture2D albedo = LoadTex("Skate_albedo.png", false);
                 Texture2D glow = LoadTex("Skate_glow.png", false);
                 skin = new Material(shader) { enableInstancing = true, name = "BloomSkate" };
                 skin.SetColor("_BaseColor", Color.white);
                 if (albedo != null) { skin.SetTexture("_BaseMap", albedo); skin.SetTexture("_MainTex", albedo); }
-                skin.SetFloat("_Smoothness", 0.35f);
-                skin.SetFloat("_Metallic", 0f);
+                SwarmRenderer.Matte(skin);
                 skin.SetFloat("_Cull", 0f);
                 if (glow != null)
                 {
                     skin.EnableKeyword("_EMISSION");
                     skin.SetTexture("_EmissionMap", glow);
-                    skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
+                    skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 1.1f);
                     skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 }
                 chunkMat = new Material(shader) { enableInstancing = true, name = "BloomChunk" };
                 chunkMat.SetColor("_BaseColor", new Color(0.2f, 0.12f, 0.12f));
-                chunkMat.SetFloat("_Smoothness", 0.6f);
+                SwarmRenderer.Matte(chunkMat);
                 chunkMat.SetFloat("_Cull", 0f);
                 glowMat = new Material(shader) { enableInstancing = true, name = "BloomChunkGlow" };
                 glowMat.SetColor("_BaseColor", new Color(1f, 0.6f, 0.2f));
@@ -167,7 +167,7 @@ namespace TheBloom.Swarm
             return t;
         }
 
-        public static Mesh[] LoadFrames(string file)
+        public static Mesh[] LoadFrames(string file, bool keepReadable = false)
         {
             byte[] gz = Resource(file);
             if (gz == null) return null;
@@ -195,7 +195,7 @@ namespace TheBloom.Swarm
                 m.triangles = tris;
                 m.RecalculateBounds();
                 m.RecalculateTangents();
-                m.UploadMeshData(true);
+                m.UploadMeshData(!keepReadable);
                 meshes[f] = m;
             }
             return meshes;

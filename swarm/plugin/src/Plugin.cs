@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>
@@ -69,38 +69,60 @@ namespace TheBloom.Swarm
     [DefaultExecutionOrder(32000)]
     internal class SwarmRunner : MonoBehaviour
     {
+        private void FixedUpdate() { Prof.FixedStep(); }
+
         private void Update()
         {
+            Prof.FixedEnd();
+            Par.Frame++;
+            long t = Prof.Now;
             BloomLog.CheckKeys();
             Director.Tick(Time.deltaTime);
+            Prof.Add(Prof.Director, t); t = Prof.Now;
             Demo.Tick();
             Assault.Tick();
+            Overrun.Tick();
+            SwarmMarker.Refresh(); HudOutlines.Tick(); KillCredit.Tick(); SwarmShock.Tick();
             Nests.Tick(Time.time);
+            Prof.Add(Prof.Other, t); t = Prof.Now;
             Waves.Tick();
+            Prof.Add(Prof.Waves, t); t = Prof.Now;
             HudTest.Tick();
             Flood.Tick(Time.deltaTime);
+            Prof.Add(Prof.Other, t); t = Prof.Now;
             Creep.Tick();
+            Prof.Add(Prof.Creep, t); t = Prof.Now;
             CreepRenderer.Tick();
+            Prof.Add(Prof.CreepDraw, t); t = Prof.Now;
             Scatter.Tick();
             Scatter.TickPuffs();
+            Prof.Add(Prof.Scatter, t); t = Prof.Now;
             try { HiveDrop.Tick(); } catch (System.Exception ex) { SwarmPlugin.Log.LogError("HiveDrop: " + ex.Message); HiveDrop.Cancel(); }
             LockWatch.Tick();
+            Prof.Add(Prof.Misc, t);
+            Prof.Frame(Time.unscaledDeltaTime, Time.unscaledTime);
         }
 
         private void LateUpdate()
         {
             Demo.LateTick();
             Assault.LateTick();
+            WaveFilm.LateTick();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            long tp = Prof.Now;
             SwarmRenderer.Draw();
+            Prof.Add(Prof.CrowdDraw, tp); tp = Prof.Now;
             FlockRenderer.Draw();
+            Prof.Add(Prof.FlockDraw, tp); tp = Prof.Now;
             Scatter.Draw();
+            Prof.Add(Prof.ScatterDraw, tp);
             float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
             Director.DrawMs = Mathf.Lerp(Director.DrawMs, ms, 0.05f);
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
+            FrameGuard.Tick();
         }
 
-        private void OnGUI() { BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
+        private void OnGUI() { SwarmMarker.Draw(); BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
 
         private void OnDestroy() => Swarm.Shutdown();
     }
@@ -109,6 +131,12 @@ namespace TheBloom.Swarm
     {
         public static ConfigEntry<int> LiveCap;
         public static ConfigEntry<int> StressCap;
+        public static ConfigEntry<bool> FrameGuardOn;
+        public static ConfigEntry<bool> Garrisons;
+        public static ConfigEntry<bool> Overrun;
+        public static ConfigEntry<bool> SwarmOutlines;
+        public static ConfigEntry<float> SwarmOutlineWidth;
+        public static ConfigEntry<int> MaxFlocks;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
         public static ConfigEntry<int> MaxPack;
@@ -118,8 +146,14 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> MeleeStrafe;
         public static ConfigEntry<bool> ScatterEnabled;
         public static ConfigEntry<bool> MenuVisible;
+        public static ConfigEntry<float> WaiterDamageShare;
         public static ConfigEntry<float> FxDensity;
         public static ConfigEntry<float> CrowdDrawDistance;
+        public static ConfigEntry<float> FarSimDistance;
+        public static ConfigEntry<int> MaxCarriers;
+        public static ConfigEntry<float> CarrierRange;
+        public static ConfigEntry<float> FullDetailDistance;
+        public static ConfigEntry<float> MidDetailDistance;
         public static ConfigEntry<int> ScatterPerCell;
         public static ConfigEntry<float> ScatterRange;
         public static ConfigEntry<float> LethalFall;
@@ -184,10 +218,22 @@ namespace TheBloom.Swarm
 
         /// <summary>Set by the assault demo for one session; not saved to the config.</summary>
         public static int CapOverride;
-        public static int Cap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
+        public static int BaseCap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
+        /// <summary>The cap in force: the configured one, lowered while frames are slow (FrameGuard).</summary>
+        public static int Cap => FrameGuardOn != null && !FrameGuardOn.Value ? BaseCap : Mathf.Min(BaseCap, FrameGuard.Limit);
+        /// <summary>Creatures per pack, grown with the cap so tens of thousands of creatures still make
+        /// a few hundred packs (each pack has one hidden carrier unit the game has to run).</summary>
+        public static int PackUnit => Mathf.Clamp(Mathf.Max(PackSize.Value, BaseCap / 160), 4, 1000);
+        public static int PackMax => Mathf.Clamp(Mathf.Max(MaxPack.Value, PackUnit * 2), PackUnit, 2500);
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
+            MaxFlocks = cfg.Bind(prefix + "Flock", "MaxFlocks", 16, "Most Skate flocks alive at once. Each flock is one hidden aircraft for the game, so more Skates come in bigger flocks past this.");
+            SwarmOutlines = cfg.Bind(prefix + "Swarm", "HudOutlines", true, "Swarm packs and flocks show on the HUD as a wobbling outline around the ground they cover instead of a diamond.");
+            SwarmOutlineWidth = cfg.Bind(prefix + "Swarm", "HudOutlineWidth", 3f, "Line weight of the swarm outlines, as a multiple of the HUD's runway line.");
+            Overrun = cfg.Bind(prefix + "Swarm", "Overrun", true, "The Bloom capture airbases and depots they have cleared of defenders, and keep a garrison there.");
+            Garrisons = cfg.Bind(prefix + "Swarm", "Garrisons", true, "Packs leave part of their number behind on ground they have won, roaming slowly and fighting what comes close.");
+            FrameGuardOn = cfg.Bind(prefix + "Performance", "FrameGuard", true, "Lower the creature cap while frames are slow, so the game never runs in slow motion. Turn off only for stress tests.");
             LiveCap = cfg.Bind(prefix + "Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");
             StressCap = cfg.Bind(prefix + "Swarm", "StressCap", 800, "Most swarm creatures alive at once when StressMode is on.");
             StressMode = cfg.Bind(prefix + "Swarm", "StressMode", false, "Use StressCap instead of LiveCap.");
@@ -200,8 +246,14 @@ namespace TheBloom.Swarm
             BlastKnockback = cfg.Bind(prefix + "Physics", "BlastKnockback", 1f, "How hard blasts throw creatures and bodies around (0 = off).");
             MeleeStrafe = cfg.Bind(prefix + "Swarm", "MeleeStrafe", true, "Creatures in a fight break off, strafe sideways and lunge back in, and the ones waiting for room circle the target.");
             BurrowSpawn = cfg.Bind(prefix + "Swarm", "BurrowSpawn", true, "New creatures dig up out of the ground and Skates burst up from it, instead of appearing.");
+            WaiterDamageShare = cfg.Bind(prefix + "Combat", "SecondRingDamageShare", 0.35f, "Creatures crowding round a target in the second ring claw at this fraction of a clinging creature's rate.");
             MenuVisible = cfg.Bind(prefix + "Menu", "ShowBloomMenu", false, "Show the Bloom menu (also switched in the game's gameplay settings).");
             FxDensity = cfg.Bind(prefix + "Effects", "GooAndDustAmount", 1f, "Amount of goo, blood and dust particles (0 to 1). Lower it to protect the frame rate.");
+            MaxCarriers = cfg.Bind(prefix + "Performance", "MaxHiddenCarrierUnits", 90, "Most hidden stand-in units for packs and flocks (what the game's AI, radar and lock-on see). Only packs near a fight get one.");
+            CarrierRange = cfg.Bind(prefix + "Performance", "CarrierRange", 5000f, "Packs within this distance of a defender get a hidden stand-in unit (so they can be locked and shot at from range), m.");
+            FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
+            FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
+            MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");
             CrowdDrawDistance = cfg.Bind(prefix + "Swarm", "CrowdDrawDistance", 6000f, "Crowd creatures are drawn out to this distance from the camera, in metres.");
             ScatterEnabled = cfg.Bind(prefix + "Creep", "Scatter", true, "Coral and Bloom rock grow on creep that has been there a while, denser the older it is. Decoration only, no collision.");
             ScatterPerCell = cfg.Bind(prefix + "Creep", "ScatterPerCell", 8, "Most coral and rock pieces on each 20 m creep cell once it is old.");
@@ -218,13 +270,14 @@ namespace TheBloom.Swarm
             SwimSpeedFactor = cfg.Bind(prefix + "Movement", "SwimSpeedFactor", 0.35f, "Speed multiplier in water.");
             CreatureRadius = cfg.Bind(prefix + "Movement", "CreatureRadius", 0.9f, "Sphere radius used for crowd spacing, m.");
             RibbonWidth = cfg.Bind(prefix + "Movement", "RibbonWidth", 12f, "Width of a pack's column along a road, m.");
-            BridgeRibbonWidth = cfg.Bind(prefix + "Movement", "BridgeRibbonWidth", 8f, "Column width on bridges, m.");
+            BridgeRibbonWidth = cfg.Bind(prefix + "Movement", "BridgeRibbonWidth", 5f, "Column width on bridges, m.");
             RoutePenalty = cfg.Bind(prefix + "Movement", "RoutePenalty", 0.12f, "Extra route cost per pack already on a road, so packs spread over parallel roads.");
             SolverPasses = cfg.Bind(prefix + "Movement", "SolverPasses", 3, "Crowd spacing passes per frame.");
 
             AggroRange = cfg.Bind(prefix + "Combat", "AggroRange", 600f, "Packs break off their route to attack targets inside this range, m.");
             ChaseGiveUpSeconds = cfg.Bind(prefix + "Combat", "ChaseGiveUpSeconds", 60f, "A pack that has not reached its target after this long gives up on it.");
-            ClawDamagePerSecond = cfg.Bind(prefix + "Combat", "ClawDamagePerSecond", 1.25f, "Damage per second from one clinging creature on an armour tier 0 target.");
+            ClawDamagePerSecond = cfg.Bind(prefix + "Combat", "ClawDamagePerSecond", 2.5f, "Damage per second from one clinging creature on an armour tier 0 target.");
+            if (Mathf.Approximately(ClawDamagePerSecond.Value, 1.25f)) ClawDamagePerSecond.Value = 2.5f; // old default: tanks barely took damage
             ClawArmorScale = cfg.Bind(prefix + "Combat", "ClawArmorScale", 1f, "Claw damage is divided by (1 + armorTier x this).");
             MaxClawArmorTier = cfg.Bind(prefix + "Combat", "MaxClawArmorTier", 4f, "Buildings above this armour tier are ignored by small creatures.");
             SlowPerClinger = cfg.Bind(prefix + "Combat", "SlowPerClinger", 0.1f, "Vehicle speed lost per clinging creature.");
@@ -252,7 +305,7 @@ namespace TheBloom.Swarm
             FlockStrikeDamage = cfg.Bind(prefix + "Flock", "StrikeDamage", 25f, "Impact damage when a Skate slams into an aircraft (it dies doing it).");
             FlockBiteDamage = cfg.Bind(prefix + "Flock", "BiteDamage", 4f, "Impact damage per diving bite on a ground unit.");
             FlockOrbitRadius = cfg.Bind(prefix + "Flock", "OrbitRadius", 550f, "Flocks circle their target at this radius, m.");
-            FlyerHitPoints = cfg.Bind(prefix + "Flock", "HitPoints", 30f, "Skate hit points. One 30 mm hit is about 260.");
+            FlyerHitPoints = cfg.Bind(prefix + "Flock", "HitPoints", 60f, "Skate hit points. One 30 mm hit is about 260.");
             PackCarriers = cfg.Bind(prefix + "Pack", "Carriers", true, "Give each ground pack a hidden stand-in vehicle so defenders, artillery and aircraft can target it.");
             PackCarrierVehicle = cfg.Bind(prefix + "Pack", "CarrierVehicle", "Truck2-L", "jsonKey of the unarmed vehicle that stands in for a ground pack.");
             FlyerBlastTolerance = cfg.Bind(prefix + "Flock", "BlastTolerance", 0.12f, "Blast damage to Skates is divided by this. 0.12 lets an AeroSentry flak burst kill Skates within about 8 m.");

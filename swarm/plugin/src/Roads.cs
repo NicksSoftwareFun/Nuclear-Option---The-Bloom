@@ -104,11 +104,23 @@ namespace TheBloom.Swarm
         private static readonly Dictionary<long, List<int>> deckCells = new Dictionary<long, List<int>>();
         private static long Cell(float x, float z) => ((long)Mathf.FloorToInt(x / 50f) << 32) ^ (uint)Mathf.FloorToInt(z / 50f);
 
+        private static int deckCheckFrame = -1;
+        private static RoadNetwork frameNet;
+
+        /// <summary>Main thread, once a frame before worker threads use the deck lookups.</summary>
+        public static void Prepare() => DeckHeight(Vector3.zero, out _);
+
         public static bool DeckHeight(Vector3 g, out float deckY)
         {
             deckY = 0f;
-            LevelInfo li = LevelInfo.i;
-            RoadNetwork net = li != null ? li.roadNetwork : null;
+            // The level lookup is a Unity call: once a frame is enough (this runs for every creature).
+            if (deckCheckFrame != Par.Frame)
+            {
+                LevelInfo li = LevelInfo.i;
+                frameNet = li != null ? li.roadNetwork : null;
+                deckCheckFrame = Par.Frame;
+            }
+            RoadNetwork net = frameNet;
             if (net == null || net.roads == null) return false;
             if (!ReferenceEquals(net, deckNet))
             {
@@ -162,7 +174,7 @@ namespace TheBloom.Swarm
         /// </summary>
         public static bool ClampToDeck(ref Vector3 g, float y, float halfWidth)
         {
-            if (deckCells.Count == 0) { DeckHeight(g, out _); if (deckCells.Count == 0) return false; } // builds the deck cells on first use
+            if (deckCells.Count == 0) return false; // built by Prepare / DeckHeight on the main thread
             long key = Cell(g.x, g.z);
             if (!deckCells.TryGetValue(key, out List<int> segs)) return false;
             float best = 12f * 12f;

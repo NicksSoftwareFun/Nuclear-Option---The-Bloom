@@ -36,6 +36,7 @@ namespace TheBloom.Swarm
         public int Clingers;
         public float DamageAccum;
         public float DamageDealt;
+        public int Waiters;        // creatures in the second ring this frame (counted by Director)
         public bool Seen;
     }
 
@@ -52,6 +53,54 @@ namespace TheBloom.Swarm
         /// <summary>Set by the demo: the faction the Bloom attacks, ahead of the config and the local player.</summary>
         public static FactionHQ ForcedHQ;
         public static string TargetName = "none";
+
+        /// <summary>
+        /// Three-way battles (TheBloom.dll ThirdSide, modelling thread 12-28): when the Bloom has its own HQ and the
+        /// hives belong to it, every unit of every other HQ is a target. Otherwise the Bloom attacks TargetHQ only.
+        /// </summary>
+        public static FactionHQ ThirdHQ;
+        public static bool ThreeWay;
+        private static System.Reflection.MethodInfo thirdFind, thirdMake;
+        private static bool thirdLooked;
+
+        private static void LookThird()
+        {
+            if (thirdLooked) return;
+            thirdLooked = true;
+            System.Type t = AccessTools.TypeByName("TheBloom.ThirdSide");
+            if (t == null) return;
+            thirdFind = AccessTools.Method(t, "Find");
+            thirdMake = AccessTools.Method(t, "Make");
+            SwarmPlugin.Log.LogInfo("ThirdSide found in TheBloom.dll: three-way battles supported");
+        }
+
+        public static FactionHQ FindThird()
+        {
+            LookThird();
+            try { return thirdFind != null ? thirdFind.Invoke(null, null) as FactionHQ : null; } catch { return null; }
+        }
+
+        /// <summary>Creates the Bloom's own side during a running mission (host only); null when unavailable.</summary>
+        public static FactionHQ MakeThird()
+        {
+            LookThird();
+            try { return thirdMake != null ? thirdMake.Invoke(null, null) as FactionHQ : null; } catch { return null; }
+        }
+
+        /// <summary>True when units of this HQ are the Bloom's enemies.</summary>
+        public static bool IsEnemyHQ(FactionHQ hq)
+        {
+            if (hq == null) return false;
+            if (ThreeWay) return hq != ThirdHQ;
+            return hq == TargetHQ;
+        }
+
+        private static void RefreshThird()
+        {
+            ThirdHQ = FindThird();
+            FactionHQ hives = Waves.BloomHQ;
+            ThreeWay = ThirdHQ != null && (hives == null || hives == ThirdHQ);
+        }
 
         private static readonly Dictionary<Unit, int> lookup = new Dictionary<Unit, int>();
         private static readonly Stack<int> freeEntries = new Stack<int>();
@@ -79,6 +128,8 @@ namespace TheBloom.Swarm
             SlowFactor.Clear();
             TargetHQ = null;
             ForcedHQ = null;
+            ThirdHQ = null;
+            ThreeWay = false;
             nextRefresh = 0f;
         }
 
@@ -94,7 +145,7 @@ namespace TheBloom.Swarm
             int bestCount = 0;
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || u.NetworkHQ == null || Carriers.Is(u)) continue;
+                if (u == null || u.disabled || u.NetworkHQ == null || u.NetworkHQ == ThirdHQ || Carriers.Is(u)) continue;
                 counts.TryGetValue(u.NetworkHQ, out int c);
                 counts[u.NetworkHQ] = ++c;
                 if (c > bestCount) { bestCount = c; best = u.NetworkHQ; }
@@ -121,7 +172,7 @@ namespace TheBloom.Swarm
         {
             kind = TargetKind.Vehicle;
             if (u == null || u.disabled) return false;
-            if (TargetHQ == null || u.NetworkHQ != TargetHQ) return false;
+            if (!IsEnemyHQ(u.NetworkHQ) || Carriers.Is(u)) return false;
             Vector3 gp = u.transform.position - Datum.originPosition;
             // Air too thin to breathe is safe from the Bloom.
             if (gp.y > 6000f) return false;
@@ -192,9 +243,11 @@ namespace TheBloom.Swarm
                 e.Right = new Vector3(e.Fwd.z, 0f, -e.Fwd.x);
                 e.Speed = new Vector3(e.Vel.x, 0f, e.Vel.z).magnitude;
 
-                if (e.Clingers > 0)
+                int waiters = Mathf.Min(e.Waiters, e.SlotCount * 3);
+                e.Waiters = 0;
+                if (e.Clingers > 0 || waiters > 0)
                 {
-                    e.DamageAccum += e.Clingers * dps * e.ClawFactor * dt;
+                    e.DamageAccum += (e.Clingers + waiters * Settings.WaiterDamageShare.Value) * dps * e.ClawFactor * dt;
                     if (e.Vehicle != null)
                         SlowFactor[e.Vehicle] = Mathf.Max(slowFloor, 1f - slowPer * e.Clingers);
                 }
@@ -209,11 +262,12 @@ namespace TheBloom.Swarm
 
         public static void Refresh()
         {
+            RefreshThird();
             TargetHQ = ResolveHQ();
             TargetName = TargetHQ != null && TargetHQ.faction != null ? TargetHQ.faction.factionName : "none";
             foreach (var e in Entries) e.Seen = false;
 
-            if (TargetHQ != null)
+            if (TargetHQ != null || ThreeWay)
             {
                 List<Unit> all = UnitRegistry.allUnits;
                 for (int i = 0; i < all.Count; i++)
@@ -280,7 +334,7 @@ namespace TheBloom.Swarm
             e.DamageDealt = 0f;
 
             float r = Swarm.Radius;
-            float a = e.HalfWidth + r, b = e.HalfLength + r;
+            float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
             float perimeter = 4f * (a + b);
             e.SlotCount = Mathf.Clamp(Mathf.FloorToInt(perimeter / (2.04f * r)), 3, 64);
             if (e.SlotOwner.Length < e.SlotCount) e.SlotOwner = new int[e.SlotCount];
@@ -347,10 +401,14 @@ namespace TheBloom.Swarm
             }
         }
 
+        // Creatures are long and face inward, so their heads reach over the hull at r: stand them a little further out
+        // (Nick's rule: around vehicles on the ground, never on top).
+        private const float ClingGap = 1.5f;
+
         public static Vector3 SlotPosition(TargetEntry e, int slot, float y)
         {
             float r = Swarm.Radius;
-            float a = e.HalfWidth + r, b = e.HalfLength + r;
+            float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
             float perimeter = 4f * (a + b);
             float u = (slot + 0.5f) / e.SlotCount * perimeter;
             float x, z;
@@ -423,7 +481,7 @@ namespace TheBloom.Swarm
                 if (SpatialHash.CellsFor(reach) > 4000) continue;
 
                 bool crushing = e.Vehicle != null && e.Speed > crush;
-                float a = e.HalfWidth + r, b = e.HalfLength + r;
+                float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
                 int n = SpatialHash.Query(e.Pos, reach);
                 int[] buf = SpatialHash.QueryBuffer;
                 for (int q = 0; q < n; q++)

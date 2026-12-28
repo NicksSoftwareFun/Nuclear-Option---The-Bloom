@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>
@@ -137,6 +137,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> SwarmOutlines;
         public static ConfigEntry<float> SwarmOutlineWidth;
         public static ConfigEntry<bool> ShowCounter;
+        public static ConfigEntry<float> PodZoomOut;
         public static ConfigEntry<int> MaxFlocks;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
@@ -231,6 +232,7 @@ namespace TheBloom.Swarm
         {
             MaxFlocks = cfg.Bind(prefix + "Flock", "MaxFlocks", 16, "Most Skate flocks alive at once. Each flock is one hidden aircraft for the game, so more Skates come in bigger flocks past this.");
             SwarmOutlines = cfg.Bind(prefix + "Swarm", "HudOutlines", true, "Swarm packs and flocks show on the HUD as a wobbling outline around the ground they cover instead of a diamond.");
+            PodZoomOut = cfg.Bind(prefix + "Swarm", "PodZoomOut", 1f, "Targeting camera framing of a swarm pack, as a multiple of the ground the pack covers. Higher shows more around it.");
             ShowCounter = cfg.Bind(prefix + "Swarm", "ShowWaveCounter", true, "Wave, Bloom alive and your kills in the top corner, in the cockpit view only.");
             SwarmOutlineWidth = cfg.Bind(prefix + "Swarm", "HudOutlineWidth", 3f, "Line weight of the swarm outlines, as a multiple of the HUD's runway line.");
             Overrun = cfg.Bind(prefix + "Swarm", "Overrun", true, "The Bloom capture airbases and depots they have cleared of defenders, and keep a garrison there.");

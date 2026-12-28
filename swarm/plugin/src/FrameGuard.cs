@@ -12,7 +12,7 @@ namespace TheBloom.Swarm
     {
         public const float TargetMs = 55f;   // about 18 fps: hold spawning above this
         public const float RelaxMs = 42f;    // about 24 fps: let the cap grow back below this
-        public const float HardMs = 75f;     // retire unseen creatures above this, well short of 100 ms
+        public const float HardMs = 85f;     // retire unseen creatures above this, short of 100 ms
 
         /// <summary>Highest number alive the frame time allows right now.</summary>
         public static int Limit = int.MaxValue;
@@ -51,7 +51,9 @@ namespace TheBloom.Swarm
                 Limit = grown >= baseCap ? int.MaxValue : grown;
             }
             if (Settings.FrameGuardOn != null && !Settings.FrameGuardOn.Value) return;
-            if (avgMs > HardMs && alive > Limit) Retire(Mathf.Min(alive - Limit, Mathf.Max(300, alive / 50)));
+            // Retire gently: a few hundred a second, only while frames stay this slow (stress80k13 lost half the
+            // swarm at 2% a second).
+            if (avgMs > HardMs && alive > Limit) Retire(Mathf.Min(alive - Limit, Mathf.Max(100, alive / 200)));
         }
 
         // Removes far creatures that no camera drew in the last second, without corpses. Starts at a

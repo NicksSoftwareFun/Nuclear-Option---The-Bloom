@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.62")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.63")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -133,8 +133,8 @@ namespace TheBloom
             anim.SetTrigger(Attack);
         }
 
-        // A hurt animal scrambles: it runs 40 percent faster until eight seconds have passed without another hit.
-        private const float Scramble = 1.4f, ScrambleTime = 8f;
+        // A hurt animal scrambles: it runs twice as fast until eight seconds have passed without another hit.
+        private const float Scramble = 2f, ScrambleTime = 8f;
         private float hurt = -100f;
         private bool scrambling;
         internal float Haste => scrambling ? Scramble : 1f;

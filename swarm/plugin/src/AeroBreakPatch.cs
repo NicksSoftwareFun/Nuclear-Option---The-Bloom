@@ -51,3 +51,23 @@ namespace TheBloom.Swarm
         }
     }
 }
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// A pack carrier spawned over a swimming pack ran one physics tick before it was hidden, found itself under water and
+    /// was flooded out. The pack then asked for a new carrier every 3 s, which showed on the map as a unit blinking in the
+    /// sea (Nick 12-28 20:40). Carriers are moved by hand and never run the vehicle's own physics.
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(GroundVehicle), nameof(GroundVehicle.ApplyJobFields))]
+    internal static class CarrierFloodPatch
+    {
+        private static bool Prefix(GroundVehicle __instance)
+        {
+            if (__instance == null) return true;
+            if (Carriers.Is(__instance)) return false;
+            string n = __instance.unitName;
+            return n == null || !n.StartsWith("Bloom Pack ", System.StringComparison.Ordinal);
+        }
+    }
+}

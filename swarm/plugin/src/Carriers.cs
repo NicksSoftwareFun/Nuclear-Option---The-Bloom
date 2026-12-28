@@ -114,11 +114,19 @@ namespace TheBloom.Swarm
             }
         }
 
+        private static int quickLosses;
+
         public static void MovePackCarrier(Pack p, float now)
         {
             Unit c = p.Carrier;
             if (c == null) return;
-            if (c.disabled) { Unregister(c); p.Carrier = null; return; }
+            if (c.disabled)
+            {
+                Unregister(c); p.Carrier = null;
+                // Lost straight after spawning (not to a fight): wait a while before trying again instead of looping.
+                if (now - p.CarrierBorn < 10f) { p.CarrierBorn = now + 30f; if (quickLosses++ < 10) SwarmPlugin.Log.LogInfo($"Pack {p.Id} carrier lost {now - p.CarrierBorn + 30f:0.0} s after spawn; retry in 30 s"); }
+                return;
+            }
             if (now < p.CarrierBorn + 5f || now > p.NextHide)
             {
                 p.NextHide = now + 2f;

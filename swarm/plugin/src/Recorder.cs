@@ -89,7 +89,8 @@ namespace TheBloom.Swarm
                 small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32);
             }
             ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
-            Graphics.Blit(full, small);
+            // The screen capture comes out upside down on this renderer: flip it while scaling.
+            Graphics.Blit(full, small, new Vector2(1f, -1f), new Vector2(0f, 1f));
             int index = Frames++;
             string path = Path.Combine(Folder, $"f{index:00000}.jpg");
             Interlocked.Increment(ref pending);

@@ -599,7 +599,7 @@ namespace TheBloom.Swarm
             string extra = flocks > 0 ? $" and {flocks * fsize} Skates" : "";
             int air = SpawnAir(plan.Air, Wave);
             if (air > 0) extra += $" and {air} flyers";
-            Banner($"Wave {Wave} of {plan.Sizes.Length}: {size} Bloom{extra}", 8f);
+            Banner($"{WaveLabel()}: {size} Bloom{extra}", 8f);
             BloomLog.Add($"WAVE {Wave}: {size} creatures, {flocks} flocks");
             if (plan.Reinforce.TryGetValue(Wave, out string[] keys)) Reinforce(keys);
         }
@@ -632,7 +632,7 @@ namespace TheBloom.Swarm
                 }
                 catch (System.Exception ex) { SwarmPlugin.Log.LogError("Reinforcement spawn failed: " + ex.Message); }
             }
-            if (made > 0) Banner($"Wave {Wave} of {plan.Sizes.Length}: reinforcements have arrived ({made} vehicles)", 8f);
+            if (made > 0) Banner($"{WaveLabel()}: reinforcements have arrived ({made} vehicles)", 8f);
             BloomLog.Add($"WAVE {Wave}: {made} reinforcements at ({at.x:0},{at.z:0})");
         }
 
@@ -710,6 +710,9 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>Small corner counter: wave and Bloom alive.</summary>
+        /// <summary>"Wave 4 of 5" when the list has an end; plain "Wave 15" when waves keep coming (Nick 12-28 20:47).</summary>
+        private static string WaveLabel() => plan == null || plan.Grow > 0 ? $"Wave {Wave}" : $"Wave {Wave} of {plan.Sizes.Length}";
+
         public static void DrawCounter()
         {
             if (plan == null || Wave == 0 || style == null) return;
@@ -717,7 +720,7 @@ namespace TheBloom.Swarm
             if (Settings.ShowCounter != null && !Settings.ShowCounter.Value) return;
             if (CameraStateManager.cameraMode != CameraMode.cockpit) return;
             var s = new GUIStyle(style) { fontSize = Mathf.RoundToInt(Screen.height / 60f), alignment = TextAnchor.UpperRight };
-            GUI.Label(new Rect(Screen.width - 420f, 12f, 400f, 40f), $"Wave {Wave}/{plan.Sizes.Length}   Bloom alive {Swarm.AliveCount + toSpawn}", s);
+            GUI.Label(new Rect(Screen.width - 420f, 12f, 400f, 40f), $"{WaveLabel()}   Bloom alive {Swarm.AliveCount + toSpawn}", s);
             // The player's own kills (Nick 12-28 16:57). On a gain the number brightens a little and eases back, with a
             // small dim "+N" beside it (Nick 17:14: no swelling or cartoon flash).
             float since = Time.unscaledTime - KillCredit.LastGain;

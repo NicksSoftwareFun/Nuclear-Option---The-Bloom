@@ -223,7 +223,9 @@ namespace TheBloom.Swarm
 
         private static GameObject mapZone;
         // Radius drawn on the map: the hive and its first creep, and large enough to read at map scale.
-        private const float MapZoneRadius = 2000f; // Nick 17:13: 5x, readable without zooming the map
+        // Nick 20:47: the same circle as a 1.5 kt nuke. The game draws a nuke zone at 2 x 13 x yield^(1/3), yield
+        // 1,500,000 kg: 2,975 m.
+        private const float MapZoneRadius = 2975f;
 
         private static void ShowMapZone(Vector3 g)
         {

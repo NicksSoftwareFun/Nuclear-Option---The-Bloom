@@ -13,6 +13,8 @@ SETTINGS = ("bloom:wave=8,first=90,every=30,alive=30,mix=1,"
             "swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60")
 # After the reef appears: 3000 a wave on land, no growth, no new hive rocks, no land flocks.
 CALM = "do=set,swarm=" + "/".join(["3000"] * 30) + ",swarmgrow=0,swarmexpand=0,swarmflocks=0,swarmflockcap=4,swarmaircap=GreatSkate:2+Quillback:3"
+# The other hives send their own large animals too (only a hive with a wave setting refills).
+SIDE_HIVE = "bloom:wave=4,first=60,every=30,alive=10,mix=1"
 SUPPLIES = [{"UnitType": "Bloom_Skitter", "Count": 40}, {"UnitType": "Bloom_Lobber", "Count": 12},
             {"UnitType": "Bloom_Ironback", "Count": 6}, {"UnitType": "Bloom_Matron", "Count": 3}]
 KIND = dict(started=0, beaten=1, all=2, killed=3, alive=4)
@@ -36,7 +38,7 @@ def hives(side, sites, toward):
     B = []
     for i, (x, y, z) in enumerate(sites):
         yaw = math.degrees(math.atan2(toward[0] - x, toward[1] - z))
-        B.append(building("Bloom_Hive", side, f"Bloom Hive {i + 1}", x, y, z, yaw, SETTINGS if i == 0 else ""))
+        B.append(building("Bloom_Hive", side, f"Bloom Hive {i + 1}", x, y, z, yaw, SETTINGS if i == 0 else SIDE_HIVE))
         B.append(building("Bloom_SpitterPolyp", side, f"Bloom Hive {i + 1} Spitter", x - 90, y, z - 20, yaw))
         B.append(building("Bloom_SporePolyp", side, f"Bloom Hive {i + 1} Spore Polyp", x + 60, y, z + 100, yaw))
         if i == 0:

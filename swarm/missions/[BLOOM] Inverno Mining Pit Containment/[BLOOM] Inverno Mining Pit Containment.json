@@ -18853,7 +18853,7 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "",
+    "productionType": "bloom:wave=4,first=60,every=30,alive=10,mix=1",
     "productionTime": 0.0
    }
   },
@@ -18940,7 +18940,7 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "",
+    "productionType": "bloom:wave=4,first=60,every=30,alive=10,mix=1",
     "productionTime": 0.0
    }
   },

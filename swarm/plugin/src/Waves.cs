@@ -508,7 +508,7 @@ namespace TheBloom.Swarm
             int dv = 0, da = 0, db = 0;
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || defenders == null || u.NetworkHQ != defenders) continue;
+                if (u == null || u.disabled || Carriers.Is(u) || !(Targets.ThreeWay ? Targets.IsEnemyHQ(u.NetworkHQ) : defenders != null && u.NetworkHQ == defenders)) continue;
                 if (u is GroundVehicle) dv++; else if (u is Aircraft) da++; else if (u is Building) db++;
             }
             SwarmPlugin.Log.LogInfo($"WAVES perf fps={1000f / Mathf.Max(1f, Director.FrameMs):0} sim={Director.SimMs:0.0} ms draw={Director.DrawMs:0.0} ms (packs {Director.PacksMs:0.0} step {Director.StepMs:0.0} crowd {SwarmRenderer.RenderMs:0.0}) alive={Swarm.AliveCount} corpses={Swarm.CorpseCount} packs={Director.Packs.Count} packSize={Settings.PackUnit} drawn full/mid/far/culled={SwarmRenderer.DrawnFull}/{SwarmRenderer.DrawnMid}/{SwarmRenderer.DrawnFar}/{SwarmRenderer.Culled} threads={Par.Workers} cap={Settings.Cap} retired={FrameGuard.Retired} lostTime={FrameGuard.LostSeconds:0.00}s maxFrame={FrameGuard.MaxFrameMs:0}ms gcInMax={FrameGuard.MaxFrameGc} hives={hives.Count} defenders vehicles={dv} aircraft={da} buildings={db} killed={Swarm.TotalKilled}");

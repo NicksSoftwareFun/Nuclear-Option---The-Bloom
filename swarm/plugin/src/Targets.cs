@@ -54,6 +54,54 @@ namespace TheBloom.Swarm
         public static FactionHQ ForcedHQ;
         public static string TargetName = "none";
 
+        /// <summary>
+        /// Three-way battles (TheBloom.dll ThirdSide, modelling thread 12-28): when the Bloom has its own HQ and the
+        /// hives belong to it, every unit of every other HQ is a target. Otherwise the Bloom attacks TargetHQ only.
+        /// </summary>
+        public static FactionHQ ThirdHQ;
+        public static bool ThreeWay;
+        private static System.Reflection.MethodInfo thirdFind, thirdMake;
+        private static bool thirdLooked;
+
+        private static void LookThird()
+        {
+            if (thirdLooked) return;
+            thirdLooked = true;
+            System.Type t = AccessTools.TypeByName("TheBloom.ThirdSide");
+            if (t == null) return;
+            thirdFind = AccessTools.Method(t, "Find");
+            thirdMake = AccessTools.Method(t, "Make");
+            SwarmPlugin.Log.LogInfo("ThirdSide found in TheBloom.dll: three-way battles supported");
+        }
+
+        public static FactionHQ FindThird()
+        {
+            LookThird();
+            try { return thirdFind != null ? thirdFind.Invoke(null, null) as FactionHQ : null; } catch { return null; }
+        }
+
+        /// <summary>Creates the Bloom's own side during a running mission (host only); null when unavailable.</summary>
+        public static FactionHQ MakeThird()
+        {
+            LookThird();
+            try { return thirdMake != null ? thirdMake.Invoke(null, null) as FactionHQ : null; } catch { return null; }
+        }
+
+        /// <summary>True when units of this HQ are the Bloom's enemies.</summary>
+        public static bool IsEnemyHQ(FactionHQ hq)
+        {
+            if (hq == null) return false;
+            if (ThreeWay) return hq != ThirdHQ;
+            return hq == TargetHQ;
+        }
+
+        private static void RefreshThird()
+        {
+            ThirdHQ = FindThird();
+            FactionHQ hives = Waves.BloomHQ;
+            ThreeWay = ThirdHQ != null && (hives == null || hives == ThirdHQ);
+        }
+
         private static readonly Dictionary<Unit, int> lookup = new Dictionary<Unit, int>();
         private static readonly Stack<int> freeEntries = new Stack<int>();
         private static float nextRefresh;
@@ -80,6 +128,8 @@ namespace TheBloom.Swarm
             SlowFactor.Clear();
             TargetHQ = null;
             ForcedHQ = null;
+            ThirdHQ = null;
+            ThreeWay = false;
             nextRefresh = 0f;
         }
 
@@ -95,7 +145,7 @@ namespace TheBloom.Swarm
             int bestCount = 0;
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || u.NetworkHQ == null || Carriers.Is(u)) continue;
+                if (u == null || u.disabled || u.NetworkHQ == null || u.NetworkHQ == ThirdHQ || Carriers.Is(u)) continue;
                 counts.TryGetValue(u.NetworkHQ, out int c);
                 counts[u.NetworkHQ] = ++c;
                 if (c > bestCount) { bestCount = c; best = u.NetworkHQ; }
@@ -122,7 +172,7 @@ namespace TheBloom.Swarm
         {
             kind = TargetKind.Vehicle;
             if (u == null || u.disabled) return false;
-            if (TargetHQ == null || u.NetworkHQ != TargetHQ) return false;
+            if (!IsEnemyHQ(u.NetworkHQ) || Carriers.Is(u)) return false;
             Vector3 gp = u.transform.position - Datum.originPosition;
             // Air too thin to breathe is safe from the Bloom.
             if (gp.y > 6000f) return false;
@@ -212,11 +262,12 @@ namespace TheBloom.Swarm
 
         public static void Refresh()
         {
+            RefreshThird();
             TargetHQ = ResolveHQ();
             TargetName = TargetHQ != null && TargetHQ.faction != null ? TargetHQ.faction.factionName : "none";
             foreach (var e in Entries) e.Seen = false;
 
-            if (TargetHQ != null)
+            if (TargetHQ != null || ThreeWay)
             {
                 List<Unit> all = UnitRegistry.allUnits;
                 for (int i = 0; i < all.Count; i++)

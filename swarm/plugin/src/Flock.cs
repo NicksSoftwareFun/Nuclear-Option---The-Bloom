@@ -81,6 +81,7 @@ namespace TheBloom.Swarm
 
         public static FactionHQ BloomHQ()
         {
+            if (Targets.ThirdHQ != null && Targets.ThreeWay) return Targets.ThirdHQ;
             FactionHQ target = Targets.TargetHQ;
             foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
                 if (hq != null && hq != target) return hq;
@@ -382,7 +383,7 @@ namespace TheBloom.Swarm
             {
                 if (!(u is Aircraft a) || u.disabled || Carriers.Is(u) || !Airborne(u)) continue;
                 if (u.NetworkHQ == null || u.NetworkHQ == bloom) continue;
-                if (Targets.TargetHQ != null && u.NetworkHQ != Targets.TargetHQ) continue;
+                if (!Targets.IsEnemyHQ(u.NetworkHQ)) continue;
                 float d2 = ((u.transform.position - Datum.originPosition) - f.Center).sqrMagnitude;
                 if (d2 < best) { best = d2; pick = u; }
             }

@@ -283,7 +283,7 @@ namespace TheBloom.Swarm
             FactionHQ hq = Targets.TargetHQ;
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (u == null || u.disabled || u.NetworkHQ != hq || Carriers.Is(u)) continue;
+                if (u == null || u.disabled || !Targets.IsEnemyHQ(u.NetworkHQ) || Carriers.Is(u)) continue;
                 if (u is GroundVehicle || u is Aircraft) defenders++;
                 if (AimPatch.OwnerMember.ContainsKey(u)) shooting++;
             }
@@ -718,7 +718,7 @@ namespace TheBloom.Swarm
             Vector3 origin = Datum.originPosition;
             var defs = new List<Unit>();
             foreach (Unit u in UnitRegistry.allUnits)
-                if (u is GroundVehicle && !u.disabled && u.NetworkHQ == hq && !Carriers.Is(u)) defs.Add(u);
+                if (u is GroundVehicle && !u.disabled && Targets.IsEnemyHQ(u.NetworkHQ) && !Carriers.Is(u)) defs.Add(u);
             foreach (Unit u in defs)
             {
                 Vector3 up = u.transform.position - origin;

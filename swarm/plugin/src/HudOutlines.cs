@@ -334,18 +334,24 @@ namespace TheBloom.Swarm
 
         private static void Dashed(Vector3 a, Vector3 b, Camera cam, Color col, float collim)
         {
-            const int Dashes = 6; // per side: dash, gap, dash ... ending on a dash so corners stay closed
-            int pieces = Dashes * 2 - 1;
-            for (int k = 0; k < pieces; k += 2)
-            {
-                Vector3 p0 = Vector3.Lerp(a, b, k / (float)pieces), p1 = Vector3.Lerp(a, b, (k + 1) / (float)pieces);
-                Vector3 l0 = cam.WorldToCollimatedLocal(parent, p0, out bool in0, collim);
-                Vector3 l1 = cam.WorldToCollimatedLocal(parent, p1, out bool in1, collim);
-                if (in0 && in1) Line(l0, l1, col);
-            }
+            // Dashes are cut in HUD space at a fixed length, so they read as dashes at any range. The plain line
+            // piece is lengthened by its width to close corners, which filled the gaps of world-space dashes.
+            Vector3 l0 = cam.WorldToCollimatedLocal(parent, a, out bool in0, collim);
+            Vector3 l1 = cam.WorldToCollimatedLocal(parent, b, out bool in1, collim);
+            if (!in0 || !in1) return;
+            float w = LineWidth();
+            float dash = w * 3f, gap = w * 2.5f;
+            Vector3 d = l1 - l0;
+            float len = d.magnitude;
+            if (len < 0.02f) return;
+            Vector3 u = d / len;
+            for (float t = 0f; t < len; t += dash + gap)
+                Line(l0 + u * t, l0 + u * Mathf.Min(len, t + dash), col, false);
         }
 
-        private static void Line(Vector3 a, Vector3 b, Color col)
+        private static float LineWidth() => thickness * (Settings.SwarmOutlineWidth != null ? Mathf.Max(0.2f, Settings.SwarmOutlineWidth.Value) : 3f);
+
+        private static void Line(Vector3 a, Vector3 b, Color col, bool closeCorners = true)
         {
             Vector3 d = b - a;
             float len = d.magnitude;
@@ -356,8 +362,8 @@ namespace TheBloom.Swarm
             t.localPosition = (a + b) * 0.5f;
             t.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
             // A touch longer than the gap so corners close.
-            float w = thickness * (Settings.SwarmOutlineWidth != null ? Mathf.Max(0.2f, Settings.SwarmOutlineWidth.Value) : 3f);
-            t.localScale = new Vector3(len + w, w, 1f);
+            float w = LineWidth();
+            t.localScale = new Vector3(closeCorners ? len + w : len, w, 1f);
             if (colorProps.Count > 0)
             {
                 r.GetPropertyBlock(mpb);

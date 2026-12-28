@@ -66,20 +66,27 @@ namespace TheBloom
         {
             if (Time.time < nextStroll) return;
             nextStroll = Time.time + Random.Range(18f, 40f);
-            Vector3 home = born;
+            Vector3 home = Home(self, born);
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 p = home + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(140f, 420f);
+                if (Passable(at, p)) { Step(p); return; }
+            }
+        }
+
+        // the nearest living building of its side
+        internal static Vector3 Home(Unit self, Vector3 otherwise)
+        {
+            Vector3 at = self.GlobalPosition().AsVector3();
             float near = float.MaxValue;
             foreach (var u in UnitRegistry.allUnits)
             {
                 if (!(u is Building) || u.disabled || u.NetworkHQ != self.NetworkHQ || u.definition == null || !u.definition.jsonKey.StartsWith("Bloom_")) continue;
                 Vector3 p = u.GlobalPosition().AsVector3();
                 float d = Flat(p - at).sqrMagnitude;
-                if (d < near) { near = d; home = p; }
+                if (d < near) { near = d; otherwise = p; }
             }
-            for (int i = 0; i < 6; i++)
-            {
-                Vector3 p = home + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(140f, 420f);
-                if (Passable(at, p)) { Step(p); return; }
-            }
+            return otherwise;
         }
 
         // straight to a place nearby, without a look at the roads
@@ -120,6 +127,37 @@ namespace TheBloom
         }
 
         private static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+    }
+
+    // Without a target and without an airbase the game leaves the way of a helicopter pilot empty, which sends it to the corner of the map.
+    // A Bloom flyer goes with the herd to the next enemy on the ground, and circles over its hive when there is none.
+    [HarmonyPatch(typeof(AIHeloCombatState), "NoTarget")]
+    internal static class IdleFlyerPatch
+    {
+        private static readonly System.Reflection.FieldInfo destination = AccessTools.Field(typeof(AIHeloCombatState), "destination");
+        private static readonly System.Collections.Generic.Dictionary<Unit, Way> known = new System.Collections.Generic.Dictionary<Unit, Way>();
+        private class Way { public float next; public Vector3 place; public bool prey; }
+
+        private static void Postfix(AIHeloCombatState __instance, Aircraft ___aircraft)
+        {
+            if (___aircraft == null || ___aircraft.NetworkHQ == null || !Flyer.Is(___aircraft) || Flyer.IsCarrier(___aircraft)) return;
+            if (!known.TryGetValue(___aircraft, out var k))
+            {
+                if (known.Count > 200) known.Clear();
+                known[___aircraft] = k = new Way { place = ___aircraft.GlobalPosition().AsVector3() };
+            }
+            if (Time.time >= k.next)
+            {
+                k.next = Time.time + 5f;
+                k.prey = MissionPosition.TryGetClosestPosition(___aircraft, out var place);
+                if (k.prey) k.place = place.AsVector3();
+                else if (k.prey = ___aircraft.NetworkHQ.TryGetNearestGroundEnemy(___aircraft.GlobalPosition(), out var foe)) k.place = foe.lastKnownPosition.AsVector3();
+                else k.place = March.Home(___aircraft, k.place);
+            }
+            Vector3 to = k.place + Vector3.up * 120f;
+            if (!k.prey) to += Quaternion.Euler(0f, Time.time * 6f + ___aircraft.persistentID.Id % 12 * 30f, 0f) * Vector3.forward * 900f;
+            destination.SetValue(__instance, new GlobalPosition(to));
+        }
     }
 
     // the game looks at the way ahead of a vehicle every few seconds, on the server only

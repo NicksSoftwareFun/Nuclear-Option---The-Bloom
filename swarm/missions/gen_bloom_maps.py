@@ -14,7 +14,9 @@ def strip(m, side):
 SRC = 'source/Terminal Control/Terminal Control.json'
 m = json.load(open(SRC)); src = {b['UniqueName']: b['globalPosition'] for b in m['buildings']}
 strip(m, 'Boscali')
-sites = [(src[k]['x'], src[k]['y'], src[k]['z']) for k in ('bdf_depot1', 'VehicleDepot1_riven_beach', 'bdf_depot_fac')]
+# Nick 12-28 21:00: the main hive starts just outside Feldspar (on the ground the BDF column held, east of the city), and no
+# hives at the far starts (Riven Beach, Opal) where units piled up. Shorepoint stays as the second hive.
+sites = [(10480.0, 22.0, 2400.0), (src['bdf_depot1']['x'], src['bdf_depot1']['y'], src['bdf_depot1']['z'])]
 m['buildings'] += hives('Boscali', sites, (-13590, -912)) + reef('Boscali', 24706, -2496)
 for a in m['airbases']:
     if a['UniqueName'] in ('NE Airbase', 'SE Airbase', 'Island14 Airstrip', 'Island9 Airstrip', 'SW Airbase', 'NW Airbase', 'Island7 Airstrip'):
@@ -30,7 +32,7 @@ storm_r = [{"Type": "ModifyEnvironment", "UniqueName": "storm", "timeOfDay": {"I
            {"Type": "ShowMessage", "UniqueName": "msg storm", "Message": "A storm is coming in off the sea.", "PlaySound": True, "ObjectiveFactionOnly": False}]
 objectives(m, 'Primeva', "The BDF east has gone silent. The Bloom came ashore there, and it is heading for the capital.", True, storm_o, storm_r)
 save(m, '[BLOOM] From Bad to Worse',
-     "Terminal Control's map. The BDF is gone from the east and the Bloom holds its depots at Shorepoint, Riven Beach and Opal. "
+     "Terminal Control's map. The BDF is gone from the east and the Bloom has a hive just east of Feldspar and another at Shorepoint. "
      "PALA has to hold the city. After the third wave a hive surfaces offshore: sink it to win.")
 
 # Inverno: the Bloom replaces PALA, main hive on the floor of the Red Belt opencut. Nick 12-28 20:48: airbases too far

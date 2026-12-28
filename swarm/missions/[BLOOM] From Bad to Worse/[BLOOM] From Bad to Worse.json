@@ -5,7 +5,7 @@
   "Path": "Terrain_naval"
  },
  "missionSettings": {
-  "description": "Terminal Control's map. The BDF is gone from the east and the Bloom holds its depots at Shorepoint, Riven Beach and Opal. PALA has to hold the city. After the third wave a hive surfaces offshore: sink it to win.",
+  "description": "Terminal Control's map. The BDF is gone from the east and the Bloom has a hive just east of Feldspar and another at Shorepoint. PALA has to hold the city. After the third wave a hive surfaces offshore: sink it to win.",
   "allowEventContent": false,
   "Tags": [],
   "playerMode": "SingleAndMultiplayer",
@@ -10669,6 +10669,151 @@
    "faction": "Boscali",
    "UniqueName": "Bloom Hive 1",
    "globalPosition": {
+    "x": 10480.0,
+    "y": 22.0,
+    "z": 2400.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7537619901445441,
+    "z": 0.0,
+    "w": 0.6571475193693849
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "bloom:wave=3,first=90,every=150,alive=12,mix=1,swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/2,swarmflocksize=80,swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_SpitterPolyp",
+   "faction": "Boscali",
+   "UniqueName": "Bloom Hive 1 Spitter",
+   "globalPosition": {
+    "x": 10390.0,
+    "y": 22.0,
+    "z": 2380.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7537619901445441,
+    "z": 0.0,
+    "w": 0.6571475193693849
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_SporePolyp",
+   "faction": "Boscali",
+   "UniqueName": "Bloom Hive 1 Spore Polyp",
+   "globalPosition": {
+    "x": 10540.0,
+    "y": 22.0,
+    "z": 2500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7537619901445441,
+    "z": 0.0,
+    "w": 0.6571475193693849
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_CoralSpire",
+   "faction": "Boscali",
+   "UniqueName": "Bloom Hive 1 Spire",
+   "globalPosition": {
+    "x": 10020.0,
+    "y": 22.0,
+    "z": 2340.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7537619901445441,
+    "z": 0.0,
+    "w": 0.6571475193693849
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_SmokerVents",
+   "faction": "Boscali",
+   "UniqueName": "Bloom Hive 1 Vents",
+   "globalPosition": {
+    "x": 10940.0,
+    "y": 22.0,
+    "z": 2460.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": -0.7537619901445441,
+    "z": 0.0,
+    "w": 0.6571475193693849
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "",
+    "productionTime": 0.0
+   }
+  },
+  {
+   "type": "Bloom_Hive",
+   "faction": "Boscali",
+   "UniqueName": "Bloom Hive 2",
+   "globalPosition": {
     "x": 17942.5488,
     "y": 9.538269,
     "z": 845.5882
@@ -10689,14 +10834,14 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "bloom:wave=3,first=90,every=150,alive=12,mix=1,swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/2,swarmflocksize=80,swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60",
+    "productionType": "",
     "productionTime": 0.0
    }
   },
   {
    "type": "Bloom_SpitterPolyp",
    "faction": "Boscali",
-   "UniqueName": "Bloom Hive 1 Spitter",
+   "UniqueName": "Bloom Hive 2 Spitter",
    "globalPosition": {
     "x": 17852.5488,
     "y": 9.538269,
@@ -10725,7 +10870,7 @@
   {
    "type": "Bloom_SporePolyp",
    "faction": "Boscali",
-   "UniqueName": "Bloom Hive 1 Spore Polyp",
+   "UniqueName": "Bloom Hive 2 Spore Polyp",
    "globalPosition": {
     "x": 18002.5488,
     "y": 9.538269,
@@ -10736,238 +10881,6 @@
     "y": -0.7265165077385326,
     "z": 0.0,
     "w": 0.687149011483977
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_CoralSpire",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 1 Spire",
-   "globalPosition": {
-    "x": 17482.5488,
-    "y": 9.538269,
-    "z": 785.5882
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.7265165077385326,
-    "z": 0.0,
-    "w": 0.687149011483977
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SmokerVents",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 1 Vents",
-   "globalPosition": {
-    "x": 18402.5488,
-    "y": 9.538269,
-    "z": 905.5882
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.7265165077385326,
-    "z": 0.0,
-    "w": 0.687149011483977
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_Hive",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 2",
-   "globalPosition": {
-    "x": 16938.0234,
-    "y": 8.92272949,
-    "z": 8672.965
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.8060877012544909,
-    "z": 0.0,
-    "w": 0.5917960948555259
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SpitterPolyp",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 2 Spitter",
-   "globalPosition": {
-    "x": 16848.0234,
-    "y": 8.92272949,
-    "z": 8652.965
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.8060877012544909,
-    "z": 0.0,
-    "w": 0.5917960948555259
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SporePolyp",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 2 Spore Polyp",
-   "globalPosition": {
-    "x": 16998.0234,
-    "y": 8.92272949,
-    "z": 8772.965
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.8060877012544909,
-    "z": 0.0,
-    "w": 0.5917960948555259
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_Hive",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 3",
-   "globalPosition": {
-    "x": 42179.9727,
-    "y": 10.1746826,
-    "z": 1816.67773
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.7241784673712023,
-    "z": 0.0,
-    "w": 0.689612606755341
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SpitterPolyp",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 3 Spitter",
-   "globalPosition": {
-    "x": 42089.9727,
-    "y": 10.1746826,
-    "z": 1796.67773
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.7241784673712023,
-    "z": 0.0,
-    "w": 0.689612606755341
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "capturable": false,
-   "factoryOptions": {
-    "productionType": "",
-    "productionTime": 0.0
-   }
-  },
-  {
-   "type": "Bloom_SporePolyp",
-   "faction": "Boscali",
-   "UniqueName": "Bloom Hive 3 Spore Polyp",
-   "globalPosition": {
-    "x": 42239.9727,
-    "y": 10.1746826,
-    "z": 1916.67773
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": -0.7241784673712023,
-    "z": 0.0,
-    "w": 0.689612606755341
    },
    "CaptureStrength": {
     "IsOverride": false,

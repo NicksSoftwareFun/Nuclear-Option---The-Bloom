@@ -23641,8 +23641,8 @@
   },
   {
    "factionName": "Primeva",
-   "preventJoin": false,
-   "preventDonation": false,
+   "preventJoin": true,
+   "preventDonation": true,
    "supplies": [
     {
      "UnitType": "Bloom_Skitter",

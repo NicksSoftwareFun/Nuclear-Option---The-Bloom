@@ -76,6 +76,9 @@ def build(name, hard):
                              {"UnitType": "Bloom_Ironback", "Count": 6}, {"UnitType": "Bloom_Matron", "Count": 3}]
             f['AIAircraftLimit'] = 0
             f['reserveAirframes'] = 0
+            # The Bloom is not a side players can join or fund.
+            f['preventJoin'] = True
+            f['preventDonation'] = True
 
     # Nick 12-28 17:02: very low nuclear thresholds so the nuke behaviour can be tested (stock 657 / 1321).
     m['missionSettings']['nuclearEscalationThreshold'] = 10.0

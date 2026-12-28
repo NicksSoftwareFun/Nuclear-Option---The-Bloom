@@ -439,6 +439,7 @@ namespace TheBloom.Swarm
         private static bool pendingApply;
         private static int applyHw;
         private static System.Exception stepError;
+        private static int stepErrors;
         private static readonly List<int> crushed = new List<int>();
         private static int mainThread = -1;
         /// <summary>Smoothed ms of the background step, and ms the main thread waited for it.</summary>
@@ -463,7 +464,7 @@ namespace TheBloom.Swarm
             Roads.Prepare();
             int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
             if (AliveCount > 30000 && passes > 2) passes = 2;
-            int frame = Par.Frame;
+            int frame = Par.Frame + 1; // drawn next frame: the renderer's StepFrame test compares against that frame
             float now = Time.time;
             int hw = HighWater;
             bool clip = SwarmRenderer.HasEmergeClip;
@@ -490,7 +491,14 @@ namespace TheBloom.Swarm
             stepTask = null;
             pendingApply = true;
             AsyncWaitMs = Mathf.Lerp(AsyncWaitMs, (Prof.Now - w) * 1000f / System.Diagnostics.Stopwatch.Frequency, 0.05f);
-            if (stepError != null) { SwarmPlugin.Log.LogError("Background crowd step: " + stepError); stepError = null; }
+            if (stepError != null)
+            {
+                // First three in full, then a count now and then: an error every frame trips other mods' error-flood banners.
+                stepErrors++;
+                if (stepErrors <= 3) SwarmPlugin.Log.LogError("Background crowd step: " + stepError);
+                else if ((stepErrors & 1023) == 0) SwarmPlugin.Log.LogWarning($"Background crowd step: {stepErrors} errors so far");
+                stepError = null;
+            }
         }
 
         /// <summary>Drops a queued step without applying it (mission end, clear).</summary>

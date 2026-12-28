@@ -14,7 +14,7 @@ namespace TheBloom.Swarm
         // 0.93x of it, and unseen far creatures are retired below two thirds of it. With an FPS limit or vsync near
         // the setting, both thresholds sit just above the limiter's frame time, or the cap could only ever fall.
         public static float TargetMs => Mathf.Max(1000f / MinFps, LimiterMs * 1.08f);
-        public static float RelaxMs => Mathf.Max(1000f / (MinFps * 0.93f), LimiterMs * 1.03f);
+        public static float RelaxMs => Mathf.Max(0.93f * 1000f / MinFps, LimiterMs * 1.03f);
         public static float HardMs => Mathf.Max(1000f / (MinFps * 0.667f), LimiterMs * 1.5f);
         private static float MinFps => Settings.MinFps != null ? Mathf.Clamp(Settings.MinFps.Value, 10f, 120f) : 30f;
         /// <summary>Frame time the game's FPS limit or vsync holds frames to, 0 if none.</summary>
@@ -66,7 +66,8 @@ namespace TheBloom.Swarm
             int alive = Swarm.AliveCount;
             int baseCap = Settings.BaseCap;
             // The swarm's part of the frame. Creep and scatter are left out, so this reads a little low.
-            float share = (Director.SimMs + Director.DrawMs + Swarm.AsyncWaitMs) / Mathf.Max(1f, avgMs);
+            // With the crowd step on worker threads its time is not in SimMs; AsyncStepMs (0 when the switch is off) adds it back.
+            float share = (Director.SimMs + Director.DrawMs + Swarm.AsyncStepMs) / Mathf.Max(1f, avgMs);
             // Slow because of the swarm (or slow enough for slow motion whatever the cause): hold the cap just
             // under the number alive. A PC where the game alone is slow keeps its creatures.
             if ((avgMs > TargetMs && share > 0.15f) || avgMs > SlowMotionMs)

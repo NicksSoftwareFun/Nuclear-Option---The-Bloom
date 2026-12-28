@@ -78,9 +78,17 @@ namespace TheBloom.Swarm
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (Encyclopedia.i == null || !Encyclopedia.i.TryGetPrefab("Bloom_HiveBoulder", out GameObject prefab)) { BloomLog.Add("Bloom_HiveBoulder not found: The Bloom mod must be installed", true); HideRing(); return; }
             Unit owner = BloomOwner();
-            if (owner == null) { BloomLog.Add("No Bloom unit on the map to own the hive rock", true); HideRing(); return; }
+            // With the Bloom on its own side (or no Bloom unit in a stock mission), TheBloom.dll throws the rock
+            // for that side with no owner unit; the hive takes its side from the rock.
+            bool third = Targets.FindThird() != null || owner == null;
+            if (third && throwMethod == null) { throwMethod = HarmonyLib.AccessTools.Method(HarmonyLib.AccessTools.TypeByName("TheBloom.ThirdSide"), "Throw"); }
+            if (third && throwMethod == null)
+            {
+                if (owner == null) { BloomLog.Add("No Bloom unit on the map to own the hive rock", true); HideRing(); return; }
+                third = false;
+            }
             // Comes in from the side of the Bloom's own ground, high and steep, so it can be seen and shot at.
-            Vector3 from = owner.transform.position - Datum.originPosition - target; from.y = 0f;
+            Vector3 from = owner != null ? owner.transform.position - Datum.originPosition - target : new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f)); from.y = 0f;
             from = from.sqrMagnitude > 1f ? from.normalized : Vector3.forward;
             p0G = target + from * 900f + Vector3.up * 1600f;
             targetG = target;
@@ -89,7 +97,12 @@ namespace TheBloom.Swarm
             try
             {
                 Vector3 local = p0G + Datum.originPosition;
-                rock = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, local, Quaternion.LookRotation(v0), v0, null, owner);
+                if (third)
+                {
+                    rock = throwMethod.Invoke(null, new object[] { prefab, local, Quaternion.LookRotation(v0), v0 }) as Missile;
+                    if (rock == null) { BloomLog.Add("Hive rock could not be thrown for the Bloom side", true); HideRing(); return; }
+                }
+                else rock = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, local, Quaternion.LookRotation(v0), v0, null, owner);
                 launchTime = Time.time;
                 rockGoneAt = -1f;
                 BloomLog.Add($"Hive rock dropped, lands at ({target.x:0},{target.z:0}) in {FlightTime:0} s");
@@ -134,6 +147,7 @@ namespace TheBloom.Swarm
         }
 
         private static Unit preferOwner;
+        private static System.Reflection.MethodInfo throwMethod;
 
         private static Unit BloomOwner()
         {

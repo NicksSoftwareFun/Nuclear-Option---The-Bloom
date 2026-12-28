@@ -197,9 +197,9 @@ namespace TheBloom
         }
     }
 
-    // Within 10 km of the camera the game takes an aircraft apart into a body for every part, held together with joints.
+    // Within 15 km of the camera the game takes an aircraft apart into a body for every part, held together with joints.
     // That cost physics time for every flock, and the loose parts stayed behind when the flock moved on.
-    [HarmonyPatch(typeof(Aircraft), "CheckPhysicsLod")]
+    [HarmonyPatch(typeof(Aircraft), nameof(Aircraft.SetComplexPhysics))]
     internal static class OneBodyPatch
     {
         private static bool Prefix(Aircraft __instance) => !(Flyer.Is(__instance) && Flyer.IsCarrier(__instance));

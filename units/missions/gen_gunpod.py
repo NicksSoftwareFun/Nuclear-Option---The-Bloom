@@ -10,4 +10,4 @@ h=[b for b in m['buildings'] if b['type']=='Bloom_Hive'][0]
 h['factoryOptions']['productionType']='bloom:wave=3,first=600,every=600,alive=3,mix=0,swarm=2500/2500/2500,swarmfirst=15,swarmrest=20,swarmmax=200'
 m['buildings']=[h]; m['vehicles']=m['vehicles'][:1]
 m['missionSettings']['description']='Two Brawlers fire the stock and the anti-swarm 30 mm gun pod into the same swarm.'
-json.dump(m,open('TEST - The Bloom Gun Pod Spectator.json','w'),indent=1)
+json.dump(m,open('[BLOOM] Test - Gun Pod Spectator.json','w'),indent=1)

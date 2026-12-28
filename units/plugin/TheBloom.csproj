@@ -9,7 +9,14 @@
     <Lib Condition="'$(Lib)' == ''">lib</Lib>
     <Audio Condition="'$(Audio)' == ''">..\..\audio</Audio>
     <NobpFile Condition="'$(NobpFile)' == ''">TheBloom.nobp</NobpFile>
+    <DefineConstants Condition="'$(Swarm)' != ''">$(DefineConstants);MERGED</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <!-- release build: -p:Swarm=..\..\swarm\plugin puts the swarm into the same dll -->
+  <ItemGroup Condition="'$(Swarm)' != ''">
+    <Compile Include="$(Swarm)\src\*.cs" LinkBase="Swarm" />
+    <EmbeddedResource Include="$(Swarm)\res\*.*" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(NobpFile)" Condition="Exists('$(NobpFile)')"><LogicalName>TheBloom.TheBloom.nobp</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="art\*.jpg"><LogicalName>TheBloom.art.%(Filename).jpg</LogicalName></EmbeddedResource>

@@ -74,7 +74,7 @@ namespace BloomProbe
             yield return new WaitForSeconds(5f);
             foreach (var a in UnitRegistry.allUnits.OfType<Aircraft>().ToList())
             {
-                var g = a.GetComponentsInChildren<Gun>().FirstOrDefault(x => x.info != null && x.info.weaponName.StartsWith("30mm Rotary Cannon"));
+                var g = a.GetComponentsInChildren<Gun>().FirstOrDefault(x => x.info != null && x.info.weaponName.EndsWith("30mm Rotary Cannon"));
                 Logger.LogInfo($"POD {a.UniqueName}: guns {string.Join(", ", a.GetComponentsInChildren<Gun>().Select(x => x.info?.weaponName))}, stations {string.Join(", ", a.weaponStations.Select(w => w.WeaponInfo?.shortName + " " + w.Ammo))}");
                 if (g == null) continue;
                 var m = ((Transform[])AccessTools.Field(typeof(Gun), "muzzles").GetValue(g))[0];

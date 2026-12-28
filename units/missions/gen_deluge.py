@@ -2,7 +2,7 @@
 # Needs /tmp/fl/g.npy and /tmp/fl/f.npz (10 m ground grid and the time at which the flood is 2 and 10 m deep), made from units/reference/deluge.
 import json, copy, math, random, sys
 import numpy as np
-R='/home/user/nuclear-option---the-bloom/units/'; col=json.load(open(R+'missions/TEST - The Bloom Warren Spectator.json')); src=json.load(open(R+'reference/deluge/Deluge.json'))
+R='/home/user/nuclear-option---the-bloom/units/'; col=json.load(open(R+'missions/[BLOOM] Test - Warren Spectator.json')); src=json.load(open(R+'reference/deluge/Deluge.json'))
 g=np.load('/tmp/fl/g.npy'); f=np.load('/tmp/fl/f.npz'); t10=f['t10']; top=f['top']; S=10
 I=lambda x,z:(int(round((z+12000)/S)),int(round((x+45000)/S))); H=lambda x,z: float(g[I(x,z)])
 P=lambda x,z,up=0.: dict(x=float(x),y=H(x,z)+up,z=float(z)); rot=lambda a: dict(x=0.,y=math.sin(math.radians(a)/2),z=0.,w=math.cos(math.radians(a)/2)); o=dict(IsOverride=False,Value=0.0)
@@ -103,7 +103,7 @@ def write(name,bombers,spare,end):
     m['outcomes'].append(dict(Type='StartObjective',UniqueName='start',objectivesToStart=begin))
     if not bombers: m['aircraft'][0].update(playerControlled=True,playerControlledPriority=1)
     json.dump(m,open(R+'missions/'+name+'.json','w'),indent=1)
-write('TEST - The Bloom Deluge Spectator',35,100,45); write('TEST - The Bloom Deluge',0,0,20)
+write('[BLOOM] Test - Deluge Spectator',35,100,45); write('[BLOOM] Test - Deluge',0,0,20)
 import collections
 print(len(reefs),'reefs',[(round(a),round(p)) for _,_,p,a in reefs]); print(collections.Counter(b['type'] for b in d['buildings']),len(d['scenery']),collections.Counter(v['type'] for v in d['vehicles'])); print('hive',hx,hz,'line',line,'posts',len(posts),[c[0] for c in sorted(cells,key=lambda c:-c[0])[:5]])
 from PIL import Image,ImageDraw

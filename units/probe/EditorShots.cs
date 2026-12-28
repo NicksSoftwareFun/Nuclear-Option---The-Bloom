@@ -109,7 +109,7 @@ namespace BloomProbe
             }
             yield return NodeCheck(editor);
             yield return SideCheck(editor, units);
-            string name = "TEST - Bloom Editor Check";
+            string name = "[BLOOM] Test - Editor Check";
             MissionSaveLoad.SaveMission(MissionManager.CurrentMission, ref name);
             // load the copy again and see that every setting is still there
             if (MissionSaveLoad.TryLoad(new MissionKey(name, MissionGroup.User), out var again, out var fault))

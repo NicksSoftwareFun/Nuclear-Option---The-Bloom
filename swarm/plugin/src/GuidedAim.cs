@@ -7,7 +7,7 @@ namespace TheBloom.Swarm
     /// <summary>
     /// Guided weapons fired at a swarm aim at real creatures (Nick 12-28 16:08). Each missile, rocket or laser beam
     /// picks one live creature near the spot it was aimed at, preferring creatures no other weapon is already on, and
-    /// follows it. When that creature dies it takes the nearest live one. Bombs keep the densest spot of the pack.
+    /// follows it. When that creature dies the shot carries on to the body (its blast still splashes). Bombs keep the densest spot of the pack.
     /// Members are coded as ground index, or -(flyer index + 1) for flock Skates.
     /// </summary>
     internal static class GuidedAim
@@ -27,6 +27,9 @@ namespace TheBloom.Swarm
             int f = -m - 1;
             return f < Flocks.Alive.Length && Flocks.Alive[f] && Flocks.ByCarrier.TryGetValue(carrier, out Flock fl) && Flocks.FlockId[f] == fl.Id;
         }
+
+        /// <summary>Alive at all, whichever pack or flock it is in now (packs split and merge under a flying missile).</summary>
+        public static bool AliveAny(int m) => m >= 0 ? Swarm.IsAlive(m) : (-m - 1 < Flocks.Alive.Length && Flocks.Alive[-m - 1]);
 
         /// <summary>Global position of the body of a member.</summary>
         public static Vector3 Body(int m) => m >= 0 ? Swarm.Pos[m] + Vector3.up * (0.8f * Swarm.SizeScale) : Flocks.Pos[-m - 1];
@@ -128,7 +131,7 @@ namespace TheBloom.Swarm
                 if (target == null || !GuidedAim.IsSwarm(target)) { states.Remove(__instance); if (s.Fuse != null) Object.Destroy(s.Fuse.gameObject); return; }
             }
             long t0 = Prof.Now;
-            bool alive = s.Member != int.MinValue && GuidedAim.Alive(s.Member, target);
+            bool alive = s.Member != int.MinValue && GuidedAim.AliveAny(s.Member);
             // A laser rocket follows the laser: if the lock point has moved away from its creature, take one near the lock.
             if (alive && s.Laser && (GuidedAim.Body(s.Member) - GuidedAim.Anchor(target)).sqrMagnitude > GuidedAim.RepickRadius * GuidedAim.RepickRadius)
             {
@@ -139,12 +142,21 @@ namespace TheBloom.Swarm
             }
             if (!alive)
             {
-                GuidedAim.Release(s.Member);
-                Vector3 from = s.Member != int.MinValue ? s.Last : GuidedAim.Anchor(target);
-                s.Member = GuidedAim.Pick(target, from, GuidedAim.RepickRadius);
-                if (s.Member != int.MinValue && (GuidedAim.Body(s.Member) - from).sqrMagnitude > GuidedAim.RepickRadius * GuidedAim.RepickRadius)
-                    s.Member = int.MinValue; // nothing left near the spot: fly to where the last one was
-                GuidedAim.Take(s.Member);
+                // Nick 16:11: a missile whose creature died keeps going to that spot; its blast still catches the
+                // creatures around the body. Only a missile that never had a creature picks one now.
+                if (s.Member == int.MinValue)
+                {
+                    s.Member = GuidedAim.Pick(target, GuidedAim.Anchor(target), GuidedAim.PickRadius);
+                    GuidedAim.Take(s.Member);
+                    if (s.Member == int.MinValue) { aimPoint = new GlobalPosition(GuidedAim.Anchor(target)); Prof.Add(Prof.Aim, t0); return; }
+                }
+                else
+                {
+                    if (s.Member >= 0 && Swarm.State[s.Member] == CreatureState.Corpse) s.Last = Swarm.Pos[s.Member] + Vector3.up * 0.3f;
+                    aimPoint = new GlobalPosition(s.Last);
+                    Prof.Add(Prof.Aim, t0);
+                    return;
+                }
             }
             if (s.Member != int.MinValue)
             {

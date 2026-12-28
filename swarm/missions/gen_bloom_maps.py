@@ -24,7 +24,7 @@ for a in m['airbases']:
 bloom_side(m, 'Boscali', 'Primeva')
 m['environment'].update(weatherIntensity=0.55, cloudAltitude=1200.0, cloudRandom=0.0, windSpeed=6.0, windTurbulence=0.2, windRandom=0.0)
 storm_o = [{"Type": "FactionScore", "UniqueName": "Storm", "Faction": "Primeva", "DisplayName": "Storm", "Hidden": True,
-            "Outcomes": ["storm", "msg storm"], "score": score("beaten", 2)}]
+            "Outcomes": ["storm", "msg storm"], "score": score("started", 3)}]
 storm_r = [{"Type": "ModifyEnvironment", "UniqueName": "storm", "timeOfDay": {"IsOverride": False, "Value": 0.0},
             "weather": {"IsOverride": True, "Value": 1.0}, "cloudAltitude": {"IsOverride": True, "Value": 700.0},
             "windSpeed": {"IsOverride": True, "Value": 16.0}, "windTurbulence": {"IsOverride": True, "Value": 0.7},

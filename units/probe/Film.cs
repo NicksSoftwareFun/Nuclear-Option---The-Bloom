@@ -261,6 +261,9 @@ namespace BloomProbe
                     {
                         Shoot("mountain throw", mountain, new Vector3(0.75f * ms, 0.22f, 1f), 640f, 170f, 58f, 1f * ms);
                         for (float t = 0f; t < 9f && mountain != null && !mountain.disabled; t += Time.deltaTime) yield return null;
+                        // then along with the rock, from ahead and far enough to see the smoke behind it
+                        var thrown = All("Bloom_HiveBoulder").FirstOrDefault();
+                        if (thrown != null) { Shoot("boulder smoke", thrown, new Vector3(0.9f * ms, 0.2f, 0.7f), 190f, 0f, 60f, 4f * ms); for (float t = 0f; t < 7f && thrown != null && !thrown.disabled; t += Time.deltaTime) yield return null; }
                     }
                     continue;
                 }

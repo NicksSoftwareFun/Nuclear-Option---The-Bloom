@@ -43,11 +43,11 @@ namespace TheBloom.Swarm
         // near zero, which left it gliding with still legs (Nick 12-27, seen in the targeting view).
         private static readonly Vector3[] lastPos = new Vector3[Swarm.Capacity];
         private static readonly float[] legSpeed = new float[Swarm.Capacity], legPhase = new float[Swarm.Capacity], legT = new float[Swarm.Capacity];
-        private static readonly Vector3[] camPts = new Vector3[4];
-        private static readonly float[] planeData = new float[4 * 6 * 4];
+        private static readonly Vector3[] camPts = new Vector3[ViewCams.Max];
+        private static readonly float[] planeData = new float[ViewCams.Max * 6 * 4];
         // Zoom of each camera against a normal 60 degree view: a targeting camera zoomed in on a pack
         // km away sees it as large as a close view, so it gets the full model (Nick 12-27).
-        private static readonly float[] camZoom = new float[4];
+        private static readonly float[] camZoom = new float[ViewCams.Max];
         public static int DrawnFull, DrawnMid, DrawnFar, Culled;
 
         public static void Draw()
@@ -65,9 +65,7 @@ namespace TheBloom.Swarm
             if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
             // Every camera that is drawing (main view, targeting camera...): distance and view tests use the union.
             int ncam = 0;
-            if (cam != null) AddCam(cam, ref ncam);
-            foreach (Camera c in Camera.allCameras)
-                if (ncam < camPts.Length && c != cam) AddCam(c, ref ncam);
+            foreach (Camera c in ViewCams.Get()) AddCam(c, ref ncam);
             float maxDistSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
             float fullSq = Settings.FullDetailDistance.Value * Settings.FullDetailDistance.Value;
             float midSq = Settings.MidDetailDistance.Value * Settings.MidDetailDistance.Value;

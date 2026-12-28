@@ -216,18 +216,16 @@ namespace TheBloom.Swarm
         public static float PacksMs, StepMs;
         /// <summary>Timer ticks: ground read, targets, prune+think, pack moves, step, airborne, flocks, clingers+corpses, ground rays.</summary>
         public static readonly long[] Parts = new long[9];
-        private static readonly Vector3[] camPts = new Vector3[4];
-        private static readonly float[] camZoomD = new float[4];
+        private static readonly Vector3[] camPts = new Vector3[ViewCams.Max];
+        private static readonly float[] camZoomD = new float[ViewCams.Max];
 
         /// <summary>Global positions of the cameras that are drawing (main view, targeting camera...).</summary>
         internal static int CameraPoints(Vector3[] pts)
         {
             Vector3 o = Datum.originPosition;
             int n = 0;
-            Camera main = Camera.main;
-            if (main != null) { camZoomD[n] = SwarmRenderer.Zoom(main); pts[n++] = main.transform.position - o; }
-            foreach (Camera c in Camera.allCameras)
-                if (n < pts.Length && c != main) { camZoomD[n] = SwarmRenderer.Zoom(c); pts[n++] = c.transform.position - o; }
+            foreach (Camera c in ViewCams.Get())
+                if (n < pts.Length) { camZoomD[n] = SwarmRenderer.Zoom(c); pts[n++] = c.transform.position - o; }
             return n;
         }
 

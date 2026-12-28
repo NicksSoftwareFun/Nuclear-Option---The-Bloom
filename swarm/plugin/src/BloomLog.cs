@@ -94,6 +94,7 @@ namespace TheBloom.Swarm
               .Append(SwarmRenderer.RenderMs.ToString("0.00")).Append(" ms\n");
             sb.Append("Killed: bullets ").Append(Swarm.KilledByBullets)
               .Append("  blast ").Append(Swarm.KilledByBlast)
+              .Append("  gas ").Append(Swarm.KilledByGas)
               .Append("  crushed ").Append(Swarm.KilledByCrush)
               .Append("  absorbed ").Append(Swarm.Absorbed).Append('\n');
             sb.Append("Road nodes ").Append(Roads.NodeCount)

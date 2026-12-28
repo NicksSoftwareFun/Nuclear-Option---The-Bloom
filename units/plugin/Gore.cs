@@ -9,7 +9,7 @@ namespace TheBloom
     // Two particle systems are shared by every animal, in the map's own coordinates so they stay put when the world origin moves.
     internal static class Gore
     {
-        private static ParticleSystem drops, mist, wake;
+        private static ParticleSystem drops, mist, wake, gas;
         private static Material dropMat, mistMat, wakeMat;
         private static bool broken;
         private static float lastBurst;
@@ -248,6 +248,54 @@ namespace TheBloom
             Emit(wake, at, speed + UnityEngine.Random.insideUnitSphere * (0.5f + size * 0.05f), size, life, c);
             // sparks that fall out of the thick parts
             if (strong > 0.5f && UnityEngine.Random.value < 0.15f && Seen(at, 3500f)) Emit(drops, at, speed * 2f + UnityEngine.Random.insideUnitSphere * 2.5f, size * UnityEngine.Random.Range(0.015f, 0.035f), UnityEngine.Random.Range(0.9f, 2f), Amber);
+        }
+
+        // Nerve gas, green and yellow. The puffs are thrown from the burst to their places in the cloud and slow down there.
+        private static bool GasReady()
+        {
+            if (!Ready()) return false;
+            if (gas != null) return true;
+            gas = Make("BloomGas", wakeMat, 5000, 0.004f);
+            var drag = gas.limitVelocityOverLifetime; drag.drag = 0.9f; drag.multiplyDragByParticleSize = false; drag.multiplyDragByParticleVelocity = false;
+            var curl = gas.noise; curl.enabled = true; curl.separateAxes = false; curl.strength = 1.2f; curl.frequency = 0.03f; curl.scrollSpeed = 0.2f; curl.octaveCount = 2; curl.quality = ParticleSystemNoiseQuality.Medium;
+            var widen = gas.sizeOverLifetime; widen.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(0.2f, 0.8f), new Keyframe(1f, 1.3f)));
+            var fade = new Gradient();
+            fade.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.8f, 0.85f, 0.7f), 1f) };
+            fade.alphaKeys = new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f) };
+            var tint = gas.colorOverLifetime; tint.color = fade;
+            return true;
+        }
+
+        private static Color32 GasColor()
+        {
+            Color32 c = Color32.Lerp(new Color32(206, 214, 46, 150), new Color32(112, 158, 34, 150), UnityEngine.Random.value);
+            c.a = (byte)UnityEngine.Random.Range(95, 165);
+            return c;
+        }
+
+        private static Vector3 InCloud(Vector3 mid, float radius)
+        {
+            Vector2 flat = UnityEngine.Random.insideUnitCircle * radius * 0.85f;
+            float tall = Mathf.Sqrt(Mathf.Max(0f, 1f - flat.sqrMagnitude / (radius * radius))) * radius * 0.35f;
+            return mid + new Vector3(flat.x, UnityEngine.Random.value * tall + radius * 0.06f, flat.y);
+        }
+
+        internal static void GasBurst(Vector3 at, Vector3 mid, float radius)
+        {
+            if (!Seen(at, 14000f) || !GasReady()) return;
+            for (int i = 0; i < 55; i++)
+                Emit(gas, at + UnityEngine.Random.insideUnitSphere * radius * 0.08f, (InCloud(mid, radius) - at) * 0.9f, radius * UnityEngine.Random.Range(0.45f, 0.75f), UnityEngine.Random.Range(7f, 12f), GasColor());
+            // liquid that has not turned to gas yet
+            for (int i = 0; i < 40; i++)
+                Emit(drops, at, (InCloud(mid, radius) - at) * UnityEngine.Random.Range(0.7f, 1.3f), radius * UnityEngine.Random.Range(0.008f, 0.02f), UnityEngine.Random.Range(0.6f, 1.6f), new Color32(200, 220, 60, 255));
+        }
+
+        internal static void GasPuff(Vector3 mid, float radius)
+        {
+            if (!Seen(mid, 14000f) || !GasReady()) return;
+            Vector3 at = InCloud(mid, radius);
+            Vector3 way = at - mid; way.y = 0f;
+            Emit(gas, at, way.normalized * UnityEngine.Random.Range(0f, 1.5f) + Vector3.up * 0.3f, radius * UnityEngine.Random.Range(0.5f, 0.8f), UnityEngine.Random.Range(7f, 11f), GasColor());
         }
 
         // fewer and wider puffs for a missile that is far away

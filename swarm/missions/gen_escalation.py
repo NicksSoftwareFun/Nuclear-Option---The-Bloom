@@ -55,7 +55,7 @@ def build(name, hard):
                       "globalPosition": {"x": s['x'] + dx, "y": s['y'], "z": s['z'] + dz}, "rotation": quat(yaw),
                       "factoryOptions": {"productionType": st, "productionTime": 0.0}})
             return b
-        B.append(bld("Bloom_Hive", 0, 0, f"Bloom Hive {i + 1}", settings_used if i == 0 else ""))
+        B.append(bld("Bloom_Hive", 0, 0, f"Bloom Hive {i + 1}", settings_used if i == 0 else "bloom:wave=4,first=60,every=30,alive=10,mix=1"))
         B.append(bld("Bloom_SpitterPolyp", -90, -20, f"Bloom Hive {i + 1} Spitter"))
         B.append(bld("Bloom_SporePolyp", 60, 100, f"Bloom Hive {i + 1} Spore Polyp"))
         if i == 0:

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.63")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.64")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -620,9 +620,14 @@ namespace TheBloom
     internal static class DepotPatch
     {
         private static readonly Dictionary<VehicleDepot, bool> waves = new Dictionary<VehicleDepot, bool>();
+        private static bool Native(UnitDefinition d) => d.jsonKey != null && d.jsonKey.StartsWith("Bloom_");
 
-        private static bool Prefix(VehicleDepot __instance, ref bool __result)
+        private static bool Prefix(VehicleDepot __instance, VehicleDefinition vehicleDefinition, ref bool __result)
         {
+            // The game sends a side's reserves out of whichever of its depots is free, so animals walked out of vehicle depots far in the rear, and
+            // tanks could drive out of a hive. A depot only sends out its own kind. The reserve waits when none is left.
+            var house = __instance.attachedUnit;
+            if (Plugin.InGame && vehicleDefinition != null && house != null && house.definition != null && Native(vehicleDefinition) != Native(house.definition)) { __result = false; return false; }
             if (!waves.TryGetValue(__instance, out bool own))
             {
                 foreach (var gone in new List<VehicleDepot>(waves.Keys)) if (gone == null) waves.Remove(gone);

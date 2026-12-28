@@ -43,6 +43,8 @@ namespace TheBloom.Swarm
             public bool Stopped;            // a stop order ended it
             public int Guard;               // swarmguard=n: flocks kept circling each Bloom_ReefSpawner of the Bloom side
             public int GuardSize = 60;      // swarmguardsize: Skates per guard flock
+            public int FlockCap;            // swarmflockcap=n: keep this many roaming flocks up at all times once waves run
+            public string AirCap;           // swarmaircap=GreatSkate:4+Quillback:6: keep this many full Bloom aircraft up
         }
 
         private static Plan plan;
@@ -87,6 +89,53 @@ namespace TheBloom.Swarm
                 Vector3 c = G(u) + new Vector3(Random.Range(-600f, 600f), 180f, Random.Range(-600f, 600f));
                 Flock nf = Flocks.Spawn(c, plan.GuardSize);
                 if (nf != null) { nf.Guard = u; BloomLog.Add($"Guard flock {nf.Id} over {u.unitName} ({have + 1}/{plan.Guard})"); }
+            }
+        }
+
+        // Nick 12-28 21:57: flocks and full units are special and should sit at their caps nearly all the time.
+        // Every 8 s, one roaming flock and one aircraft of each kind come up from a hive while below the cap.
+        private static float capsAt;
+        private static int capTurn;
+        private static void TickCaps(float now)
+        {
+            if (now < capsAt || Wave <= 0 || plan.Stopped) return;
+            capsAt = now + 8f;
+            Unit h = hives.Count > 0 ? hives[capTurn++ % hives.Count] : plan.Source;
+            Vector3 at = h != null && !h.disabled ? G(h) : sourcePos;
+            if (plan.FlockCap > 0)
+            {
+                int roaming = 0;
+                foreach (Flock f in Flocks.All) if (f.Guard == null) roaming++;
+                if (roaming < plan.FlockCap)
+                    Flocks.Spawn(at + new Vector3(Random.Range(-250f, 250f), 160f, Random.Range(-250f, 250f)), Mathf.Clamp(plan.FlockSize, 10, 400));
+            }
+            if (string.IsNullOrEmpty(plan.AirCap) || plan.Source == null) return;
+            FactionHQ hq = plan.Source.NetworkHQ;
+            Spawner sp = NetworkSceneSingleton<Spawner>.i;
+            if (hq == null || sp == null) return;
+            foreach (string part in plan.AirCap.Split('+'))
+            {
+                string[] kv = part.Split(':');
+                if (kv.Length != 2 || !int.TryParse(kv[1], out int cap)) continue;
+                string key = kv[0].StartsWith("Bloom_") ? kv[0] : "Bloom_" + kv[0];
+                int alive = 0;
+                foreach (Unit u in UnitRegistry.allUnits)
+                    if (u != null && !u.disabled && u.NetworkHQ == hq && u.definition != null && u.definition.jsonKey == key) alive++;
+                if (alive >= cap) continue;
+                UnitDefinition def = Carriers.FindByKey(key);
+                if (def == null || def.unitPrefab == null) continue;
+                int ti = Targets.Nearest(at, 1e7f, null);
+                Vector3 toward = ti >= 0 ? Targets.Entries[ti].Pos - at : Vector3.forward;
+                toward.y = 0f;
+                if (toward.sqrMagnitude < 1f) toward = Vector3.forward;
+                toward.Normalize();
+                Vector3 p = at + new Vector3(Random.Range(-300f, 300f), 500f, Random.Range(-300f, 300f));
+                try
+                {
+                    sp.SpawnAircraft(null, def.unitPrefab, new Loadout(), 1f, default(LiveryKey), new GlobalPosition(p),
+                        Quaternion.LookRotation(toward), toward * 90f, null, hq, $"Bloom {def.unitName} {alive + 1}", 0.6f, 0.6f);
+                }
+                catch (System.Exception ex) { SwarmPlugin.Log.LogWarning($"swarmaircap spawn {key} failed: {ex.Message}"); }
             }
         }
 
@@ -335,6 +384,8 @@ namespace TheBloom.Swarm
                     case "swarmflocks": p.Flocks = Ints(v); break;
                     case "swarmflocksize": int.TryParse(v, out p.FlockSize); break;
                     case "swarmair": p.Air = v; break;
+                    case "swarmflockcap": p.FlockCap = Mathf.Clamp((int)F(v, 0f), 0, 64); break;
+                    case "swarmaircap": p.AirCap = v; break;
                     case "swarmguard": p.Guard = Mathf.Clamp((int)F(v, 0f), 0, 8); break;
                     case "swarmguardsize": p.GuardSize = Mathf.Clamp((int)F(v, 60f), 10, 400); break;
                     case "swarmfirst": p.First = F(v, p.First); break;
@@ -435,6 +486,7 @@ namespace TheBloom.Swarm
             if (plan.Held) return;
             RefreshHives(now);
             TickGuards(now);
+            TickCaps(now);
             if (plan.Expand > 0f && !plan.Stopped) Expand(now);
             if (plan.Grow > 0 && !plan.Stopped && Wave > 0 && Wave >= plan.Sizes.Length && toSpawn == 0)
             {

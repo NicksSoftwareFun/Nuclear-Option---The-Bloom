@@ -15205,7 +15205,7 @@
    },
    "capturable": false,
    "factoryOptions": {
-    "productionType": "bloom:wave=8,first=0,every=90,alive=30,mix=1,swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=3/3/4/5/6,swarmflocksize=80,swarmair=GreatSkate:1+Quillback:2,swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60,swarmstartwave=3",
+    "productionType": "bloom:wave=8,first=0,every=30,alive=30,mix=1,swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=2/2/3/3/4,swarmflocksize=80,swarmflockcap=12,swarmaircap=GreatSkate:4+Quillback:6,swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60,swarmstartwave=3",
     "productionTime": 0.0
    }
   },

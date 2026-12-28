@@ -23,9 +23,9 @@ sites = {u['UniqueName']: u for u in json.load(open(SRC))['buildings']}
 HIVES = ['VehicleDepot1_22', 'VehicleDepot1_33', 'VehicleDepot1_20', 'VehicleDepot1_3', 'palalvf1_factory_large_2']
 bos = [(v['globalPosition']['x'], v['globalPosition']['z']) for v in m['vehicles']]
 # Nick 12-28 20:10: no wait before the first swarm wave, so players see it already moving as they take off.
-# Nick 12-28 21:56: more flyers and large animals against the crowd (was 1/1/2/2/2 flocks, no swarmair, 3 animals a wave).
-settings = ("bloom:wave=8,first=90,every=90,alive=30,mix=1,"
-            "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=3/3/4/5/6,swarmflocksize=80,swarmair=GreatSkate:1+Quillback:2,"
+# Nick 12-28 21:56-21:57: flocks and full units are special and stay near their caps (flock cap 12, 4 Great Skates, 6 Quillbacks, 30 large animals).
+settings = ("bloom:wave=8,first=90,every=30,alive=30,mix=1,"
+            "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=2/2/3/3/4,swarmflocksize=80,swarmflockcap=12,swarmaircap=GreatSkate:4+Quillback:6,"
             "swarmexpand=180,swarmexpandmax=14,swarmguard=3,swarmguardsize=60")
 
 # Nick 12-28 17:54: every custom mission starts with [BLOOM] so they sit together in the list. Hard mode is at night and

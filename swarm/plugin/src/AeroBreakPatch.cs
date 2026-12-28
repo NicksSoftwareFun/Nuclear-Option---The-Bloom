@@ -32,3 +32,20 @@ namespace TheBloom.Swarm
         }
     }
 }
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// A Skate flock's carrier is a hidden, kinematic aircraft moved by hand, so the game's lift forces on it do
+    /// nothing. Applying them also logged an error per wing, nose and pylon each physics step ("trying to apply force to
+    /// Bloom_FlockCarrier at too great a distance"), which Blueprinter reported as an error flood in big waves.
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(AeroPart), nameof(AeroPart.ApplyJobFields))]
+    internal static class CarrierAeroPatch
+    {
+        private static bool Prefix(AeroPart __instance)
+        {
+            return __instance == null || __instance.parentUnit == null || !Carriers.Is(__instance.parentUnit);
+        }
+    }
+}

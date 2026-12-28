@@ -188,7 +188,7 @@ namespace TheBloom.Swarm
                 for (int i = 0; i < v; i++) nor[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()) / 127f;
                 var m = new Mesh { name = file + "_" + f };
                 m.vertices = pos;
-                m.normals = nor;
+                m.normals = MeshLod.SafeNormals(nor);
                 m.uv = uv;
                 m.triangles = tris;
                 m.RecalculateBounds();

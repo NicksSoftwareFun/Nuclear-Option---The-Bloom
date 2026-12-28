@@ -1,0 +1,86 @@
+using HarmonyLib;
+using UnityEngine;
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// The local player's own Bloom kills (Nick 12-28 16:57), shown in the corner counter. Kills are counted as the
+    /// change in the swarm's kill totals across one bullet, blast or laser tick fired by the player's aircraft.
+    /// </summary>
+    internal static class KillCredit
+    {
+        public static int Player;
+        public static float LastGain = -10f;
+        public static int LastAmount;
+
+        public static int Snapshot() => Swarm.TotalKilled + Flocks.Killed;
+
+        public static bool IsPlayer(Unit u) => u != null && GameManager.IsLocalAircraft(u);
+
+        public static bool IsPlayer(PersistentID id)
+        {
+            return GameManager.GetLocalAircraft(out Aircraft a) && a != null && a.persistentID == id;
+        }
+
+        public static void Credit(int before)
+        {
+            int n = Snapshot() - before;
+            if (n <= 0) return;
+            Player += n;
+            // Kills close together add up into one flash.
+            LastAmount = Time.unscaledTime - LastGain < 1.2f ? LastAmount + n : n;
+            LastGain = Time.unscaledTime;
+        }
+
+        public static void Clear() { Player = 0; LastGain = -10f; LastAmount = 0; }
+    }
+
+    /// <summary>Remembers whether the blast being applied was set off by the player.</summary>
+    [HarmonyPatch(typeof(DamageEffects), nameof(DamageEffects.BlastFrag))]
+    internal static class BlastCreditPatch
+    {
+        private static void Prefix(PersistentID dealerID, out int __state)
+        {
+            __state = KillCredit.IsPlayer(dealerID) ? KillCredit.Snapshot() : -1;
+        }
+
+        // Runs after the swarm's own BlastFrag postfix (lower priority), so its kills are counted.
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(int __state)
+        {
+            if (__state >= 0) KillCredit.Credit(__state);
+        }
+    }
+
+    [HarmonyPatch(typeof(BulletSim.Bullet), nameof(BulletSim.Bullet.TrajectoryTrace))]
+    internal static class BulletCreditPatch
+    {
+        private static void Prefix(Unit owner, bool visualOnly, out int __state)
+        {
+            __state = !visualOnly && KillCredit.IsPlayer(owner) ? KillCredit.Snapshot() : -1;
+        }
+
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(int __state)
+        {
+            if (__state >= 0) KillCredit.Credit(__state);
+        }
+    }
+
+    [HarmonyPatch(typeof(Laser), "FixedUpdate")]
+    internal static class LaserCreditPatch
+    {
+        private static readonly AccessTools.FieldRef<Weapon, Unit> ownerRef = AccessTools.FieldRefAccess<Weapon, Unit>("attachedUnit");
+
+        private static void Prefix(Laser __instance, out int __state)
+        {
+            __state = KillCredit.IsPlayer(ownerRef(__instance)) ? KillCredit.Snapshot() : -1;
+        }
+
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(int __state)
+        {
+            if (__state >= 0) KillCredit.Credit(__state);
+        }
+    }
+}

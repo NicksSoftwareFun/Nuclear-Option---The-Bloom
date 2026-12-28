@@ -711,6 +711,23 @@ namespace TheBloom.Swarm
             if (plan == null || Wave == 0 || style == null) return;
             var s = new GUIStyle(style) { fontSize = Mathf.RoundToInt(Screen.height / 60f), alignment = TextAnchor.UpperRight };
             GUI.Label(new Rect(Screen.width - 420f, 12f, 400f, 40f), $"Wave {Wave}/{plan.Sizes.Length}   Bloom alive {Swarm.AliveCount + toSpawn}", s);
+            // The player's own kills (Nick 12-28 16:57): the number flashes white and swells when it goes up,
+            // with the gain shown beside it for a moment.
+            float since = Time.unscaledTime - KillCredit.LastGain;
+            float flash = since < 0.6f ? 1f - since / 0.6f : 0f;
+            var k = new GUIStyle(s) { fontSize = Mathf.RoundToInt(Screen.height / 60f * (1f + 0.35f * flash)) };
+            Color baseCol = s.normal.textColor;
+            k.normal.textColor = Color.Lerp(baseCol, Color.white, flash);
+            float y = 12f + Screen.height / 60f * 1.6f;
+            GUI.Label(new Rect(Screen.width - 420f, y, 400f, 60f), $"Your kills {KillCredit.Player}", k);
+            if (since < 1.5f && KillCredit.LastAmount > 0)
+            {
+                var g = new GUIStyle(s) { alignment = TextAnchor.UpperRight };
+                Color gc = Color.white; gc.a = 1f - since / 1.5f;
+                g.normal.textColor = gc;
+                float w = k.CalcSize(new GUIContent($"Your kills {KillCredit.Player}")).x;
+                GUI.Label(new Rect(Screen.width - 420f - w - 12f, y - since * 14f, 400f, 60f), $"+{KillCredit.LastAmount}", g);
+            }
         }
     }
 }

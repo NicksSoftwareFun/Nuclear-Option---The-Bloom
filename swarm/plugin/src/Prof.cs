@@ -83,6 +83,7 @@ namespace TheBloom.Swarm
                 sb.Append($" secondMax={TheBloom.Swarm.Creep.SecondMax * f:0.0} scan={CreepRenderer.ScanTicks * f / frames:0.00} scanMax={CreepRenderer.ScanMax * f:0.0}");
                 TheBloom.Swarm.Creep.SecondMax = 0; CreepRenderer.ScanTicks = 0; CreepRenderer.ScanMax = 0;
             }
+            GameTimers.Append(sb, frames);
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

@@ -129,19 +129,18 @@ namespace TheBloom.Swarm
                 skin = new Material(shader) { enableInstancing = true, name = "BloomSkate" };
                 skin.SetColor("_BaseColor", Color.white);
                 if (albedo != null) { skin.SetTexture("_BaseMap", albedo); skin.SetTexture("_MainTex", albedo); }
-                skin.SetFloat("_Smoothness", 0.35f);
-                skin.SetFloat("_Metallic", 0f);
+                SwarmRenderer.Matte(skin);
                 skin.SetFloat("_Cull", 0f);
                 if (glow != null)
                 {
                     skin.EnableKeyword("_EMISSION");
                     skin.SetTexture("_EmissionMap", glow);
-                    skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
+                    skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 1.1f);
                     skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 }
                 chunkMat = new Material(shader) { enableInstancing = true, name = "BloomChunk" };
                 chunkMat.SetColor("_BaseColor", new Color(0.2f, 0.12f, 0.12f));
-                chunkMat.SetFloat("_Smoothness", 0.6f);
+                SwarmRenderer.Matte(chunkMat);
                 chunkMat.SetFloat("_Cull", 0f);
                 glowMat = new Material(shader) { enableInstancing = true, name = "BloomChunkGlow" };
                 glowMat.SetColor("_BaseColor", new Color(1f, 0.6f, 0.2f));

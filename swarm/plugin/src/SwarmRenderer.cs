@@ -374,13 +374,12 @@ namespace TheBloom.Swarm
                     Texture2D albedo = FlockRenderer.LoadTex("Skitter_albedo.png", false);
                     Texture2D glowTex = FlockRenderer.LoadTex("Skitter_glow.png", false);
                     if (albedo != null) { skin.SetTexture("_BaseMap", albedo); skin.SetTexture("_MainTex", albedo); }
-                    skin.SetFloat("_Smoothness", 0.4f);
-                    skin.SetFloat("_Metallic", 0f);
+                    Matte(skin);
                     if (glowTex != null)
                     {
                         skin.EnableKeyword("_EMISSION");
                         skin.SetTexture("_EmissionMap", glowTex);
-                        skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2.5f);
+                        skin.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 1.1f);
                         skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                     }
                     var all = new List<Mesh>();
@@ -415,13 +414,27 @@ namespace TheBloom.Swarm
             return null;
         }
 
+        /// <summary>
+        /// Matte like the stock vehicles: no sun highlight and no sky reflection. Packed thousands deep, any shine
+        /// added up into a white glare across the whole view (Nick 12-28 16:59).
+        /// </summary>
+        internal static void Matte(Material m)
+        {
+            m.SetFloat("_Smoothness", 0.06f);
+            m.SetFloat("_Glossiness", 0.06f);
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_SpecularHighlights", 0f);
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        }
+
         private static Material MakeMaterial(Shader shader, Color baseColor, Color emission, float smooth)
         {
             var m = new Material(shader) { enableInstancing = true, name = "BloomSwarm" };
             m.SetColor("_BaseColor", baseColor);
             m.SetColor("_Color", baseColor);
-            m.SetFloat("_Smoothness", smooth);
-            m.SetFloat("_Metallic", 0f);
+            Matte(m);
             if (emission.maxColorComponent > 0f)
             {
                 m.EnableKeyword("_EMISSION");

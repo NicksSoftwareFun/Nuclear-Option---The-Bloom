@@ -86,7 +86,7 @@ namespace TheBloom.Swarm
             Demo.Tick();
             Assault.Tick();
             Overrun.Tick();
-            SwarmMarker.Refresh(); HudOutlines.Tick(); KillCredit.Tick(); SwarmShock.Tick();
+            SwarmMarker.Refresh(); HudOutlines.Tick(); KillCredit.Tick(); SwarmShock.Tick(); TheBloom.Swarm.VehicleHold.Tick();
             Nests.Tick(Time.time);
             Prof.Add(Prof.Other, t); t = Prof.Now;
             Waves.Tick();
@@ -137,6 +137,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> StressCap;
         public static ConfigEntry<bool> FrameGuardOn;
         public static ConfigEntry<bool> Garrisons;
+        public static ConfigEntry<bool> VehicleHold;
         public static ConfigEntry<bool> Overrun;
         public static ConfigEntry<bool> SwarmOutlines;
         public static ConfigEntry<float> SwarmOutlineWidth;
@@ -242,6 +243,7 @@ namespace TheBloom.Swarm
             ShowCounter = cfg.Bind(prefix + "Swarm", "ShowWaveCounter", true, "Wave, Bloom alive and your kills in the top corner, in the cockpit view only.");
             SwarmOutlineWidth = cfg.Bind(prefix + "Swarm", "HudOutlineWidth", 3f, "Line weight of the swarm outlines, as a multiple of the HUD's runway line.");
             Overrun = cfg.Bind(prefix + "Swarm", "Overrun", true, "The Bloom capture airbases and depots they have cleared of defenders, and keep a garrison there.");
+            VehicleHold = cfg.Bind(prefix + "Swarm", "VehicleHold", true, "AI ground vehicles fighting the Bloom stop and fire from where they are once a swarm pack is within 120% of their weapon range, instead of driving into it.");
             Garrisons = cfg.Bind(prefix + "Swarm", "Garrisons", true, "Packs leave part of their number behind on ground they have won, roaming slowly and fighting what comes close.");
             FrameGuardOn = cfg.Bind(prefix + "Performance", "FrameGuard", true, "Lower the creature cap while frames are slow, so the game never runs in slow motion. Turn off only for stress tests.");
             LiveCap = cfg.Bind(prefix + "Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");

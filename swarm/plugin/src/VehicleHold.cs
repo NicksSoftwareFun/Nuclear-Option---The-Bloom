@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using NuclearOption.Networking;
+using UnityEngine;
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// Nick 12-28 22:11: AI ground vehicles must not drive into a swarm. A vehicle on a side fighting the Bloom stops
+    /// (the game's own hold-position flag) once a pack is within 120% of its longest weapon range, fires from where it
+    /// stands, and drives on when no pack has been that close for a few seconds. Player hold orders are left alone,
+    /// and only vehicles this class held are ever released.
+    /// </summary>
+    internal static class VehicleHold
+    {
+        private const float RangeFactor = 1.2f;
+        private const float UnarmedRange = 1500f;   // trucks and the like keep this far back
+        private const float ReleaseAfter = 6f;
+        private static readonly Dictionary<GroundVehicle, float> held = new Dictionary<GroundVehicle, float>();
+        private static readonly Dictionary<UnitDefinition, float> ranges = new Dictionary<UnitDefinition, float>();
+        private static readonly List<GroundVehicle> drop = new List<GroundVehicle>();
+        private static readonly List<Vector3> packs = new List<Vector3>();
+        private static float nextAt;
+        private static object mission;
+
+        public static void Tick()
+        {
+            float now = Time.time;
+            if (now < nextAt) return;
+            nextAt = now + 1f;
+            if (!ReferenceEquals(mission, MissionManager.CurrentMission)) { mission = MissionManager.CurrentMission; held.Clear(); }
+            if (!Settings.VehicleHold.Value) { ReleaseAll(); return; }
+            if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
+
+            packs.Clear();
+            foreach (Pack p in Director.Packs)
+                if (!p.Dead && p.Members.Count > 0) packs.Add(p.Centroid);
+
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (!(u is GroundVehicle v) || u.disabled || Carriers.Is(u) || u.NetworkHQ == null) continue;
+                if (u.definition != null && u.definition.jsonKey != null && u.definition.jsonKey.StartsWith("Bloom_")) continue;
+                bool ours = held.ContainsKey(v);
+                if (!ours && (v.GetHoldPosition() || v.GetHoldOrderedByPlayer())) continue; // a player or the mission holds it
+                if (!Targets.IsEnemyHQ(u.NetworkHQ)) continue;
+                float r = Range(u) * RangeFactor;
+                Vector3 g = u.transform.position - Datum.originPosition;
+                bool near = false;
+                for (int k = 0; k < packs.Count && !near; k++)
+                {
+                    float dx = packs[k].x - g.x, dz = packs[k].z - g.z;
+                    if (dx * dx + dz * dz < r * r) near = true;
+                }
+                if (near)
+                {
+                    if (!ours) { v.SetHoldPosition(true); BloomLog.Add($"Hold: {u.unitName} stops, swarm inside {r:0} m"); }
+                    held[v] = now;
+                }
+                else if (ours && now - held[v] > ReleaseAfter) drop.Add(v);
+            }
+            foreach (var kv in held) if (kv.Key == null || ((Unit)kv.Key).disabled) drop.Add(kv.Key);
+            foreach (GroundVehicle v in drop)
+            {
+                held.Remove(v);
+                if (v != null && !((Unit)v).disabled && !v.GetHoldOrderedByPlayer()) v.SetHoldPosition(false);
+            }
+            drop.Clear();
+        }
+
+        private static void ReleaseAll()
+        {
+            foreach (var kv in held) if (kv.Key != null && !((Unit)kv.Key).disabled && !kv.Key.GetHoldOrderedByPlayer()) kv.Key.SetHoldPosition(false);
+            held.Clear();
+        }
+
+        private static float Range(Unit u)
+        {
+            UnitDefinition d = u.definition;
+            if (d != null && ranges.TryGetValue(d, out float r)) return r;
+            r = 0f;
+            if (u.weaponStations != null)
+                foreach (WeaponStation s in u.weaponStations)
+                    if (s != null && s.WeaponInfo != null)
+                        r = Mathf.Max(r, s.WeaponInfo.targetRequirements.maxRange);
+            if (r < 1f) r = UnarmedRange;
+            if (d != null) ranges[d] = r;
+            return r;
+        }
+    }
+}

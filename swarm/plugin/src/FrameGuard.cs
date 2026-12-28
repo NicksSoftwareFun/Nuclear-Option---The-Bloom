@@ -6,7 +6,7 @@ namespace TheBloom.Swarm
     /// Keeps the frame time out of the range where the game runs in slow motion. Past about 100 ms a frame
     /// Unity stops catching up its fixed physics steps, so game time falls behind real time. Nick will not
     /// accept slow motion (12-28), so the creature cap follows the frame time: no new creatures when frames
-    /// pass TargetMs, and unseen far creatures are quietly retired when frames pass HardMs.
+    /// pass TargetMs, and crowd creatures furthest from the player (unseen) are quietly retired when frames pass HardMs.
     /// </summary>
     public static class FrameGuard
     {
@@ -56,20 +56,45 @@ namespace TheBloom.Swarm
             if (avgMs > HardMs && alive > Limit) Retire(Mathf.Min(alive - Limit, Mathf.Max(100, alive / 200)));
         }
 
-        // Removes far creatures that no camera drew in the last second, without corpses. Starts at a
-        // moving point so no single pack takes all the losses.
-        private static int cursor;
+        // Removes crowd creatures (the weakest ground Bloom) furthest from the player first, skipping any a camera
+        // drew in the last second (Nick 12-28). Distances go into 64 bands; the furthest bands are emptied first.
+        private static readonly int[] band = new int[Swarm.Capacity];
+        private static readonly int[] bandCount = new int[64];
         private static void Retire(int n)
         {
             int hw = Swarm.HighWater;
-            if (hw == 0) return;
+            if (hw == 0 || n <= 0) return;
+            CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
+            Camera cam = csm != null ? csm.mainCamera : Camera.main;
+            Vector3 cg = cam != null ? cam.transform.position - Datum.originPosition : Swarm.Pos[0];
             int recent = Par.Frame - 60;
-            for (int t = 0; t < hw && n > 0; t++)
+            float maxD2 = 1f;
+            for (int i = 0; i < hw; i++)
             {
-                cursor = (cursor + 7919) % hw;
-                int i = cursor;
-                if (!Swarm.Far[i] || Swarm.State[i] != CreatureState.Moving) continue;
-                if (SwarmRenderer.SeenFrame[i] > recent) continue;
+                if (Swarm.State[i] != CreatureState.Moving) continue;
+                float dx = Swarm.Pos[i].x - cg.x, dz = Swarm.Pos[i].z - cg.z;
+                float d2 = dx * dx + dz * dz;
+                if (d2 > maxD2) maxD2 = d2;
+            }
+            float maxD = Mathf.Sqrt(maxD2);
+            System.Array.Clear(bandCount, 0, 64);
+            for (int i = 0; i < hw; i++)
+            {
+                band[i] = -1;
+                if (Swarm.State[i] != CreatureState.Moving || SwarmRenderer.SeenFrame[i] > recent) continue;
+                float dx = Swarm.Pos[i].x - cg.x, dz = Swarm.Pos[i].z - cg.z;
+                int b = Mathf.Min(63, (int)(Mathf.Sqrt(dx * dx + dz * dz) / maxD * 64f));
+                band[i] = b;
+                bandCount[b]++;
+            }
+            // Lowest band that still has to go, given how many are needed.
+            int cut = 63, have = 0;
+            while (cut > 0 && have + bandCount[cut] < n) { have += bandCount[cut]; cut--; }
+            int fromCut = n - have;
+            for (int i = 0; i < hw && n > 0; i++)
+            {
+                if (band[i] < cut) continue;
+                if (band[i] == cut) { if (fromCut <= 0) continue; fromCut--; }
                 Swarm.Retire(i);
                 Retired++;
                 n--;

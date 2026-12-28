@@ -15,6 +15,7 @@ namespace TheBloom.Swarm
         private const float RangeFactor = 1.2f;
         private const float UnarmedRange = 1500f;   // trucks and the like keep this far back
         private const float ReleaseAfter = 6f;
+        private const float MaxRange = 4000f;       // hold distance never beyond this
         private static readonly Dictionary<GroundVehicle, float> held = new Dictionary<GroundVehicle, float>();
         private static readonly Dictionary<UnitDefinition, float> ranges = new Dictionary<UnitDefinition, float>();
         private static readonly List<GroundVehicle> drop = new List<GroundVehicle>();
@@ -79,9 +80,11 @@ namespace TheBloom.Swarm
             r = 0f;
             if (u.weaponStations != null)
                 foreach (WeaponStation s in u.weaponStations)
-                    if (s != null && s.WeaponInfo != null)
+                    // Only weapons that can hit ground targets: a radar SAM's air range would stop it tens of km out.
+                    if (s != null && s.WeaponInfo != null && s.WeaponInfo.effectiveness.antiSurface > 0.1f)
                         r = Mathf.Max(r, s.WeaponInfo.targetRequirements.maxRange);
             if (r < 1f) r = UnarmedRange;
+            r = Mathf.Min(r, MaxRange / RangeFactor); // artillery would otherwise park many km back
             if (d != null) ranges[d] = r;
             return r;
         }

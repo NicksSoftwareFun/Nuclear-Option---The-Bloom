@@ -154,6 +154,7 @@ namespace TheBloom.Swarm
             var cmdSlice = commands.GetSubArray(0, n);
             var hitSlice = hits.GetSubArray(0, n);
             handle = RaycastCommand.ScheduleBatch(cmdSlice, hitSlice, 32, 1, default(JobHandle));
+            JobHandle.ScheduleBatchedJobs(); // start the workers now rather than at the next sync point
             pending = true;
         }
 

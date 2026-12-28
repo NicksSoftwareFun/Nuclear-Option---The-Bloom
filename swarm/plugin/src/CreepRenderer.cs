@@ -249,6 +249,7 @@ namespace TheBloom.Swarm
                 for (int x = 0; x < N; x++)
                     rayCmds[z * N + x] = new RaycastCommand(new Vector3(bx + x * Step + origin.x, 4000f + origin.y, bz + z * Step + origin.z), Vector3.down, q, 8000f);
             rayJob = RaycastCommand.ScheduleBatch(rayCmds, rayHits, 64, 1, default(JobHandle));
+            JobHandle.ScheduleBatchedJobs();
             rayChunk = c;
         }
 

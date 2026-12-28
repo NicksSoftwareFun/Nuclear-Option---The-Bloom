@@ -57,6 +57,8 @@ namespace TheBloom.Swarm
         private static readonly float[] sx = new float[Swarm.Capacity], sz = new float[Swarm.Capacity];
         private static readonly byte[] sClinging = new byte[Swarm.Capacity];
         private static int sortedCount;
+        private static readonly int[] RingX = { 0, 1, -1, 0, 0, 1, -1, 1, -1 };
+        private static readonly int[] RingZ = { 0, 0, 0, 1, -1, 1, 1, -1, -1 };
 
         /// <summary>
         /// Lays the creatures of the last Build out by grid cell, so the spacing passes read neighbours from
@@ -111,19 +113,21 @@ namespace TheBloom.Swarm
                     int cx = (int)System.Math.Floor(px * ic), cz = (int)System.Math.Floor(pz * ic);
                     float dx = 0f, dz = 0f;
                     int touching = 0;
-                    for (int ox = -1; ox <= 1 && touching < 14; ox++)
+                    // Own cell first, then the ring, at most 8 contacts read per cell and 16 in all, so a packed
+                    // cell cannot make the push lean to one side.
+                    for (int oc = 0; oc < 9 && touching < 16; oc++)
                     {
-                        for (int oz = -1; oz <= 1; oz++)
                         {
-                            int hb = Hash(cx + ox, cz + oz);
+                            int hb = Hash(cx + RingX[oc], cz + RingZ[oc]);
                             int e = bucketStart[hb + 1];
-                            for (int q = bucketStart[hb]; q < e; q++)
+                            int inCell = 0;
+                            for (int q = bucketStart[hb]; q < e && inCell < 8; q++)
                             {
                                 if (q == k) continue;
                                 float ex = px - sx[q], ez = pz - sz[q];
                                 float d2 = ex * ex + ez * ez;
                                 if (d2 >= minSq) continue;
-                                touching++;
+                                touching++; inCell++;
                                 if (d2 < 1e-6f)
                                 {
                                     // Exactly on top of each other: split on a stable axis.

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.50")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.51")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {

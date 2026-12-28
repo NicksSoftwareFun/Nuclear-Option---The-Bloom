@@ -124,7 +124,11 @@ namespace TheBloom.Swarm
                     if (best == float.MaxValue && ncam > 0) continue;
                     if (!seen) continue;
                     SeenFrame[i] = frame;
-                    int lod = best < fullSq ? 0 : best < midSq ? 1 : 2;
+                    // Each creature switches model at its own distance (within about 25%), so there is no line
+                    // across the crowd where they all change at once.
+                    float jit = 0.78f + ((((uint)i * 2654435761u) >> 16) & 1023) / 1023f * 0.44f;
+                    float bj = best * jit;
+                    int lod = bj < fullSq ? 0 : bj < midSq ? 1 : 2;
 
                     float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 2.25f ? 140f : 8f);
                     uint hz = (uint)i * 2654435761u;
@@ -388,7 +392,7 @@ namespace TheBloom.Swarm
                     if (strafe != null) all.AddRange(strafe);
                     if (idle != null) all.AddRange(idle);
                     nb = all.Count;
-                    Mesh[] mid = MeshLod.Simplify(all, 14f), far = MeshLod.Simplify(all, 6f);
+                    Mesh[] mid = MeshLod.Simplify(all, 22f), far = MeshLod.Simplify(all, 9f); // finer than before (14/6) so the switch shows less
                     bucketMesh = new Mesh[nb * 3];
                     for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
                     bucketCount = new int[nb * 3]; bucketStart = new int[nb * 3]; bucketFill = new int[nb * 3];

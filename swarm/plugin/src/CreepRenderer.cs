@@ -122,13 +122,20 @@ namespace TheBloom.Swarm
             }
             else
             {
-                // One rebuild per frame at most.
+                // One rebuild per frame at most: the dirty chunk nearest the camera. Taking the first dirty one
+                // in dictionary order starved the rest, which then stood as hard-edged squares (68k film).
+                Camera bc = Camera.main;
+                Vector3 bcg = bc != null ? bc.transform.position - Datum.originPosition : Vector3.zero;
+                Chunk pick = null;
+                float pd = float.MaxValue;
                 foreach (Chunk c in chunks.Values)
-                    if (c.Dirty)
-                    {
-                        if (c.H == null) ScheduleGround(c); else Build(c);
-                        break;
-                    }
+                {
+                    if (!c.Dirty) continue;
+                    float dx = (c.Cx + 0.5f) * ChunkSize - bcg.x, dz = (c.Cz + 0.5f) * ChunkSize - bcg.z;
+                    float d = dx * dx + dz * dz - (c.Go == null ? 4e6f : 0f); // never-built chunks first nearby
+                    if (d < pd) { pd = d; pick = c; }
+                }
+                if (pick != null) { if (pick.H == null) ScheduleGround(pick); else Build(pick); }
             }
             Vector3 origin = Datum.originPosition;
             bool moved = origin != placedOrigin;
@@ -219,7 +226,7 @@ namespace TheBloom.Swarm
                     chunks[kv.Key] = c;
                 }
                 c.Sum = kv.Value.x;
-                if (Mathf.Abs(kv.Value.x - c.BuiltSum) > 0.6f) c.Dirty = true;
+                if (Mathf.Abs(kv.Value.x - c.BuiltSum) > Mathf.Max(0.6f, 0.08f * c.BuiltSum)) c.Dirty = true;
                 c.Fresh = kv.Value.x > 0f ? kv.Value.y / kv.Value.x : 0f;
                 if (c.Renderer != null)
                 {

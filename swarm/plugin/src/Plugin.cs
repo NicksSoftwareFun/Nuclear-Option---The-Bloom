@@ -46,11 +46,13 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierAeroPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(CarrierSupplyPatch), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierAeroPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>
         /// <param name="sectionPrefix">Prefix for config sections, e.g. "Swarm." when sharing a config file.</param>
+        public static Harmony HarmonyRef;
+
         public static void Init(GameObject host, ConfigFile cfg, ManualLogSource log, Harmony harmony, string sectionPrefix)
         {
             Log = log;
@@ -61,6 +63,7 @@ namespace TheBloom.Swarm
                 catch (System.Exception ex) { Log.LogError($"Patch {t.Name} failed: {ex}"); }
             }
             Runner = host.AddComponent<SwarmRunner>();
+            HarmonyRef = harmony;
             Log.LogInfo($"The Bloom Swarm {Version} loaded");
         }
     }
@@ -73,6 +76,7 @@ namespace TheBloom.Swarm
 
         private void Update()
         {
+            if (Time.frameCount > 2) OtherMods.Once(SwarmCore.HarmonyRef);
             Prof.FixedEnd();
             Par.Frame++;
             long t = Prof.Now;

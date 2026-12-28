@@ -11,6 +11,7 @@
     <NobpFile Condition="'$(NobpFile)' == ''">TheBloom.nobp</NobpFile>
     <DefineConstants Condition="'$(Swarm)' != ''">$(DefineConstants);MERGED</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>none</DebugType>
   </PropertyGroup>
   <!-- release build: -p:Swarm=..\..\swarm\plugin puts the swarm into the same dll -->
   <ItemGroup Condition="'$(Swarm)' != ''">

@@ -157,8 +157,49 @@ namespace TheBloom
     {
         private static void Postfix(Aircraft __instance)
         {
-            if (Plugin.InGame && Flyer.Is(__instance) && !Flyer.IsCarrier(__instance)) Flyer.Add(__instance);
+            if (!Plugin.InGame || !Flyer.Is(__instance)) return;
+            Senses.Dull(__instance);
+            if (!Flyer.IsCarrier(__instance)) Flyer.Add(__instance);
         }
+    }
+
+    // Bloom flyers hunt by eye. The stock airframes they are made from bring a radar along, so it is taken out of sight
+    // of the game: no radar search, no warning tone for the hunted, nothing to home on. The eyes of the same part stay.
+    internal static class Senses
+    {
+        private const float Sight = 4000f;
+        private static readonly AccessTools.FieldRef<TargetDetector, float> range = AccessTools.FieldRefAccess<TargetDetector, float>("visualRange"), zoom = AccessTools.FieldRefAccess<TargetDetector, float>("magnification");
+        private static readonly AccessTools.FieldRef<TargetDetector, bool> shared = AccessTools.FieldRefAccess<TargetDetector, bool>("shared");
+        private static readonly AccessTools.FieldRef<Aircraft, TargetDetector> spare = AccessTools.FieldRefAccess<Aircraft, TargetDetector>("defaultRadar");
+
+        internal static void Dull(Aircraft a)
+        {
+            foreach (var r in a.GetComponentsInChildren<Radar>(true))
+            {
+                r.RadarParameters.maxRange = 0f;
+                shared(r) = false;
+                if (a.NetworkHQ != null) a.NetworkHQ.DeregisterRadar(r);
+                if (Flyer.IsCarrier(a)) continue;
+                range(r) = Mathf.Max(range(r), Sight);
+                zoom(r) = Mathf.Max(zoom(r), 1f);
+            }
+            a.radar = null;
+            spare(a) = null;
+        }
+    }
+
+    // an animal carries no flares
+    [HarmonyPatch(typeof(FlareEjector), nameof(FlareEjector.Fire))]
+    internal static class NoFlarePatch
+    {
+        private static bool Prefix(FlareEjector __instance) => !Flyer.Is(__instance.aircraft);
+    }
+
+    // nor a radar jammer
+    [HarmonyPatch(typeof(RadarJammer), nameof(RadarJammer.Fire))]
+    internal static class NoJammerPatch
+    {
+        private static bool Prefix(RadarJammer __instance) => !Flyer.Is(__instance.aircraft);
     }
 
     // an animal has no ejection seat

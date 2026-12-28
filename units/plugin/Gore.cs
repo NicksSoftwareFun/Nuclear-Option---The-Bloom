@@ -99,8 +99,18 @@ namespace TheBloom
 
         internal static bool Seen(Vector3 at, float far)
         {
+            return Gap(at) < far;
+        }
+
+        // a second camera that looks at the scene beside the player's own
+        internal static Transform Second;
+
+        // metres to the nearest eye
+        internal static float Gap(Vector3 at)
+        {
             var c = CameraStateManager.i != null ? CameraStateManager.i.mainCamera : null;
-            return c == null || (c.transform.position - at).sqrMagnitude < far * far;
+            float d = c != null ? (c.transform.position - at).magnitude : 0f;
+            return Second != null ? Mathf.Min(d, (Second.position - at).magnitude) : d;
         }
 
         // big is the length of the animal in metres
@@ -237,8 +247,7 @@ namespace TheBloom
         // fewer and wider puffs for a missile that is far away
         internal static float Thin(Vector3 at)
         {
-            var c = CameraStateManager.i != null ? CameraStateManager.i.mainCamera : null;
-            return c == null ? 1f : Mathf.Clamp((c.transform.position - at).magnitude / 2500f, 1f, 3f);
+            return Mathf.Clamp(Gap(at) / 2500f, 1f, 3f);
         }
 
         // the smear around an artillery glob, seen from far away

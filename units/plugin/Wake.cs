@@ -18,6 +18,8 @@ namespace TheBloom
             { "Bloom_AcidSac", new Look(2.2f, 6f, 3f, 0.8f) },
         };
 
+        private static bool told;
+
         private Missile body;
         private Look look;
         private Vector3 last;
@@ -27,7 +29,8 @@ namespace TheBloom
         {
             if (m.definition == null || m.definition.jsonKey == null || !looks.TryGetValue(m.definition.jsonKey, out var look)) return;
             // whatever smoke the stock weapon had that this one was copied from
-            foreach (var t in m.GetComponentsInChildren<TrailEmitter>(true)) t.enabled = false;
+            int stock = 0;
+            foreach (var t in m.GetComponentsInChildren<TrailEmitter>(true)) { t.enabled = false; stock++; }
             foreach (var p in m.GetComponentsInChildren<ParticleSystem>(true)) { p.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); p.GetComponent<ParticleSystemRenderer>().enabled = false; }
             foreach (var r in m.GetComponentsInChildren<TrailRenderer>(true)) r.enabled = false;
             var w = m.gameObject.AddComponent<Wake>();
@@ -36,6 +39,7 @@ namespace TheBloom
             w.seed = Random.value * 500f;
             w.last = Datum.origin.InverseTransformPoint(m.transform.position);
             w.next = look.step;
+            if (!told) { told = true; Plugin.Log.LogInfo($"Amber smoke on {m.definition.jsonKey}, {stock} stock trails off"); }
         }
 
         private void Update()

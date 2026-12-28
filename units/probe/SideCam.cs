@@ -64,6 +64,9 @@ namespace BloomProbe
                 mine.renderShadows = true;
                 mine.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
                 drawn = false;
+                // the mod draws its blood and smoke only near a camera it knows about
+                var gore = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("TheBloom.Gore")).FirstOrDefault(t => t != null);
+                gore?.GetField("Second", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, cam.transform);
             }
             else if (drawn && Time.time >= next && waiting < 4) { next = Time.time + Step; Save(); }
             cam.nearClipPlane = main.nearClipPlane;

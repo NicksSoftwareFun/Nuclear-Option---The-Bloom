@@ -64,7 +64,6 @@ namespace TheBloom
 
         private void LateUpdate()
         {
-            var cam = CameraStateManager.i != null ? CameraStateManager.i.mainCamera : null;
             var list = bulletsOf(sim);
             foreach (var s in shots) s.live = false;
             foreach (var b in list)
@@ -92,15 +91,15 @@ namespace TheBloom
                     continue;
                 }
                 at += s.speed * ahead;
-                Draw(s, at, cam);
+                Draw(s, at);
                 if (drop && look.kind != Kind.Spine && (look.kind != Kind.Stream || Random.value < 0.12f)) Gore.Drip(at, s.speed, look.size, look.kind == Kind.Spore);
             }
         }
 
-        private void Draw(Shot s, Vector3 at, Camera cam)
+        private void Draw(Shot s, Vector3 at)
         {
             float age = Time.time - s.born, t = age + s.seed;
-            float far = cam != null ? (cam.transform.position - at).magnitude : 0f;
+            float far = Gore.Gap(at);
             // it swells as it leaves the mouth, and never shrinks to nothing in the distance
             float size = Mathf.Max(look.size, far * 0.004f) * Mathf.Clamp01(0.35f + age * 4f);
             var fly = Quaternion.LookRotation(s.speed.sqrMagnitude > 0.01f ? s.speed : Vector3.forward);

@@ -82,7 +82,7 @@ namespace TheBloom.Swarm
             Demo.Tick();
             Assault.Tick();
             Overrun.Tick();
-            SwarmMarker.Refresh();
+            SwarmMarker.Refresh(); HudOutlines.Tick();
             Nests.Tick(Time.time);
             Prof.Add(Prof.Other, t); t = Prof.Now;
             Waves.Tick();

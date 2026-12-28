@@ -223,7 +223,7 @@ namespace TheBloom.Swarm
 
         private static GameObject mapZone;
         // Radius drawn on the map: the hive and its first creep, and large enough to read at map scale.
-        private const float MapZoneRadius = 400f;
+        private const float MapZoneRadius = 2000f; // Nick 17:13: 5x, readable without zooming the map
 
         private static void ShowMapZone(Vector3 g)
         {

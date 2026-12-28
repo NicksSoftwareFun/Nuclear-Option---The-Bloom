@@ -84,6 +84,14 @@ namespace TheBloom.Swarm
             o.Seen = frame;
         }
 
+        public static bool MembersOf(Unit u, out List<int> members, out bool air)
+        {
+            air = false; members = null;
+            if (u == null || !packOf.TryGetValue(u, out members) || members.Count == 0) return false;
+            isFlock.TryGetValue(u, out air);
+            return true;
+        }
+
         /// <summary>Called by the marker patch: true when this marker is drawn as an outline instead.</summary>
         public static bool Take(Unit u, Color col)
         {
@@ -372,9 +380,13 @@ namespace TheBloom.Swarm
     {
         private static void Postfix(Unit unit, ref global::NuclearOption.PhysicalHUD.PhysicalHUDMarkerManager.MarkerInput __result)
         {
-            if (__result.drawState == 0 || __result.isSelected != 0 || !Carriers.Is(unit)) return;
+            if (__result.drawState == 0 || !Carriers.Is(unit)) return;
+            if (Settings.SwarmOutlines != null && !Settings.SwarmOutlines.Value) return;
+            if (!SwarmMarker.MembersOf(unit, out List<int> members, out bool air)) return;
             Vector4 c = __result.color;
-            if (SwarmMarker.Take(unit, new Color(c.x, c.y, c.z, 1f))) __result.color = new Vector4(c.x, c.y, c.z, 0f);
+            // The outline replaces the diamond, selected or not; a selected swarm's outline turns the selected colour.
+            HudOutlines.Mark(unit, members, air, new Color(c.x, c.y, c.z, 1f), __result.isSelected != 0);
+            __result.color = new Vector4(c.x, c.y, c.z, 0f);
         }
     }
 }

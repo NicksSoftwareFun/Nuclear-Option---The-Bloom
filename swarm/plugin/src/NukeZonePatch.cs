@@ -22,6 +22,8 @@ namespace TheBloom.Swarm
             try
             {
                 if (Added || __instance == null || !__instance.LocalSim || __instance.NetworkHQ == null) return;
+                // Only in a game with the Bloom in it: elsewhere free-fall nukes keep the stock behaviour (no zone).
+                if (Swarm.AliveCount == 0 && Flocks.AliveCount == 0 && Carriers.Count == 0) return;
                 float yield = yieldRef(__instance);
                 if (yield <= 100000f) return;
                 Rigidbody rb = __instance.rb;

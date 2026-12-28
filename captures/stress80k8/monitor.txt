@@ -1,0 +1,37 @@
+19:30:49 pid 42516
+19:31:39 command written
+19:32:01 pressed M to close map (hwnd 21826136)
+19:32:01 screenshot 0 min, RAM 3.08 GB
+19:32:01 GPU at 0.0 min: 52 %, 5029 MiB
+19:33:02 screenshot 1 min, RAM 3.22 GB
+19:34:03 screenshot 2 min, RAM 3.31 GB
+19:35:04 screenshot 3 min, RAM 3.41 GB
+19:36:05 screenshot 4 min, RAM 3.46 GB
+19:37:05 screenshot 5 min, RAM 3.53 GB
+19:37:05 GPU at 5.1 min: 34 %, 5060 MiB
+19:38:06 screenshot 6 min, RAM 3.58 GB
+19:39:07 screenshot 7 min, RAM 3.61 GB
+19:40:08 screenshot 8 min, RAM 3.63 GB
+19:41:08 screenshot 9 min, RAM 3.63 GB
+19:42:09 screenshot 10 min, RAM 3.62 GB
+19:42:09 GPU at 10.1 min: 30 %, 5068 MiB
+19:43:10 screenshot 11 min, RAM 3.62 GB
+19:44:11 screenshot 12 min, RAM 3.64 GB
+19:45:02 screenshot 13 min, RAM 3.64 GB
+19:46:02 screenshot 14 min, RAM 3.69 GB
+19:47:03 screenshot 15 min, RAM 3.72 GB
+19:47:03 GPU at 15.0 min: 28 %, 5057 MiB
+19:48:04 screenshot 16 min, RAM 3.74 GB
+19:49:05 screenshot 17 min, RAM 3.74 GB
+19:50:06 screenshot 18 min, RAM 3.73 GB
+19:51:07 screenshot 19 min, RAM 3.76 GB
+19:52:07 screenshot 20 min, RAM 3.75 GB
+19:52:07 GPU at 20.1 min: 29 %, 5061 MiB
+19:53:08 screenshot 21 min, RAM 3.77 GB
+19:54:09 screenshot 22 min, RAM 3.80 GB
+19:55:10 screenshot 23 min, RAM 3.80 GB
+19:56:11 screenshot 24 min, RAM 3.82 GB
+19:57:01 screenshot 25 min, RAM 3.81 GB
+19:57:01 GPU at 25.0 min: 20 %, 5051 MiB
+19:57:11 STOP: 25 minutes at 25.2 min; peak RAM 3.82 GB
+19:57:21 closed pid 42516; remaining {}

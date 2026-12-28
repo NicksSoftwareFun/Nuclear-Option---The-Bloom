@@ -60,6 +60,7 @@ namespace TheBloom
 
         internal string Verb = "start";
         internal readonly Dictionary<string, int> Set = new Dictionary<string, int>();
+        internal readonly List<KeyValuePair<string, string>> More = new List<KeyValuePair<string, string>>(); // written by hand in the mission file, for the swarm
 
         internal static Orders Read(string text)
         {
@@ -73,6 +74,7 @@ namespace TheBloom
                 if (key == "do") { if (Array.IndexOf(Verbs, value) >= 0) o.Verb = value; continue; }
                 var e = Array.Find(Entries, x => x.key == key);
                 if (e != null && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) o.Set[key] = Mathf.Clamp(v, e.min, e.max);
+                else if (key.StartsWith("swarm")) o.More.Add(new KeyValuePair<string, string>(key, value));
             }
             return o;
         }
@@ -81,6 +83,7 @@ namespace TheBloom
         {
             string t = Nodes.Mark + "do=" + Verb;
             foreach (var e in Entries) if (Set.TryGetValue(e.key, out int v)) t += "," + e.key + "=" + v.ToString(CultureInfo.InvariantCulture);
+            foreach (var p in More) if (!Set.ContainsKey(p.Key)) t += "," + p.Key + "=" + p.Value;
             return t;
         }
     }
@@ -151,7 +154,7 @@ namespace TheBloom
         private static bool looked;
         private static MethodInfo swarmOrder, swarmBeaten, swarmDone;
         private static FieldInfo swarmWave;
-        private static PropertyInfo swarmAlive, swarmKilled;
+        private static PropertyInfo swarmAlive, swarmKilled, swarmCounts;
 
         private static void Look()
         {
@@ -166,6 +169,7 @@ namespace TheBloom
             swarmWave = t.GetField("Wave", f);
             swarmAlive = t.GetProperty("Alive", f);
             swarmKilled = t.GetProperty("Killed", f);
+            swarmCounts = t.GetProperty("Counts", f);
             Plugin.Log.LogInfo("Bloom nodes: swarm plugin found, orders " + (swarmOrder != null ? "supported" : "not supported by this version"));
         }
 
@@ -200,6 +204,7 @@ namespace TheBloom
             // the swarm reads "wave" as the number of waves, here it is the number of large animals in one
             var crowd = new Orders { Verb = o.Verb };
             foreach (var p in o.Set) if (p.Key != "wave" && p.Key != "alive") crowd.Set[p.Key] = p.Value;
+            crowd.More.AddRange(o.More);
             try { swarmOrder.Invoke(null, new object[] { u, crowd.ToString().Substring(Nodes.Mark.Length) }); }
             catch (Exception e) { Plugin.Log.LogError("Bloom waves, swarm: " + (e.InnerException ?? e)); }
         }
@@ -229,12 +234,16 @@ namespace TheBloom
 
         private static int SwarmWave { get { Look(); return swarmWave != null ? (int)swarmWave.GetValue(null) : 0; } }
 
-        internal static bool Started(int wave) => SwarmWave >= wave || WaveSwitch.All.Any(w => w.Sent >= wave);
+        // Where a swarm comes in waves, those are the waves a mission asks about. The hives send their large animals far more often.
+        private static bool SwarmCounts { get { Look(); return swarmCounts != null && (bool)swarmCounts.GetValue(null); } }
+
+        internal static bool Started(int wave) => SwarmCounts ? SwarmWave >= wave : SwarmWave >= wave || WaveSwitch.All.Any(w => w.Sent >= wave);
 
         internal static bool Beaten(int wave)
         {
             if (!Started(wave)) return false;
             if (SwarmWave > 0 && (swarmBeaten == null || !(bool)swarmBeaten.Invoke(null, new object[] { wave }))) return false;
+            if (SwarmCounts) return true;
             return WaveSwitch.All.All(w => w.Sent == 0 || w.Beaten(Mathf.Min(wave, w.Sent)));
         }
 
@@ -302,6 +311,7 @@ namespace TheBloom
             if (reading) return;
             var o = new Orders { Verb = Orders.Verbs[Mathf.Clamp(Mathf.RoundToInt(Verb.Value), 0, Orders.Verbs.Length - 1)] };
             foreach (var e in Orders.Entries) if (Values[e.key].IsOverride) o.Set[e.key] = Mathf.Clamp(Mathf.RoundToInt(Values[e.key].Value.Value), e.min, e.max);
+            o.More.AddRange(Orders.Read(text.Value.Value).More);
             text.SetValue(new Override<string>(false, o.ToString()), this);
         }
     }

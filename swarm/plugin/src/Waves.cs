@@ -188,6 +188,9 @@ namespace TheBloom.Swarm
 
         // ---- Mission editor nodes (The Bloom's "Bloom Waves" outcome and "Bloom Status" objective) ----
 
+        /// <summary>True when the swarm itself comes in waves, so that a mission's wave numbers mean the swarm's.</summary>
+        public static bool Counts => plan != null && plan.Sizes.Length > 0;
+
         /// <summary>Living crowd creatures.</summary>
         public static int Alive => Swarm.AliveCount;
 

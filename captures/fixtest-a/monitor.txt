@@ -1,0 +1,15 @@
+08:36:06 pid 34560
+08:36:56 command written
+08:37:19 pressed M to close map (hwnd 15535672)
+08:37:19 screenshot 0 min, RAM 3.08 GB, reports=2
+08:37:19 GPU at 0.0 min: 68 %, 5004 MiB
+08:38:20 screenshot 1 min, RAM 3.20 GB, reports=8
+08:39:21 screenshot 2 min, RAM 3.33 GB, reports=14
+08:40:22 screenshot 3 min, RAM 3.49 GB, reports=20
+08:41:23 screenshot 4 min, RAM 3.63 GB, reports=26
+08:42:23 screenshot 5 min, RAM 3.78 GB, reports=32
+08:42:23 GPU at 5.1 min: 36 %, 5040 MiB
+08:43:24 screenshot 6 min, RAM 3.99 GB, reports=38
+08:44:25 screenshot 7 min, RAM 4.03 GB, reports=43
+08:45:11 STOP: film done at 7.9 min; peak RAM 4.08 GB
+08:45:20 closed pid 34560; remaining {}

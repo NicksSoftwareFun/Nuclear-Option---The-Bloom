@@ -49,16 +49,27 @@ namespace TheBloom.Swarm
     [HarmonyPatch(typeof(DamageEffects), nameof(DamageEffects.BlastFrag))]
     internal static class BlastCreditPatch
     {
-        private static void Prefix(PersistentID dealerID, out int __state)
+        private static int logged;
+
+        private static void Prefix(PersistentID dealerID, PersistentID missileID, out int __state)
         {
-            __state = KillCredit.IsPlayer(dealerID) ? KillCredit.Snapshot() : -1;
+            __state = KillCredit.Snapshot();
         }
 
         // Runs after the swarm's own BlastFrag postfix (lower priority), so its kills are counted.
         [HarmonyPriority(Priority.Last)]
-        private static void Postfix(int __state)
+        private static void Postfix(float blastYield, PersistentID dealerID, PersistentID missileID, int __state)
         {
-            if (__state >= 0) KillCredit.Credit(__state);
+            int n = KillCredit.Snapshot() - __state;
+            if (n <= 0) return;
+            bool mine = KillCredit.IsPlayer(dealerID) || KillCredit.IsPlayer(missileID);
+            if (!mine && UnitRegistry.TryGetUnit(missileID, out Unit mu) && mu is Missile m) mine = KillCredit.IsPlayer(m.ownerID);
+            if (mine) KillCredit.Credit(__state);
+            else if (logged++ < 20)
+            {
+                GameManager.GetLocalAircraft(out Aircraft a);
+                SwarmPlugin.Log.LogInfo($"Blast {blastYield:0.#} killed {n}, not credited: dealer {dealerID} missile {missileID} player {(a != null ? a.persistentID.ToString() : "none")}");
+            }
         }
     }
 

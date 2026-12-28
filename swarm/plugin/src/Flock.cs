@@ -465,13 +465,13 @@ namespace TheBloom.Swarm
                     if (air)
                     {
                         // Slams into the aircraft and bursts: a hard hit on one part, plus goo over the canopy.
-                        HitUnit(u, Settings.FlockStrikeDamage.Value);
+                        HitUnit(u, Settings.FlockStrikeDamage.Value, f);
                         AirStrikes++;
                         Vel[i] = v;
                         Splat(i, tv - v);
                         return;
                     }
-                    HitUnit(u, Settings.FlockBiteDamage.Value);
+                    HitUnit(u, Settings.FlockBiteDamage.Value, f);
                     GroundBites++;
                     Climbing[i] = true;
                     v = Vector3.Reflect(v, Vector3.up) * 0.6f + Vector3.up * 25f;
@@ -486,12 +486,14 @@ namespace TheBloom.Swarm
             Phase[i] += dt * 30f * 1.6f;
         }
 
-        private static void HitUnit(Unit u, float damage)
+        // Damage carries the flock's stand-in as the attacker, so a kill reads as killed by the Bloom, not as a crash
+        // (Nick 12-28 22:25: a Cricket rammed down by Skates showed as "crashed").
+        private static void HitUnit(Unit u, float damage, Flock f = null)
         {
             List<UnitPart> parts = u.partLookup;
             if (parts == null || parts.Count == 0) return;
             UnitPart part = parts[Random.Range(0, parts.Count)];
-            if (part != null) part.TakeDamage(0f, 0f, 1f, 0f, damage, PersistentID.None);
+            if (part != null) part.TakeDamage(0f, 0f, 1f, 0f, damage, f != null && f.Carrier != null ? f.Carrier.persistentID : PersistentID.None);
         }
 
         private static void MoveCarrier(Flock f, float now)

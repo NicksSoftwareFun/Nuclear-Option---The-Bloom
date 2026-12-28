@@ -385,6 +385,19 @@ namespace TheBloom.Swarm
             Director.OnTargetLost(k);
         }
 
+        /// <summary>The stand-in of a pack fighting this target, so kills by claws are credited to the Bloom.</summary>
+        private static PersistentID Attacker(int k)
+        {
+            PersistentID any = PersistentID.None;
+            foreach (Pack p in Director.Packs)
+            {
+                if (p.Carrier == null || p.Dead) continue;
+                if (p.Target == k) return p.Carrier.persistentID;
+                if (any == PersistentID.None) any = p.Carrier.persistentID;
+            }
+            return any;
+        }
+
         private static void ApplyClawDamage()
         {
             bool server = NetworkManagerNuclearOption.i != null && NetworkManagerNuclearOption.i.Server.Active;
@@ -397,7 +410,7 @@ namespace TheBloom.Swarm
                 if (!server || e.Part == null) continue;
                 e.DamageDealt += dmg;
                 // Claws count as impact damage, which skips armour. Armour tier already scaled it.
-                e.Part.TakeDamage(0f, 0f, 1f, 0f, dmg, PersistentID.None);
+                e.Part.TakeDamage(0f, 0f, 1f, 0f, dmg, Attacker(k));
             }
         }
 

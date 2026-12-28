@@ -136,6 +136,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> LiveCap;
         public static ConfigEntry<int> StressCap;
         public static ConfigEntry<bool> FrameGuardOn;
+        public static ConfigEntry<float> MinFps;
         public static ConfigEntry<bool> Garrisons;
         public static ConfigEntry<bool> VehicleHold;
         public static ConfigEntry<bool> Overrun;
@@ -245,6 +246,7 @@ namespace TheBloom.Swarm
             Overrun = cfg.Bind(prefix + "Swarm", "Overrun", true, "The Bloom capture airbases and depots they have cleared of defenders, and keep a garrison there.");
             VehicleHold = cfg.Bind(prefix + "Swarm", "VehicleHold", true, "AI ground vehicles fighting the Bloom stop and fire from where they are once a swarm pack is within 120% of their weapon range, instead of driving into it.");
             Garrisons = cfg.Bind(prefix + "Swarm", "Garrisons", true, "Packs leave part of their number behind on ground they have won, roaming slowly and fighting what comes close.");
+            MinFps = cfg.Bind(prefix + "Performance", "MinFrameRate", 30f, "Frame rate the Bloom tries to keep: new creatures wait below it, and far unseen ones are removed well below it.");
             FrameGuardOn = cfg.Bind(prefix + "Performance", "FrameGuard", true, "Lower the creature cap while frames are slow, so the game never runs in slow motion. Turn off only for stress tests.");
             LiveCap = cfg.Bind(prefix + "Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");
             StressCap = cfg.Bind(prefix + "Swarm", "StressCap", 800, "Most swarm creatures alive at once when StressMode is on.");

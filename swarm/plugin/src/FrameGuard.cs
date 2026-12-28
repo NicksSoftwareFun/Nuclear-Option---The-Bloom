@@ -10,9 +10,13 @@ namespace TheBloom.Swarm
     /// </summary>
     public static class FrameGuard
     {
-        public const float TargetMs = 55f;   // about 18 fps: hold spawning above this
-        public const float RelaxMs = 42f;    // about 24 fps: let the cap grow back below this
-        public const float HardMs = 85f;     // retire unseen creatures above this, short of 100 ms
+        // From the minimum frame rate in the Bloom menu (default 30): spawns pause below it, the cap regrows above
+        // 1.25x of it, and unseen far creatures are retired below two thirds of it. The old fixed values (55/42/85 ms)
+        // equal a setting of 18 fps.
+        public static float TargetMs => 1000f / MinFps;
+        public static float RelaxMs => 1000f / (MinFps * 1.25f);
+        public static float HardMs => 1000f / (MinFps * 0.667f);
+        private static float MinFps => Settings.MinFps != null ? Mathf.Clamp(Settings.MinFps.Value, 10f, 120f) : 30f;
 
         /// <summary>Highest number alive the frame time allows right now.</summary>
         public static int Limit = int.MaxValue;
@@ -33,6 +37,9 @@ namespace TheBloom.Swarm
             int gc = System.GC.CollectionCount(0);
             if (dt > MaxFrameMs) { MaxFrameMs = dt; MaxFrameGc = gc - gcSeen; }
             gcSeen = gc;
+            // Fast forward and pause say nothing about what the player sees: 4x runs 240 physics steps a second and
+            // held the cap at 6,149 of 20,200 in one session. Loading frames (2-3 s) dropped the cap to 2,000 at start.
+            if (Time.timeScale != 1f || dt > 1000f) return;
             avgMs = avgMs <= 0f ? dt : Mathf.Lerp(avgMs, dt, 0.03f);
             float now = Time.unscaledTime;
             if (now < nextCheck) return;
@@ -53,7 +60,10 @@ namespace TheBloom.Swarm
             if (Settings.FrameGuardOn != null && !Settings.FrameGuardOn.Value) return;
             // Retire gently: a few hundred a second, only while frames stay this slow (stress80k13 lost half the
             // swarm at 2% a second).
-            if (avgMs > HardMs && alive > Limit) Retire(Mathf.Min(alive - Limit, Mathf.Max(100, alive / 200)));
+            // Only when the swarm is a real part of the frame: in takeover4c a slow game retired 17,056 creatures
+            // with the swarm at 7% of the frame, and frames stayed just as slow.
+            float share = (Director.SimMs + Director.DrawMs) / Mathf.Max(1f, avgMs);
+            if (avgMs > HardMs && alive > Limit && share > 0.15f) Retire(Mathf.Min(alive - Limit, Mathf.Max(100, alive / 200)));
         }
 
         // Removes crowd creatures (the weakest ground Bloom) furthest from the player first, skipping any a camera

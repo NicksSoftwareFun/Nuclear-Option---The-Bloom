@@ -117,6 +117,7 @@ namespace TheBloom.Swarm
             IntSlider("Most creatures alive", Settings.LiveCap, 100, Swarm.MaxAlive, 500, v => { if (Settings.CapOverride > 0) Settings.CapOverride = v; });
             IntSlider("Creatures per pack", Settings.PackSize, 20, 200, 10);
             IntSlider("Crowd spacing passes", Settings.SolverPasses, 1, 6, 1);
+            FloatSlider("Lowest frame rate to keep", Settings.MinFps, 15f, 60f, 1f);
             FloatSlider("Crowd draw distance (m)", Settings.CrowdDrawDistance, 500f, 8000f, 250f);
             Toggle("Strafe and circle in melee", Settings.MeleeStrafe);
             Toggle("Dig out of the ground", Settings.BurrowSpawn);

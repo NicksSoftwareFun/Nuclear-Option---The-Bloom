@@ -123,6 +123,7 @@ namespace TheBloom.Swarm
                 wasInGame = false;
                 return;
             }
+            if (!wasInGame) FrameGuard.Reset();
             wasInGame = true;
             // Version 0.1 simulates on the host only. Clients get creature sync in a later build.
             if (!IsServer()) return;
@@ -284,8 +285,12 @@ namespace TheBloom.Swarm
             return n;
         }
 
+        /// <summary>True while a level is loaded and the director runs (set each tick).</summary>
+        public static bool InMission => wasInGame;
+
         public static void ResetAll()
         {
+            FrameGuard.Reset();
             Swarm.ClearAll();
             Flocks.Clear();
             Carriers.Clear();

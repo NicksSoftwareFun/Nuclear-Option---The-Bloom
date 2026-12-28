@@ -11,12 +11,28 @@ namespace TheBloom.Swarm
     public static class FrameGuard
     {
         // From the minimum frame rate in the Bloom menu (default 30): spawns pause below it, the cap regrows above
-        // 1.25x of it, and unseen far creatures are retired below two thirds of it. The old fixed values (55/42/85 ms)
-        // equal a setting of 18 fps.
-        public static float TargetMs => 1000f / MinFps;
-        public static float RelaxMs => 1000f / (MinFps * 1.25f);
-        public static float HardMs => 1000f / (MinFps * 0.667f);
+        // 0.93x of it, and unseen far creatures are retired below two thirds of it. With an FPS limit or vsync near
+        // the setting, both thresholds sit just above the limiter's frame time, or the cap could only ever fall.
+        public static float TargetMs => Mathf.Max(1000f / MinFps, LimiterMs * 1.08f);
+        public static float RelaxMs => Mathf.Max(1000f / (MinFps * 0.93f), LimiterMs * 1.03f);
+        public static float HardMs => Mathf.Max(1000f / (MinFps * 0.667f), LimiterMs * 1.5f);
         private static float MinFps => Settings.MinFps != null ? Mathf.Clamp(Settings.MinFps.Value, 10f, 120f) : 30f;
+        /// <summary>Frame time the game's FPS limit or vsync holds frames to, 0 if none.</summary>
+        public static float LimiterMs
+        {
+            get
+            {
+                if (Application.targetFrameRate > 0) return 1000f / Application.targetFrameRate;
+                if (QualitySettings.vSyncCount > 0)
+                {
+                    float hz = (float)Screen.currentResolution.refreshRateRatio.value;
+                    if (hz > 1f) return 1000f * QualitySettings.vSyncCount / hz;
+                }
+                return 0f;
+            }
+        }
+        /// <summary>Frames this slow hold spawns whatever the cause: the game runs in slow motion near 100 ms.</summary>
+        private const float SlowMotionMs = 80f;
 
         /// <summary>Highest number alive the frame time allows right now.</summary>
         public static int Limit = int.MaxValue;
@@ -40,19 +56,24 @@ namespace TheBloom.Swarm
             // Fast forward and pause say nothing about what the player sees: 4x runs 240 physics steps a second and
             // held the cap at 6,149 of 20,200 in one session. Loading frames (2-3 s) dropped the cap to 2,000 at start.
             if (Time.timeScale != 1f || dt > 1000f) return;
+            // Only in a running mission, and not in the first seconds after a level loads (the game's own frame
+            // tracker skips the same window). Menu and loading hitches used to drop the cap before the first wave.
+            if (!Director.InMission || !MissionManager.IsRunning || Time.timeSinceLevelLoad < 5f) return;
             avgMs = avgMs <= 0f ? dt : Mathf.Lerp(avgMs, dt, 0.03f);
             float now = Time.unscaledTime;
             if (now < nextCheck) return;
             nextCheck = now + 1f;
             int alive = Swarm.AliveCount;
             int baseCap = Settings.BaseCap;
-            // Slow: hold the cap just under the number alive (it then follows losses down, without
-            // compounding on itself as the first version did: stress80k11 fell from 52k to the floor).
-            if (avgMs > TargetMs)
+            // The swarm's part of the frame. Creep and scatter are left out, so this reads a little low.
+            float share = (Director.SimMs + Director.DrawMs + Swarm.AsyncWaitMs) / Mathf.Max(1f, avgMs);
+            // Slow because of the swarm (or slow enough for slow motion whatever the cause): hold the cap just
+            // under the number alive. A PC where the game alone is slow keeps its creatures.
+            if ((avgMs > TargetMs && share > 0.15f) || avgMs > SlowMotionMs)
                 Limit = Mathf.Max(2000, Mathf.Min(Limit, alive - Mathf.Max(100, alive / 100)));
-            // Fast again: let it grow a little at a time, never far ahead of the number alive, so held
-            // waves come in gradually rather than all at once.
-            else if (avgMs < RelaxMs && Limit != int.MaxValue)
+            // Fast again, or the swarm is only a small part of the frame: let it grow a little at a time, never far
+            // ahead of the number alive, so held waves come in gradually rather than all at once.
+            else if ((avgMs < RelaxMs || share < 0.10f) && avgMs < SlowMotionMs && Limit != int.MaxValue)
             {
                 int grown = Mathf.Min(Limit + Mathf.Max(300, baseCap / 100), Mathf.Max(Limit, alive) + Mathf.Max(1000, baseCap / 40));
                 Limit = grown >= baseCap ? int.MaxValue : grown;
@@ -62,7 +83,6 @@ namespace TheBloom.Swarm
             // swarm at 2% a second).
             // Only when the swarm is a real part of the frame: in takeover4c a slow game retired 17,056 creatures
             // with the swarm at 7% of the frame, and frames stayed just as slow.
-            float share = (Director.SimMs + Director.DrawMs) / Mathf.Max(1f, avgMs);
             if (avgMs > HardMs && alive > Limit && share > 0.15f) Retire(Mathf.Min(alive - Limit, Mathf.Max(100, alive / 200)));
         }
 
@@ -111,6 +131,7 @@ namespace TheBloom.Swarm
             }
         }
 
-        public static void Reset() { Limit = int.MaxValue; avgMs = 0f; Retired = 0; }
+        /// <summary>Mission start and end: nothing carries over from the menu, loading or the last mission.</summary>
+        public static void Reset() { Limit = int.MaxValue; avgMs = 0f; Retired = 0; nextCheck = Time.unscaledTime + 10f; }
     }
 }

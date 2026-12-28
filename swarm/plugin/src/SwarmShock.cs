@@ -6,12 +6,12 @@ using UnityEngine;
 namespace TheBloom.Swarm
 {
     /// <summary>
-    /// Warheads over 200 kg (big bombs and nukes) never call the game's frag blast: their damage comes from a
+    /// Warheads over 200 kg (GPO-500s, big bombs and nukes) never call the game's frag blast: their damage comes from a
     /// Shockwave that grows at 340 m/s and hits colliders. The creatures have none, so those weapons barely touched the
     /// swarm (Nick 12-28 17:16: nuke). Each such shockwave now also sweeps the swarm, creature by creature as the front
     /// reaches it, with the same falloff as smaller blasts. Kills are credited to the player when the weapon was theirs.
     /// </summary>
-    [HarmonyPatch(typeof(Shockwave), nameof(Shockwave.SetOwner))]
+    [HarmonyPatch(typeof(Missile.Warhead), nameof(Missile.Warhead.Detonate))]
     internal static class SwarmShock
     {
         private sealed class Wave
@@ -27,14 +27,21 @@ namespace TheBloom.Swarm
         private const float Speed = 340f, MaxRaysPerFrame = 32;
         private static readonly List<Wave> waves = new List<Wave>();
 
-        private static void Postfix(Shockwave __instance, PersistentID ownerID, float yield)
+        // Hooked on the warhead rather than its Shockwave, since not every big warhead's effect carries one.
+        private static void Prefix(Missile.Warhead __instance, out bool __state)
+        {
+            __state = Traverse.Create(__instance).Field("detonated").GetValue<bool>();
+        }
+
+        private static void Postfix(PersistentID ownerID, Vector3 position, bool armed, float blastYield, bool __state)
         {
             try
             {
+                if (__state || !armed) return;
                 if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
-                float kg = yield * 1e6f;
+                float kg = blastYield;
                 if (kg <= 200f) return;
-                Vector3 c = __instance.transform.position - Datum.originPosition;
+                Vector3 c = position - Datum.originPosition;
                 var w = new Wave { Centre = c, Yield = kg, P = Mathf.Pow(kg, 0.3333f), Start = Time.time, Player = KillCredit.IsPlayer(ownerID) };
                 w.Range = 20f * w.P;
                 // Skates in the air go at once.

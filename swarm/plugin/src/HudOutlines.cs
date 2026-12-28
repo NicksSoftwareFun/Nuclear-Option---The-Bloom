@@ -30,8 +30,8 @@ namespace TheBloom.Swarm
             public readonly List<List<Vector3>> Shown = new List<List<Vector3>>();
         }
 
-        public const int CellSize = 300, MaxCells = 12, MaxCorners = 9;
-        private const float FitEvery = 0.9f, Margin = 7f, Lift = 1.5f;
+        public const int CellSize = 2000, MaxCells = 6, MaxCorners = 6;
+        private const float FitEvery = 0.9f, Margin = 10f, Lift = 1.5f;
         private static readonly Dictionary<List<int>, Group> groups = new Dictionary<List<int>, Group>();
         private static readonly List<List<int>> dead = new List<List<int>>();
 
@@ -207,37 +207,43 @@ namespace TheBloom.Swarm
                     Clip(cellPolys[a], mid, nrm);
                     Clip(cellPolys[b], mid, -nrm);
                 }
-            // Drape each edge on the ground (flocks stay level at their height).
+            // One flat outline per cell at the pack's mean height: straight edges, no draping over bridges or hills.
             while (g.Target.Count < k) g.Target.Add(new List<Vector3>());
             while (g.Target.Count > k) g.Target.RemoveAt(g.Target.Count - 1);
-            Vector3 origin = Datum.originPosition;
             for (int c = 0; c < k; c++)
             {
                 List<Vector3> loop = g.Target[c];
                 loop.Clear();
-                List<Vector2> poly = cellPolys[c];
-                int pc = poly.Count;
-                if (pc < 3) continue;
-                for (int e = 0; e < pc; e++)
-                {
-                    Vector2 a = poly[e], b = poly[(e + 1) % pc];
-                    int pieces = g.Air ? 1 : Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(a, b) / 40f), 1, 6);
-                    for (int s = 0; s < pieces; s++)
-                    {
-                        Vector2 p = Vector2.Lerp(a, b, s / (float)pieces);
-                        float y = yMean;
-                        if (!g.Air && Physics.Raycast(new Vector3(p.x + origin.x, yMean + 400f + origin.y, p.y + origin.z), Vector3.down, out RaycastHit h, 1200f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore))
-                            y = h.point.y - origin.y;
-                        loop.Add(new Vector3(p.x, y + Lift, p.y));
-                    }
-                }
+                foreach (Vector2 p in cellPolys[c]) loop.Add(new Vector3(p.x, yMean + Lift, p.y));
             }
             g.FitCentre = Centre(g);
-            // Shown shapes ease into the new fit when the corner count matches, otherwise take it at once.
+            // Shown shapes ease into the new fit when the corner count matches. The new corners are first turned to
+            // line up with the shown ones, so easing never swaps corners and twists the shape over itself.
             while (g.Shown.Count < k) g.Shown.Add(new List<Vector3>());
             while (g.Shown.Count > k) g.Shown.RemoveAt(g.Shown.Count - 1);
             for (int c = 0; c < k; c++)
-                if (g.Shown[c].Count != g.Target[c].Count) { g.Shown[c].Clear(); g.Shown[c].AddRange(g.Target[c]); }
+            {
+                List<Vector3> sh = g.Shown[c], tg = g.Target[c];
+                if (sh.Count != tg.Count || tg.Count < 3) { sh.Clear(); sh.AddRange(tg); continue; }
+                Align(sh, tg);
+            }
+        }
+
+        private static readonly List<Vector3> alignTmp = new List<Vector3>();
+
+        private static void Align(List<Vector3> shown, List<Vector3> target)
+        {
+            int n = target.Count, best = 0; float bd = float.MaxValue;
+            for (int r = 0; r < n; r++)
+            {
+                float d = 0f;
+                for (int v = 0; v < n; v++) d += (shown[v] - target[(v + r) % n]).sqrMagnitude;
+                if (d < bd) { bd = d; best = r; }
+            }
+            if (best == 0) return;
+            alignTmp.Clear();
+            for (int v = 0; v < n; v++) alignTmp.Add(target[(v + best) % n]);
+            target.Clear(); target.AddRange(alignTmp);
         }
 
         private static void OnBegin(ScriptableRenderContext ctx, Camera cam)
@@ -306,7 +312,8 @@ namespace TheBloom.Swarm
             t.localPosition = (a + b) * 0.5f;
             t.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
             // A touch longer than the gap so corners close.
-            t.localScale = new Vector3(len + thickness * 0.5f, thickness, 1f);
+            float w = thickness * (Settings.SwarmOutlineWidth != null ? Mathf.Max(0.2f, Settings.SwarmOutlineWidth.Value) : 3f);
+            t.localScale = new Vector3(len + w, w, 1f);
             if (colorProps.Count > 0)
             {
                 r.GetPropertyBlock(mpb);
@@ -345,19 +352,53 @@ namespace TheBloom.Swarm
             for (int i = 0; i < n; i++) { Vector2 o = h[i] - c; h[i] += (o.sqrMagnitude > 0.01f ? o.normalized : Vector2.up) * d; }
         }
 
-        /// <summary>Drops the corners that add the least area until at most max remain (a convex shape stays convex).</summary>
+        /// <summary>
+        /// Cuts a convex outline down to at most max corners while still enclosing it: the shortest-cost edge is removed
+        /// by extending its two neighbouring edges until they meet. Gives a plain, angular shape.
+        /// </summary>
         private static void Simplify(List<Vector2> h, int max)
         {
             while (h.Count > max)
             {
-                int n = h.Count, worst = 0; float least = float.MaxValue;
+                int n = h.Count, pick = -1; float least = float.MaxValue; Vector2 bestX = Vector2.zero;
                 for (int i = 0; i < n; i++)
                 {
-                    float area = Mathf.Abs(Cross(h[(i + n - 1) % n], h[i], h[(i + 1) % n]));
-                    if (area < least) { least = area; worst = i; }
+                    Vector2 a0 = h[(i + n - 1) % n], a1 = h[i], b0 = h[(i + 1) % n], b1 = h[(i + 2) % n];
+                    if (!Meet(a0, a1, b1, b0, out Vector2 x)) continue;
+                    float added = Mathf.Abs(Cross(a1, x, b0)) * 0.5f;
+                    if (added < least) { least = added; pick = i; bestX = x; }
                 }
-                h.RemoveAt(worst);
+                if (pick < 0)
+                {
+                    // No edge can be folded outward (nearly a triangle): drop the corner adding least area.
+                    int worst = 0; float small = float.MaxValue;
+                    for (int i = 0; i < n; i++)
+                    {
+                        float area = Mathf.Abs(Cross(h[(i + n - 1) % n], h[i], h[(i + 1) % n]));
+                        if (area < small) { small = area; worst = i; }
+                    }
+                    h.RemoveAt(worst);
+                    continue;
+                }
+                int j = (pick + 1) % n;
+                h[pick] = bestX;
+                h.RemoveAt(j);
             }
+        }
+
+        /// <summary>Where the ray from a0 through a1 meets the ray from b0 through b1, ahead of both.</summary>
+        private static bool Meet(Vector2 a0, Vector2 a1, Vector2 b0, Vector2 b1, out Vector2 x)
+        {
+            x = Vector2.zero;
+            Vector2 da = a1 - a0, db = b1 - b0;
+            float den = da.x * db.y - da.y * db.x;
+            if (Mathf.Abs(den) < 1e-4f) return false;
+            Vector2 w = b0 - a0;
+            float t = (w.x * db.y - w.y * db.x) / den, u = (w.x * da.y - w.y * da.x) / den;
+            if (t < 1f || u < 1f) return false;
+            // Very sharp spikes are refused.
+            x = a0 + da * t;
+            return Vector2.Distance(x, a1) < 4f * da.magnitude + 60f && Vector2.Distance(x, b1) < 4f * db.magnitude + 60f;
         }
 
         private static readonly List<Vector2> clipTmp = new List<Vector2>();

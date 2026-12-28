@@ -17,7 +17,7 @@ namespace TheBloom.Swarm
         public int Target = -1;
         public float TargetSince;
         public float OnTargetSince;
-        public Vector3 ProgressPos; public float ProgressAt, DetourUntil; // stall watch: where the pack last made headway  // when the pack took this target; a fight this long means the claws do nothing to it
+        public Vector3 ProgressPos; public float ProgressAt, DetourUntil; public int Detours; public float DetoursSince; // stall watch: where the pack last made headway  // when the pack took this target; a fight this long means the claws do nothing to it
         public bool Engaged;
         public Vector3 Centroid;
         public Vector3 AimPoint;    // global: middle of the densest knot of creatures, where the carrier (and lock) sits
@@ -562,8 +562,14 @@ namespace TheBloom.Swarm
             {
                 if (pack.Engaged || pack.Garrison || Flat(pack.Centroid - pack.ProgressPos) > 80f || pack.ProgressAt <= 0f) { pack.ProgressPos = pack.Centroid; pack.ProgressAt = now; }
             }
-            else if (now - pack.ProgressAt > 20f && now >= pack.DetourUntil)
+            else if (now - pack.ProgressAt > 20f && now >= pack.DetourUntil
+                     && !(pack.Route.Length > 0f && pack.S >= pack.Route.Length - 1f) && pack.FoeDist > 1500f
+                     && (now - pack.DetoursSince > 300f || pack.Detours < 3))
             {
+                // Not at the route's end, not waiting near a fight, and at most 3 detours per pack in 5 minutes
+                // (playtest 12-28 22:48: 735 detours, up to 18 per pack, at the same spots).
+                if (now - pack.DetoursSince > 300f) { pack.DetoursSince = now; pack.Detours = 0; }
+                pack.Detours++;
                 Vector3 goal = pack.RouteGoal;
                 Vector3 to = goal - pack.Centroid; to.y = 0f;
                 float len = to.magnitude;

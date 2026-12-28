@@ -20,6 +20,10 @@ namespace TheBloom.Swarm
         private static readonly Dictionary<UnitDefinition, float> ranges = new Dictionary<UnitDefinition, float>();
         private static readonly List<GroundVehicle> drop = new List<GroundVehicle>();
         private static readonly List<Vector3> packs = new List<Vector3>();
+        private static readonly List<Vector3> packDir = new List<Vector3>();
+        private static readonly Dictionary<GroundVehicle, float> since = new Dictionary<GroundVehicle, float>();   // hold start
+        private static readonly Dictionary<GroundVehicle, float> resting = new Dictionary<GroundVehicle, float>(); // no new hold until
+        private const float MaxHold = 90f, Rest = 60f;
         private static float nextAt;
         private static object mission;
 
@@ -28,13 +32,13 @@ namespace TheBloom.Swarm
             float now = Time.time;
             if (now < nextAt) return;
             nextAt = now + 1f;
-            if (!ReferenceEquals(mission, MissionManager.CurrentMission)) { mission = MissionManager.CurrentMission; held.Clear(); }
+            if (!ReferenceEquals(mission, MissionManager.CurrentMission)) { mission = MissionManager.CurrentMission; held.Clear(); since.Clear(); resting.Clear(); }
             if (!Settings.VehicleHold.Value) { ReleaseAll(); return; }
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
 
-            packs.Clear();
+            packs.Clear(); packDir.Clear();
             foreach (Pack p in Director.Packs)
-                if (!p.Dead && p.Members.Count > 0) packs.Add(p.Centroid);
+                if (!p.Dead && p.Members.Count > 0) { packs.Add(p.Centroid); packDir.Add(p.Heading); }
 
             foreach (Unit u in UnitRegistry.allUnits)
             {
@@ -49,11 +53,18 @@ namespace TheBloom.Swarm
                 for (int k = 0; k < packs.Count && !near; k++)
                 {
                     float dx = packs[k].x - g.x, dz = packs[k].z - g.z;
-                    if (dx * dx + dz * dz < r * r) near = true;
+                    if (dx * dx + dz * dz >= r * r) continue;
+                    // Only packs coming this way (or close, or fighting with no heading): a swarm marching past
+                    // kept convoys stopped for 8 minutes (playtest 12-28 22:48).
+                    Vector3 h = packDir[k];
+                    float toward = -(dx * h.x + dz * h.z);
+                    if (h.sqrMagnitude < 0.01f || toward > 0f || dx * dx + dz * dz < 600f * 600f) near = true;
                 }
+                if (ours && since.TryGetValue(v, out float st) && now - st > MaxHold) { drop.Add(v); resting[v] = now + Rest; continue; }
+                if (near && !ours && resting.TryGetValue(v, out float until) && now < until) continue;
                 if (near)
                 {
-                    if (!ours) { v.SetHoldPosition(true); BloomLog.Add($"Hold: {u.unitName} stops, swarm inside {r:0} m"); }
+                    if (!ours) { v.SetHoldPosition(true); since[v] = now; BloomLog.Add($"Hold: {u.unitName} stops, swarm inside {r:0} m"); }
                     held[v] = now;
                 }
                 else if (ours && now - held[v] > ReleaseAfter) drop.Add(v);
@@ -61,7 +72,8 @@ namespace TheBloom.Swarm
             foreach (var kv in held) if (kv.Key == null || ((Unit)kv.Key).disabled) drop.Add(kv.Key);
             foreach (GroundVehicle v in drop)
             {
-                held.Remove(v);
+                held.Remove(v); since.Remove(v);
+                if (v != null) BloomLog.Add($"Hold: {((Unit)v).unitName} moves on");
                 if (v != null && !((Unit)v).disabled && !v.GetHoldOrderedByPlayer()) v.SetHoldPosition(false);
             }
             drop.Clear();

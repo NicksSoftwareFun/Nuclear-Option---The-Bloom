@@ -188,9 +188,10 @@ namespace TheBloom.Swarm
                     kind = TargetKind.Container;
                     return true;
                 case PilotDismounted _:
+                    // Pilots on foot are left alone: claws could not kill them and packs circled one for minutes
+                    // (playtest 12-28 22:48, "Pilot Rank 5").
                     kind = TargetKind.Pilot;
-                    // Pilots bobbing in the sea are left alone: packs would leap off bridges after them.
-                    return u.transform.position.y - Datum.originPosition.y > 1.5f;
+                    return false;
                 case Aircraft _:
                     kind = TargetKind.Aircraft;
                     // Landed, taxiing or parked aircraft only.

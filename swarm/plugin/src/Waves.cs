@@ -73,15 +73,18 @@ namespace TheBloom.Swarm
 
         // Reefs at sea get flocks that stay over them (Nick 12-28 20:50: the offshore hive is defended by sea creatures and flocks).
         private static float guardsAt;
+        private static readonly List<Unit> reefs = new List<Unit>();
         private static void TickGuards(float now)
         {
             if (plan.Guard <= 0 || now < guardsAt) return;
             guardsAt = now + 20f;
             FactionHQ hq = plan.Source != null ? plan.Source.NetworkHQ : null;
-            foreach (Unit u in UnitRegistry.allUnits)
+            // Collect first: spawning a flock adds a unit to the registry and broke the loop ("Collection was modified").
+            reefs.Clear();
+            foreach (Unit r in UnitRegistry.allUnits)
+                if (r != null && !r.disabled && r.definition != null && r.definition.jsonKey == "Bloom_ReefSpawner" && (hq == null || r.NetworkHQ == hq)) reefs.Add(r);
+            foreach (Unit u in reefs)
             {
-                if (u == null || u.disabled || u.definition == null || u.definition.jsonKey != "Bloom_ReefSpawner") continue;
-                if (hq != null && u.NetworkHQ != hq) continue;
                 int have = 0;
                 foreach (Flock f in Flocks.All) if (f.Guard == u) have++;
                 // One new flock per reef per pass, so lost guards come back over a minute or two instead of all at once.
@@ -268,7 +271,16 @@ namespace TheBloom.Swarm
                         for (int w = Wave; w < sizes.Count; w++) sizes[w] = given.Length > 1 && w - Wave < given.Length ? given[w - Wave] : per;
                     plan.Sizes = sizes.ToArray();
                     int peak = 0; foreach (int z in plan.Sizes) peak = Mathf.Max(peak, z);
-                    Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(Swarm.MaxAlive, peak + 200));
+                    if (act == "set" && hasSwarm)
+                    {
+                        // A smaller plan (the offshore hive's calm order) has to shrink the land swarm: the cap drops to
+                        // the new wave size and the rest of the current wave stays in the ground. Before this the cap
+                        // kept the old 24,200 and the swarm never thinned (playtest 12-28 22:48).
+                        int rest = 0; for (int w = Wave; w < plan.Sizes.Length; w++) rest = Mathf.Max(rest, plan.Sizes[w]);
+                        if (rest > 0) Settings.CapOverride = Mathf.Min(Swarm.MaxAlive, rest + 200);
+                        toSpawn = Mathf.Min(toSpawn, per);
+                    }
+                    else Settings.CapOverride = Mathf.Max(Settings.CapOverride, Mathf.Min(Swarm.MaxAlive, peak + 200));
                 }
 
                 switch (act)

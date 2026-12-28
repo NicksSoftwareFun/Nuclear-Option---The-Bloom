@@ -28,6 +28,7 @@ namespace TheBloom.Swarm
             public readonly List<Vector3> Centres = new List<Vector3>();
             public readonly List<List<Vector3>> Target = new List<List<Vector3>>(); // per cell, closed loop, global
             public readonly List<List<Vector3>> Shown = new List<List<Vector3>>();
+            public float AirW, AirH; // eased half sizes of a flock's upright frame
         }
 
         public const int CellSize = 2000, MaxCells = 6, MaxCorners = 6;
@@ -277,6 +278,7 @@ namespace TheBloom.Swarm
                 foreach (Group g in groups.Values)
                 {
                     if (g.Seen < frame - 3) continue;
+                    if (g.Air) { DrawAir(g, cam, g.Selected ? sel : g.Col, origin, collim, dt); continue; }
                     Vector3 drift = Centre(g) - g.FitCentre;
                     if (!g.Air) drift.y = 0f;
                     Color col = g.Selected ? sel : g.Col;
@@ -299,6 +301,48 @@ namespace TheBloom.Swarm
                 }
             }
             for (int i = used; i < pool.Count; i++) if (pool[i] != null && pool[i].enabled) pool[i].enabled = false;
+        }
+
+        /// <summary>
+        /// A flock is boxed by an upright rectangle that turns to face the viewer, drawn in dashes
+        /// (Nick 12-28 22:35: flat outlines on flocks read as smears; flocks get dashed, vertical frames).
+        /// </summary>
+        private static void DrawAir(Group g, Camera cam, Color col, Vector3 origin, float collim, float dt)
+        {
+            List<int> m = g.Members;
+            if (m.Count == 0) return;
+            Vector3 c = Centre(g);
+            Vector3 view = c + origin - cam.transform.position; view.y = 0f;
+            if (view.sqrMagnitude < 1f) return;
+            Vector3 right = new Vector3(view.z, 0f, -view.x).normalized;
+            int step = Mathf.Max(1, m.Count / 64);
+            float w = 0f, top = 0f, bottom = 0f;
+            for (int q = 0; q < m.Count; q += step)
+            {
+                Vector3 d = Flocks.Pos[m[q]] - c;
+                w = Mathf.Max(w, Mathf.Abs(Vector3.Dot(d, right)));
+                top = Mathf.Max(top, d.y); bottom = Mathf.Min(bottom, d.y);
+            }
+            float h = Mathf.Max(top, -bottom);
+            w += Margin; h += Margin;
+            float ease = g.AirW <= 0f ? 1f : Mathf.Clamp01(dt * 3f);
+            g.AirW = Mathf.Lerp(g.AirW, w, ease); g.AirH = Mathf.Lerp(g.AirH, h, ease);
+            Vector3 ctr = c + origin, up = Vector3.up * g.AirH, side = right * g.AirW;
+            Vector3 a = ctr - side - up, b = ctr + side - up, cc = ctr + side + up, d4 = ctr - side + up;
+            Dashed(a, b, cam, col, collim); Dashed(b, cc, cam, col, collim); Dashed(cc, d4, cam, col, collim); Dashed(d4, a, cam, col, collim);
+        }
+
+        private static void Dashed(Vector3 a, Vector3 b, Camera cam, Color col, float collim)
+        {
+            const int Dashes = 6; // per side: dash, gap, dash ... ending on a dash so corners stay closed
+            int pieces = Dashes * 2 - 1;
+            for (int k = 0; k < pieces; k += 2)
+            {
+                Vector3 p0 = Vector3.Lerp(a, b, k / (float)pieces), p1 = Vector3.Lerp(a, b, (k + 1) / (float)pieces);
+                Vector3 l0 = cam.WorldToCollimatedLocal(parent, p0, out bool in0, collim);
+                Vector3 l1 = cam.WorldToCollimatedLocal(parent, p1, out bool in1, collim);
+                if (in0 && in1) Line(l0, l1, col);
+            }
         }
 
         private static void Line(Vector3 a, Vector3 b, Color col)

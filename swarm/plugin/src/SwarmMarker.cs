@@ -24,7 +24,29 @@ namespace TheBloom.Swarm
             public bool Air;
         }
 
-        private static readonly Dictionary<List<int>, Outline> outlines = new Dictionary<List<int>, Outline>();
+        /// <summary>
+        /// One marked pack or flock. A big one is drawn as several cells of about CellSize creatures, clustered by
+        /// position, that share walls (Nick 16:03: a merged swarm must still look like separate groups to the HUD).
+        /// </summary>
+        private sealed class Group
+        {
+            public readonly List<Outline> Cells = new List<Outline>();
+            public readonly List<Vector3> Centres = new List<Vector3>();
+            public float NextFit;
+            public Color Col;
+            public int Seen;
+            public float Alpha = 1f;
+        }
+
+        public const int CellSize = 300, MaxCells = 12;
+        private static readonly List<Vector3> wpos = new List<Vector3>();
+        private static readonly List<Vector2> spos = new List<Vector2>();
+        private static readonly List<bool> onScreen = new List<bool>();
+        private static readonly List<int> cellOf = new List<int>();
+        private static readonly List<float> axisKey = new List<float>();
+        private static readonly List<int> order = new List<int>();
+
+        private static readonly Dictionary<List<int>, Group> outlines = new Dictionary<List<int>, Group>();
         private static readonly Dictionary<Unit, List<int>> packOf = new Dictionary<Unit, List<int>>();
         private static readonly Dictionary<Unit, bool> isFlock = new Dictionary<Unit, bool>();
         private static readonly List<Vector2> pts = new List<Vector2>();
@@ -57,7 +79,7 @@ namespace TheBloom.Swarm
 
         private static void Mark(List<int> members, Color col)
         {
-            if (!outlines.TryGetValue(members, out Outline o)) { o = new Outline(); outlines[members] = o; }
+            if (!outlines.TryGetValue(members, out Group o)) { o = new Group(); outlines[members] = o; }
             o.Col = col;
             o.Seen = frame;
         }
@@ -71,30 +93,90 @@ namespace TheBloom.Swarm
             return true;
         }
 
-        private static void Fit(List<int> m, Outline o, Camera cam, float now)
+        private static void Fit(List<int> m, Group g, Camera cam, float now)
         {
             bool air = airOf[m];
-            o.Air = air;
-            pts.Clear();
             Vector3 origin = Datum.originPosition;
-            int step = Mathf.Max(1, m.Count / 80);
-            for (int k = (int)(now * 13f) % step; k < m.Count; k += step)
+            Vector3 camG = cam.transform.position - origin;
+            int k = Mathf.Clamp(Mathf.RoundToInt(m.Count / (float)CellSize), 1, MaxCells);
+            int want = Mathf.Min(m.Count, 80 * k);
+            int step = Mathf.Max(1, m.Count / Mathf.Max(1, want));
+            wpos.Clear(); spos.Clear(); onScreen.Clear();
+            float minD = float.MaxValue;
+            for (int q = (int)(now * 13f) % step; q < m.Count; q += step)
             {
-                int i = m[k];
+                int i = m[q];
                 Vector3 w = air ? Flocks.Pos[i] : Swarm.Pos[i];
+                minD = Mathf.Min(minD, (w - camG).sqrMagnitude);
                 Vector3 sp = cam.WorldToScreenPoint(w + origin);
-                if (sp.z <= 1f) continue;
-                pts.Add(new Vector2(sp.x, Screen.height - sp.y));
+                wpos.Add(w);
+                spos.Add(new Vector2(sp.x, Screen.height - sp.y));
+                onScreen.Add(sp.z > 1f);
             }
-            Vector2 sum = Vector2.zero;
-            foreach (Vector2 q in pts) sum += q;
-            if (pts.Count > 0) o.Centre = sum / pts.Count;
-            Hull(pts, hull);
-            o.Prev = o.Pts;
-            o.Pts = hull.ToArray();
-            o.FitAt = now;
-            // Refit at an uneven rate, faster when close, like a tracker hunting for edges.
-            o.NextFit = now + Random.Range(0.12f, 0.45f);
+            // Fade out when the camera is in or right next to the swarm: up close the box would cut across bodies.
+            g.Alpha = Mathf.Clamp01((Mathf.Sqrt(minD) - 40f) / 100f);
+            int n = wpos.Count;
+            if (n == 0) return;
+            k = Mathf.Min(k, Mathf.Max(1, n / 8));
+            // Cell centres carry over between fits so the cells move smoothly; a new count starts from slices along
+            // the swarm's longest direction.
+            if (g.Centres.Count != k)
+            {
+                g.Centres.Clear();
+                Vector3 mn = wpos[0], mx = wpos[0];
+                foreach (Vector3 w in wpos) { mn = Vector3.Min(mn, w); mx = Vector3.Max(mx, w); }
+                bool alongX = mx.x - mn.x >= mx.z - mn.z;
+                order.Clear(); axisKey.Clear();
+                for (int q = 0; q < n; q++) { order.Add(q); axisKey.Add(alongX ? wpos[q].x : wpos[q].z); }
+                order.Sort((x, y) => axisKey[x].CompareTo(axisKey[y]));
+                for (int c = 0; c < k; c++)
+                {
+                    int lo = c * n / k, hi = Mathf.Max(lo + 1, (c + 1) * n / k);
+                    Vector3 sum = Vector3.zero;
+                    for (int q = lo; q < hi; q++) sum += wpos[order[q]];
+                    g.Centres.Add(sum / (hi - lo));
+                }
+            }
+            cellOf.Clear(); for (int q = 0; q < n; q++) cellOf.Add(0);
+            for (int it = 0; it < (k > 1 ? 3 : 1); it++)
+            {
+                for (int q = 0; q < n; q++)
+                {
+                    int best = 0; float bd = float.MaxValue;
+                    for (int c = 0; c < k; c++)
+                    {
+                        float dx = wpos[q].x - g.Centres[c].x, dz = wpos[q].z - g.Centres[c].z, dy = air ? wpos[q].y - g.Centres[c].y : 0f;
+                        float d = dx * dx + dz * dz + dy * dy;
+                        if (d < bd) { bd = d; best = c; }
+                    }
+                    cellOf[q] = best;
+                }
+                if (k == 1) break;
+                for (int c = 0; c < k; c++)
+                {
+                    Vector3 sum = Vector3.zero; int cnt = 0;
+                    for (int q = 0; q < n; q++) if (cellOf[q] == c) { sum += wpos[q]; cnt++; }
+                    if (cnt > 0) g.Centres[c] = sum / cnt;
+                }
+            }
+            while (g.Cells.Count < k) g.Cells.Add(new Outline());
+            while (g.Cells.Count > k) g.Cells.RemoveAt(g.Cells.Count - 1);
+            for (int c = 0; c < k; c++)
+            {
+                Outline o = g.Cells[c];
+                o.Air = air;
+                pts.Clear();
+                for (int q = 0; q < n; q++) if (cellOf[q] == c && onScreen[q]) pts.Add(spos[q]);
+                Vector2 sum = Vector2.zero;
+                foreach (Vector2 p in pts) sum += p;
+                if (pts.Count > 0) o.Centre = sum / pts.Count;
+                Hull(pts, hull);
+                o.Prev = o.Pts;
+                o.Pts = hull.ToArray();
+                o.FitAt = now;
+            }
+            // Refit at an uneven rate, like a tracker hunting for edges.
+            g.NextFit = now + Random.Range(0.12f, 0.45f);
         }
 
         public static void Draw()
@@ -124,15 +206,20 @@ namespace TheBloom.Swarm
             live.Clear();
             foreach (var kv in outlines)
             {
-                List<int> u = kv.Key; Outline o = kv.Value;
-                if (o.Seen < frame - 2 || !current.Contains(u) || u.Count == 0) { dead.Add(u); continue; }
-                if (now >= o.NextFit) Fit(u, o, cam, now);
-                o.Poly.Clear();
-                if (o.Pts.Length < 2) continue;
-                float blend = Mathf.Clamp01((now - o.FitAt) / 0.12f);
-                for (int k = 0; k < o.Pts.Length; k++) o.Poly.Add(Corner(o, k, blend));
-                Bounds2(o);
-                live.Add(o);
+                List<int> u = kv.Key; Group g = kv.Value;
+                if (g.Seen < frame - 2 || !current.Contains(u) || u.Count == 0) { dead.Add(u); continue; }
+                if (now >= g.NextFit) Fit(u, g, cam, now);
+                if (g.Alpha <= 0.02f) continue;
+                foreach (Outline o in g.Cells)
+                {
+                    o.Col = g.Col; o.Col.a = 0.85f * g.Alpha;
+                    o.Poly.Clear();
+                    if (o.Pts.Length < 2) continue;
+                    float blend = Mathf.Clamp01((now - o.FitAt) / 0.12f);
+                    for (int k = 0; k < o.Pts.Length; k++) o.Poly.Add(Corner(o, k, blend));
+                    Bounds2(o);
+                    live.Add(o);
+                }
             }
             for (int x = 0; x < live.Count; x++)
                 for (int y = x + 1; y < live.Count; y++)
@@ -152,7 +239,7 @@ namespace TheBloom.Swarm
             {
                 int n = o.Poly.Count;
                 if (n < 2) continue;
-                Color c = o.Col; c.a = 0.85f;
+                Color c = o.Col;
                 for (int k = 0; k < n; k++)
                 {
                     Vector2 a = Jit(o.Poly[k], seed), b = Jit(o.Poly[(k + 1) % n], seed);
@@ -164,7 +251,7 @@ namespace TheBloom.Swarm
                     if (Hash(seed, k) % 4 == 0)
                     {
                         Vector2 off = new Vector2(Hash(seed, k + 3) % 5 - 2, Hash(seed, k + 5) % 5 - 2);
-                        GL.Color(new Color(c.r, c.g, c.b, 0.35f));
+                        GL.Color(new Color(c.r, c.g, c.b, 0.4f * c.a));
                         GL.Vertex3(a.x + off.x, a.y + off.y, 0f); GL.Vertex3(b.x + off.x, b.y + off.y, 0f);
                     }
                 }

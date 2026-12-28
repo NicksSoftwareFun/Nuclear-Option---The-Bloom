@@ -37,6 +37,49 @@ namespace TheBloom.Swarm
         private static long Last(ProfilerRecorder r) => r.Valid ? r.LastValue : -1;
 
         public static long Now => Stopwatch.GetTimestamp();
+
+        // Fixed steps run before Update; the time from the first one to Update is the whole fixed loop (scripts + physics).
+        private static bool inFixed;
+        private static long fixedStart, fixedTicks;
+        private static int fixedSteps;
+        public static void FixedStep() { if (!inFixed) { inFixed = true; fixedStart = Stopwatch.GetTimestamp(); } fixedSteps++; }
+        public static void FixedEnd() { if (inFixed) { fixedTicks += Stopwatch.GetTimestamp() - fixedStart; inFixed = false; } }
+
+        private static readonly bool probe = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bloomprobe") >= 0;
+
+        private static string Census()
+        {
+            if (!probe) return "";
+            int ac = 0, acDis = 0, acCar = 0, acBloom = 0, units = 0, unitsDis = 0;
+            try
+            {
+                foreach (Unit u in UnitRegistry.allUnits)
+                {
+                    if (u == null) continue;
+                    units++; if (u.disabled) unitsDis++;
+                    if (!(u is Aircraft)) continue;
+                    ac++;
+                    if (u.disabled) acDis++;
+                    if (Carriers.Is(u)) acCar++;
+                    else if (u.definition != null && u.definition.jsonKey != null && u.definition.jsonKey.StartsWith("Bloom_")) acBloom++;
+                }
+            }
+            catch { }
+            int rb = 0, rbAwake = 0, rbKin = 0;
+            try
+            {
+                foreach (UnityEngine.Rigidbody r in UnityEngine.Object.FindObjectsByType<UnityEngine.Rigidbody>(UnityEngine.FindObjectsSortMode.None))
+                {
+                    rb++;
+                    if (r.isKinematic) rbKin++;
+                    else if (!r.IsSleeping()) rbAwake++;
+                }
+            }
+            catch { }
+            int allAc = 0;
+            try { allAc = UnityEngine.Object.FindObjectsByType<Aircraft>(UnityEngine.FindObjectsSortMode.None).Length; } catch { }
+            return $" | census: units={units} (disabled {unitsDis}) aircraft={ac} (disabled {acDis}, carriers {acCar}, bloom {acBloom}) aircraftObjects={allAc} rigidbodies={rb} awake={rbAwake} kinematic={rbKin}";
+        }
         public static void Add(int part, long start) { ticks[part] += Stopwatch.GetTimestamp() - start; calls[part]++; }
 
         public static void Frame(float unscaledDt, float now)
@@ -84,6 +127,9 @@ namespace TheBloom.Swarm
                 TheBloom.Swarm.Creep.SecondMax = 0; CreepRenderer.ScanTicks = 0; CreepRenderer.ScanMax = 0;
             }
             sb.Append($" | guided: missiles={GuidedAim.Missiles} bombs={GuidedAim.Bombs} laserKills={GuidedAim.LaserKills}");
+            sb.Append($" | fixed: steps/frame={fixedSteps / (float)frames:0.00} loop={fixedTicks * 1000.0 / Stopwatch.Frequency / frames:0.0}ms dt={UnityEngine.Time.fixedDeltaTime * 1000f:0.0}ms");
+            fixedSteps = 0; fixedTicks = 0;
+            sb.Append(Census());
             GameTimers.Append(sb, frames);
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());

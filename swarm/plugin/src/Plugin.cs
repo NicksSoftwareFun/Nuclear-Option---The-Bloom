@@ -69,8 +69,11 @@ namespace TheBloom.Swarm
     [DefaultExecutionOrder(32000)]
     internal class SwarmRunner : MonoBehaviour
     {
+        private void FixedUpdate() { Prof.FixedStep(); }
+
         private void Update()
         {
+            Prof.FixedEnd();
             Par.Frame++;
             long t = Prof.Now;
             BloomLog.CheckKeys();

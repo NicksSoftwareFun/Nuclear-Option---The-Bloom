@@ -47,6 +47,20 @@ namespace TheBloom
             return Find();
         }
 
+        // Throws a missile that belongs to the Bloom and to no unit in particular, so a hive rock can come down in a mission that has no Bloom yet. The game arms a missile without an owner at once.
+        public static Missile Throw(GameObject missile, Vector3 at, Quaternion facing, Vector3 velocity)
+        {
+            var side = Make();
+            if (side == null) return null;
+            var made = UnityEngine.Object.Instantiate(missile, at, facing.normalized);
+            made.GetComponent<Rigidbody>().linearVelocity = velocity;
+            var m = made.GetComponent<Missile>();
+            m.NetworkHQ = side;
+            m.NetworkstartingVelocity = velocity;
+            NetworkManagerNuclearOption.i.ServerObjectManager.Spawn(made);
+            return m;
+        }
+
         private static FactionHQ Copy()
         {
             hq = UnityEngine.Object.Instantiate(model);

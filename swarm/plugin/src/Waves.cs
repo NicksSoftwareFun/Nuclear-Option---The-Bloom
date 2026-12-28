@@ -713,6 +713,9 @@ namespace TheBloom.Swarm
         public static void DrawCounter()
         {
             if (plan == null || Wave == 0 || style == null) return;
+            // Cockpit view only (Nick 12-28 18:58), and it can be switched off in the Bloom menu.
+            if (Settings.ShowCounter != null && !Settings.ShowCounter.Value) return;
+            if (CameraStateManager.cameraMode != CameraMode.cockpit) return;
             var s = new GUIStyle(style) { fontSize = Mathf.RoundToInt(Screen.height / 60f), alignment = TextAnchor.UpperRight };
             GUI.Label(new Rect(Screen.width - 420f, 12f, 400f, 40f), $"Wave {Wave}/{plan.Sizes.Length}   Bloom alive {Swarm.AliveCount + toSpawn}", s);
             // The player's own kills (Nick 12-28 16:57). On a gain the number brightens a little and eases back, with a

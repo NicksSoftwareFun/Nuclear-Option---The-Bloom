@@ -113,6 +113,7 @@ namespace TheBloom.Swarm
         {
             scroll = GUILayout.BeginScrollView(scroll);
             Header("Swarm");
+            Toggle("Wave and kill counter (cockpit view)", Settings.ShowCounter);
             IntSlider("Most creatures alive", Settings.LiveCap, 100, Swarm.MaxAlive, 500, v => { if (Settings.CapOverride > 0) Settings.CapOverride = v; });
             IntSlider("Creatures per pack", Settings.PackSize, 20, 200, 10);
             IntSlider("Crowd spacing passes", Settings.SolverPasses, 1, 6, 1);

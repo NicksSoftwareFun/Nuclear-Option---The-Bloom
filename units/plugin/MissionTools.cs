@@ -14,22 +14,41 @@ using UnityEngine;
 namespace TheBloom
 {
     // The missions are assets in the bundle. A mission that changed after the bundle was built also lies in the dll as text, and that text is used.
+    // A mission that is only in the dll is added to the game's own mission list.
     [HarmonyPatch(typeof(MissionGroup.ResourceGroup), nameof(MissionGroup.ResourceGroup.TryGetJson))]
     internal static class MissionTextPatch
     {
+        private const string Lead = "TheBloom.mission.", Mark = "[BLOOM]";
         private static readonly Dictionary<string, string> texts = new Dictionary<string, string>();
+        private static List<string> names;
 
-        private static void Postfix(MissionKey key, ref string json, bool __result)
+        internal static List<string> Names => names ?? (names = typeof(Plugin).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(Lead + Mark)).Select(n => n.Substring(Lead.Length)).OrderBy(n => n).ToList());
+
+        private static void Postfix(MissionGroup.ResourceGroup __instance, MissionKey key, ref string json, ref bool __result)
         {
-            if (!__result || key.Key == null || !key.Key.StartsWith("[BLOOM]")) return;
+            if (key.Key == null || !key.Key.StartsWith(Mark) || (!__result && __instance != MissionGroup.BuiltIn)) return;
             if (!texts.TryGetValue(key.Key, out string text))
             {
-                using (var file = typeof(Plugin).Assembly.GetManifestResourceStream("TheBloom.mission." + key.Key))
+                using (var file = typeof(Plugin).Assembly.GetManifestResourceStream(Lead + key.Key))
                     if (file != null) using (var read = new System.IO.StreamReader(file, Encoding.UTF8)) text = read.ReadToEnd();
                 texts[key.Key] = text;
                 if (text != null) Plugin.Log.LogInfo("Mission text from the dll: " + key.Key);
             }
-            if (text != null) json = text;
+            if (text != null) { json = text; __result = true; }
+        }
+    }
+
+    [HarmonyPatch(typeof(MissionGroup.ResourceGroup), nameof(MissionGroup.ResourceGroup.GetMissions))]
+    internal static class MissionListPatch
+    {
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(MissionGroup.ResourceGroup __instance, ref IEnumerable<MissionKey> __result)
+        {
+            if (__result == null || __instance != MissionGroup.BuiltIn) return;
+            var list = __result.ToList();
+            int before = list.Count;
+            foreach (var n in MissionTextPatch.Names) if (!list.Any(k => k.Key == n)) list.Add(new MissionKey(n, __instance));
+            if (list.Count > before) __result = list;
         }
     }
 

@@ -16,6 +16,7 @@ namespace TheBloom.Swarm
         public float Cohesion = 1f;
         public int Target = -1;
         public float TargetSince;
+        public float OnTargetSince;  // when the pack took this target; a fight this long means the claws do nothing to it
         public bool Engaged;
         public Vector3 Centroid;
         public Vector3 AimPoint;    // global: middle of the densest knot of creatures, where the carrier (and lock) sits
@@ -445,6 +446,7 @@ namespace TheBloom.Swarm
                 {
                     pack.Target = target;
                     pack.TargetSince = now;
+                    pack.OnTargetSince = now;
                     SwarmEvents.OnPackCharge(pack.Centroid, pack.Members.Count, e.Pos);
                     Replan(pack, e.Pos, now);
                 }
@@ -507,7 +509,18 @@ namespace TheBloom.Swarm
                 foreach (int i in pack.Members)
                     if (Swarm.State[i] == CreatureState.Clinging && Swarm.ClingTarget[i] == pack.Target) { anyClinging = true; break; }
                 if (anyClinging) pack.TargetSince = now;
-                else if (now - pack.TargetSince > Settings.ChaseGiveUpSeconds.Value)
+                // Nick 12-28 22:13: a pack sat swirling round something it could not hurt. Two minutes on one target
+                // and it moves on and leaves that target alone for five.
+                if (pack.Engaged && now - pack.OnTargetSince > 120f)
+                {
+                    BloomLog.Add($"Pack {pack.Id} gives up on {(e.Unit != null ? e.Unit.unitName : "?")} after 120 s");
+                    pack.SkipUntil[pack.Target] = now + 300f;
+                    pack.Skip.Add(pack.Target);
+                    pack.Target = -1;
+                    pack.Engaged = false;
+                    pack.Route = null;
+                }
+                else if (!anyClinging && now - pack.TargetSince > Settings.ChaseGiveUpSeconds.Value)
                 {
                     // Give up the chase and carry on.
                     pack.SkipUntil[pack.Target] = now + 90f;

@@ -177,7 +177,32 @@ namespace TheBloom
             if (!Plugin.InGame || !Flyer.Is(__instance)) return;
             Senses.Dull(__instance);
             if (!Flyer.IsCarrier(__instance)) Flyer.Add(__instance);
+            else if (__instance.GetComponent<Still>() == null) __instance.gameObject.AddComponent<Still>();
         }
+    }
+
+    // The unseen aircraft of a flock is moved by hand, so its wheels, tanks and propeller have nothing to do.
+    // They would still run on every physics step.
+    internal class Still : MonoBehaviour
+    {
+        private static readonly HashSet<string> idle = new HashSet<string> { "LandingGear", "VaporEffect", "TrailEmitter", "FuelTank", "ConstantSpeedProp", "Airbrake", "HighLiftDevice", "BayDoor" };
+
+        // a second later, when every part has been set up
+        private void Start() => Invoke(nameof(Rest), 1f);
+
+        private void Rest()
+        {
+            foreach (var part in GetComponentsInChildren<MonoBehaviour>(true))
+                if (part != null && idle.Contains(part.GetType().Name)) part.enabled = false;
+        }
+    }
+
+    // Within 10 km of the camera the game takes an aircraft apart into a body for every part, held together with joints.
+    // That cost physics time for every flock, and the loose parts stayed behind when the flock moved on.
+    [HarmonyPatch(typeof(Aircraft), "CheckPhysicsLod")]
+    internal static class OneBodyPatch
+    {
+        private static bool Prefix(Aircraft __instance) => !(Flyer.Is(__instance) && Flyer.IsCarrier(__instance));
     }
 
     // Bloom flyers hunt by eye. The stock airframes they are made from bring a radar along, so it is taken out of sight

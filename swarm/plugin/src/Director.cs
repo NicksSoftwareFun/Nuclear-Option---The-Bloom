@@ -16,7 +16,8 @@ namespace TheBloom.Swarm
         public float Cohesion = 1f;
         public int Target = -1;
         public float TargetSince;
-        public float OnTargetSince;  // when the pack took this target; a fight this long means the claws do nothing to it
+        public float OnTargetSince;
+        public Vector3 ProgressPos; public float ProgressAt, DetourUntil; // stall watch: where the pack last made headway  // when the pack took this target; a fight this long means the claws do nothing to it
         public bool Engaged;
         public Vector3 Centroid;
         public Vector3 AimPoint;    // global: middle of the densest knot of creatures, where the carrier (and lock) sits
@@ -189,6 +190,28 @@ namespace TheBloom.Swarm
                 March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);
             });
             int maxCarriers = Settings.MaxCarriers.Value;
+            // At the cap, a stand-in moves from the pack furthest from the defenders to a closer pack that has none
+            // (playtest 12-28: 20-50 packs near the front could not be seen or locked at the cap of 90).
+            if (Carriers.Count >= maxCarriers && now >= nextCarrierSwap)
+            {
+                nextCarrierSwap = now + 0.5f;
+                Pack needy = null, holder = null;
+                foreach (Pack pack in Packs)
+                {
+                    if (pack.Dead || pack.Members.Count == 0) continue;
+                    if (pack.Carrier == null)
+                    {
+                        if ((pack.Engaged || pack.Target >= 0 || pack.FoeDist < Settings.CarrierRange.Value) && now - pack.CarrierBorn > 3f && (needy == null || pack.FoeDist < needy.FoeDist)) needy = pack;
+                    }
+                    else if (!pack.Engaged && now - pack.CarrierBorn > 30f && (holder == null || pack.FoeDist > holder.FoeDist)) holder = pack;
+                }
+                if (needy != null && holder != null && needy.FoeDist + 500f < holder.FoeDist)
+                {
+                    Carriers.Destroy(holder.Carrier);
+                    holder.Carrier = null;
+                    holder.CarrierBorn = now;
+                }
+            }
             foreach (Pack pack in Packs)
             {
                 // Hidden stand-in units are what the game's AI, radar and lock-on see. Each is a full game unit, so
@@ -244,6 +267,7 @@ namespace TheBloom.Swarm
         }
 
         public static float PacksMs, StepMs;
+        private static float nextCarrierSwap;
         /// <summary>Timer ticks: ground read, targets, prune+think, pack moves, step, airborne, flocks, clingers+corpses, ground rays.</summary>
         public static readonly long[] Parts = new long[9];
         private static readonly Vector3[] camPts = new Vector3[ViewCams.Max];
@@ -531,6 +555,36 @@ namespace TheBloom.Swarm
                 }
             }
 
+            // Playtest 12-28 (From Bad to Worse): big packs sat for minutes 1 km from the hive, route anchor running ahead
+            // and every replan pulling it back to the stuck crowd. A marching pack that has not moved 80 m in 20 s
+            // takes a detour: 600 m off to one side, then on to where it was going.
+            if (pack.Engaged || pack.Garrison || pack.Route == null || Flat(pack.Centroid - pack.ProgressPos) > 80f || pack.ProgressAt <= 0f)
+            {
+                if (pack.Engaged || pack.Garrison || Flat(pack.Centroid - pack.ProgressPos) > 80f || pack.ProgressAt <= 0f) { pack.ProgressPos = pack.Centroid; pack.ProgressAt = now; }
+            }
+            else if (now - pack.ProgressAt > 20f && now >= pack.DetourUntil)
+            {
+                Vector3 goal = pack.RouteGoal;
+                Vector3 to = goal - pack.Centroid; to.y = 0f;
+                float len = to.magnitude;
+                if (len > 200f)
+                {
+                    Vector3 dir = to / len;
+                    Vector3 side = new Vector3(dir.z, 0f, -dir.x) * (Random.value < 0.5f ? -1f : 1f);
+                    Roads.Use(pack.Route, -1);
+                    var r = new Route();
+                    r.Add(pack.Centroid, false);
+                    r.Add(pack.Centroid + side * 600f + dir * Mathf.Min(400f, len * 0.3f), false);
+                    r.Add(goal, false);
+                    pack.Route = r;
+                    pack.S = 0f;
+                    pack.LastRouteTime = now;
+                    pack.DetourUntil = now + 45f;
+                    BloomLog.Add($"Pack {pack.Id} ({pack.Members.Count}) stuck at {pack.Centroid.x:0},{pack.Centroid.z:0}: detour");
+                }
+                pack.ProgressPos = pack.Centroid; pack.ProgressAt = now;
+            }
+
             // Small groups with nothing to do die off and sink into the creep.
             if (n <= 3 && pack.Target < 0 && now - pack.IdleSince > 30f)
             {
@@ -604,6 +658,8 @@ namespace TheBloom.Swarm
 
         private static void Replan(Pack pack, Vector3 goal, float now)
         {
+            // While a stalled pack takes its detour, ordinary replans would only send it back into the choke.
+            if (now < pack.DetourUntil && pack.Route != null && Flat(goal - pack.Centroid) > 700f) return;
             Roads.Use(pack.Route, -1);
             pack.Route = Roads.Build(pack.Centroid, goal);
             Roads.Use(pack.Route, 1);

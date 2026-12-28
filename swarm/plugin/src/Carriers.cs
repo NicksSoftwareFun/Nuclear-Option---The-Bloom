@@ -40,6 +40,26 @@ namespace TheBloom.Swarm
                     if (p != null && p.currentState != null) p.SwitchState(null);
         }
 
+        /// <summary>
+        /// Moves a hidden stand-in, its rigidbodies too: the game reads positions from bodies, and parts that are not
+        /// children of the root stayed where the carrier was born. Spectating a flock took the camera there, far off
+        /// and under the ground (Nick 12-28 22:32).
+        /// </summary>
+        public static void Place(Unit u, List<Rigidbody> bodies, Vector3 pos, Quaternion rot)
+        {
+            Transform root = u.transform;
+            root.SetPositionAndRotation(pos, rot);
+            if (bodies == null) return;
+            foreach (Rigidbody rb in bodies)
+            {
+                if (rb == null) continue;
+                Transform t = rb.transform;
+                if (t != root && !t.IsChildOf(root)) t.SetPositionAndRotation(pos, rot);
+                rb.position = t.position;
+                rb.rotation = t.rotation;
+            }
+        }
+
         public static void Destroy(Unit u)
         {
             if (u == null) return;
@@ -144,7 +164,7 @@ namespace TheBloom.Swarm
             }
             p.AimOffset = Vector3.MoveTowards(p.AimOffset, p.AimOffsetGoal, 6f * Time.deltaTime);
             p.AimPoint = p.Centroid + p.AimOffset;
-            c.transform.SetPositionAndRotation(p.AimPoint + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+            Place(c, p.Bodies, p.AimPoint + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
         }
 
         /// <summary>

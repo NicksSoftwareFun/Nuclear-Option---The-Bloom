@@ -512,7 +512,7 @@ namespace TheBloom.Swarm
                 f.NextHide = now + 2f;
                 Carriers.Hide(f.Carrier, f.Bodies);
             }
-            f.Carrier.transform.SetPositionAndRotation(local, rot);
+            Carriers.Place(f.Carrier, f.Bodies, local, rot);
         }
 
         private static void UpdateDebris(float dt)

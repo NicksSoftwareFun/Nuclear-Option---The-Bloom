@@ -270,7 +270,7 @@ namespace TheBloom.Swarm
             SwimSpeedFactor = cfg.Bind(prefix + "Movement", "SwimSpeedFactor", 0.35f, "Speed multiplier in water.");
             CreatureRadius = cfg.Bind(prefix + "Movement", "CreatureRadius", 0.9f, "Sphere radius used for crowd spacing, m.");
             RibbonWidth = cfg.Bind(prefix + "Movement", "RibbonWidth", 12f, "Width of a pack's column along a road, m.");
-            BridgeRibbonWidth = cfg.Bind(prefix + "Movement", "BridgeRibbonWidth", 8f, "Column width on bridges, m.");
+            BridgeRibbonWidth = cfg.Bind(prefix + "Movement", "BridgeRibbonWidth", 5f, "Column width on bridges, m.");
             RoutePenalty = cfg.Bind(prefix + "Movement", "RoutePenalty", 0.12f, "Extra route cost per pack already on a road, so packs spread over parallel roads.");
             SolverPasses = cfg.Bind(prefix + "Movement", "SolverPasses", 3, "Crowd spacing passes per frame.");
 
@@ -305,7 +305,7 @@ namespace TheBloom.Swarm
             FlockStrikeDamage = cfg.Bind(prefix + "Flock", "StrikeDamage", 25f, "Impact damage when a Skate slams into an aircraft (it dies doing it).");
             FlockBiteDamage = cfg.Bind(prefix + "Flock", "BiteDamage", 4f, "Impact damage per diving bite on a ground unit.");
             FlockOrbitRadius = cfg.Bind(prefix + "Flock", "OrbitRadius", 550f, "Flocks circle their target at this radius, m.");
-            FlyerHitPoints = cfg.Bind(prefix + "Flock", "HitPoints", 30f, "Skate hit points. One 30 mm hit is about 260.");
+            FlyerHitPoints = cfg.Bind(prefix + "Flock", "HitPoints", 60f, "Skate hit points. One 30 mm hit is about 260.");
             PackCarriers = cfg.Bind(prefix + "Pack", "Carriers", true, "Give each ground pack a hidden stand-in vehicle so defenders, artillery and aircraft can target it.");
             PackCarrierVehicle = cfg.Bind(prefix + "Pack", "CarrierVehicle", "Truck2-L", "jsonKey of the unarmed vehicle that stands in for a ground pack.");
             FlyerBlastTolerance = cfg.Bind(prefix + "Flock", "BlastTolerance", 0.12f, "Blast damage to Skates is divided by this. 0.12 lets an AeroSentry flak burst kill Skates within about 8 m.");

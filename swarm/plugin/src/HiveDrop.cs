@@ -35,7 +35,7 @@ namespace TheBloom.Swarm
             }
             Guide();
             if (rock == null && rockGoneAt < 0f && ring != null && !Placing && launchTime > 0f) rockGoneAt = Time.time;
-            if (rockGoneAt > 0f && Time.time > rockGoneAt + 4f) { HideRing(); rockGoneAt = -1f; launchTime = 0f; }
+            if (rockGoneAt > 0f && Time.time > rockGoneAt + 4f) { HideRing(); HideMapZone(); rockGoneAt = -1f; launchTime = 0f; }
         }
 
         // Test tool hooks (HudTest).
@@ -106,6 +106,10 @@ namespace TheBloom.Swarm
                 launchTime = Time.time;
                 rockGoneAt = -1f;
                 BloomLog.Add($"Hive rock dropped, lands at ({target.x:0},{target.z:0}) in {FlightTime:0} s");
+                // The ground ring is only for aiming. Once the rock is coming, warn like the game warns of a nuke:
+                // a zone on the map, in purple, and a line in the game messages (Nick 12-28 17:01).
+                HideRing();
+                ShowMapZone(target);
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogError("Hive rock drop failed: " + ex.Message); HideRing(); }
         }
@@ -216,6 +220,34 @@ namespace TheBloom.Swarm
                 lr.SetPosition(k, new Vector3(g.x - centre.x, y - centre.y + 2.5f, g.z - centre.z));
             }
         }
+
+        private static GameObject mapZone;
+        // Radius drawn on the map: the hive and its first creep, and large enough to read at map scale.
+        private const float MapZoneRadius = 400f;
+
+        private static void ShowMapZone(Vector3 g)
+        {
+            HideMapZone();
+            try
+            {
+                DynamicMap map = SceneSingleton<DynamicMap>.i;
+                if (map != null && GameAssets.i != null && GameAssets.i.exclusionZoneDisplay != null && map.iconLayer != null)
+                {
+                    mapZone = Object.Instantiate(GameAssets.i.exclusionZoneDisplay, map.iconLayer.transform);
+                    mapZone.transform.localPosition = new Vector3(g.x, g.z, 0f) * map.mapDisplayFactor;
+                    mapZone.transform.localScale = Vector3.one * (MapZoneRadius * map.mapDisplayFactor);
+                    Color purple = new Color(0.62f, 0.2f, 1f);
+                    foreach (UnityEngine.UI.Graphic gr in mapZone.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) { purple.a = gr.color.a; gr.color = purple; }
+                    foreach (SpriteRenderer sr in mapZone.GetComponentsInChildren<SpriteRenderer>(true)) { purple.a = sr.color.a; sr.color = purple; }
+                }
+                GameplayUI ui = SceneSingleton<GameplayUI>.i;
+                if (ui != null) ui.GameMessage("Bloom hive rock incoming, impact zone marked on the map!");
+                if (GameAssets.i != null && GameAssets.i.radioStatic != null) SoundManager.PlayInterfaceOneShot(GameAssets.i.radioStatic);
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Hive rock map warning failed: " + ex.Message); }
+        }
+
+        private static void HideMapZone() { if (mapZone != null) Object.Destroy(mapZone); mapZone = null; }
 
         private static void HideRing() { if (ring != null) ring.SetActive(false); }
     }

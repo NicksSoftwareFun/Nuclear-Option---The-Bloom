@@ -60,6 +60,9 @@ for f in m['factions']:
         f['AIAircraftLimit'] = 0
         f['reserveAirframes'] = 0
 
+# Nick 12-28 17:02: very low nuclear thresholds so the nuke behaviour can be tested (stock 657 / 1321).
+m['missionSettings']['nuclearEscalationThreshold'] = 10.0
+m['missionSettings']['strategicEscalationThreshold'] = 40.0
 m['missionSettings']['description'] = ("Heartland Escalation with PALA gone. The BDF holds the north as in the stock mission. "
     "In the south five Bloom hives stand where PALA's forward depots were. Their waves keep growing and they fling new hives toward the front.")
 m['objectives'] = [

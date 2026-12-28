@@ -15,6 +15,9 @@ namespace TheBloom.Swarm
         private static float nextLog;
         private static int gcAtLog = -1;
         private static bool recOn;
+        // Unity frame timing counters (ns): main thread work without waits, render thread work, GPU, total.
+        private static ProfilerRecorder recCpuMain, recCpuRender, recGpu, recCpuTotal;
+        private static double ftMain, ftRender, ftGpu, ftTotal; private static int ftFrames;
         private static ProfilerRecorder recMain, recGcAlloc, recDraws, recBatches, recTris, recSetPass, recGcUsed;
         private static long sumMain, sumGc, sumDraws, sumBatches, sumTris, sumSetPass, maxMain;
 
@@ -59,9 +62,18 @@ namespace TheBloom.Swarm
                 recSetPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Profiler recorders unavailable: " + ex.Message); }
+            try
+            {
+                recCpuMain = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Main Thread Frame Time");
+                recCpuRender = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Render Thread Frame Time");
+                recGpu = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GPU Frame Time");
+                recCpuTotal = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Total Frame Time");
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("Profiler recorders unavailable: " + ex.Message); }
         }
 
         private static long Last(ProfilerRecorder r) => r.Valid ? r.LastValue : -1;
+        private static double Ns(ProfilerRecorder r) => r.Valid && r.LastValue > 0 ? r.LastValue * 1e-6 : 0.0;
 
         public static long Now => Stopwatch.GetTimestamp();
 
@@ -115,6 +127,7 @@ namespace TheBloom.Swarm
             LogPc();
             frames++;
             frameMsSum += unscaledDt * 1000.0;
+            ftMain += Ns(recCpuMain); ftRender += Ns(recCpuRender); ftGpu += Ns(recGpu); ftTotal += Ns(recCpuTotal); ftFrames++;
             long mt = Last(recMain);
             sumMain += mt; if (mt > maxMain) maxMain = mt;
             sumGc += Last(recGcAlloc); sumDraws += Last(recDraws); sumBatches += Last(recBatches); sumTris += Last(recTris); sumSetPass += Last(recSetPass);
@@ -166,6 +179,9 @@ namespace TheBloom.Swarm
             phUpdate = phFixed = phLate = phRecv = phSend = 0; phFrames = 0;
             sb.Append($" speed={UnityEngine.Time.timeScale:0.##} guardLimit={(FrameGuard.Limit == int.MaxValue ? -1 : FrameGuard.Limit)} minFps={(Settings.MinFps != null ? Settings.MinFps.Value : 0f):0}");
             sb.Append($" asyncStep={(Settings.AsyncCrowdStep != null && Settings.AsyncCrowdStep.Value ? "on" : "off")} stepBg={Swarm.AsyncStepMs:0.0}ms stepWait={Swarm.AsyncWaitMs:0.00}ms");
+            int ff = System.Math.Max(1, ftFrames);
+            sb.Append($" | cpu: main={ftMain / ff:0.0}ms render={ftRender / ff:0.0}ms gpu={ftGpu / ff:0.0}ms total={ftTotal / ff:0.0}ms");
+            ftMain = ftRender = ftGpu = ftTotal = 0; ftFrames = 0;
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

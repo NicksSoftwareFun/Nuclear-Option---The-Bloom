@@ -48,6 +48,7 @@ namespace BloomProbe
         // direction is relative to the subject's heading: +z ahead of it, +x to its right
         private void Shoot(string name, Unit u, Vector3 dir, float dist, float up, float fov, float turn)
         {
+            if (SideCam.On) SideCam.Name(name);
             subject = u; startYaw = u.transform.eulerAngles.y; offset = dir.normalized * dist; lift = up; lens = fov; yawRate = turn; fixedEye = false; ride = false; toward = null; fresh = true; shotStart = Time.time; rolling = true;
             Logger.LogInfo($"FILM {DateTime.Now:HH:mm:ss.fff} t{Time.timeSinceLevelLoad:0.0} {name}");
         }
@@ -55,7 +56,7 @@ namespace BloomProbe
         private void LateUpdate()
         {
             if (!rolling || CameraStateManager.i == null || CameraStateManager.i.mainCamera == null) return;
-            if (Time.unscaledTime > nextHide)
+            if (!SideCam.On && Time.unscaledTime > nextHide)
             {
                 nextHide = Time.unscaledTime + 0.25f;
                 foreach (var c in FindObjectsByType(canvas, FindObjectsSortMode.None).Cast<Behaviour>()) if (c.enabled && Convert.ToInt32(canvas.GetProperty("renderMode").GetValue(c)) != 2) c.enabled = false;
@@ -89,6 +90,7 @@ namespace BloomProbe
                 if (new Vector2(gap.x, gap.z).magnitude < o.definition.length * 0.55f + 1f) e.y = Mathf.Max(e.y, o.transform.position.y + o.definition.height + 2f);
             }
             fresh = false;
+            if (SideCam.On) { SideCam.Place(e, Quaternion.LookRotation(aim - e), lens); return; }
             var cam = CameraStateManager.i.mainCamera;
             cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(aim - e));
             cam.fieldOfView = lens;

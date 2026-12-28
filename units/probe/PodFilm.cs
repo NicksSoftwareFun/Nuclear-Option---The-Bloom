@@ -101,6 +101,7 @@ namespace BloomProbe
                     yield return new WaitForSeconds(0.7f);
                     int ammo = s.station.Ammo; float range = (mark - s.plane.transform.position.ToGlobalPosition().AsVector3()).magnitude;
                     s.burstHits = s.burstKills = 0; s.miss = Vector3.zero; firing = s;
+                    if (SideCam.On) SideCam.Name("burst " + s.plane.UniqueName);
                     int before = (int)count.GetValue(null);
                     yield return new WaitForSeconds(1f);
                     firing = null;
@@ -133,15 +134,16 @@ namespace BloomProbe
         private void LateUpdate()
         {
             if (!rolling || CameraStateManager.i == null || CameraStateManager.i.mainCamera == null) return;
-            if (Time.unscaledTime > nextHide)
+            if (!SideCam.On && Time.unscaledTime > nextHide)
             {
                 nextHide = Time.unscaledTime + 0.25f;
                 foreach (var c in FindObjectsByType(canvas, FindObjectsSortMode.None).Cast<Behaviour>()) if (c.enabled && Convert.ToInt32(canvas.GetProperty("renderMode").GetValue(c)) != 2) c.enabled = false;
             }
-            var cam = CameraStateManager.i.mainCamera;
             Vector3 at = new GlobalPosition(mark).ToLocalPosition(), e = new GlobalPosition(eye).ToLocalPosition();
             if (chase && firing != null && firing.plane != null) e = firing.plane.transform.position - (at - firing.plane.transform.position).normalized * 26f + Vector3.up * 7f;
             if (Physics.Raycast(e + Vector3.up * 200f, Vector3.down, out var h, 600f, PhysicsLayers.StaticsMask) && e.y < h.point.y + 6f) e.y = h.point.y + 6f;
+            if (SideCam.On) { SideCam.Place(e, Quaternion.LookRotation(at - e), 50f); return; }
+            var cam = CameraStateManager.i.mainCamera;
             cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(at - e));
             cam.fieldOfView = 50f;
         }

@@ -480,12 +480,31 @@ namespace TheBloom.Swarm
         /// Pushes creatures out of target footprints, and crushes the ones under a
         /// vehicle moving faster than CrushSpeed.
         /// </summary>
-        public static void PushOutOfFootprints(Vector3[] p, float r)
+        private static bool[] crushFlags = new bool[256];
+
+        /// <summary>Main thread: which footprints crush creatures this step (Unity object checks stay off worker threads).</summary>
+        public static void PrepareFootprints()
+        {
+            float crush = Settings.CrushSpeed.Value;
+            if (crushFlags.Length < Entries.Count) crushFlags = new bool[Entries.Count * 2];
+            for (int k = 0; k < Entries.Count; k++)
+            {
+                TargetEntry e = Entries[k];
+                crushFlags[k] = e.Vehicle != null && e.Speed > crush;
+            }
+        }
+
+        /// <summary>
+        /// Pushes creatures out of vehicle and building footprints. With crushed given (worker thread),
+        /// creatures run over are listed for the main thread instead of killed here.
+        /// </summary>
+        public static void PushOutOfFootprints(Vector3[] p, float r, List<int> crushed = null)
         {
             if (!Swarm.HasBounds) return;
-            float crush = Settings.CrushSpeed.Value;
+            bool[] flags = crushFlags;
+            int count = Mathf.Min(Entries.Count, flags.Length);
             Vector3 bmin = Swarm.BoundsMin, bmax = Swarm.BoundsMax;
-            for (int k = 0; k < Entries.Count; k++)
+            for (int k = 0; k < count; k++)
             {
                 TargetEntry e = Entries[k];
                 if (!e.Active || e.Kind == TargetKind.Pilot) continue;
@@ -494,7 +513,7 @@ namespace TheBloom.Swarm
                 if (e.Pos.z + reach < bmin.z - 20f || e.Pos.z - reach > bmax.z + 20f) continue;
                 if (SpatialHash.CellsFor(reach) > 4000) continue;
 
-                bool crushing = e.Vehicle != null && e.Speed > crush;
+                bool crushing = flags[k];
                 float a = e.HalfWidth + r * ClingGap, b = e.HalfLength + r * ClingGap;
                 int n = SpatialHash.Query(e.Pos, reach);
                 int[] buf = SpatialHash.QueryBuffer;
@@ -509,6 +528,7 @@ namespace TheBloom.Swarm
                     if (px <= 0f || pz <= 0f) continue;
                     if (crushing && Mathf.Abs(lx) < e.HalfWidth && Mathf.Abs(lz) < e.HalfLength)
                     {
+                        if (crushed != null) { crushed.Add(i); continue; }
                         Swarm.KilledByCrush++;
                         BloomFx.GroundGoo(p[i] + Datum.originPosition, Vector3.zero, Swarm.SizeScale * 0.6f);
                         Swarm.Kill(i);

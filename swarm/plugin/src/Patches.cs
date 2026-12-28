@@ -148,6 +148,7 @@ namespace TheBloom.Swarm
             Vector3 localCenter = center + origin + Vector3.up * 0.5f;
             int rays = 0, kills = 0;
 
+            Swarm.Join();
             bool useHash = SpatialHash.CellsFor(range) <= 4000;
             int n = useHash ? SpatialHash.Query(center, range) : Swarm.HighWater;
             int[] buf = SpatialHash.QueryBuffer;

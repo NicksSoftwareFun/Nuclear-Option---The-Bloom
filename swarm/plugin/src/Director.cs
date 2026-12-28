@@ -239,7 +239,8 @@ namespace TheBloom.Swarm
 
             double tStep = watch.Elapsed.TotalMilliseconds;
             Parts[3] += Prof.Now - tq; tq = Prof.Now;
-            Swarm.Step(dt);
+            if (Settings.AsyncCrowdStep.Value) Swarm.StepQueued(dt);
+            else { Swarm.CancelQueued(); Swarm.Step(dt); }
             Parts[4] += Prof.Now - tq; tq = Prof.Now;
             Swarm.StepAirborne(dt);
             Parts[5] += Prof.Now - tq; tq = Prof.Now;

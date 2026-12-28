@@ -153,6 +153,7 @@ namespace TheBloom.Swarm
 
         public static int Spawn(Vector3 globalPos, int pack, float speed)
         {
+            Join();
             Init();
             if (freeTop == 0) return -1;
             int i = freeStack[--freeTop];
@@ -195,6 +196,7 @@ namespace TheBloom.Swarm
         /// </summary>
         public static void Launch(int i, Vector3 vel)
         {
+            Join();
             CreatureState s = State[i];
             if (s == CreatureState.Free || s == CreatureState.Airborne) { if (s == CreatureState.Airborne) AirVel[i] += vel; return; }
             bool dead = s == CreatureState.Corpse;
@@ -218,6 +220,7 @@ namespace TheBloom.Swarm
         /// <summary>Ballistic flight for thrown and falling creatures, with a landing test against the ground.</summary>
         public static void StepAirborne(float dt)
         {
+            Join();
             if (AirborneCount == 0 || dt <= 0f) return;
             Vector3 origin = Datum.originPosition;
             int mask = (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer);
@@ -304,6 +307,7 @@ namespace TheBloom.Swarm
 
         public static void Kill(int i, bool leaveCorpse = true)
         {
+            Join();
             if (!IsAlive(i)) return;
             if (ClingTarget[i] >= 0) Targets.ReleaseSlot(ClingTarget[i], ClingSlot[i]);
             ClingTarget[i] = -1;
@@ -334,6 +338,7 @@ namespace TheBloom.Swarm
         /// <summary>Removes a creature with no death, corpse or score (FrameGuard).</summary>
         public static void Retire(int i)
         {
+            Join();
             if (State[i] != CreatureState.Moving) return;
             if (ClingTarget[i] >= 0) Targets.ReleaseSlot(ClingTarget[i], ClingSlot[i]);
             ClingTarget[i] = -1;
@@ -352,6 +357,7 @@ namespace TheBloom.Swarm
 
         public static void ClearAll()
         {
+            CancelQueued();
             Init();
             for (int i = 0; i < HighWater; i++)
             {
@@ -376,12 +382,14 @@ namespace TheBloom.Swarm
 
         public static void Shutdown()
         {
+            CancelQueued();
             Terrain.Dispose();
         }
 
         /// <summary>Damage from a bullet or claw. Returns true if the creature died.</summary>
         public static bool Damage(int i, float amount)
         {
+            Join();
             if (!IsAlive(i) || amount <= 0f) return false;
             Hp[i] -= amount;
             if (Hp[i] <= 0f)
@@ -397,6 +405,7 @@ namespace TheBloom.Swarm
         /// <summary>Corpses sink into the creep and are freed after a while.</summary>
         public static void UpdateCorpses()
         {
+            Join();
             float now = Time.time;
             for (int i = 0; i < HighWater; i++)
             {
@@ -413,12 +422,92 @@ namespace TheBloom.Swarm
         public static void Step(float dt)
         {
             if (dt <= 0f) return;
-            float r = Swarm.Radius;
-            float minDist = 2f * r;
+            Roads.Prepare(); // deck lookups below run on worker threads
+            int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
+            if (AliveCount > 30000 && passes > 2) passes = 2; // tens of thousands: two spacing passes (separate was the biggest step part)
+            Targets.PrepareFootprints();
+            StepCore(dt, Par.Frame, Time.time, HighWater, passes, SwarmRenderer.HasEmergeClip, null);
+            ApplyFollowUps(HighWater);
+        }
+
+        // Background crowd step (cfg Performance/AsyncCrowdStep). The step for frame N starts at the end of
+        // LateUpdate, after drawing, and runs on worker threads while the main thread renders. It is joined
+        // at the start of the next frame, before any game or mod code reads creature positions. Effects and
+        // falls it asks for are applied on the main thread at the usual point in the director tick.
+        private static System.Threading.Tasks.Task stepTask;
+        private static float pendingDt;
+        private static bool pendingApply;
+        private static int applyHw;
+        private static System.Exception stepError;
+        private static readonly List<int> crushed = new List<int>();
+        private static int mainThread = -1;
+        /// <summary>Smoothed ms of the background step, and ms the main thread waited for it.</summary>
+        public static float AsyncStepMs, AsyncWaitMs;
+        public static bool AsyncActive => stepTask != null || pendingApply;
+
+        /// <summary>Director tick, async mode: queue this frame's step and apply the last finished one.</summary>
+        public static void StepQueued(float dt)
+        {
+            Join();
+            if (pendingApply) { pendingApply = false; ApplyFollowUps(applyHw); }
+            pendingDt = dt;
+        }
+
+        /// <summary>End of LateUpdate: start the queued step on worker threads.</summary>
+        public static void Kick()
+        {
+            if (stepTask != null || pendingDt <= 0f) return;
+            mainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
+            float dt = pendingDt;
+            pendingDt = 0f;
+            Roads.Prepare();
+            int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
+            if (AliveCount > 30000 && passes > 2) passes = 2;
             int frame = Par.Frame;
             float now = Time.time;
             int hw = HighWater;
-            Roads.Prepare(); // deck lookups below run on worker threads
+            bool clip = SwarmRenderer.HasEmergeClip;
+            applyHw = hw;
+            Targets.PrepareFootprints();
+            crushed.Clear();
+            stepTask = System.Threading.Tasks.Task.Run(() =>
+            {
+                long t = Prof.Now;
+                try { StepCore(dt, frame, now, hw, passes, clip, crushed); }
+                catch (System.Exception ex) { stepError = ex; }
+                AsyncStepMs = AsyncStepMs + ((Prof.Now - t) * 1000f / System.Diagnostics.Stopwatch.Frequency - AsyncStepMs) * 0.05f;
+            });
+        }
+
+        /// <summary>Waits for a running background step. Safe to call any number of times.</summary>
+        public static void Join()
+        {
+            System.Threading.Tasks.Task t = stepTask;
+            if (t == null) return;
+            if (System.Threading.Thread.CurrentThread.ManagedThreadId != mainThread) return; // only the main thread waits
+            long w = Prof.Now;
+            try { t.Wait(); } catch (System.Exception ex) { stepError = ex; }
+            stepTask = null;
+            pendingApply = true;
+            AsyncWaitMs = Mathf.Lerp(AsyncWaitMs, (Prof.Now - w) * 1000f / System.Diagnostics.Stopwatch.Frequency, 0.05f);
+            if (stepError != null) { SwarmPlugin.Log.LogError("Background crowd step: " + stepError); stepError = null; }
+        }
+
+        /// <summary>Drops a queued step without applying it (mission end, clear).</summary>
+        public static void CancelQueued()
+        {
+            Join();
+            pendingApply = false;
+            pendingDt = 0f;
+        }
+
+        /// <summary>
+        /// The crowd step itself. Runs on any thread: no Unity calls, all inputs passed in.
+        /// </summary>
+        private static void StepCore(float dt, int frame, float now, int hw, int passes, bool emergeClip, List<int> crushedOut)
+        {
+            float r = Swarm.Radius;
+            float minDist = 2f * r;
             long t0 = Prof.Now;
 
             // Steer. Far creatures only take every FarStride-th frame, with a longer step.
@@ -461,15 +550,12 @@ namespace TheBloom.Swarm
             SpatialHash.Build(Pred, minDist);
             SpatialHash.SortByCell();
             StepParts[1] += Prof.Now - t0; t0 = Prof.Now;
-            int passes = Mathf.Clamp(Settings.SolverPasses.Value, 1, 6);
-            if (AliveCount > 30000 && passes > 2) passes = 2; // tens of thousands: two spacing passes (separate was the biggest step part)
             for (int p = 0; p < passes; p++) SpatialHash.Separate(Pred, minDist);
             // Vehicle and building footprints once, last, so nothing ends inside a hull.
             StepParts[2] += Prof.Now - t0; t0 = Prof.Now;
-            Targets.PushOutOfFootprints(Pred, r);
+            Targets.PushOutOfFootprints(Pred, r, crushedOut);
             StepParts[3] += Prof.Now - t0; t0 = Prof.Now;
 
-            bool emergeClip = SwarmRenderer.HasEmergeClip;
             Par.For(hw, 2048, (a, b) =>
             {
                 for (int i = a; i < b; i++) act[i] = 0;
@@ -582,7 +668,7 @@ namespace TheBloom.Swarm
             });
 
             StepParts[4] += Prof.Now - t0; t0 = Prof.Now;
-            // Main-thread follow-ups (effects, falls) and the swarm bounds.
+            // Swarm bounds. Creatures about to fall (act 3) are left out; they leave the crowd.
             bool any = false;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
             Vector3 mx = new Vector3(float.MinValue, float.MinValue, float.MinValue);
@@ -590,13 +676,7 @@ namespace TheBloom.Swarm
             {
                 CreatureState s = State[i];
                 if (s != CreatureState.Moving && s != CreatureState.Clinging) continue;
-                byte ac = act[i];
-                if (ac != 0)
-                {
-                    if (ac == 1) BloomFx.Dust(Pos[i], Vector3.up * 4f);
-                    else if (ac == 2) BloomFx.Dust(Pos[i] + Vector3.up * BodyHeight, Vector3.up * 3f);
-                    else if (ac == 3) { Launch(i, actVel[i]); continue; }
-                }
+                if (act[i] == 3) continue;
                 Vector3 q = Pos[i];
                 if (q.x < mn.x) mn.x = q.x;
                 if (q.y < mn.y) mn.y = q.y;
@@ -620,6 +700,32 @@ namespace TheBloom.Swarm
             StepParts[6] += Prof.Now - t0;
         }
 
+        /// <summary>Main-thread follow-ups the step asked for: dust and falls.</summary>
+        private static void ApplyFollowUps(int hw)
+        {
+            for (int c = 0; c < crushed.Count; c++)
+            {
+                int i = crushed[c];
+                if (State[i] != CreatureState.Moving) continue;
+                KilledByCrush++;
+                BloomFx.GroundGoo(Pos[i] + Datum.originPosition, Vector3.zero, Swarm.SizeScale * 0.6f);
+                Kill(i);
+            }
+            crushed.Clear();
+            if (hw > HighWater) hw = HighWater;
+            for (int i = 0; i < hw; i++)
+            {
+                byte ac = act[i];
+                if (ac == 0) continue;
+                act[i] = 0;
+                CreatureState s = State[i];
+                if (s != CreatureState.Moving && s != CreatureState.Clinging) continue;
+                if (ac == 1) BloomFx.Dust(Pos[i], Vector3.up * 4f);
+                else if (ac == 2) BloomFx.Dust(Pos[i] + Vector3.up * BodyHeight, Vector3.up * 3f);
+                else if (ac == 3) Launch(i, actVel[i]);
+            }
+        }
+
         /// <summary>Timer ticks per part of Step: steer, hash, separate, footprints, move, follow-ups, hash again.</summary>
         public static readonly long[] StepParts = new long[7];
 
@@ -628,6 +734,7 @@ namespace TheBloom.Swarm
         /// </summary>
         public static int RaycastSegment(Vector3 start, Vector3 delta, out float hitT)
         {
+            Join();
             hitT = 1f;
             if (!HasBounds) return -1;
             Vector3 end = start + delta;

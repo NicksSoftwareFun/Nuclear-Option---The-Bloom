@@ -165,6 +165,7 @@ namespace TheBloom.Swarm
             else sb.Append(" | phases: none");
             phUpdate = phFixed = phLate = phRecv = phSend = 0; phFrames = 0;
             sb.Append($" speed={UnityEngine.Time.timeScale:0.##} guardLimit={(FrameGuard.Limit == int.MaxValue ? -1 : FrameGuard.Limit)} minFps={(Settings.MinFps != null ? Settings.MinFps.Value : 0f):0}");
+            sb.Append($" asyncStep={(Settings.AsyncCrowdStep != null && Settings.AsyncCrowdStep.Value ? "on" : "off")} stepBg={Swarm.AsyncStepMs:0.0}ms stepWait={Swarm.AsyncWaitMs:0.00}ms");
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

@@ -62,10 +62,19 @@ namespace TheBloom.Swarm
                 try { harmony.CreateClassProcessor(t).Patch(); }
                 catch (System.Exception ex) { Log.LogError($"Patch {t.Name} failed: {ex}"); }
             }
+            host.AddComponent<SwarmJoiner>();
             Runner = host.AddComponent<SwarmRunner>();
             HarmonyRef = harmony;
             Log.LogInfo($"The Bloom Swarm {Version} loaded");
         }
+    }
+
+    /// <summary>Runs first in each frame so a background crowd step is finished before anything reads it.</summary>
+    [DefaultExecutionOrder(-32000)]
+    internal class SwarmJoiner : MonoBehaviour
+    {
+        private void FixedUpdate() { Swarm.Join(); }
+        private void Update() { Swarm.Join(); }
     }
 
     /// <summary>Per-frame driver for the swarm, added to the host plugin's GameObject.</summary>
@@ -124,9 +133,10 @@ namespace TheBloom.Swarm
             Director.DrawMs = Mathf.Lerp(Director.DrawMs, ms, 0.05f);
             Director.FrameMs = Mathf.Lerp(Director.FrameMs, Time.unscaledDeltaTime * 1000f, 0.05f);
             FrameGuard.Tick();
+            Swarm.Kick();
         }
 
-        private void OnGUI() { SwarmMarker.Draw(); BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
+        private void OnGUI() { Swarm.Join(); SwarmMarker.Draw(); BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
 
         private void OnDestroy() => Swarm.Shutdown();
     }
@@ -158,6 +168,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> FxDensity;
         public static ConfigEntry<float> CrowdDrawDistance;
         public static ConfigEntry<float> FarSimDistance;
+        public static ConfigEntry<bool> AsyncCrowdStep;
         public static ConfigEntry<int> MaxCarriers;
         public static ConfigEntry<float> CarrierRange;
         public static ConfigEntry<float> FullDetailDistance;
@@ -265,7 +276,8 @@ namespace TheBloom.Swarm
             FxDensity = cfg.Bind(prefix + "Effects", "GooAndDustAmount", 1f, "Amount of goo, blood and dust particles (0 to 1). Lower it to protect the frame rate.");
             MaxCarriers = cfg.Bind(prefix + "Performance", "MaxHiddenCarrierUnits", 90, "Most hidden stand-in units for packs and flocks (what the game's AI, radar and lock-on see). Only packs near a fight get one.");
             CarrierRange = cfg.Bind(prefix + "Performance", "CarrierRange", 5000f, "Packs within this distance of a defender get a hidden stand-in unit (so they can be locked and shot at from range), m.");
-            FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
+            AsyncCrowdStep = cfg.Bind(prefix + "Performance", "AsyncCrowdStep", true, "Run the crowd step on worker threads while the game draws the frame. Creature moves show one frame later.");
+                        FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
             FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
             MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");
             CrowdDrawDistance = cfg.Bind(prefix + "Swarm", "CrowdDrawDistance", 6000f, "Crowd creatures are drawn out to this distance from the camera, in metres.");

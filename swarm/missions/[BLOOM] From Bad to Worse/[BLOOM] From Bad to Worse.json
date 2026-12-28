@@ -14421,13 +14421,13 @@
     "storm",
     "msg storm"
    ],
-   "score": 9.822524590211871e+24
+   "score": 9.671410015681547e+24
   },
   {
    "Type": "FactionScore",
    "UniqueName": "Hold three waves",
    "Faction": "Primeva",
-   "DisplayName": "Hold back the first three waves",
+   "DisplayName": "Hold out through three waves",
    "Hidden": false,
    "Outcomes": [
     "spawn reef",
@@ -14435,7 +14435,7 @@
     "calm land",
     "start sink"
    ],
-   "score": 9.822525743133376e+24
+   "score": 9.671411168603052e+24
   },
   {
    "Type": "DestroyUnits",

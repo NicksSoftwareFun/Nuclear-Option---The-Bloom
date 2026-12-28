@@ -1,4 +1,5 @@
 # Shared pieces for the [BLOOM] campaign maps: hives, Bloom side setup, and the offshore hive that ends the mission.
+# Phases key off a wave STARTING (wave 4 = after wave 3): "beaten" needs a wave down to a tenth, which the timed endless waves never reach.
 # Nick 12-28 20:50: on the normal maps an offshore hive appears after wave 3, defended by sea creatures and flocks.
 # Once it is up the land waves get smaller so the AI aircraft turn to help sink it. Killing it wins.
 import json, math, copy, os
@@ -71,8 +72,8 @@ def objectives(m, human, intro, offshore=True, extra_obj=(), extra_out=()):
     O += list(extra_obj); R += list(extra_out)
     if offshore:
         first.append("Hold three waves")
-        O.append({"Type": "FactionScore", "UniqueName": "Hold three waves", "Faction": human, "DisplayName": "Hold back the first three waves",
-                  "Hidden": False, "Outcomes": ["spawn reef", "msg reef", "calm land", "start sink"], "score": score("beaten", 3)})
+        O.append({"Type": "FactionScore", "UniqueName": "Hold three waves", "Faction": human, "DisplayName": "Hold out through three waves",
+                  "Hidden": False, "Outcomes": ["spawn reef", "msg reef", "calm land", "start sink"], "score": score("started", 4)})
         O.append({"Type": "DestroyUnits", "UniqueName": "Sink the offshore hive", "Faction": human, "DisplayName": "Destroy the offshore hive",
                   "Hidden": False, "Outcomes": ["end win"], "completeOrder": "CompleteAll", "completeSomePercent": 0.5,
                   "targetUnits": ["Offshore Hive", "Offshore Spore Colony", "Offshore Harvester"]})

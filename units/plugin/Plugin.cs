@@ -147,13 +147,16 @@ namespace TheBloom
 
         private void Rush(bool on)
         {
-            if (self == null || !self.JobFields.IsCreated) return;
+            if (self == null) return;
+            var job = jobs(self);
+            if (!job.IsCreated) return;
             scrambling = on;
-            ref var f = ref self.JobFields.Ref();
+            ref var f = ref job.Ref();
             f.topSpeedOnroad = onroad(self) * Haste;
             f.topSpeedOffroad = offroad(self) * Haste;
             f.acceleration = pull(self) * Haste;
         }
+        private static readonly AccessTools.FieldRef<GroundVehicle, NuclearOption.Jobs.PtrAllocation<NuclearOption.Jobs.GroundVehicleFields>> jobs = AccessTools.FieldRefAccess<GroundVehicle, NuclearOption.Jobs.PtrAllocation<NuclearOption.Jobs.GroundVehicleFields>>("JobFields");
         private static readonly AccessTools.FieldRef<GroundVehicle, float> onroad = AccessTools.FieldRefAccess<GroundVehicle, float>("topSpeedOnroad"), offroad = AccessTools.FieldRefAccess<GroundVehicle, float>("topSpeedOffroad"), pull = AccessTools.FieldRefAccess<GroundVehicle, float>("acceleration");
 
         // A beast stops beside its prey instead of walking into it, and edges sideways away from its neighbours.

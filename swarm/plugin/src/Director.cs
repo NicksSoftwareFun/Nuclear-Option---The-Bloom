@@ -789,6 +789,23 @@ namespace TheBloom.Swarm
                     // Every slot is taken: crowd round in a second ring and wait for a gap.
                     Vector3 away = pos - e.Pos;
                     away.y = 0f;
+                    // Nick 12-28 22:09: a whole pack squeezing onto one vehicle shook and froze in place. Only the ones
+                    // already near the fight press in; the rest mill round it at their own distance, drifting slowly
+                    // closer, so the crowd keeps moving and never packs itself solid.
+                    float far = waitRadius + 7f * Swarm.SizeScale;
+                    float d2 = away.sqrMagnitude;
+                    if (d2 > far * far)
+                    {
+                        float d = Mathf.Sqrt(d2);
+                        Vector3 outn = away / d;
+                        float sgn = (i & 1) == 0 ? 1f : -1f;
+                        Vector3 tangent = new Vector3(outn.z, 0f, -outn.x) * sgn;
+                        float inward = Mathf.Clamp01((d - far) / 40f) * 0.6f;
+                        Vector3 heading = (tangent * (0.5f + (i % 5) * 0.1f) - outn * inward).normalized;
+                        Vector3 mill = pos + heading * 12f;
+                        Swarm.Desired[i] = Steer(i, mill, follow, Swarm.MaxSpeed[i] * (0.35f + (i % 4) * 0.08f));
+                        continue;
+                    }
                     // The second ring lunges in through gaps and claws too, at a fraction of a clinger's rate.
                     if (away.sqrMagnitude < (waitRadius + 3f * Swarm.SizeScale) * (waitRadius + 3f * Swarm.SizeScale)) e.Waiters++;
                     if (away.sqrMagnitude < 0.01f) away = Vector3.forward;

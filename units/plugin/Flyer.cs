@@ -155,6 +155,23 @@ namespace TheBloom
     [HarmonyPatch(typeof(Aircraft), "OnStartClient")]
     internal static class FlyerPatch
     {
+        private static Sprite flock;
+
+        // A flock has its own sign on the map and in the target list. It has to be in place before the map draws the unit.
+        private static void Prefix(Aircraft __instance)
+        {
+            if (!Plugin.InGame || !Flyer.Is(__instance) || !Flyer.IsCarrier(__instance)) return;
+            if (flock == null)
+            {
+                var t = Pictures.Sheet("flock");
+                if (t == null) return;
+                flock = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f);
+                flock.name = t.name;
+                flock.hideFlags = HideFlags.HideAndDontSave;
+            }
+            __instance.definition.mapIcon = flock;
+        }
+
         private static void Postfix(Aircraft __instance)
         {
             if (!Plugin.InGame || !Flyer.Is(__instance)) return;

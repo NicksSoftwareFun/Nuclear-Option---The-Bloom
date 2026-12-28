@@ -23,6 +23,7 @@
   <ItemGroup>
     <EmbeddedResource Include="$(NobpFile)" Condition="Exists('$(NobpFile)')"><LogicalName>TheBloom.TheBloom.nobp</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="art\smoke.png"><LogicalName>TheBloom.art.smoke.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="art\flock.png"><LogicalName>TheBloom.art.flock.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="art\*.jpg"><LogicalName>TheBloom.art.%(Filename).jpg</LogicalName></EmbeddedResource>
     <Compile Include="$(Audio)\*.cs" />
     <EmbeddedResource Include="$(Audio)\BloomSounds.bin"><LogicalName>TheBloom.Audio.BloomSounds.bin</LogicalName></EmbeddedResource>

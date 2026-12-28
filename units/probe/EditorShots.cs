@@ -108,6 +108,7 @@ namespace BloomProbe
                 Logger.LogInfo("EDITOR duplicate hive " + saved?.factoryOptions?.productionType);
             }
             yield return NodeCheck(editor);
+            yield return SideCheck(editor, units);
             string name = "TEST - Bloom Editor Check";
             MissionSaveLoad.SaveMission(MissionManager.CurrentMission, ref name);
             // load the copy again and see that every setting is still there
@@ -119,6 +120,51 @@ namespace BloomProbe
             }
             else Logger.LogError("EDITOR cannot load the copy: " + fault);
             Logger.LogInfo("EDITOR finished");
+        }
+
+        // opens every faction list an author uses, and moves a tank to the Bloom's side and back
+        private IEnumerator SideCheck(MissionEditor editor, List<SavedUnit> units)
+        {
+            Logger.LogInfo("EDITOR sides in the game: " + string.Join(", ", FactionRegistry.factions.Select(f => f.factionName)) + "; in the mission: " + string.Join(", ", MissionManager.CurrentMission.factions.Select(f => f.factionName)));
+            var tank = units.OfType<SavedVehicle>().FirstOrDefault(u => !u.type.StartsWith("Bloom_"));
+            if (tank != null)
+            {
+                ObjectiveEditorV2.FocusUnit(tank);
+                yield return new WaitForSecondsRealtime(1.5f);
+                var panel = editor.GetComponentInChildren<UnitPanel>();
+                var list = panel == null ? null : AccessTools.Field(typeof(UnitPanel), "factionDropdown").GetValue(panel) as TMP_Dropdown;
+                if (list == null) Logger.LogError("EDITOR no faction list on the unit panel");
+                else
+                {
+                    Logger.LogInfo("EDITOR unit faction list: " + string.Join(", ", list.options.Select(o => o.text)));
+                    int before = list.value, bloom = list.options.FindIndex(o => o.text == "The Bloom");
+                    list.Show();
+                    yield return Snap("factions_unit");
+                    list.Hide();
+                    if (bloom >= 0)
+                    {
+                        list.value = bloom;
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Logger.LogInfo("EDITOR tank now on " + tank.faction + ", headquarters " + (tank.Unit.NetworkHQ == null ? "none" : tank.Unit.NetworkHQ.faction.factionName));
+                        yield return Snap("tank_on_bloom");
+                        list.value = before;
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Logger.LogInfo("EDITOR tank back on " + tank.faction);
+                    }
+                }
+                editor.Tabs.HideTab(true);
+            }
+            foreach (var button in editor.GetComponentsInChildren<HighlightButton>())
+            {
+                button.GetComponent<Button>().onClick.Invoke();
+                yield return new WaitForSecondsRealtime(1f);
+                foreach (var d in editor.GetComponentsInChildren<TMP_Dropdown>(true).Where(d => d.options.Any(o => o.text == "Boscali"))) Logger.LogInfo("EDITOR list on " + button.name + " / " + d.transform.parent.name + ": " + string.Join(", ", d.options.Select(o => o.text)));
+                editor.Tabs.HideTab(true);
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            var plain = new Mission("plain");
+            foreach (var f in FactionRegistry.factions) plain.EnsureFactionExists(f, out _);
+            Logger.LogInfo("EDITOR a mission without Bloom saves the side: " + NewtonsoftHelper.ToJson(plain).Contains("\"The Bloom\"") + ", the entry is still there afterwards: " + plain.factions.Any(f => f.factionName == "The Bloom"));
         }
 
         // makes one node of each kind through the panels an author uses, then opens the node graph

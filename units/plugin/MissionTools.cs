@@ -226,7 +226,7 @@ namespace TheBloom
         }
     }
 
-    // While a mission holds Bloom, the side they are on is shown as The Bloom, with its own colour, tag and emblem. The game still finds that side under its own name.
+    // While a mission holds Bloom on one of the two stock sides, that side is shown as The Bloom, with its own colour, tag and emblem. The game still finds that side under its own name.
     internal static class FactionDress
     {
         internal const string Name = "The Bloom";
@@ -241,13 +241,14 @@ namespace TheBloom
         private static float next;
 
         internal static Faction Worn { get; private set; }
-        internal static string Side => Worn != null ? Worn.factionName : DefaultSide;
+        internal static string Side => Worn != null ? Worn.factionName : ThirdSide.Find() != null ? ThirdSide.Name : DefaultSide;
 
         internal static void Tick()
         {
             if (Time.unscaledTime < next) return;
             next = Time.unscaledTime + 2f;
             var m = MissionManager.CurrentMission;
+            ThirdSide.Check(m);
             if (!ReferenceEquals(m, seen) || GameManager.gameState == GameState.Editor) Refresh();
         }
 
@@ -289,6 +290,12 @@ namespace TheBloom
         private static void Dress(Faction f)
         {
             if (!stock.ContainsKey(f)) stock[f] = new Look { tag = f.factionTag, full = f.factionExtendedName, header = f.factionHeaderSprite, gray = f.factionGrayscaleLogo, logo = f.factionColorLogo, color = f.color, selected = f.selectedColor };
+            Paint(f);
+            Plugin.Log.LogInfo("The Bloom takes the place of " + f.factionName);
+        }
+
+        internal static void Paint(Faction f)
+        {
             if (logo == null && Encyclopedia.i != null && Encyclopedia.i.TryGetPrefab("Bloom_Skitter", out var kit))
             {
                 logo = kit.transform.Find("emblem")?.GetComponent<SpriteRenderer>()?.sprite;
@@ -300,7 +307,6 @@ namespace TheBloom
             f.selectedColor = Bright;
             if (logo != null) { f.factionColorLogo = logo; f.factionHeaderSprite = logo; }
             if (gray != null) f.factionGrayscaleLogo = gray;
-            Plugin.Log.LogInfo("The Bloom takes the place of " + f.factionName);
         }
 
         private static void Undress(Faction f)

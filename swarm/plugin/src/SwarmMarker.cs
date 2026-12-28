@@ -24,12 +24,16 @@ namespace TheBloom.Swarm
             public bool Air;
         }
 
-        private static readonly Dictionary<Unit, Outline> outlines = new Dictionary<Unit, Outline>();
+        private static readonly Dictionary<List<int>, Outline> outlines = new Dictionary<List<int>, Outline>();
         private static readonly Dictionary<Unit, List<int>> packOf = new Dictionary<Unit, List<int>>();
         private static readonly Dictionary<Unit, bool> isFlock = new Dictionary<Unit, bool>();
         private static readonly List<Vector2> pts = new List<Vector2>();
         private static readonly List<Vector2> hull = new List<Vector2>();
-        private static readonly List<Unit> dead = new List<Unit>();
+        private static readonly List<List<int>> dead = new List<List<int>>();
+        private static readonly Dictionary<List<int>, bool> airOf = new Dictionary<List<int>, bool>();
+        private static readonly HashSet<List<int>> current = new HashSet<List<int>>();
+        /// <summary>Launch flag -bloomoutlinesall: outline every pack and flock near the camera, marked or not (for pictures).</summary>
+        private static readonly bool showAll = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bloomoutlinesall") >= 0;
         private static Material lineMat;
         private static int frame;
 
@@ -37,9 +41,25 @@ namespace TheBloom.Swarm
         public static void Refresh()
         {
             frame = Time.frameCount;
-            packOf.Clear(); isFlock.Clear();
-            foreach (Pack p in Director.Packs) if (p.Carrier != null) { packOf[p.Carrier] = p.Members; isFlock[p.Carrier] = false; }
-            foreach (Flock f in Flocks.All) if (f.Carrier != null) { packOf[f.Carrier] = f.Members; isFlock[f.Carrier] = true; }
+            packOf.Clear(); isFlock.Clear(); airOf.Clear(); current.Clear();
+            foreach (Pack p in Director.Packs) { airOf[p.Members] = false; current.Add(p.Members); if (p.Carrier != null) { packOf[p.Carrier] = p.Members; isFlock[p.Carrier] = false; } }
+            foreach (Flock f in Flocks.All) { airOf[f.Members] = true; current.Add(f.Members); if (f.Carrier != null) { packOf[f.Carrier] = f.Members; isFlock[f.Carrier] = true; } }
+            if (showAll)
+            {
+                CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
+                Camera cam = csm != null ? csm.mainCamera : Camera.main;
+                if (cam == null) return;
+                Vector3 cg = cam.transform.position - Datum.originPosition;
+                foreach (Pack p in Director.Packs) if (p.Members.Count > 0 && (p.Centroid - cg).sqrMagnitude < 6000f * 6000f) Mark(p.Members, new Color(1f, 0.25f, 0.2f));
+                foreach (Flock f in Flocks.All) if (f.Members.Count > 0 && (f.Center - cg).sqrMagnitude < 6000f * 6000f) Mark(f.Members, new Color(1f, 0.25f, 0.2f));
+            }
+        }
+
+        private static void Mark(List<int> members, Color col)
+        {
+            if (!outlines.TryGetValue(members, out Outline o)) { o = new Outline(); outlines[members] = o; }
+            o.Col = col;
+            o.Seen = frame;
         }
 
         /// <summary>Called by the marker patch: true when this marker is drawn as an outline instead.</summary>
@@ -47,16 +67,13 @@ namespace TheBloom.Swarm
         {
             if (Settings.SwarmOutlines != null && !Settings.SwarmOutlines.Value) return false;
             if (u == null || !packOf.TryGetValue(u, out List<int> members) || members.Count == 0) return false;
-            if (!outlines.TryGetValue(u, out Outline o)) { o = new Outline(); outlines[u] = o; }
-            o.Col = col;
-            o.Seen = frame;
+            Mark(members, col);
             return true;
         }
 
-        private static void Fit(Unit u, Outline o, Camera cam, float now)
+        private static void Fit(List<int> m, Outline o, Camera cam, float now)
         {
-            List<int> m = packOf[u];
-            bool air = isFlock[u];
+            bool air = airOf[m];
             o.Air = air;
             pts.Clear();
             Vector3 origin = Datum.originPosition;
@@ -107,8 +124,8 @@ namespace TheBloom.Swarm
             live.Clear();
             foreach (var kv in outlines)
             {
-                Unit u = kv.Key; Outline o = kv.Value;
-                if (u == null || o.Seen < frame - 2 || !packOf.ContainsKey(u)) { dead.Add(u); continue; }
+                List<int> u = kv.Key; Outline o = kv.Value;
+                if (o.Seen < frame - 2 || !current.Contains(u) || u.Count == 0) { dead.Add(u); continue; }
                 if (now >= o.NextFit) Fit(u, o, cam, now);
                 o.Poly.Clear();
                 if (o.Pts.Length < 2) continue;
@@ -160,7 +177,7 @@ namespace TheBloom.Swarm
             }
             GL.End();
             GL.PopMatrix();
-            foreach (Unit u in dead) outlines.Remove(u);
+            foreach (List<int> u in dead) outlines.Remove(u);
         }
 
         private static readonly List<Outline> live = new List<Outline>();

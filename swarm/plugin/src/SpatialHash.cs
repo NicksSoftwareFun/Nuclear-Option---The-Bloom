@@ -70,16 +70,17 @@ namespace TheBloom.Swarm
             for (int i = 0; i < hw; i++) { int b = bucketOf[i]; if (b >= 0) bucketStart[b + 1]++; }
             for (int b = 0; b < TableSize; b++) bucketStart[b + 1] += bucketStart[b];
             sortedCount = bucketStart[TableSize];
-            for (int i = 0; i < hw; i++)
+            // Fill backwards from each bucket end, which leaves bucketStart[b + 1] at the start of bucket b.
+            for (int i = hw - 1; i >= 0; i--)
             {
                 int b = bucketOf[i];
                 if (b < 0) continue;
-                sortedIdx[bucketStart[b] + cursorCount[b]++] = i;
+                sortedIdx[--bucketStart[b + 1]] = i;
             }
-            System.Array.Clear(cursorCount, 0, cursorCount.Length);
+            // bucketStart is now shifted by one: entry b+1 holds the start of b. Shift back.
+            System.Array.Copy(bucketStart, 1, bucketStart, 0, TableSize);
+            bucketStart[TableSize] = sortedCount;
         }
-
-        private static readonly int[] cursorCount = new int[TableSize];
 
         /// <summary>One Jacobi pass of sphere separation on the x/z plane, split over worker threads.
         /// Only creatures taking a step this frame move; the rest still push as neighbours.</summary>

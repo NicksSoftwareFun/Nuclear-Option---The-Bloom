@@ -23,10 +23,14 @@ All missions start with [BLOOM] so they sit together in the mission list.
 
 ## Install
 
-1. Install BepInEx 5 for Nuclear Option.
-2. Put TheBloom.dll from the release into `Nuclear Option\BepInEx\plugins`.
+Made for Nuclear Option 0.35.2.
 
-The mod is one DLL. The units and the missions are inside it.
+1. Install BepInEx 5 for Nuclear Option.
+2. Install Blueprinter: https://github.com/nikkorap/NOBlueprinter-Releases
+3. Put TheBloom.dll from the release into `Nuclear Option\BepInEx\plugins`.
+4. If you ran an earlier test copy, remove TheBloomSwarm.dll and TheBloom.nobp.
+
+The mod is one DLL. Blueprinter loads the models, units and missions from inside it.
 
 ## Performance
 

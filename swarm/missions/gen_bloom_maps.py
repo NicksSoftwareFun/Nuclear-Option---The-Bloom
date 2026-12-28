@@ -47,6 +47,15 @@ for a in m['airbases']:
     if math.hypot(a['Center']['x'] - PIT[0], a['Center']['z'] - PIT[2]) > 50000: a['Disabled'] = True
 bloom_side(m, 'Primeva', 'Boscali')
 objectives(m, 'Boscali', "Something came up out of the Red Belt opencut. It is spreading north from the pit.")
+# Nick 12-28 21:02: an objective on the pit itself. It shows from the start; the win needs both the pit hive and the offshore hive.
+PITU = ['Bloom Hive 1']
+m['objectives'].append({"Type": "DestroyUnits", "UniqueName": "Destroy the pit hive", "Faction": "Boscali", "DisplayName": "Destroy the hive in the Red Belt pit",
+                        "Hidden": False, "Outcomes": ["msg pit"], "completeOrder": "CompleteAll", "completeSomePercent": 0.5, "targetUnits": PITU})
+m['outcomes'].append({"Type": "ShowMessage", "UniqueName": "msg pit", "Message": "The hive in the pit is dead. Whatever is left out there still has to be cleared.", "PlaySound": True, "ObjectiveFactionOnly": False})
+next(o for o in m['outcomes'] if o['UniqueName'] == 'start')['objectivesToStart'].append('Destroy the pit hive')
+sink = next(o for o in m['objectives'] if o['UniqueName'] == 'Sink the offshore hive')
+sink['targetUnits'] = PITU + sink['targetUnits']; sink['DisplayName'] = 'Destroy the offshore hive and the pit hive'
+
 save(m, '[BLOOM] Inverno Mining Pit Containment',
      "Inverno, Cold Front's map. The Bloom has broken out of the mining pit at Red Belt Opencut. "
-     "Boscali holds the north. After the third wave a hive surfaces in the fjord: sink it to win.")
+     "Boscali holds the north. Destroy the hive in the pit. After the third wave a second hive surfaces in the fjord. Both have to die to win.")

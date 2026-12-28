@@ -5,7 +5,7 @@
   "Path": "Inland"
  },
  "missionSettings": {
-  "description": "Inverno, Cold Front's map. The Bloom has broken out of the mining pit at Red Belt Opencut. Boscali holds the north. After the third wave a hive surfaces in the fjord: sink it to win.",
+  "description": "Inverno, Cold Front's map. The Bloom has broken out of the mining pit at Red Belt Opencut. Boscali holds the north. Destroy the hive in the pit. After the third wave a second hive surfaces in the fjord. Both have to die to win.",
   "allowEventContent": false,
   "Tags": [],
   "playerMode": "SingleAndMultiplayer",
@@ -34423,7 +34423,7 @@
    "Type": "DestroyUnits",
    "UniqueName": "Sink the offshore hive",
    "Faction": "Boscali",
-   "DisplayName": "Destroy the offshore hive",
+   "DisplayName": "Destroy the offshore hive and the pit hive",
    "Hidden": false,
    "Outcomes": [
     "end win"
@@ -34431,9 +34431,25 @@
    "completeOrder": "CompleteAll",
    "completeSomePercent": 0.5,
    "targetUnits": [
+    "Bloom Hive 1",
     "Offshore Hive",
     "Offshore Spore Colony",
     "Offshore Harvester"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Destroy the pit hive",
+   "Faction": "Boscali",
+   "DisplayName": "Destroy the hive in the Red Belt pit",
+   "Hidden": false,
+   "Outcomes": [
+    "msg pit"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 0.5,
+   "targetUnits": [
+    "Bloom Hive 1"
    ]
   }
  ],
@@ -34443,7 +34459,8 @@
    "UniqueName": "start",
    "objectivesToStart": [
     "wait intro",
-    "Hold three waves"
+    "Hold three waves",
+    "Destroy the pit hive"
    ]
   },
   {
@@ -34495,6 +34512,13 @@
    "UniqueName": "end win",
    "endType": "Victory",
    "endDelay": 10.0
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "msg pit",
+   "Message": "The hive in the pit is dead. Whatever is left out there still has to be cleared.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
   }
  ]
 }

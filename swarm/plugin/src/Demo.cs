@@ -161,8 +161,7 @@ namespace TheBloom.Swarm
             if (fresh) lookVel = Vector3.zero;
             look = aim.ToGlobalPosition();
             eye = e.ToGlobalPosition();
-            csm.mainCamera.transform.SetPositionAndRotation(eye.ToLocalPosition(), Quaternion.LookRotation(aim - eye.ToLocalPosition()));
-            csm.mainCamera.fieldOfView = fov;
+            FilmCam.Place(eye.ToLocalPosition(), Quaternion.LookRotation(aim - eye.ToLocalPosition()), fov);
         }
 
         private static float nextDiag;

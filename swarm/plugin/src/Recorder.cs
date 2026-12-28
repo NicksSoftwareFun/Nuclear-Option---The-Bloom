@@ -22,6 +22,7 @@ namespace TheBloom.Swarm
         private static int pending;
         private static RenderTexture full, small;
         private static Coroutine loop;
+        private static float nextAt;
 
         public static void Toggle()
         {
@@ -37,9 +38,9 @@ namespace TheBloom.Swarm
             Directory.CreateDirectory(Folder);
             Frames = 0;
             Recording = true;
-            Time.captureFramerate = Mathf.Clamp(Settings.RecordFps.Value, 10, 60);
+            // Real time, no locked game clock and no hidden HUD: the player may be watching or using the game meanwhile.
+            nextAt = 0f;
             loop = SwarmCore.Runner.StartCoroutine(Loop());
-            UiHider.Hide(true);
             BloomLog.Add("Recording to " + Folder);
         }
 
@@ -47,10 +48,9 @@ namespace TheBloom.Swarm
         {
             if (!Recording) return;
             Recording = false;
-            Time.captureFramerate = 0;
             if (loop != null) SwarmCore.Runner.StopCoroutine(loop);
             loop = null;
-            UiHider.Hide(false);
+            FilmCam.Off();
             string folder = Folder;
             int frames = Frames;
             // Wait for the last frames to be written, then leave a marker.
@@ -69,13 +69,17 @@ namespace TheBloom.Swarm
             {
                 yield return eof;
                 if (!Recording) break;
+                float now = Time.unscaledTime;
+                if (now < nextAt) continue;
+                nextAt = Mathf.Max(nextAt + 1f / Mathf.Clamp(Settings.RecordFps.Value, 10, 60), now - 0.1f);
                 Capture();
             }
         }
 
         private static void Capture()
         {
-            int sw = Screen.width, sh = Screen.height;
+            bool film = FilmCam.Active && FilmCam.Target != null;
+            int sw = film ? FilmCam.Width : Screen.width, sh = film ? FilmCam.Height : Screen.height;
             int w = Mathf.Min(Settings.RecordWidth.Value, sw) & ~1;
             int h = Mathf.RoundToInt(w * (float)sh / sw) & ~1;
             if (full == null || full.width != sw || full.height != sh)
@@ -88,9 +92,13 @@ namespace TheBloom.Swarm
                 if (small != null) small.Release();
                 small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32);
             }
-            ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
-            // The screen capture comes out upside down on this renderer: flip it while scaling.
-            Graphics.Blit(full, small, new Vector2(1f, -1f), new Vector2(0f, 1f));
+            if (film) Graphics.Blit(FilmCam.Target, small);
+            else
+            {
+                ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
+                // The screen capture comes out upside down on this renderer: flip it while scaling.
+                Graphics.Blit(full, small, new Vector2(1f, -1f), new Vector2(0f, 1f));
+            }
             int index = Frames++;
             string path = Path.Combine(Folder, $"f{index:00000}.jpg");
             Interlocked.Increment(ref pending);

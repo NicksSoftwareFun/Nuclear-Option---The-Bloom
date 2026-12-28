@@ -152,9 +152,7 @@ namespace TheBloom.Swarm
             builtOrigin = origin;
             for (int k = 0; k < Types; k++) { list0[k].Clear(); list1[k].Clear(); }
 
-            Camera cam = Camera.main;
-            CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
-            if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
+            Camera cam = FilmCam.Focus();
             Vector3 camG = cam != null ? cam.transform.position - origin : Vector3.zero;
             float range = Settings.ScatterRange.Value, near = Mathf.Min(350f, range * 0.25f);
             float range2 = range * range, near2 = near * near;

@@ -36,9 +36,7 @@ namespace TheBloom.Swarm
             int nf = frames.Length;
             int nl = lods.Length;
             for (int b = 0; b < nf * nl; b++) bucketCount[b] = 0;
-            Camera cam = Camera.main;
-            CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
-            if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
+            Camera cam = FilmCam.Focus();
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
             float l1 = Lod1Distance * Lod1Distance, l2 = Lod2Distance * Lod2Distance;
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;

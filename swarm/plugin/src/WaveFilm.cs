@@ -135,8 +135,7 @@ namespace TheBloom.Swarm
                 lookG = Vector3.SmoothDamp(lookG, look, ref lookVel, 0.4f, 99999f, Time.deltaTime);
             }
             Vector3 eyeL = eyeG + origin;
-            csm.mainCamera.transform.SetPositionAndRotation(eyeL, Quaternion.LookRotation((lookG + origin) - eyeL, Vector3.up));
-            csm.mainCamera.fieldOfView = fov;
+            FilmCam.Place(eyeL, Quaternion.LookRotation((lookG + origin) - eyeL, Vector3.up), fov);
         }
 
         // Biggest pack for most shots; for the low shots, a big pack that is moving.

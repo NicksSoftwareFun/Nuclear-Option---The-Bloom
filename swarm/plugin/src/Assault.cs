@@ -564,8 +564,7 @@ namespace TheBloom.Swarm
             eye = new GlobalPosition(eyeG);
             look = new GlobalPosition(lookG);
             Vector3 eyeL = eyeG + origin;
-            csm.mainCamera.transform.SetPositionAndRotation(eyeL, Quaternion.LookRotation((lookG + origin) - eyeL, Vector3.up));
-            csm.mainCamera.fieldOfView = fov;
+            FilmCam.Place(eyeL, Quaternion.LookRotation((lookG + origin) - eyeL, Vector3.up), fov);
         }
 
         private static Aircraft shotAir;

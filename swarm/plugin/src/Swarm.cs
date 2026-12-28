@@ -33,6 +33,8 @@ namespace TheBloom.Swarm
         /// <summary>Overall size of the land swarm creatures. Nick 12-27: crowd Skitters match the full-unit Skitter at 9.9 m long (model is 7.0 m at scale 0.42).</summary>
         public const float SizeScale = 9.9f / (7.0f * 0.42f);
         public const float BodyHeight = 0.6f * SizeScale;
+        /// <summary>Swimming creatures sit about half under the surface and bob as they paddle (Nick 12-28 20:13).</summary>
+        public const float WaterSink = BodyHeight * 0.8f, PaddleBob = 0.25f;
         public const float HitRadius = 0.75f * SizeScale;
         public static float Radius => Settings.CreatureRadius.Value * SizeScale;
         public const float CorpseSeconds = 25f;
@@ -517,7 +519,7 @@ namespace TheBloom.Swarm
                         float e01 = Emerge01(i, now);
                         if (e01 < 1f)
                         {
-                            float gy0 = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                            float gy0 = InWater[i] ? GroundY[i] - WaterSink : GroundY[i];
                             Pos[i] = new Vector3(Pos[i].x, emergeClip ? gy0 : gy0 - BodyHeight * 2.2f * (1f - e01), Pos[i].z);
                             Pred[i] = Pos[i];
                             Vel[i] = Vector3.zero;
@@ -531,7 +533,7 @@ namespace TheBloom.Swarm
                     if (s == CreatureState.Moving && ((i + frame) & 3) == 0 && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
 
                     // Height follows the terrain samples, smoothed.
-                    float gy = InWater[i] ? GroundY[i] - 0.35f : GroundY[i];
+                    float gy = InWater[i] ? GroundY[i] - WaterSink + PaddleBob * Mathf.Sin(Phase[i] * 0.5f) : GroundY[i];
                     if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i] && Roads.NearDeck(Pos[i]))
                     {
                         // Pushed to a deck edge by the crowd: stay on the deck. Only blasts throw creatures off.
@@ -559,7 +561,8 @@ namespace TheBloom.Swarm
                         if (StrafeUntil[i] > now) { Vector3 lk = StrafeLook[i] - np; targetYaw = Mathf.Atan2(lk.x, lk.z) * Mathf.Rad2Deg; }
                         Yaw[i] = Mathf.MoveTowardsAngle(Yaw[i], targetYaw, 360f * sd);
                     }
-                    Phase[i] += (s == CreatureState.Clinging ? 9f : (speed > 1f ? speed : 0f) * 1.9f / SizeScale) * sd;
+                    // In water the legs keep paddling even when the creature drifts slowly (Nick 12-28 20:13).
+                    Phase[i] += (s == CreatureState.Clinging ? 9f : Mathf.Max(InWater[i] ? 7f : 0f, (speed > 1f ? speed : 0f) * 1.9f / SizeScale)) * sd;
                 }
             });
 

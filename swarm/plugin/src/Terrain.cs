@@ -106,7 +106,7 @@ namespace TheBloom.Swarm
             if (fresh[i])
             {
                 fresh[i] = false;
-                Swarm.Pos[i].y = Swarm.InWater[i] ? y - 0.35f : y;
+                Swarm.Pos[i].y = Swarm.InWater[i] ? y - Swarm.WaterSink : y;
             }
             return 0;
         }
@@ -136,6 +136,7 @@ namespace TheBloom.Swarm
             // One command built the normal way (its constructor asks Unity for the physics scene), then copied:
             // the constructor per creature was a Unity call each.
             RaycastCommand template = new RaycastCommand(Vector3.zero, Vector3.down, query, RayLength);
+            Roads.Prepare();
             var cmds = commands;
             Par.For(n, 4096, (a, b) =>
             {
@@ -144,6 +145,11 @@ namespace TheBloom.Swarm
                     int i = rayOwner[k];
                     Vector3 p = Swarm.Pos[i] + origin;
                     p.y = Mathf.Max(p.y, Swarm.GroundY[i] + origin.y) + RayStart;
+                    // Under a bridge the ray starts below the deck and its girders, or it lands on them and the
+                    // creature is held up there or floats at its old height (Nick 12-28 20:13).
+                    Vector3 g = Swarm.Pos[i];
+                    if (Roads.DeckHeight(g, out float deck) && g.y < deck - 12f)
+                        p.y = Mathf.Max(g.y + origin.y + 3f, Mathf.Min(p.y, deck - 15f + origin.y));
                     RaycastCommand c = template;
                     c.from = p;
                     cmds[k] = c;

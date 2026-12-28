@@ -334,7 +334,38 @@ namespace TheBloom.Swarm
                 from = chain[k];
             }
             route.Add(goal, false);
-            return route;
+            return Trim(route, start, goal);
+        }
+
+        /// <summary>
+        /// Joins the road at the point nearest the pack and leaves it at the point nearest the goal. Before this a
+        /// route ran back to the junction behind a pack already on the road, along the whole road segment past it
+        /// again, and the pack turned round every time it was re-planned (Nick 12-28 22:31: packs kept turning back).
+        /// </summary>
+        private static Route Trim(Route r, Vector3 start, Vector3 goal)
+        {
+            int n = r.Points.Count;
+            if (n < 4) return r;
+            int a = 1, b = n - 2;
+            float best = float.MaxValue;
+            for (int k = 1; k < n - 1 && r.Cum[k] < 5000f; k++)
+            {
+                Vector3 v = r.Points[k] - start; float d = v.x * v.x + v.z * v.z;
+                if (d < best) { best = d; a = k; }
+            }
+            best = float.MaxValue;
+            for (int k = n - 2; k >= a && r.Length - r.Cum[k] < 5000f; k--)
+            {
+                Vector3 v = r.Points[k] - goal; float d = v.x * v.x + v.z * v.z;
+                if (d < best) { best = d; b = k; }
+            }
+            if (a == 1 && b == n - 2) return r;
+            var t = new Route();
+            t.Add(start, false);
+            for (int k = a; k <= b; k++) t.Add(r.Points[k], r.Bridge[k]);
+            t.Add(goal, false);
+            t.Roads.AddRange(r.Roads);
+            return t;
         }
 
         private static bool Dijkstra(int src, int dst)

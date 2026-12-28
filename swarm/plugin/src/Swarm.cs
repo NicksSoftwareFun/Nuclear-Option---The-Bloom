@@ -537,16 +537,24 @@ namespace TheBloom.Swarm
                     }
 
                     // On a bridge deck, stay inside the deck's lanes instead of spilling over the edge.
-                    if (s == CreatureState.Moving && ((i + frame) & 3) == 0 && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth)) Pred[i] = np;
+                    // Every frame, and the push into the edge is dropped so creatures slide along it: clamping one frame
+                    // in four let them step out and snap back, a glitchy diagonal shuffle along the side wall (Nick 12-28 22:39).
+                    if (s == CreatureState.Moving && Roads.ClampToDeck(ref np, Pos[i].y, DeckHalfWidth, out Vector3 deckDir))
+                    {
+                        Pred[i] = np;
+                        if (deckDir != Vector3.zero) { float dotA = nv.x * deckDir.x + nv.z * deckDir.z; nv = new Vector3(deckDir.x * dotA, nv.y, deckDir.z * dotA); Vel[i] = nv; }
+                    }
 
                     // Height follows the terrain samples, smoothed.
                     float gy = InWater[i] ? GroundY[i] - WaterSink + PaddleBob * Mathf.Sin(Phase[i] * 0.5f) : GroundY[i];
                     if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i] && Roads.NearDeck(Pos[i]))
                     {
                         // Pushed to a deck edge by the crowd: stay on the deck. Only blasts throw creatures off.
-                        Vector3 keep = Pos[i];
-                        Roads.ClampToDeck(ref keep, Pos[i].y, DeckHalfWidth - 1f);
-                        Pos[i] = keep; Pred[i] = keep; Vel[i] *= 0.3f;
+                        // Keep walking along the deck rather than stopping dead at the edge.
+                        Vector3 keep = new Vector3(np.x, Pos[i].y, np.z);
+                        Roads.ClampToDeck(ref keep, Pos[i].y, DeckHalfWidth - 1f, out Vector3 dd);
+                        Pos[i] = keep; Pred[i] = keep;
+                        Vel[i] = dd != Vector3.zero ? dd * (nv.x * dd.x + nv.z * dd.z) : Vel[i] * 0.3f;
                         continue;
                     }
                     if (s == CreatureState.Moving && gy < Pos[i].y - 4f && !InWater[i])

@@ -172,8 +172,12 @@ namespace TheBloom.Swarm
         /// If g is on a bridge deck (within 12 m of a deck centre line and within 4 m of its height),
         /// pulls it back so it is at most halfWidth from the centre line. Returns true if it moved.
         /// </summary>
-        public static bool ClampToDeck(ref Vector3 g, float y, float halfWidth)
+        public static bool ClampToDeck(ref Vector3 g, float y, float halfWidth) => ClampToDeck(ref g, y, halfWidth, out _);
+
+        /// <summary>As above; along is the deck's direction at that point (flat, unit length) when clamped.</summary>
+        public static bool ClampToDeck(ref Vector3 g, float y, float halfWidth, out Vector3 along)
         {
+            along = Vector3.zero;
             if (deckCells.Count == 0) return false; // built by Prepare / DeckHeight on the main thread
             long key = Cell(g.x, g.z);
             if (!deckCells.TryGetValue(key, out List<int> segs)) return false;
@@ -196,6 +200,8 @@ namespace TheBloom.Swarm
             float d = Mathf.Sqrt(best);
             if (d <= halfWidth) return false;
             float f = halfWidth / d;
+            Vector3 ab = deckB[bk] - deckA[bk]; ab.y = 0f;
+            along = ab.sqrMagnitude > 0.01f ? ab.normalized : Vector3.zero;
             g.x = c.x + (g.x - c.x) * f;
             g.z = c.z + (g.z - c.z) * f;
             return true;

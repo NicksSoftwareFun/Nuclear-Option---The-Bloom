@@ -19,9 +19,18 @@ namespace TheBloom.Swarm
         public static int Retired;
         private static float avgMs, nextCheck;
 
+        /// <summary>Real seconds the game clock fell behind (slow motion), and the longest frame, since the last report.</summary>
+        public static float LostSeconds, MaxFrameMs;
+        public static int MaxFrameGc;
+        private static int gcSeen;
+
         public static void Tick()
         {
             float dt = Time.unscaledDeltaTime * 1000f;
+            if (Time.timeScale == 1f) LostSeconds += Mathf.Max(0f, Time.unscaledDeltaTime - Time.deltaTime);
+            int gc = System.GC.CollectionCount(0);
+            if (dt > MaxFrameMs) { MaxFrameMs = dt; MaxFrameGc = gc - gcSeen; }
+            gcSeen = gc;
             avgMs = avgMs <= 0f ? dt : Mathf.Lerp(avgMs, dt, 0.03f);
             float now = Time.unscaledTime;
             if (now < nextCheck) return;
@@ -37,15 +46,24 @@ namespace TheBloom.Swarm
             {
                 Limit = Limit >= baseCap - baseCap / 50 ? int.MaxValue : Limit + Mathf.Max(500, baseCap / 50);
             }
+            if (Settings.FrameGuardOn != null && !Settings.FrameGuardOn.Value) return;
             if (avgMs > HardMs && alive > Limit) Retire(Mathf.Min(alive - Limit, Mathf.Max(300, alive / 50)));
         }
 
-        // Removes far, unseen creatures without corpses, from the back of the arrays.
+        // Removes far creatures that no camera drew in the last second, without corpses. Starts at a
+        // moving point so no single pack takes all the losses.
+        private static int cursor;
         private static void Retire(int n)
         {
-            for (int i = Swarm.HighWater - 1; i >= 0 && n > 0; i--)
+            int hw = Swarm.HighWater;
+            if (hw == 0) return;
+            int recent = Par.Frame - 60;
+            for (int t = 0; t < hw && n > 0; t++)
             {
+                cursor = (cursor + 7919) % hw;
+                int i = cursor;
                 if (!Swarm.Far[i] || Swarm.State[i] != CreatureState.Moving) continue;
+                if (SwarmRenderer.SeenFrame[i] > recent) continue;
                 Swarm.Retire(i);
                 Retired++;
                 n--;

@@ -125,6 +125,7 @@ namespace TheBloom.Swarm
     {
         public static ConfigEntry<int> LiveCap;
         public static ConfigEntry<int> StressCap;
+        public static ConfigEntry<bool> FrameGuardOn;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
         public static ConfigEntry<int> MaxPack;
@@ -208,7 +209,7 @@ namespace TheBloom.Swarm
         public static int CapOverride;
         public static int BaseCap => CapOverride > 0 ? CapOverride : (StressMode.Value ? StressCap.Value : LiveCap.Value);
         /// <summary>The cap in force: the configured one, lowered while frames are slow (FrameGuard).</summary>
-        public static int Cap => Mathf.Min(BaseCap, FrameGuard.Limit);
+        public static int Cap => FrameGuardOn != null && !FrameGuardOn.Value ? BaseCap : Mathf.Min(BaseCap, FrameGuard.Limit);
         /// <summary>Creatures per pack, grown with the cap so tens of thousands of creatures still make
         /// a few hundred packs (each pack has one hidden carrier unit the game has to run).</summary>
         public static int PackUnit => Mathf.Clamp(Mathf.Max(PackSize.Value, BaseCap / 160), 4, 1000);
@@ -216,6 +217,7 @@ namespace TheBloom.Swarm
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
+            FrameGuardOn = cfg.Bind(prefix + "Performance", "FrameGuard", true, "Lower the creature cap while frames are slow, so the game never runs in slow motion. Turn off only for stress tests.");
             LiveCap = cfg.Bind(prefix + "Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");
             StressCap = cfg.Bind(prefix + "Swarm", "StressCap", 800, "Most swarm creatures alive at once when StressMode is on.");
             StressMode = cfg.Bind(prefix + "Swarm", "StressMode", false, "Use StressCap instead of LiveCap.");

@@ -20,6 +20,8 @@ namespace TheBloom.Swarm
         private static readonly Matrix4x4[] matrices = new Matrix4x4[Swarm.Capacity];
         private static readonly Matrix4x4[] chunk = new Matrix4x4[Batch];
         private static readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
+        /// <summary>Last Par.Frame each creature was drawn in a camera view (FrameGuard keeps these).</summary>
+        public static readonly int[] SeenFrame = new int[Swarm.Capacity];
         public static float RenderMs;
         public static string ShaderName = "none";
 
@@ -121,6 +123,7 @@ namespace TheBloom.Swarm
                     }
                     if (best == float.MaxValue && ncam > 0) continue;
                     if (!seen) continue;
+                    SeenFrame[i] = frame;
                     int lod = best < fullSq ? 0 : best < midSq ? 1 : 2;
 
                     float yaw = Swarm.Yaw[i] + ((((uint)i * 2246822519u) >> 22) / 1023f - 0.5f) * (Swarm.Vel[i].sqrMagnitude < 2.25f ? 140f : 8f);

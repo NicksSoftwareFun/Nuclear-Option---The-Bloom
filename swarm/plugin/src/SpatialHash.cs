@@ -115,10 +115,12 @@ namespace TheBloom.Swarm
                     int touching = 0;
                     // Own cell first, then the ring, at most 8 contacts read per cell and 16 in all, so a packed
                     // cell cannot make the push lean to one side.
+                    int rot = i & 7; // ring start differs per creature so a crush pushes evenly
                     for (int oc = 0; oc < 9 && touching < 16; oc++)
                     {
                         {
-                            int hb = Hash(cx + RingX[oc], cz + RingZ[oc]);
+                            int ri = oc == 0 ? 0 : 1 + ((oc - 1 + rot) & 7);
+                            int hb = Hash(cx + RingX[ri], cz + RingZ[ri]);
                             int e = bucketStart[hb + 1];
                             int inCell = 0;
                             for (int q = bucketStart[hb]; q < e && inCell < 8; q++)

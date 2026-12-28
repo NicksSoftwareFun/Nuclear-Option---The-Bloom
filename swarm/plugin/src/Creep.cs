@@ -232,6 +232,7 @@ namespace TheBloom.Swarm
             if (sliceAt >= slice.Count)
             {
                 // Publish this pass's chunk sums.
+                FlushChunk();
                 var done = chunkNext; chunkNext = ChunkSums; chunkNext.Clear(); ChunkSums = done; ChunkSumsVersion++;
                 slice.Clear();
                 foreach (var kv in Cells) slice.Add(kv.Key);
@@ -255,14 +256,23 @@ namespace TheBloom.Swarm
         private static Dictionary<long, Vector2> chunkNext = new Dictionary<long, Vector2>();
         private static readonly int perChunk = Mathf.RoundToInt(CreepRenderer.ChunkSize / CellSize);
 
+        private static long lastChunk = long.MinValue;
+        private static Vector2 lastSum;
+
+        // Cells come in runs from the same chunk, so the sum is kept locally and written once per run.
         private static void AddToChunk(long k, CreepCell c, float now)
         {
             int cx = (int)(k >> 32), cz = (int)(uint)k;
             long ck = ((long)FloorDiv(cx, perChunk) << 32) | (uint)FloorDiv(cz, perChunk);
-            chunkNext.TryGetValue(ck, out Vector2 v);
-            v.x += c.Strength;
-            v.y += Freshness(c, now) * c.Strength;
-            chunkNext[ck] = v;
+            if (ck != lastChunk) { FlushChunk(); lastChunk = ck; chunkNext.TryGetValue(ck, out lastSum); }
+            lastSum.x += c.Strength;
+            lastSum.y += Freshness(c, now) * c.Strength;
+        }
+
+        private static void FlushChunk()
+        {
+            if (lastChunk != long.MinValue) chunkNext[lastChunk] = lastSum;
+            lastChunk = long.MinValue;
         }
 
         private static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
@@ -353,6 +363,6 @@ namespace TheBloom.Swarm
             SwarmPlugin.Log.LogInfo($"Creep: a hive at ({g.x:0},{g.z:0}) is gone, {n} cells die back over {WitherSeconds:0} s");
         }
 
-        public static void Clear() { Cells.Clear(); witherList.Clear(); chunkNext.Clear(); ChunkSums.Clear(); ChunkSumsVersion++; slice.Clear(); sliceAt = 0; hiveBorn.Clear(); hiveSeen.Clear(); withering = false; Scatter.Clear(); }
+        public static void Clear() { lastChunk = long.MinValue; Cells.Clear(); witherList.Clear(); chunkNext.Clear(); ChunkSums.Clear(); ChunkSumsVersion++; slice.Clear(); sliceAt = 0; hiveBorn.Clear(); hiveSeen.Clear(); withering = false; Scatter.Clear(); }
     }
 }

@@ -1,0 +1,2568 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "None",
+  "Path": ""
+ },
+ "missionSettings": {
+  "description": "Roostbacks walk west with their flocks while jets and helicopters attack them.",
+  "allowEventContent": false,
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 1,
+  "rankMultiplier": 1.0,
+  "successfulSortieBonus": 0.25,
+  "nuclearEscalationThreshold": 0.0,
+  "strategicEscalationThreshold": 0.0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0,
+  "cameraStartPosition": {
+   "IsOverride": false,
+   "Value": {
+    "Position": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "Rotation": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "w": 0.0
+    }
+   }
+  },
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "wrecksMaxNumber": 0,
+  "wrecksDecayTime": 0.0
+ },
+ "environment": {
+  "timeOfDay": 16.5,
+  "timeFactor": 0.0,
+  "weatherIntensity": 0.45,
+  "cloudAltitude": 1300.0,
+  "windSpeed": 0.0,
+  "windTurbulence": 0.0,
+  "windHeading": 0.0,
+  "windRandomHeading": 0.0,
+  "moonPhase": 14.0
+ },
+ "aircraft": [
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30000.0,
+    "y": 150.0,
+    "z": -36400.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "AttackHelo1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 30000.0,
+    "y": 150.0,
+    "z": -36100.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Chicane 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "turret_30mmHE_750"
+     },
+     {
+      "Key": "AGM1_quad_internal"
+     },
+     {
+      "Key": "RocketPod1_triple"
+     },
+     {
+      "Key": "AAM1_single"
+     },
+     {
+      "Key": "AAM1_single"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 45.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 29000.0,
+    "y": 900.0,
+    "z": -36600.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 26500.0,
+    "y": 1050.0,
+    "z": -36250.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 24000.0,
+    "y": 1200.0,
+    "z": -35900.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Brawler 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 25500.0,
+    "y": 1600.0,
+    "z": -36100.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Fighter 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 23000.0,
+    "y": 1800.0,
+    "z": -36500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Fighter 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 19500.0,
+    "y": 1500.0,
+    "z": -36900.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 1",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 16000.0,
+    "y": 1700.0,
+    "z": -36550.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 2",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "CAS1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 12500.0,
+    "y": 1900.0,
+    "z": -36200.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 3",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_ammo_35mm_720"
+     },
+     {
+      "Key": ""
+     },
+     {
+      "Key": "AGM_heavy_single"
+     },
+     {
+      "Key": "AGM1_triple"
+     },
+     {
+      "Key": "Rocket2_4Podx3"
+     },
+     {
+      "Key": "AGM_heavyx2"
+     },
+     {
+      "Key": "AAM3_double"
+     },
+     {
+      "Key": "AGM_scanner1_double_compact"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 190.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 9000.0,
+    "y": 2100.0,
+    "z": -35850.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 4",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  },
+  {
+   "type": "SmallFighter1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 5500.0,
+    "y": 2300.0,
+    "z": -35500.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Late 5",
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Key": "gun_20mm_internal_500"
+     },
+     {
+      "Key": "bomb_glide1_quad_inernal"
+     },
+     {
+      "Key": "AAM2_single_internal"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     },
+     {
+      "Key": "Rocket2_4Pod"
+     }
+    ]
+   },
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "fuel": 1.0,
+   "skill": 0.8,
+   "bravery": 0.5,
+   "startingSpeed": 230.0
+  }
+ ],
+ "vehicles": [
+  {
+   "type": "Bloom_Roostback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32900.0,
+    "y": 21.5,
+    "z": -36420.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Roostback 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Roostback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32845.0,
+    "y": 21.5,
+    "z": -36375.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Roostback 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Roostback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32790.0,
+    "y": 21.5,
+    "z": -36330.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Roostback 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Roostback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32900.0,
+    "y": 21.5,
+    "z": -36310.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Roostback 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Roostback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32845.0,
+    "y": 21.5,
+    "z": -36265.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Roostback 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Roostback",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32790.0,
+    "y": 21.5,
+    "z": -36220.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Roostback 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32680.0,
+    "y": 21.5,
+    "z": -36420.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32666.0,
+    "y": 21.5,
+    "z": -36380.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32652.0,
+    "y": 21.5,
+    "z": -36340.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32638.0,
+    "y": 21.5,
+    "z": -36300.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 4",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32680.0,
+    "y": 21.5,
+    "z": -36260.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 5",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32666.0,
+    "y": 21.5,
+    "z": -36220.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 6",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32652.0,
+    "y": 21.5,
+    "z": -36180.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 7",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "Bloom_Skitter",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 32638.0,
+    "y": 21.5,
+    "z": -36140.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "Skitter 8",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31300.0,
+    "y": 21.5,
+    "z": -36450.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank 1",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31300.0,
+    "y": 21.5,
+    "z": -36340.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank 2",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  },
+  {
+   "type": "MBT1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31300.0,
+    "y": 21.5,
+    "z": -36230.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865475,
+    "z": 0.0,
+    "w": 0.7071067811865476
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 2.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "UniqueName": "BDF Tank 3",
+   "holdPosition": false,
+   "skill": 0.7,
+   "waypoints": []
+  }
+ ],
+ "ships": [],
+ "buildings": [
+  {
+   "type": "Bloom_Hive",
+   "faction": "Primeva",
+   "UniqueName": "Main hive",
+   "globalPosition": {
+    "x": 33300.0,
+    "y": 19.9,
+    "z": -36270.0
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7071067811865476,
+    "z": 0.0,
+    "w": -0.7071067811865475
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "capturable": false,
+   "factoryOptions": {
+    "productionType": "bloom:wave=3,first=60,every=90,alive=6,mix=0",
+    "productionTime": 0.0
+   }
+  }
+ ],
+ "scenery": [
+  {
+   "type": "Bloom_RockSlab",
+   "faction": "",
+   "UniqueName": "RockSlab 1",
+   "globalPosition": {
+    "x": 33246.10835875934,
+    "y": 19.9,
+    "z": -36390.173497007134
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.729186712346657,
+    "z": 0.0,
+    "w": -0.6843147949131845
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockTooth",
+   "faction": "",
+   "UniqueName": "RockTooth 1",
+   "globalPosition": {
+    "x": 33251.32037769758,
+    "y": 19.9,
+    "z": -36273.92942479813
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9941737078427033,
+    "z": 0.0,
+    "w": 0.1077897891003184
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockPile",
+   "faction": "",
+   "UniqueName": "RockPile 1",
+   "globalPosition": {
+    "x": 33330.31089682651,
+    "y": 19.9,
+    "z": -36290.260773424525
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.3063252431981897,
+    "z": 0.0,
+    "w": -0.9519269117844972
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_BrainCoral",
+   "faction": "",
+   "UniqueName": "BrainCoral 1",
+   "globalPosition": {
+    "x": 33286.64537658255,
+    "y": 19.9,
+    "z": -36186.820065786575
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.6994526918920644,
+    "z": 0.0,
+    "w": 0.7146789011891599
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_StagCoral",
+   "faction": "",
+   "UniqueName": "StagCoral 1",
+   "globalPosition": {
+    "x": 33282.875726017905,
+    "y": 19.9,
+    "z": -36244.194336978355
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7694756486254851,
+    "z": 0.0,
+    "w": 0.6386761512475544
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TableCoral",
+   "faction": "",
+   "UniqueName": "TableCoral 1",
+   "globalPosition": {
+    "x": 33332.994507424715,
+    "y": 19.9,
+    "z": -36314.05948417118
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.4806636991388932,
+    "z": 0.0,
+    "w": 0.8769050167094015
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TubeSponge",
+   "faction": "",
+   "UniqueName": "TubeSponge 1",
+   "globalPosition": {
+    "x": 33138.41850706535,
+    "y": 19.9,
+    "z": -36291.154018920206
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.005575865163685075,
+    "z": 0.0,
+    "w": 0.9999844547430107
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_SmallFan",
+   "faction": "",
+   "UniqueName": "SmallFan 1",
+   "globalPosition": {
+    "x": 33255.261308865076,
+    "y": 19.9,
+    "z": -36300.45413358229
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.6264216695588126,
+    "z": 0.0,
+    "w": 0.7794843756658306
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_EggNest",
+   "faction": "",
+   "UniqueName": "EggNest 1",
+   "globalPosition": {
+    "x": 33367.352824122594,
+    "y": 19.9,
+    "z": -36265.316937201256
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7888152284195408,
+    "z": 0.0,
+    "w": 0.6146304055393189
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_WormTubes",
+   "faction": "",
+   "UniqueName": "WormTubes 1",
+   "globalPosition": {
+    "x": 33234.7775695061,
+    "y": 19.9,
+    "z": -36195.4504078084
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.20321707874734843,
+    "z": 0.0,
+    "w": 0.9791337083899185
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_CoralSpike",
+   "faction": "",
+   "UniqueName": "CoralSpike 1",
+   "globalPosition": {
+    "x": 33343.09798906951,
+    "y": 19.9,
+    "z": -36247.481227485274
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8731045307938297,
+    "z": 0.0,
+    "w": 0.48753305355358884
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_Whips",
+   "faction": "",
+   "UniqueName": "Whips 1",
+   "globalPosition": {
+    "x": 33133.791155381114,
+    "y": 19.9,
+    "z": -36126.20692523158
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9981709905716345,
+    "z": 0.0,
+    "w": 0.06045389632804503
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockSlab",
+   "faction": "",
+   "UniqueName": "RockSlab 2",
+   "globalPosition": {
+    "x": 33145.77286192917,
+    "y": 19.9,
+    "z": -36160.210030356466
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8003083306188863,
+    "z": 0.0,
+    "w": -0.5995886722929407
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockTooth",
+   "faction": "",
+   "UniqueName": "RockTooth 2",
+   "globalPosition": {
+    "x": 33369.91312245873,
+    "y": 19.9,
+    "z": -36197.627203716555
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.0717725220166356,
+    "z": 0.0,
+    "w": 0.9974210269907947
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockPile",
+   "faction": "",
+   "UniqueName": "RockPile 2",
+   "globalPosition": {
+    "x": 33194.75767079863,
+    "y": 19.9,
+    "z": -36385.86747418885
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.056730362716422886,
+    "z": 0.0,
+    "w": 0.9983895361761677
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_BrainCoral",
+   "faction": "",
+   "UniqueName": "BrainCoral 2",
+   "globalPosition": {
+    "x": 33277.173744774,
+    "y": 19.9,
+    "z": -36269.03100109699
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.694249544804668,
+    "z": 0.0,
+    "w": -0.7197343742927047
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_StagCoral",
+   "faction": "",
+   "UniqueName": "StagCoral 2",
+   "globalPosition": {
+    "x": 33359.91781189351,
+    "y": 19.9,
+    "z": -36312.46072021738
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8828552014541878,
+    "z": 0.0,
+    "w": 0.4696452845129881
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TableCoral",
+   "faction": "",
+   "UniqueName": "TableCoral 2",
+   "globalPosition": {
+    "x": 33116.55679333062,
+    "y": 19.9,
+    "z": -36168.86885859141
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.6480063505569574,
+    "z": 0.0,
+    "w": -0.7616349319968547
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TubeSponge",
+   "faction": "",
+   "UniqueName": "TubeSponge 2",
+   "globalPosition": {
+    "x": 33317.41486961058,
+    "y": 19.9,
+    "z": -36170.98488861311
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.5948115351448771,
+    "z": 0.0,
+    "w": -0.8038651862461732
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_SmallFan",
+   "faction": "",
+   "UniqueName": "SmallFan 2",
+   "globalPosition": {
+    "x": 33236.17704041883,
+    "y": 19.9,
+    "z": -36289.98865148793
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.16945213718920868,
+    "z": 0.0,
+    "w": -0.9855384179229187
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_EggNest",
+   "faction": "",
+   "UniqueName": "EggNest 2",
+   "globalPosition": {
+    "x": 33098.52137864585,
+    "y": 19.9,
+    "z": -36128.29387410901
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9899597977220171,
+    "z": 0.0,
+    "w": -0.14134920903274587
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_WormTubes",
+   "faction": "",
+   "UniqueName": "WormTubes 2",
+   "globalPosition": {
+    "x": 33283.79022117367,
+    "y": 19.9,
+    "z": -36153.68627453395
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.010282834184582508,
+    "z": 0.0,
+    "w": -0.9999471302629617
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_CoralSpike",
+   "faction": "",
+   "UniqueName": "CoralSpike 2",
+   "globalPosition": {
+    "x": 33323.90554342691,
+    "y": 19.9,
+    "z": -36258.65742012207
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9566096082578907,
+    "z": 0.0,
+    "w": 0.2913727121552136
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_Whips",
+   "faction": "",
+   "UniqueName": "Whips 2",
+   "globalPosition": {
+    "x": 33205.912198416736,
+    "y": 19.9,
+    "z": -36140.57581067958
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.5190240266097718,
+    "z": 0.0,
+    "w": -0.8547596503121675
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockSlab",
+   "faction": "",
+   "UniqueName": "RockSlab 3",
+   "globalPosition": {
+    "x": 33316.54861909293,
+    "y": 19.9,
+    "z": -36229.72241220598
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.48607197803467983,
+    "z": 0.0,
+    "w": -0.8739187789316887
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockTooth",
+   "faction": "",
+   "UniqueName": "RockTooth 3",
+   "globalPosition": {
+    "x": 33122.21951689123,
+    "y": 19.9,
+    "z": -36224.605043968746
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.4686684674284777,
+    "z": 0.0,
+    "w": -0.8833741379722648
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockPile",
+   "faction": "",
+   "UniqueName": "RockPile 3",
+   "globalPosition": {
+    "x": 33060.0614206903,
+    "y": 19.9,
+    "z": -36144.71498156958
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.12590707065599568,
+    "z": 0.0,
+    "w": -0.9920420402174628
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_BrainCoral",
+   "faction": "",
+   "UniqueName": "BrainCoral 3",
+   "globalPosition": {
+    "x": 33107.760750209,
+    "y": 19.9,
+    "z": -36321.519734679096
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8739943249535429,
+    "z": 0.0,
+    "w": 0.485936127437548
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_StagCoral",
+   "faction": "",
+   "UniqueName": "StagCoral 3",
+   "globalPosition": {
+    "x": 33275.82585308931,
+    "y": 19.9,
+    "z": -36209.45647640684
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.6325240009248824,
+    "z": 0.0,
+    "w": -0.7745407595820761
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TableCoral",
+   "faction": "",
+   "UniqueName": "TableCoral 3",
+   "globalPosition": {
+    "x": 33231.04796100546,
+    "y": 19.9,
+    "z": -36375.31393650945
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8188775055105038,
+    "z": 0.0,
+    "w": -0.5739683187850135
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TubeSponge",
+   "faction": "",
+   "UniqueName": "TubeSponge 3",
+   "globalPosition": {
+    "x": 33113.33018837377,
+    "y": 19.9,
+    "z": -36358.907500493784
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9093647908361391,
+    "z": 0.0,
+    "w": 0.4159996120040798
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_SmallFan",
+   "faction": "",
+   "UniqueName": "SmallFan 3",
+   "globalPosition": {
+    "x": 33167.75354159761,
+    "y": 19.9,
+    "z": -36324.06789836699
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9989889661907737,
+    "z": 0.0,
+    "w": 0.04495603885007291
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_EggNest",
+   "faction": "",
+   "UniqueName": "EggNest 3",
+   "globalPosition": {
+    "x": 33145.24450658143,
+    "y": 19.9,
+    "z": -36109.1805702494
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8914451804628404,
+    "z": 0.0,
+    "w": -0.4531285581703873
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_WormTubes",
+   "faction": "",
+   "UniqueName": "WormTubes 3",
+   "globalPosition": {
+    "x": 33253.62874829815,
+    "y": 19.9,
+    "z": -36355.36560922641
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.5938027465627855,
+    "z": 0.0,
+    "w": -0.8046106500503782
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_CoralSpike",
+   "faction": "",
+   "UniqueName": "CoralSpike 3",
+   "globalPosition": {
+    "x": 33297.25035036595,
+    "y": 19.9,
+    "z": -36337.23402501666
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.07494402471701375,
+    "z": 0.0,
+    "w": -0.997187742182592
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_Whips",
+   "faction": "",
+   "UniqueName": "Whips 3",
+   "globalPosition": {
+    "x": 33289.13873298244,
+    "y": 19.9,
+    "z": -36374.478612547224
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9974445350325685,
+    "z": 0.0,
+    "w": 0.07144508054207245
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockSlab",
+   "faction": "",
+   "UniqueName": "RockSlab 4",
+   "globalPosition": {
+    "x": 33139.73383948149,
+    "y": 19.9,
+    "z": -36364.61543984025
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7493763401714293,
+    "z": 0.0,
+    "w": -0.6621443202137086
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockTooth",
+   "faction": "",
+   "UniqueName": "RockTooth 4",
+   "globalPosition": {
+    "x": 33271.15389837317,
+    "y": 19.9,
+    "z": -36136.1126420263
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9679193284810281,
+    "z": 0.0,
+    "w": -0.25126116602618004
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_RockPile",
+   "faction": "",
+   "UniqueName": "RockPile 4",
+   "globalPosition": {
+    "x": 33136.94464490529,
+    "y": 19.9,
+    "z": -36329.14076851408
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.925390568006226,
+    "z": 0.0,
+    "w": -0.3790149029327402
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_BrainCoral",
+   "faction": "",
+   "UniqueName": "BrainCoral 4",
+   "globalPosition": {
+    "x": 33257.86190143926,
+    "y": 19.9,
+    "z": -36170.736197833074
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8908395019162783,
+    "z": 0.0,
+    "w": -0.4543181504469717
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_StagCoral",
+   "faction": "",
+   "UniqueName": "StagCoral 4",
+   "globalPosition": {
+    "x": 33267.925423424436,
+    "y": 19.9,
+    "z": -36229.3510194475
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.8398392766933203,
+    "z": 0.0,
+    "w": 0.5428351400961813
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TableCoral",
+   "faction": "",
+   "UniqueName": "TableCoral 4",
+   "globalPosition": {
+    "x": 33118.278705419005,
+    "y": 19.9,
+    "z": -36289.030616947326
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.2994934623099327,
+    "z": 0.0,
+    "w": -0.9540983523901553
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_TubeSponge",
+   "faction": "",
+   "UniqueName": "TubeSponge 4",
+   "globalPosition": {
+    "x": 33033.745763254476,
+    "y": 19.9,
+    "z": -36321.85096819077
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.5397414511145661,
+    "z": 0.0,
+    "w": -0.8418308416473838
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_SmallFan",
+   "faction": "",
+   "UniqueName": "SmallFan 4",
+   "globalPosition": {
+    "x": 33050.264886225115,
+    "y": 19.9,
+    "z": -36185.47968659931
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9017316176925854,
+    "z": 0.0,
+    "w": -0.43229629844993256
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_EggNest",
+   "faction": "",
+   "UniqueName": "EggNest 4",
+   "globalPosition": {
+    "x": 33085.18375039778,
+    "y": 19.9,
+    "z": -36310.45021143191
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.13401616939556288,
+    "z": 0.0,
+    "w": -0.9909791452601512
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_WormTubes",
+   "faction": "",
+   "UniqueName": "WormTubes 4",
+   "globalPosition": {
+    "x": 33279.42305590289,
+    "y": 19.9,
+    "z": -36304.98106197799
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.9770570352280779,
+    "z": 0.0,
+    "w": 0.21297781553795372
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_CoralSpike",
+   "faction": "",
+   "UniqueName": "CoralSpike 4",
+   "globalPosition": {
+    "x": 33167.97029409448,
+    "y": 19.9,
+    "z": -36106.35210343366
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.6327958402271562,
+    "z": 0.0,
+    "w": -0.7743186841289621
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  },
+  {
+   "type": "Bloom_Whips",
+   "faction": "",
+   "UniqueName": "Whips 4",
+   "globalPosition": {
+    "x": 33301.213258737094,
+    "y": 19.9,
+    "z": -36125.372377617685
+   },
+   "rotation": {
+    "x": 0.0,
+    "y": 0.7962542733375678,
+    "z": 0.0,
+    "w": 0.6049620915327355
+   },
+   "CaptureStrength": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "CaptureDefense": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "indestructible": false
+  }
+ ],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   }
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0.0,
+   "playerJoinAllowance": 20.0,
+   "playerTaxRate": 0.2,
+   "regularIncome": 5.0,
+   "excessFundsDistributePercent": 0.25,
+   "killReward": 1.0,
+   "airSkillMultiplier": 1.0,
+   "surfaceSkillMultiplier": 1.0,
+   "startingWarheads": 0,
+   "reserveWarheads": 0,
+   "reserveAirframes": 0,
+   "extraReservesPerPlayer": 1,
+   "AIAircraftLimit": 0,
+   "reduceAIPerFriendlyPlayer": 1.0,
+   "addAIPerEnemyPlayer": 1.0,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   },
+   "cameraStartPosition": {
+    "IsOverride": false,
+    "Value": {
+     "Position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "Rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "w": 0.0
+     }
+    }
+   },
+   "reserveVehicles": 0
+  }
+ ],
+ "airbases": [],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "start"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Burn out the colony",
+   "Faction": "Boscali",
+   "DisplayName": "Destroy the hive",
+   "Hidden": false,
+   "Outcomes": [
+    "end win"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 0.5,
+   "targetUnits": [
+    "Main hive"
+   ]
+  }
+ ],
+ "outcomes": [
+  {
+   "Type": "StartObjective",
+   "UniqueName": "start",
+   "objectivesToStart": [
+    "Burn out the colony"
+   ]
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end win",
+   "endType": "Victory",
+   "endDelay": 8.0
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "end lost",
+   "endType": "Victory",
+   "endDelay": 8.0
+  }
+ ]
+}

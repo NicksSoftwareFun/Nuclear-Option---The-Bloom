@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.43")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.44")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -48,6 +48,7 @@ namespace TheBloom
             { "Bloom_Ironback", new[] { 3.3f, 1.8f, 0f, 0f } },
             { "Bloom_Matron", new[] { 9.5f, 3.2f, 0f, 0f } },
             { "Bloom_Plower", new[] { 4.8f, 3.5f, 26f, 14f } },
+            { Roost.Key, new[] { 2.9f, 2f, 0f, 0f } },
             { "Bloom_Snapjaw", new[] { 14f, 4f, 0f, 0f } },
             { "Bloom_BrineTyrant", new[] { 12f, 4f, 0f, 0f } },
         };
@@ -68,6 +69,7 @@ namespace TheBloom
                 b.anim = u.GetComponentInChildren<Animator>();
                 if (b.anim != null) b.anim.Play("Move", 0, UnityEngine.Random.value);
                 b.melee = Melee.On(u, b);
+                Roost.Of(u);
             }
             all[u] = b;
             return b;
@@ -395,8 +397,8 @@ namespace TheBloom
         {
             new[] { "Bloom_Skitter" },
             // big ones first
-            new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Plower", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Skitter" },
-            new[] { "Bloom_Matron", "Bloom_Plower", "Bloom_Ironback", "Bloom_Ironback", "Bloom_Lobber", "Bloom_Skitter" },
+            new[] { "Bloom_Matron", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Plower", "Bloom_Skitter", "Bloom_Skitter", "Bloom_Ironback", "Bloom_Skitter", "Bloom_Lobber", "Bloom_Skitter", "Bloom_Roostback", "Bloom_Skitter" },
+            new[] { "Bloom_Matron", "Bloom_Plower", "Bloom_Roostback", "Bloom_Ironback", "Bloom_Ironback", "Bloom_Lobber", "Bloom_Skitter" },
         };
         private static readonly string[][] SeaMixes =
         {
@@ -461,7 +463,7 @@ namespace TheBloom
         {
             // the eggs of the big ones grow beside the hive, out of the way of the rest
             string kind = mix[i % mix.Length];
-            bool egg = kind == "Bloom_Matron" || kind == "Bloom_Ironback" || kind == "Bloom_Plower";
+            bool egg = kind == "Bloom_Matron" || kind == "Bloom_Ironback" || kind == "Bloom_Plower" || kind == Roost.Key;
             float yaw = (i % 2 == 0 ? 1f : -1f) * (egg || i % 3 == 2 ? 75f + i % 13 * 7f : 8f + i % 13 * 3.6f), reach = hive.definition.length * 0.5f + 12f + i % 3 * 11f;
             Quaternion way = Quaternion.Euler(0f, transform.eulerAngles.y + yaw, 0f);
             if (!Encyclopedia.i.TryGetPrefab(mix[i % mix.Length], out var prefab) || !Ground.Find(transform.position + way * Vector3.forward * reach, out var hit) || hit.point.y <= Datum.LocalSeaY) return;

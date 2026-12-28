@@ -24,6 +24,16 @@ namespace TheBloom
         private Vector3 way;
         private Transform lure;
         private Vector3 dodge;
+        private Transform shape;
+        private Vector3 full;
+        private const float Unfolds = 0.7f;
+
+        // small and with its wings folded at 0, full size at 1
+        internal static Vector3 Unfold(Vector3 full, float k)
+        {
+            k = Mathf.Clamp01(k);
+            return new Vector3(full.x * Mathf.Lerp(0.08f, 1f, k * k), full.y * Mathf.Lerp(0.25f, 1f, k), full.z * Mathf.Lerp(0.3f, 1f, k));
+        }
 
         internal static void On(Missile m)
         {
@@ -35,10 +45,28 @@ namespace TheBloom
             s.way = m.transform.forward;
             s.anim = m.GetComponentInChildren<Animator>();
             if (s.anim != null) s.anim.Play("Fly", 0, Random.value);
+            UnitRegistry.TryGetUnit(m.targetID, out var t);
+            UnitRegistry.TryGetUnit(m.ownerID, out var thrower);
+            var roost = Roost.Of(thrower);
+            if (roost != null)
+            {
+                Transform hole = m.LocalSim ? roost.Pick(t != null ? t.transform.position - thrower.transform.position : Vector3.up) : roost.Closest(m.transform.position);
+                if (m.LocalSim)
+                {
+                    // the game puts the missile at this offset one physics step later
+                    m.NetworkstartOffsetFromOwner = hole.position - thrower.transform.position;
+                    m.transform.position = m.rb.position = hole.position;
+                    s.way = (roost.Way(hole) + Vector3.up * 0.35f).normalized;
+                    m.transform.rotation = m.rb.rotation = Quaternion.LookRotation(s.way);
+                    s.speed = 40f;
+                }
+                s.shape = s.anim != null ? s.anim.transform : null;
+                if (s.shape != null) { s.full = s.shape.localScale; s.shape.localScale = Unfold(s.full, 0f); }
+                roost.Burst(hole, m.transform);
+            }
             if (!m.LocalSim) return;
             m.rb.useGravity = false;
-            m.rb.linearVelocity = s.way * Launch;
-            UnitRegistry.TryGetUnit(m.targetID, out var t);
+            m.rb.linearVelocity = s.way * s.speed;
             s.Hunt(t);
             s.mood = Mood.Leave;
             Plugin.Log.LogInfo("Missile Skate thrown at " + (t != null ? t.definition.unitName : "nothing"));
@@ -220,6 +248,12 @@ namespace TheBloom
         private void Update()
         {
             if (body == null || body.disabled) { Hide(); return; }
+            if (shape != null)
+            {
+                float k = (Time.time - born) / Unfolds;
+                shape.localScale = Unfold(full, k);
+                if (k >= 1f) shape = null;
+            }
             float v = body.LocalSim ? speed : body.speed;
             bool diving = mood == Mood.Dive;
             if (!body.LocalSim && UnitRegistry.TryGetUnit(body.targetID, out var t)) diving = (t.transform.position - transform.position).sqrMagnitude < 40f * 40f;

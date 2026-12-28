@@ -94,7 +94,7 @@ namespace BloomProbe
             cam.fieldOfView = lens;
         }
 
-        private int airTurn;
+        private int airTurn, roostTurn;
         private readonly Dictionary<Unit, float> deadAt = new Dictionary<Unit, float>();
         private void Update()
         {
@@ -163,6 +163,19 @@ namespace BloomProbe
                     float big = Mathf.Max(fallen.definition.length, 6f);
                     Shoot("death " + fallen.definition.jsonKey, fallen, new Vector3(rnd.Next(2) * 2 - 1, 0.3f, 0.5f), fallen is Aircraft ? big * 2.2f : 9f + big * 1.3f, 1f, 52f, 4f);
                     yield return new WaitForSeconds(fallen is Aircraft ? 6f : 2.8f);
+                    continue;
+                }
+                // the Roostback: past its head, up at the rock, along its flank, and every fourth time a chase if there is one
+                var roosts = All("Bloom_Roostback").ToList();
+                if (roosts.Count > 0 && (roostTurn++ % 4 != 3 || !All("Bloom_MissileSkate").Any()))
+                {
+                    float rs = rnd.Next(2) * 2 - 1;
+                    var rb = roosts.OrderBy(o => All("Bloom_MissileSkate").Select(m => (m.transform.position - o.transform.position).magnitude).DefaultIfEmpty(9999f).Min() + rnd.Next(200)).First();
+                    int kind = roostTurn % 4;
+                    if (kind == 1) Shoot("roostback front", rb, new Vector3(0.7f * rs, 0.12f, 0.9f), 34f, 4f, 50f, 3f * rs);
+                    else if (kind == 2) Shoot("roostback rock", rb, new Vector3(0.9f * rs, 0.3f, 0.35f), 26f, 8f, 55f, 4f * rs);
+                    else Shoot("roostback wide", rb, new Vector3(0.8f * rs, 0.2f, 0.6f), 75f, 12f, 55f, 3f * rs);
+                    for (float t = 0f; t < 11f && rb != null && !rb.disabled; t += Time.deltaTime) yield return null;
                     continue;
                 }
                 // the missile Skate: first from behind it with its prey ahead, then from in front of the prey

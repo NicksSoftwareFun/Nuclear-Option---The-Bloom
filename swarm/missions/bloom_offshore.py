@@ -64,6 +64,19 @@ def bloom_side(m, side, human):
             f.update(supplies=copy.deepcopy(SUPPLIES), AIAircraftLimit=0, reserveAirframes=0, preventJoin=True, preventDonation=True)
 
 
+def weather(m, human, wave=3, cloud=1200.0, storm=700.0):
+    """Overcast at the start, a storm when the given wave starts. Nick 12-28 20:51 for From Bad to Worse, 23:01 for every [BLOOM] mission.
+    cloud and storm are cloud base heights above the sea."""
+    m['environment'].update(weatherIntensity=0.55, cloudAltitude=cloud, cloudRandom=0.0, windSpeed=6.0, windTurbulence=0.2, windRandom=0.0)
+    return ([{"Type": "FactionScore", "UniqueName": "Storm", "Faction": human, "DisplayName": "Storm", "Hidden": True,
+              "Outcomes": ["storm", "msg storm"], "score": score("started", wave)}],
+            [{"Type": "ModifyEnvironment", "UniqueName": "storm", "timeOfDay": {"IsOverride": False, "Value": 0.0},
+              "weather": {"IsOverride": True, "Value": 1.0}, "cloudAltitude": {"IsOverride": True, "Value": storm},
+              "windSpeed": {"IsOverride": True, "Value": 16.0}, "windTurbulence": {"IsOverride": True, "Value": 0.7},
+              "windHeading": {"IsOverride": False, "Value": 0.0}, "changeDelay": {"IsOverride": True, "Value": 180.0}},
+             {"Type": "ShowMessage", "UniqueName": "msg storm", "Message": "A storm is coming in off the sea.", "PlaySound": True, "ObjectiveFactionOnly": False}])
+
+
 def objectives(m, human, intro, offshore=True, extra_obj=(), extra_out=()):
     O = [{"Type": "None", "UniqueName": "Mission Start", "Faction": "", "DisplayName": "", "Hidden": True, "Outcomes": ["start"]},
          {"Type": "WaitSeconds", "UniqueName": "wait intro", "Faction": human, "DisplayName": "wait intro", "Hidden": True, "Outcomes": ["msg intro"], "seconds": 3.0}]

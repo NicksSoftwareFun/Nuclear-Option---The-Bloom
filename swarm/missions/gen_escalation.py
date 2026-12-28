@@ -1,7 +1,7 @@
 # Heartland Escalation retooled: BDF (Boscali) as in the stock mission, against an expanding Bloom in PALA's place.
 # Stock AI. Waves grow without end until the frame rate or the defenders give out.
 import json, math, copy, os
-from bloom_offshore import reef, objectives
+from bloom_offshore import reef, objectives, weather
 SRC = 'source/Heartland Escalation/Escalation.json'
 U = '/mnt/project-files/raptorswarm/units/unity/Missions/'
 m = json.load(open(SRC))
@@ -90,7 +90,7 @@ def build(name, hard):
     m['missionSettings']['strategicEscalationThreshold'] = 40.0
     m['missionSettings']['description'] = (("Hard mode: night, and the Bloom opens on its third wave at once. " if hard else "") + "Heartland Escalation with PALA gone. The BDF holds the north as in the stock mission. "
         "In the south five Bloom hives stand where PALA's forward depots were. Their waves keep growing and they fling new hives toward the front." + ("" if hard else " After the third wave a hive surfaces off Vigil Cay: sink it to win."))
-    objectives(m, 'Boscali', "PALA's south has gone quiet. The Bloom holds it now, and it is spreading north.", not hard)
+    objectives(m, 'Boscali', "PALA's south has gone quiet. The Bloom holds it now, and it is spreading north.", not hard, *weather(m, 'Boscali', 4 if hard else 3))  # hard mode opens on wave 3, so its storm comes one wave later
     os.makedirs(name, exist_ok=True)
     json.dump(m, open(f'{name}/{name}.json', 'w'), indent=1)
     meta = json.load(open('TEST - Bloom Assault South Boscali/meta.json'))

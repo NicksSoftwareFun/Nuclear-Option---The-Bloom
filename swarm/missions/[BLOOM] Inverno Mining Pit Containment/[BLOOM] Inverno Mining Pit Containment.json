@@ -45,11 +45,11 @@
  "environment": {
   "timeOfDay": 9.12857151,
   "timeFactor": 0.0,
-  "weatherIntensity": 0.337499976,
-  "cloudAltitude": 1931.24988,
+  "weatherIntensity": 0.55,
+  "cloudAltitude": 1900.0,
   "cloudRandom": 0.0,
-  "windSpeed": 3.96428585,
-  "windTurbulence": 0.06964286,
+  "windSpeed": 6.0,
+  "windTurbulence": 0.2,
   "windHeading": 106.32885,
   "windRandom": 0.0,
   "moonPhase": 19.6705341
@@ -34407,6 +34407,18 @@
   },
   {
    "Type": "FactionScore",
+   "UniqueName": "Storm",
+   "Faction": "Boscali",
+   "DisplayName": "Storm",
+   "Hidden": true,
+   "Outcomes": [
+    "storm",
+    "msg storm"
+   ],
+   "score": 9.671410015681547e+24
+  },
+  {
+   "Type": "FactionScore",
    "UniqueName": "Hold three waves",
    "Faction": "Boscali",
    "DisplayName": "Hold out through three waves",
@@ -34459,6 +34471,7 @@
    "UniqueName": "start",
    "objectivesToStart": [
     "wait intro",
+    "Storm",
     "Hold three waves",
     "Destroy the pit hive"
    ]
@@ -34467,6 +34480,45 @@
    "Type": "ShowMessage",
    "UniqueName": "msg intro",
    "Message": "Something came up out of the Red Belt opencut. It is spreading north from the pit.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "ModifyEnvironment",
+   "UniqueName": "storm",
+   "timeOfDay": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "weather": {
+    "IsOverride": true,
+    "Value": 1.0
+   },
+   "cloudAltitude": {
+    "IsOverride": true,
+    "Value": 1400.0
+   },
+   "windSpeed": {
+    "IsOverride": true,
+    "Value": 16.0
+   },
+   "windTurbulence": {
+    "IsOverride": true,
+    "Value": 0.7
+   },
+   "windHeading": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "changeDelay": {
+    "IsOverride": true,
+    "Value": 180.0
+   }
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "msg storm",
+   "Message": "A storm is coming in off the sea.",
    "PlaySound": true,
    "ObjectiveFactionOnly": false
   },

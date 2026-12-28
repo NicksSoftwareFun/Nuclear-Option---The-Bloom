@@ -235,11 +235,11 @@
  "environment": {
   "timeOfDay": 23.0,
   "timeFactor": 0.0,
-  "weatherIntensity": 0.381513983,
-  "cloudAltitude": 1800.0,
+  "weatherIntensity": 0.55,
+  "cloudAltitude": 1200.0,
   "cloudRandom": 0.0,
-  "windSpeed": 3.71013522,
-  "windTurbulence": 0.115504235,
+  "windSpeed": 6.0,
+  "windTurbulence": 0.2,
   "windHeading": 90.72337,
   "windRandom": 0.0,
   "moonPhase": 14.0
@@ -24178,6 +24178,18 @@
     "msg intro"
    ],
    "seconds": 3.0
+  },
+  {
+   "Type": "FactionScore",
+   "UniqueName": "Storm",
+   "Faction": "Boscali",
+   "DisplayName": "Storm",
+   "Hidden": true,
+   "Outcomes": [
+    "storm",
+    "msg storm"
+   ],
+   "score": 9.671411168603052e+24
   }
  ],
  "outcomes": [
@@ -24185,13 +24197,53 @@
    "Type": "StartObjective",
    "UniqueName": "start",
    "objectivesToStart": [
-    "wait intro"
+    "wait intro",
+    "Storm"
    ]
   },
   {
    "Type": "ShowMessage",
    "UniqueName": "msg intro",
    "Message": "PALA's south has gone quiet. The Bloom holds it now, and it is spreading north.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "ModifyEnvironment",
+   "UniqueName": "storm",
+   "timeOfDay": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "weather": {
+    "IsOverride": true,
+    "Value": 1.0
+   },
+   "cloudAltitude": {
+    "IsOverride": true,
+    "Value": 700.0
+   },
+   "windSpeed": {
+    "IsOverride": true,
+    "Value": 16.0
+   },
+   "windTurbulence": {
+    "IsOverride": true,
+    "Value": 0.7
+   },
+   "windHeading": {
+    "IsOverride": false,
+    "Value": 0.0
+   },
+   "changeDelay": {
+    "IsOverride": true,
+    "Value": 180.0
+   }
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "msg storm",
+   "Message": "A storm is coming in off the sea.",
    "PlaySound": true,
    "ObjectiveFactionOnly": false
   }

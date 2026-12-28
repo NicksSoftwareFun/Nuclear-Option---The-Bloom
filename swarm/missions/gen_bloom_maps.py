@@ -22,14 +22,7 @@ for a in m['airbases']:
     if a['UniqueName'] in ('NE Airbase', 'SE Airbase', 'Island14 Airstrip', 'Island9 Airstrip', 'SW Airbase', 'NW Airbase', 'Island7 Airstrip'):
         a['Disabled'] = True
 bloom_side(m, 'Boscali', 'Primeva')
-m['environment'].update(weatherIntensity=0.55, cloudAltitude=1200.0, cloudRandom=0.0, windSpeed=6.0, windTurbulence=0.2, windRandom=0.0)
-storm_o = [{"Type": "FactionScore", "UniqueName": "Storm", "Faction": "Primeva", "DisplayName": "Storm", "Hidden": True,
-            "Outcomes": ["storm", "msg storm"], "score": score("started", 3)}]
-storm_r = [{"Type": "ModifyEnvironment", "UniqueName": "storm", "timeOfDay": {"IsOverride": False, "Value": 0.0},
-            "weather": {"IsOverride": True, "Value": 1.0}, "cloudAltitude": {"IsOverride": True, "Value": 700.0},
-            "windSpeed": {"IsOverride": True, "Value": 16.0}, "windTurbulence": {"IsOverride": True, "Value": 0.7},
-            "windHeading": {"IsOverride": False, "Value": 0.0}, "changeDelay": {"IsOverride": True, "Value": 180.0}},
-           {"Type": "ShowMessage", "UniqueName": "msg storm", "Message": "A storm is coming in off the sea.", "PlaySound": True, "ObjectiveFactionOnly": False}]
+storm_o, storm_r = weather(m, 'Primeva')
 objectives(m, 'Primeva', "The BDF east has gone silent. The Bloom came ashore there, and it is heading for the capital.", True, storm_o, storm_r)
 save(m, '[BLOOM] From Bad to Worse',
      "Terminal Control's map. The BDF is gone from the east and the Bloom has a hive just east of Feldspar and another at Shorepoint. "
@@ -46,7 +39,7 @@ m['buildings'] += hives('Primeva', sites, (-36458, -8680)) + reef('Primeva', -42
 for a in m['airbases']:
     if math.hypot(a['Center']['x'] - PIT[0], a['Center']['z'] - PIT[2]) > 50000: a['Disabled'] = True
 bloom_side(m, 'Primeva', 'Boscali')
-objectives(m, 'Boscali', "Something came up out of the Red Belt opencut. It is spreading north from the pit.")
+objectives(m, 'Boscali', "Something came up out of the Red Belt opencut. It is spreading north from the pit.", True, *weather(m, 'Boscali', 3, 1900.0, 1400.0))  # the pit rim and the hills around it reach 1300 m
 # Nick 12-28 21:02: an objective on the pit itself. It shows from the start; the win needs both the pit hive and the offshore hive.
 PITU = ['Bloom Hive 1']
 m['objectives'].append({"Type": "DestroyUnits", "UniqueName": "Destroy the pit hive", "Faction": "Boscali", "DisplayName": "Destroy the hive in the Red Belt pit",

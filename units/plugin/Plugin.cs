@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.49")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.50")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -333,7 +333,9 @@ namespace TheBloom
     {
         private static void Postfix(Missile __instance)
         {
-            if (Plugin.InGame && !GameManager.IsHeadless && Plugin.Is(__instance, Mortar.Glob)) __instance.gameObject.AddComponent<GlobLook>();
+            if (!Plugin.InGame || GameManager.IsHeadless) return;
+            Wake.On(__instance);
+            if (Plugin.Is(__instance, Mortar.Glob)) __instance.gameObject.AddComponent<GlobLook>();
         }
     }
 

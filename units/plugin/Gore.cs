@@ -9,7 +9,7 @@ namespace TheBloom
     // Two particle systems are shared by every animal, in the map's own coordinates so they stay put when the world origin moves.
     internal static class Gore
     {
-        private static ParticleSystem drops, mist;
+        private static ParticleSystem drops, mist, wake;
         private static Material dropMat, mistMat;
         private static bool broken;
         private static float lastBurst;
@@ -21,7 +21,7 @@ namespace TheBloom
         private static bool Ready()
         {
             if (broken || Datum.origin == null) return false;
-            if (drops != null && mist != null) return true;
+            if (drops != null && mist != null && wake != null) return true;
             try
             {
                 if (dropMat == null)
@@ -33,6 +33,14 @@ namespace TheBloom
                 }
                 drops = Make("BloomDrops", dropMat, 5000, 1.6f);
                 mist = Make("BloomMist", mistMat, 4000, 0.12f);
+                wake = Make("BloomWake", mistMat, 6000, -0.004f);
+                // the smoke curls where it hangs, spreads slowly and fades for most of its life
+                var curl = wake.noise; curl.enabled = true; curl.separateAxes = false; curl.strength = 1.6f; curl.frequency = 0.05f; curl.scrollSpeed = 0.25f; curl.octaveCount = 2; curl.quality = ParticleSystemNoiseQuality.Medium;
+                var widen = wake.sizeOverLifetime; widen.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.15f, 0.6f), new Keyframe(1f, 1.5f)));
+                var fade = new Gradient();
+                fade.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.8f, 0.62f, 0.6f), 1f) };
+                fade.alphaKeys = new[] { new GradientAlphaKey(0.2f, 0f), new GradientAlphaKey(1f, 0.05f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) };
+                var tint = wake.colorOverLifetime; tint.color = fade;
                 return true;
             }
             catch (Exception e)
@@ -86,7 +94,7 @@ namespace TheBloom
 
         private static void Emit(ParticleSystem ps, Vector3 at, Vector3 vel, float size, float life, Color32 c)
         {
-            ps.Emit(new ParticleSystem.EmitParams { position = Datum.origin.InverseTransformPoint(at), velocity = vel, startSize = size, startLifetime = life, startColor = c, rotation = ps == mist ? UnityEngine.Random.Range(0f, 360f) : 0f }, 1);
+            ps.Emit(new ParticleSystem.EmitParams { position = Datum.origin.InverseTransformPoint(at), velocity = vel, startSize = size, startLifetime = life, startColor = c, rotation = ps != drops ? UnityEngine.Random.Range(0f, 360f) : 0f }, 1);
         }
 
         internal static bool Seen(Vector3 at, float far)
@@ -214,7 +222,26 @@ namespace TheBloom
             if (Seen(at, 6000f)) for (int i = 0; i < 2; i++) Emit(drops, at, Vector3.up * UnityEngine.Random.Range(12f, 24f) + UnityEngine.Random.insideUnitSphere * 5f, UnityEngine.Random.Range(0.6f, 1.3f), UnityEngine.Random.Range(2f, 3.5f), Amber);
         }
 
-        // the smear behind an artillery glob, seen from far away
+        // one puff of the smoke behind a Bloom missile. strong is 0 for a thin breath and 1 for a thick one
+        internal static void Breath(Vector3 at, Vector3 speed, float size, float life, float strong)
+        {
+            if (!Seen(at, 14000f) || !Ready()) return;
+            float shade = UnityEngine.Random.value;
+            Color32 c = shade < 0.1f ? new Color32(150, 70, 120, 150) : Color32.Lerp(new Color32(255, 176, 64, 205), new Color32(205, 96, 24, 190), UnityEngine.Random.value);
+            c.a = (byte)(c.a * Mathf.Lerp(0.45f, 1f, strong));
+            Emit(wake, at, speed + UnityEngine.Random.insideUnitSphere * (0.6f + size * 0.12f), size, life, c);
+            // sparks that fall out of the thick parts
+            if (strong > 0.5f && UnityEngine.Random.value < 0.35f && Seen(at, 3500f)) Emit(drops, at, speed * 2f + UnityEngine.Random.insideUnitSphere * 2.5f, size * UnityEngine.Random.Range(0.05f, 0.12f), UnityEngine.Random.Range(0.9f, 2f), Amber);
+        }
+
+        // fewer and wider puffs for a missile that is far away
+        internal static float Thin(Vector3 at)
+        {
+            var c = CameraStateManager.i != null ? CameraStateManager.i.mainCamera : null;
+            return c == null ? 1f : Mathf.Clamp((c.transform.position - at).magnitude / 2500f, 1f, 3f);
+        }
+
+        // the smear around an artillery glob, seen from far away
         internal static void Trail(Vector3 at, Vector3 speed, float size)
         {
             if (!Seen(at, 9000f) || !Ready()) return;
@@ -234,7 +261,7 @@ namespace TheBloom
         internal static void Drip(Vector3 at, Vector3 speed, float size, bool spore)
         {
             if (!Seen(at, 2500f) || !Ready()) return;
-            Emit(drops, at + UnityEngine.Random.insideUnitSphere * 0.3f * size, Vector3.ClampMagnitude(speed * 0.1f, 14f) + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(0.18f, 0.42f) * size, UnityEngine.Random.Range(0.5f, 1.1f), spore ? Purple : Amber);
+            Emit(drops, at + UnityEngine.Random.insideUnitSphere * 0.3f * size, Vector3.ClampMagnitude(speed * 0.1f, 14f) + UnityEngine.Random.insideUnitSphere * 2f, UnityEngine.Random.Range(0.18f, 0.42f) * size, UnityEngine.Random.Range(0.5f, 1.1f), spore && UnityEngine.Random.value < 0.25f ? Purple : Amber);
         }
 
         internal static void Burst(Vector3 at, Vector3 carry, float big)

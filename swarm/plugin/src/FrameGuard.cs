@@ -37,14 +37,16 @@ namespace TheBloom.Swarm
             nextCheck = now + 1f;
             int alive = Swarm.AliveCount;
             int baseCap = Settings.BaseCap;
+            // Slow: hold the cap just under the number alive (it then follows losses down, without
+            // compounding on itself as the first version did: stress80k11 fell from 52k to the floor).
             if (avgMs > TargetMs)
+                Limit = Mathf.Max(2000, Mathf.Min(Limit, alive - Mathf.Max(100, alive / 100)));
+            // Fast again: let it grow a little at a time, never far ahead of the number alive, so held
+            // waves come in gradually rather than all at once.
+            else if (avgMs < RelaxMs && Limit != int.MaxValue)
             {
-                int lim = Mathf.Min(Limit, alive);
-                Limit = Mathf.Max(2000, lim - Mathf.Max(200, lim / 50));
-            }
-            else if (avgMs < RelaxMs && Limit < baseCap)
-            {
-                Limit = Limit >= baseCap - baseCap / 50 ? int.MaxValue : Limit + Mathf.Max(500, baseCap / 50);
+                int grown = Mathf.Min(Limit + Mathf.Max(300, baseCap / 100), Mathf.Max(Limit, alive) + Mathf.Max(1000, baseCap / 40));
+                Limit = grown >= baseCap ? int.MaxValue : grown;
             }
             if (Settings.FrameGuardOn != null && !Settings.FrameGuardOn.Value) return;
             if (avgMs > HardMs && alive > Limit) Retire(Mathf.Min(alive - Limit, Mathf.Max(300, alive / 50)));

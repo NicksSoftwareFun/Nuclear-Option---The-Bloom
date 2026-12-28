@@ -23,7 +23,6 @@ namespace TheBloom.Swarm
         private static readonly List<Vector3> packDir = new List<Vector3>();
         private static readonly Dictionary<GroundVehicle, float> since = new Dictionary<GroundVehicle, float>();   // hold start
         private static readonly Dictionary<GroundVehicle, float> resting = new Dictionary<GroundVehicle, float>(); // no new hold until
-        private const float MaxHold = 90f, Rest = 60f;
         private static float nextAt;
         private static object mission;
 
@@ -58,10 +57,11 @@ namespace TheBloom.Swarm
                     // kept convoys stopped for 8 minutes (playtest 12-28 22:48).
                     Vector3 h = packDir[k];
                     float toward = -(dx * h.x + dz * h.z);
-                    if (h.sqrMagnitude < 0.01f || toward > 0f || dx * dx + dz * dz < 600f * 600f) near = true;
+                    bool close = dx * dx + dz * dz < 600f * 600f;
+                    if (!(h.sqrMagnitude < 0.01f || toward > 0f || close)) continue;
+                    // The vehicle has to be able to see the pack (terrain only), or it would sit behind a hill unable to shoot.
+                    if (close || Sees(g, packs[k])) near = true;
                 }
-                if (ours && since.TryGetValue(v, out float st) && now - st > MaxHold) { drop.Add(v); resting[v] = now + Rest; continue; }
-                if (near && !ours && resting.TryGetValue(v, out float until) && now < until) continue;
                 if (near)
                 {
                     if (!ours) { v.SetHoldPosition(true); since[v] = now; BloomLog.Add($"Hold: {u.unitName} stops, swarm inside {r:0} m"); }
@@ -83,6 +83,13 @@ namespace TheBloom.Swarm
         {
             foreach (var kv in held) if (kv.Key != null && !((Unit)kv.Key).disabled && !kv.Key.GetHoldOrderedByPlayer()) kv.Key.SetHoldPosition(false);
             held.Clear();
+        }
+
+        private static bool Sees(Vector3 from, Vector3 to)
+        {
+            Vector3 o = Datum.originPosition;
+            Vector3 a = from + o + Vector3.up * 3f, b = to + o + Vector3.up * 2f;
+            return !Physics.Linecast(a, b, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore);
         }
 
         private static float Range(Unit u)

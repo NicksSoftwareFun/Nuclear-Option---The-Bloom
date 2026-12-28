@@ -45,7 +45,9 @@ namespace TheBloom.Swarm
     {
         private static bool Prefix(AeroPart __instance)
         {
-            return __instance == null || __instance.parentUnit == null || !Carriers.Is(__instance.parentUnit);
+            Unit u = __instance != null ? __instance.parentUnit : null;
+            // by name too: a carrier is on the list only while its pack is alive, and it exists a little longer on both sides
+            return u == null || !(Carriers.Is(u) || (u.definition != null && u.definition.jsonKey == "Bloom_FlockCarrier"));
         }
     }
 }

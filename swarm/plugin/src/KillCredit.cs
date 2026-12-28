@@ -15,11 +15,21 @@ namespace TheBloom.Swarm
 
         public static int Snapshot() => Swarm.TotalKilled + Flocks.Killed;
 
-        public static bool IsPlayer(Unit u) => u != null && GameManager.IsLocalAircraft(u);
+        public static bool IsPlayer(Unit u) => u != null && (GameManager.IsLocalAircraft(u) || IsPlayer(u.persistentID));
+
+        // Every aircraft the player has flown this mission: a bomb's blast still counts after its aircraft is gone
+        // (Nick 17:16: kills from his nuke were not credited).
+        private static readonly System.Collections.Generic.HashSet<PersistentID> mine = new System.Collections.Generic.HashSet<PersistentID>();
+
+        public static void Tick()
+        {
+            if (GameManager.GetLocalAircraft(out Aircraft a) && a != null) mine.Add(a.persistentID);
+        }
 
         public static bool IsPlayer(PersistentID id)
         {
-            return GameManager.GetLocalAircraft(out Aircraft a) && a != null && a.persistentID == id;
+            Tick();
+            return mine.Contains(id);
         }
 
         public static void Credit(int before)
@@ -32,7 +42,7 @@ namespace TheBloom.Swarm
             LastGain = Time.unscaledTime;
         }
 
-        public static void Clear() { Player = 0; LastGain = -10f; LastAmount = 0; }
+        public static void Clear() { mine.Clear(); Player = 0; LastGain = -10f; LastAmount = 0; }
     }
 
     /// <summary>Remembers whether the blast being applied was set off by the player.</summary>

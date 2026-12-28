@@ -12,7 +12,7 @@ namespace TheBloom
     internal class Mortar : MonoBehaviour
     {
         internal const string Key = "Bloom_Mortar", Glob = "Bloom_MortarGlob";
-        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.2f, Feels = 5000f;
+        private const float MostRange = 8000f, LeastRange = 700f, Steep = 58f, Swell = 1.5f, Feels = 5000f;
         private Building unit;
         private readonly List<Transform> mouths = new List<Transform>();
         private readonly List<Vector3> aimed = new List<Vector3>();

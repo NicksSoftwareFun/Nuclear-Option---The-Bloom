@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TheBloom
 {
-    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.48")]
+    [BepInPlugin("nick.nuclearoption.thebloom", "The Bloom", "0.1.49")]
     [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -711,7 +711,7 @@ namespace TheBloom
     // Without its arm the reef throws nothing.
     internal class ReefHurler : MonoBehaviour
     {
-        private const float ReleaseAt = 5.5f, Reload = 40f, Elevation = 30f, MaxRange = 20000f, StandOff = 700f;
+        private const float ReleaseAt = 0.776f, Reload = 40f, Elevation = 30f, MaxRange = 20000f, StandOff = 700f;
         private Building unit;
         private Animator anim;
         private Transform held, arm;
@@ -790,7 +790,16 @@ namespace TheBloom
             if (arm == null) yield break;
             Plugin.Log.LogInfo($"{unit.unitName}: arm turned {Quaternion.Angle(from, arm.rotation):0} degrees, throwing");
             anim.SetTrigger("fling");
-            yield return new WaitForSeconds(ReleaseAt);
+            // the hand opens in the middle of the swing, when it moves fastest: read from the clip itself, so the rock always leaves with it
+            var culling = anim.cullingMode;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            for (float t = 0f; t < 12f && arm != null && !unit.disabled; t += Time.deltaTime)
+            {
+                var now = anim.GetCurrentAnimatorStateInfo(0);
+                if (now.IsName("Fling") && now.normalizedTime >= ReleaseAt) break;
+                yield return new WaitForEndOfFrame();
+            }
+            if (anim != null) anim.cullingMode = culling;
             if (unit.disabled || arm == null) yield break;
             if (Encyclopedia.i.TryGetPrefab("Bloom_HiveBoulder", out var prefab))
             {

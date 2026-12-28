@@ -26,6 +26,8 @@ namespace TheBloom.Swarm
 
         public static void Tick()
         {
+            // While recording, game time is locked to the film rate, so frame times say nothing about slow motion.
+            if (Recorder.Recording) return;
             float dt = Time.unscaledDeltaTime * 1000f;
             if (Time.timeScale == 1f) LostSeconds += Mathf.Max(0f, Time.unscaledDeltaTime - Time.deltaTime);
             int gc = System.GC.CollectionCount(0);

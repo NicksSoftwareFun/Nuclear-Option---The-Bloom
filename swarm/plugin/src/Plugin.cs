@@ -102,6 +102,7 @@ namespace TheBloom.Swarm
         {
             Demo.LateTick();
             Assault.LateTick();
+            WaveFilm.LateTick();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             long tp = Prof.Now;
             SwarmRenderer.Draw();

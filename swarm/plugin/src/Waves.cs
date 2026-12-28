@@ -500,7 +500,7 @@ namespace TheBloom.Swarm
                 Vector3 d = p.Centroid - home; d.y = 0f;
                 float m = d.magnitude; if (m < nearest) { nearest = m; lead = p; } sumD += m * p.Members.Count; nd += p.Members.Count;
             }
-            SwarmPlugin.Log.LogInfo($"WAVES report wave={Wave} alive={Swarm.AliveCount} toSpawn={toSpawn} packs engaged={engaged} moving={moving} routeEnd={idle} noRoute={noRoute} nearestPack={(nearest < 1e8f ? nearest : -1f):0} m meanDist={(nd > 0 ? sumD / nd : -1f):0} m from ({home.x:0},{home.z:0}) flood={Swarm.KilledByFlood} creepCells={Creep.Cells.Count} scatter={Scatter.Pieces}");
+            SwarmPlugin.Log.LogInfo($"WAVES report wave={Wave} alive={Swarm.AliveCount} toSpawn={toSpawn} packs engaged={engaged} moving={moving} routeEnd={idle} noRoute={noRoute} garrisons={Director.GarrisonCount}/{Director.GarrisonCreatures} nearestPack={(nearest < 1e8f ? nearest : -1f):0} m meanDist={(nd > 0 ? sumD / nd : -1f):0} m from ({home.x:0},{home.z:0}) flood={Swarm.KilledByFlood} creepCells={Creep.Cells.Count} scatter={Scatter.Pieces}");
             int dv = 0, da = 0, db = 0;
             foreach (Unit u in UnitRegistry.allUnits)
             {

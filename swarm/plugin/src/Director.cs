@@ -42,6 +42,10 @@ namespace TheBloom.Swarm
         public float SpeedScale = 1f;
         public float NextRegroup;
         public Vector3 Goal;
+        // Garrison: stays on ground the swarm has taken, roams slowly around Home, fights what comes close.
+        public bool Garrison;
+        public Vector3 Home;
+        public float NextWander, LastFight = -1e9f;
     }
 
     /// <summary>
@@ -117,6 +121,9 @@ namespace TheBloom.Swarm
                 }
             }
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
+            int gc = 0, gn = 0;
+            foreach (Pack gp in Packs) if (gp.Garrison) { gc++; gn += gp.Members.Count; }
+            GarrisonCount = gc; GarrisonCreatures = gn;
 
             Parts[2] += Prof.Now - tq; tq = Prof.Now;
             double tPacks = watch.Elapsed.TotalMilliseconds;
@@ -304,7 +311,7 @@ namespace TheBloom.Swarm
         private static bool Regroup(Pack pack, float now)
         {
             int n = pack.Members.Count;
-            if (pack.Engaged || now < pack.NextRegroup) return false;
+            if (pack.Garrison || pack.Engaged || now < pack.NextRegroup) return false;
             pack.NextRegroup = now + 4f;
             int unit = Mathf.Clamp(Settings.PackUnit, 10, 1000);
             int max = Mathf.Clamp(Settings.PackMax, unit, 2500);
@@ -343,7 +350,7 @@ namespace TheBloom.Swarm
                 float best = 180f * 180f;
                 foreach (Pack q in Packs)
                 {
-                    if (q == pack || q.Dead || q.Engaged || q.Target >= 0 || q.Members.Count + n > max || q.Members.Count < n) continue;
+                    if (q == pack || q.Dead || q.Garrison || q.Engaged || q.Target >= 0 || q.Members.Count + n > max || q.Members.Count < n) continue;
                     if (Vector3.Dot(q.Heading, pack.Heading) < 0.5f) continue;
                     float d = (q.Centroid - pack.Centroid).sqrMagnitude;
                     if (d < best) { best = d; other = q; }
@@ -373,7 +380,7 @@ namespace TheBloom.Swarm
                 float best = 250f * 250f;
                 foreach (Pack q in Packs)
                 {
-                    if (q == pack || q.Dead || q.Members.Count + n > Settings.PackUnit * 5 / 4) continue;
+                    if (q == pack || q.Dead || q.Garrison != pack.Garrison || q.Members.Count + n > Settings.PackUnit * 5 / 4) continue;
                     float d = (q.Centroid - pack.Centroid).sqrMagnitude;
                     if (d < best) { best = d; other = q; }
                 }
@@ -401,7 +408,8 @@ namespace TheBloom.Swarm
                     foreach (int k in expired) { pack.SkipUntil.Remove(k); pack.Skip.Remove(k); }
             }
 
-            int target = Targets.Nearest(pack.Centroid, Settings.AggroRange.Value, pack.Skip);
+            int target = Targets.Nearest(pack.Garrison ? pack.Home : pack.Centroid, pack.Garrison ? GarrisonAggro : Settings.AggroRange.Value, pack.Skip);
+            if (pack.Engaged || target >= 0) pack.LastFight = now;
             if (target >= 0)
             {
                 TargetEntry e = Targets.Entries[target];
@@ -419,8 +427,17 @@ namespace TheBloom.Swarm
                 }
                 pack.IdleSince = now;
             }
+            else if (pack.Garrison)
+            {
+                pack.Target = -1;
+                pack.FoeDist = 1e9f;
+                Wander(pack, now);
+                pack.IdleSince = now;
+            }
             else
             {
+                // The fight here is over: leave some of the pack behind to hold the ground.
+                if (pack.Target >= 0 || now - pack.LastFight < 15f) TryGarrison(pack, now);
                 pack.Target = -1;
                 int objective = Targets.Nearest(pack.Centroid, 1e7f, pack.Skip);
                 pack.FoeDist = objective >= 0 ? Flat(Targets.Entries[objective].Pos - pack.Centroid) : 1e9f;
@@ -481,6 +498,51 @@ namespace TheBloom.Swarm
                 pack.Members.Clear();
                 pack.Dead = true;
             }
+        }
+
+        public const float GarrisonAggro = 900f;
+        public const float GarrisonSpacing = 1400f;
+        public static int GarrisonCount, GarrisonCreatures;
+
+        /// <summary>
+        /// Splits a share of a pack off as a garrison where it has just won a fight, so taken ground stays
+        /// full of Bloom instead of going empty when the column moves on (Nick 12-28: the map should feel taken).
+        /// At most one garrison per GarrisonSpacing, and garrisons hold at most a quarter of the cap.
+        /// </summary>
+        private static void TryGarrison(Pack pack, float now)
+        {
+            if (!Settings.Garrisons.Value || pack.Garrison) return;
+            int n = pack.Members.Count;
+            if (n < 40) return;
+            if (GarrisonCreatures > Settings.Cap / 4) return;
+            Vector3 c = pack.Centroid;
+            foreach (Pack q in Packs)
+                if (q.Garrison && !q.Dead && Flat(q.Home - c) < GarrisonSpacing) return;
+            foreach (Pack q in Split)
+                if (q.Garrison && Flat(q.Home - c) < GarrisonSpacing) return;
+            int k = Mathf.Clamp(n / 3, 20, Mathf.Max(20, Settings.PackUnit / 2));
+            if (k >= n - 10) return;
+            // The rear of the pack stays.
+            Vector3 fwd = pack.Heading.sqrMagnitude > 0.01f ? pack.Heading : Vector3.forward;
+            pack.Members.Sort((a, b) => Vector3.Dot(Swarm.Pos[b], fwd).CompareTo(Vector3.Dot(Swarm.Pos[a], fwd)));
+            var g = new Pack { Id = nextPackId++, NextThink = now + 1f, IdleSince = now, CarrierBorn = now - 2.5f, SpeedScale = 0.35f,
+                Garrison = true, Home = c, NextWander = now + Random.Range(2f, 8f), NextRegroup = 1e9f, LastFight = now };
+            Vector3 sum = Vector3.zero;
+            for (int j = n - k; j < n; j++) { int i = pack.Members[j]; ReleaseCling(i); Swarm.PackId[i] = g.Id; g.Members.Add(i); sum += Swarm.Pos[i]; }
+            pack.Members.RemoveRange(n - k, k);
+            g.Centroid = sum / k;
+            g.Heading = -fwd;
+            Split.Add(g);
+            SwarmPlugin.Log.LogInfo($"GARRISON left {k} at ({c.x:0},{c.z:0}); garrisons {GarrisonCount + 1}");
+        }
+
+        // Slow roaming around Home: a new spot within 300 m every 25-50 s.
+        private static void Wander(Pack pack, float now)
+        {
+            if (now < pack.NextWander && pack.Route != null) return;
+            pack.NextWander = now + Random.Range(25f, 50f);
+            Vector2 r = Random.insideUnitCircle * 300f;
+            Replan(pack, pack.Home + new Vector3(r.x, 0f, r.y), now);
         }
 
         private static void Replan(Pack pack, Vector3 goal, float now)

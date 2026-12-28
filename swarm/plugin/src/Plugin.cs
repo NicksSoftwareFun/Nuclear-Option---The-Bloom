@@ -127,6 +127,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<int> LiveCap;
         public static ConfigEntry<int> StressCap;
         public static ConfigEntry<bool> FrameGuardOn;
+        public static ConfigEntry<bool> Garrisons;
         public static ConfigEntry<bool> StressMode;
         public static ConfigEntry<int> PackSize;
         public static ConfigEntry<int> MaxPack;
@@ -218,6 +219,7 @@ namespace TheBloom.Swarm
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
+            Garrisons = cfg.Bind(prefix + "Swarm", "Garrisons", true, "Packs leave part of their number behind on ground they have won, roaming slowly and fighting what comes close.");
             FrameGuardOn = cfg.Bind(prefix + "Performance", "FrameGuard", true, "Lower the creature cap while frames are slow, so the game never runs in slow motion. Turn off only for stress tests.");
             LiveCap = cfg.Bind(prefix + "Swarm", "LiveCap", 200, "Most swarm creatures alive at once in normal play.");
             StressCap = cfg.Bind(prefix + "Swarm", "StressCap", 800, "Most swarm creatures alive at once when StressMode is on.");

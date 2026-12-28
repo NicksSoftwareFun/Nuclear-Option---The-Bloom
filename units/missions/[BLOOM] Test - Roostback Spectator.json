@@ -5,7 +5,7 @@
   "Path": ""
  },
  "missionSettings": {
-  "description": "Roostbacks walk west with their flocks while jets and helicopters attack them.",
+  "description": "Roostbacks walk west with their flocks while jets and helicopters attack them with guns and rockets.",
   "allowEventContent": false,
   "Tags": [],
   "playerMode": "Singleplayer",
@@ -85,7 +85,7 @@
       "Key": "turret_30mmHE_750"
      },
      {
-      "Key": "AGM1_quad_internal"
+      "Key": ""
      },
      {
       "Key": "RocketPod1_triple"
@@ -137,7 +137,7 @@
       "Key": "turret_30mmHE_750"
      },
      {
-      "Key": "AGM1_quad_internal"
+      "Key": ""
      },
      {
       "Key": "RocketPod1_triple"
@@ -192,22 +192,22 @@
       "Key": ""
      },
      {
-      "Key": "AGM_heavy_single"
+      "Key": ""
      },
      {
-      "Key": "AGM1_triple"
+      "Key": ""
      },
      {
       "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": "AGM_heavyx2"
+      "Key": ""
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": "AGM_scanner1_double_compact"
+      "Key": ""
      }
     ]
    },
@@ -253,22 +253,22 @@
       "Key": ""
      },
      {
-      "Key": "AGM_heavy_single"
+      "Key": ""
      },
      {
-      "Key": "AGM1_triple"
+      "Key": ""
      },
      {
       "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": "AGM_heavyx2"
+      "Key": ""
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": "AGM_scanner1_double_compact"
+      "Key": ""
      }
     ]
    },
@@ -314,22 +314,22 @@
       "Key": ""
      },
      {
-      "Key": "AGM_heavy_single"
+      "Key": ""
      },
      {
-      "Key": "AGM1_triple"
+      "Key": ""
      },
      {
       "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": "AGM_heavyx2"
+      "Key": ""
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": "AGM_scanner1_double_compact"
+      "Key": ""
      }
     ]
    },
@@ -372,7 +372,7 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": "bomb_glide1_quad_inernal"
+      "Key": ""
      },
      {
       "Key": "AAM2_single_internal"
@@ -424,7 +424,7 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": "bomb_glide1_quad_inernal"
+      "Key": ""
      },
      {
       "Key": "AAM2_single_internal"
@@ -479,22 +479,22 @@
       "Key": ""
      },
      {
-      "Key": "AGM_heavy_single"
+      "Key": ""
      },
      {
-      "Key": "AGM1_triple"
+      "Key": ""
      },
      {
       "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": "AGM_heavyx2"
+      "Key": ""
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": "AGM_scanner1_double_compact"
+      "Key": ""
      }
     ]
    },
@@ -540,22 +540,22 @@
       "Key": ""
      },
      {
-      "Key": "AGM_heavy_single"
+      "Key": ""
      },
      {
-      "Key": "AGM1_triple"
+      "Key": ""
      },
      {
       "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": "AGM_heavyx2"
+      "Key": ""
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": "AGM_scanner1_double_compact"
+      "Key": ""
      }
     ]
    },
@@ -601,22 +601,22 @@
       "Key": ""
      },
      {
-      "Key": "AGM_heavy_single"
+      "Key": ""
      },
      {
-      "Key": "AGM1_triple"
+      "Key": ""
      },
      {
       "Key": "Rocket2_4Podx3"
      },
      {
-      "Key": "AGM_heavyx2"
+      "Key": ""
      },
      {
       "Key": "AAM3_double"
      },
      {
-      "Key": "AGM_scanner1_double_compact"
+      "Key": ""
      }
     ]
    },
@@ -659,7 +659,7 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": "bomb_glide1_quad_inernal"
+      "Key": ""
      },
      {
       "Key": "AAM2_single_internal"
@@ -711,7 +711,7 @@
       "Key": "gun_20mm_internal_500"
      },
      {
-      "Key": "bomb_glide1_quad_inernal"
+      "Key": ""
      },
      {
       "Key": "AAM2_single_internal"
@@ -1108,87 +1108,6 @@
     "Value": 0.0
    },
    "UniqueName": "Skitter 8",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "MBT1",
-   "faction": "Boscali",
-   "globalPosition": {
-    "x": 31300.0,
-    "y": 21.5,
-    "z": -36450.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "BDF Tank 1",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "MBT1",
-   "faction": "Boscali",
-   "globalPosition": {
-    "x": 31300.0,
-    "y": 21.5,
-    "z": -36340.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "BDF Tank 2",
-   "holdPosition": false,
-   "skill": 0.7,
-   "waypoints": []
-  },
-  {
-   "type": "MBT1",
-   "faction": "Boscali",
-   "globalPosition": {
-    "x": 31300.0,
-    "y": 21.5,
-    "z": -36230.0
-   },
-   "rotation": {
-    "x": 0.0,
-    "y": 0.7071067811865475,
-    "z": 0.0,
-    "w": 0.7071067811865476
-   },
-   "CaptureStrength": {
-    "IsOverride": false,
-    "Value": 2.0
-   },
-   "CaptureDefense": {
-    "IsOverride": false,
-    "Value": 0.0
-   },
-   "UniqueName": "BDF Tank 3",
    "holdPosition": false,
    "skill": 0.7,
    "waypoints": []

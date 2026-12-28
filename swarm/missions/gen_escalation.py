@@ -21,9 +21,10 @@ for a in m['aircraft']:
 sites = {u['UniqueName']: u for u in json.load(open(SRC))['buildings']}
 HIVES = ['VehicleDepot1_22', 'VehicleDepot1_33', 'VehicleDepot1_20', 'VehicleDepot1_3', 'palalvf1_factory_large_2']
 bos = [(v['globalPosition']['x'], v['globalPosition']['z']) for v in m['vehicles']]
+# Nick 12-28 20:10: no wait before the first swarm wave, so players see it already moving as they take off.
 # Nick 12-28 16:35 play settings: fewer, smaller flocks and no Bloom aircraft in the waves (frame rate).
 settings = ("bloom:wave=3,first=90,every=150,alive=12,mix=1,"
-            "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=60,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/2,swarmflocksize=80,"
+            "swarm=10000/15000/20000,swarmgrow=6000,swarmfirst=0,swarmrest=30,swarmmax=180,swarmflocks=1/1/2/2/2,swarmflocksize=80,"
             "swarmexpand=180,swarmexpandmax=14")
 
 # Nick 12-28 17:54: every custom mission starts with [BLOOM] so they sit together in the list. Hard mode is at night and
@@ -39,7 +40,7 @@ def build(name, hard):
     m = copy.deepcopy(BASE)
     settings_used = settings
     if hard:
-        settings_used = settings.replace("first=90", "first=0").replace("swarmfirst=60", "swarmfirst=0") + ",swarmstartwave=3"
+        settings_used = settings.replace("first=90", "first=0") + ",swarmstartwave=3"
         m['environment']['timeOfDay'] = 23.0
         m['environment']['moonPhase'] = 14.0
     B = []

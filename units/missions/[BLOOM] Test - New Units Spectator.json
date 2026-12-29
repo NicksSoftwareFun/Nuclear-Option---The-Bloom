@@ -6785,9 +6785,9 @@
    "faction": "Boscali",
    "UniqueName": "Test Spewer",
    "globalPosition": {
-    "x": 10780.0,
+    "x": 9880.0,
     "y": 24.0,
-    "z": 2650.0
+    "z": 2600.0
    },
    "rotation": {
     "x": 0.0,
@@ -6839,9 +6839,9 @@
    "faction": "Boscali",
    "UniqueName": "Test Tusker 2",
    "globalPosition": {
-    "x": 10680.0,
+    "x": 10080.0,
     "y": 24.0,
-    "z": 2100.0
+    "z": 2850.0
    },
    "rotation": {
     "x": 0.0,

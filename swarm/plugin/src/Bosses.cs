@@ -12,6 +12,7 @@ namespace TheBloom.Swarm
     /// </summary>
     internal static class Bosses
     {
+        private static float nextFollowLog;
         public const string Dreadmaw = "Bloom_Dreadmaw";
         private static readonly HashSet<string> keys = new HashSet<string> { Dreadmaw, "Bloom_BrineTyrant" };
         private const float FollowReach = 1500f, EscortReach = 900f, DeepWater = 6f;
@@ -154,7 +155,7 @@ namespace TheBloom.Swarm
                 p.HasGoal = true;
                 p.Goal = ahead;
             }
-            if (joined > 0) BloomLog.Add($"{joined} packs follow {boss.unitName}");
+            if (joined > 0 && Time.time > nextFollowLog) { nextFollowLog = Time.time + 30f; BloomLog.Add($"{joined} packs follow {boss.unitName}"); }
         }
 
         /// <summary>A boss for a wave: from the sea on a flank where there is open water, else beside the source. Map coordinates.</summary>

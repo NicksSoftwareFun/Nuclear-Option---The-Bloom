@@ -20,6 +20,11 @@ namespace TheBloom
         private Animator anim;
         private float half, nextTail, nextThink;
         private bool swimming;
+        // wading: when the walker is stuck at a river or a bank it pushes straight for its goal over ground and water
+        private const float WadeSpeed = 6f, StuckFor = 20f, WadeFor = 40f;
+        private bool wading;
+        private float wadeEnd, lift, stuckSince = -1f, nextCheck;
+        private Vector3 lastSpot;
         private Vector3 goal;
         private bool hasGoal;
         internal bool Swimming => swimming;
@@ -54,7 +59,13 @@ namespace TheBloom
             float depth = Depth(out float surface);
             bool swim = swimming ? depth > SwimDepth - 1.5f : depth > SwimDepth;
             if (swim != swimming) Switch(swim);
-            if (!swimming) { Ashore = depth < 1f; Tail(); return; }
+            if (!swimming)
+            {
+                Ashore = depth < 1f;
+                Tail();
+                if (self.IsServer) Wade(surface);
+                return;
+            }
             if (!self.IsServer) return;
             if (Time.time > nextThink) { nextThink = Time.time + 2f; hasGoal = Pick(out goal); }
             Vector3 at = transform.position;
@@ -73,8 +84,43 @@ namespace TheBloom
             if (anim != null) anim.SetFloat(Animator.StringToHash("pace"), Mathf.Max(0.6f, speed / SwimSpeed));
         }
 
+        private void Wade(float surface)
+        {
+            Vector3 at = transform.position;
+            if (!wading)
+            {
+                if (Time.time < nextCheck) return;
+                nextCheck = Time.time + 2f;
+                if ((at - lastSpot).sqrMagnitude > 16f || beast.Fighting) { lastSpot = at; stuckSince = Time.time; return; }
+                if (Time.time - stuckSince < StuckFor || !Pick(out goal) || Flat(goal - at).magnitude < 150f) return;
+                lift = Ground.Find(at, out var g0) ? Mathf.Clamp(at.y - g0.point.y, 1f, 8f) : 4.5f;
+                wading = true;
+                wadeEnd = Time.time + WadeFor;
+                self.rb.isKinematic = true;
+                if (anim != null) anim.CrossFadeInFixedTime("Move", 0.4f, 0);
+                Plugin.Log.LogInfo($"{self.unitName} is stuck and wades straight for its goal");
+                return;
+            }
+            if (Time.time > wadeEnd || beast.Fighting)
+            {
+                wading = false;
+                self.rb.isKinematic = false;
+                lastSpot = at; stuckSince = Time.time;
+                return;
+            }
+            if (Time.time > nextThink) { nextThink = Time.time + 2f; if (!Pick(out goal)) { wadeEnd = 0f; return; } }
+            Vector3 to = Flat(goal - at);
+            Vector3 way = to.sqrMagnitude > 1f ? Vector3.RotateTowards(Flat(transform.forward), to.normalized, TurnRate * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f) : Flat(transform.forward);
+            Vector3 next = at + way * WadeSpeed * beast.Haste * Time.fixedDeltaTime;
+            float floor = Ground.Find(next, out var g) ? g.point.y + lift : at.y;
+            next.y = Mathf.Lerp(at.y, Mathf.Max(floor, surface + Ride), 3f * Time.fixedDeltaTime);
+            self.rb.MovePosition(next);
+            self.rb.MoveRotation(Quaternion.LookRotation(way, Vector3.up));
+        }
+
         private void Switch(bool swim)
         {
+            if (wading) { wading = false; stuckSince = Time.time; }
             swimming = swim;
             if (self.IsServer)
             {

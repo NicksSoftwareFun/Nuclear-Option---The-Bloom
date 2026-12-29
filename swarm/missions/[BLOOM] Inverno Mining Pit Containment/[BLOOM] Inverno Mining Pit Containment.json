@@ -18775,9 +18775,9 @@
    "faction": "Primeva",
    "UniqueName": "Bloom Hive 1 Spire",
    "globalPosition": {
-    "x": -36760.0,
+    "x": -36330.0,
     "y": 711.0,
-    "z": -28810.0
+    "z": -28350.0
    },
    "rotation": {
     "x": 0.0,
@@ -18804,9 +18804,9 @@
    "faction": "Primeva",
    "UniqueName": "Bloom Hive 1 Vents",
    "globalPosition": {
-    "x": -35840.0,
+    "x": -36180.0,
     "y": 711.0,
-    "z": -28690.0
+    "z": -28480.0
    },
    "rotation": {
     "x": 0.0,

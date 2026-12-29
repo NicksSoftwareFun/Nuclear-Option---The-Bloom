@@ -36,6 +36,10 @@ strip(m, 'Primeva')
 PIT = (-36300, 711, -28750)  # on the mat over the pit lake (units/plugin/PitMat.cs); the lake floor is at 705.6
 sites = [PIT, (-37327, 895, -27197), (-29634, 1355, -27806)]
 m['buildings'] += hives('Primeva', sites, (-36458, -8680)) + reef('Primeva', -42396, 15900, 150)
+# the usual places of these two, 460 m to either side of the hive, are inside the rock of the pit wall
+for b in m['buildings']:
+    if b['UniqueName'] == 'Bloom Hive 1 Spire': b['globalPosition'].update(x=-36330.0, z=-28350.0)
+    if b['UniqueName'] == 'Bloom Hive 1 Vents': b['globalPosition'].update(x=-36180.0, z=-28480.0)
 for a in m['airbases']:
     if math.hypot(a['Center']['x'] - PIT[0], a['Center']['z'] - PIT[2]) > 50000: a['Disabled'] = True
 bloom_side(m, 'Primeva', 'Boscali')

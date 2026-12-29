@@ -124,7 +124,7 @@ namespace TheBloom.Swarm
             if (c.GetType().Name == "TerrainCollider") return true;
             if (c.GetComponentInParent<Unit>() != null) return false;
             string n = c.gameObject.name.ToLowerInvariant();
-            return n.Contains("terrain") || n.Contains("chunk");
+            return n.Contains("terrain") || n.Contains("chunk") || n == "mine"; // the open pit on Inverno is a mesh of its own
         }
 
         /// <summary>Matrix4x4.TRS without the Unity call (uniform scale).</summary>

@@ -76,6 +76,7 @@ namespace TheBloom
                 if (b.anim != null) b.anim.Play("Move", 0, UnityEngine.Random.value);
                 b.melee = Melee.On(u, b);
                 Roost.Of(u);
+                Crush.On(u);
             }
             all[u] = b;
             return b;

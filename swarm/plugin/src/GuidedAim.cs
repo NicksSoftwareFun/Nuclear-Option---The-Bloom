@@ -133,7 +133,8 @@ namespace TheBloom.Swarm
             long t0 = Prof.Now;
             bool alive = s.Member != int.MinValue && GuidedAim.AliveAny(s.Member);
             // A laser rocket follows the laser: if the lock point has moved away from its creature, take one near the lock.
-            if (alive && s.Laser && (GuidedAim.Body(s.Member) - GuidedAim.Anchor(target)).sqrMagnitude > GuidedAim.RepickRadius * GuidedAim.RepickRadius)
+            bool locked = GuidedAim.IsSwarm(target); // the stand-in can be gone while its creatures live on in another pack
+            if (alive && locked && s.Laser && (GuidedAim.Body(s.Member) - GuidedAim.Anchor(target)).sqrMagnitude > GuidedAim.RepickRadius * GuidedAim.RepickRadius)
             {
                 GuidedAim.Release(s.Member);
                 s.Member = GuidedAim.Pick(target, GuidedAim.Anchor(target), GuidedAim.PickRadius);
@@ -146,6 +147,7 @@ namespace TheBloom.Swarm
                 // creatures around the body. Only a missile that never had a creature picks one now.
                 if (s.Member == int.MinValue)
                 {
+                    if (!locked) { Prof.Add(Prof.Aim, t0); return; } // the seeker's own aim point stands
                     s.Member = GuidedAim.Pick(target, GuidedAim.Anchor(target), GuidedAim.PickRadius);
                     GuidedAim.Take(s.Member);
                     if (s.Member == int.MinValue) { aimPoint = new GlobalPosition(GuidedAim.Anchor(target)); Prof.Add(Prof.Aim, t0); return; }

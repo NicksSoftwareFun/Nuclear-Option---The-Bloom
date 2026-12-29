@@ -726,7 +726,7 @@ namespace TheBloom.Swarm
                 if (TheBloom.Swarm.Bosses.IsBoss(u)) continue;
                 if (!unitSeen.ContainsKey(u)) unitSeen[u] = now;
                 Vector3 g = G(u);
-                if (NearReef(g) || EggFields.IsDefender(u)) continue; // guards of the offshore reefs and of taken bases stay
+                if (NearReef(g) || EggFields.IsDefender(u) || u.SavedUnit != null) continue; // mission-placed units stay too // guards of the offshore reefs and of taken bases stay
                 bool idle = now - unitSeen[u] > 90f && PlayerDist(g) > range && !InView(g, 100f) && Targets.Nearest(g, 3000f, null) < 0 && !Observed(u)
                             && (u.rb == null || u.rb.linearVelocity.sqrMagnitude < 4f || State == Phase.Relax);
                 if (!idle) { candidates.Remove(u); continue; }
@@ -883,7 +883,7 @@ namespace TheBloom.Swarm
             {
                 if (u == null || u.disabled || u.NetworkHQ != bloom || !(u is GroundVehicle) || Carriers.Is(u) || u.definition == null || u.definition.jsonKey == null) continue;
                 if (!u.definition.jsonKey.StartsWith("Bloom_") || TheBloom.Swarm.Bosses.IsBoss(u) && Bosses.Value == false) continue;
-                if (EggFields.IsDefender(u)) continue; // they hold the base they hatched on
+                if (EggFields.IsDefender(u) || u.SavedUnit != null) continue; // they hold the base they hatched on
                 Vector3 g = G(u);
                 if (NearReef(g)) continue;
                 Offensive best = null; float bd = float.MaxValue;
@@ -933,7 +933,7 @@ namespace TheBloom.Swarm
             // Sea animals already out head for the coastal target's shore; Warbells hang back in deep water.
             foreach (Unit u in UnitRegistry.allUnits)
             {
-                if (!(u is Ship s) || u.disabled || u.NetworkHQ != bloom || Carriers.Is(u) || u.definition == null || u.definition.jsonKey == null || !u.definition.jsonKey.StartsWith("Bloom_")) continue;
+                if (!(u is Ship s) || u.disabled || u.NetworkHQ != bloom || Carriers.Is(u) || u.SavedUnit != null || u.definition == null || u.definition.jsonKey == null || !u.definition.jsonKey.StartsWith("Bloom_")) continue;
                 Vector3 to = u.definition.jsonKey == "Bloom_Warbell" ? Vector3.Lerp(o.Shore, o.SeaAt, 0.6f) : o.Shore;
                 Vector3 g = G(u);
                 if (NearReef(g) && !seaSent.ContainsKey(u)) continue; // reef guards stay with their reef

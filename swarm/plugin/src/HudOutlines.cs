@@ -562,6 +562,9 @@ namespace TheBloom.Swarm
                 var theme = ThemeManager.Active != null ? ThemeManager.Active.ColorTheme : null;
                 if (theme != null) sel = theme.HudUnitSelected.linear;
                 bool merging = mergedOn && merged.Count > 0;
+                // The joined perimeter always draws in the HUD's enemy colour. Taking the colour of the last pack fed in
+                // could pick up a green marker colour (Nick 12-29 23:36: whole outline green with nothing targeted).
+                Color hostile = theme != null ? theme.HudUnitHostile.linear : mergedCol;
                 if (merging)
                     foreach (List<Vector3> loop in merged)
                     {
@@ -570,7 +573,7 @@ namespace TheBloom.Swarm
                         for (int v = 0; v <= pc; v++)
                         {
                             Vector3 l = cam.WorldToCollimatedLocal(parent, loop[v % pc] + origin, out bool inFront, collim);
-                            if (v > 0 && inFront && prevIn) Line(prev, l, mergedCol);
+                            if (v > 0 && inFront && prevIn) Line(prev, l, hostile);
                             prev = l; prevIn = inFront;
                         }
                     }

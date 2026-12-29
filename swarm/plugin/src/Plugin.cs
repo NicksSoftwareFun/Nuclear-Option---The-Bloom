@@ -225,6 +225,7 @@ namespace TheBloom.Swarm
 
         public static ConfigEntry<int> FlockSize;
         public static ConfigEntry<float> FlockSpacing;
+        public static ConfigEntry<float> FlockSplitDistance;
         public static ConfigEntry<float> FlockSpeed;
         public static ConfigEntry<float> FlockAltitude;
         public static ConfigEntry<float> FlockAirRange;
@@ -339,7 +340,8 @@ SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm o
             RecordKey = cfg.Bind(prefix + "Keys", "Record", new KeyboardShortcut(KeyCode.F11, KeyCode.LeftShift), "Start or stop recording frames.");
 
             FlockSize = cfg.Bind(prefix + "Flock", "FlockSize", 40, "Skates per flock.");
-            FlockSpacing = cfg.Bind(prefix + "Flock", "Spacing", 14f, "Typical distance between Skates in a flock, m.");
+FlockSplitDistance = cfg.Bind(prefix + "Flock", "SplitDistance", 350f, "A flock spread wider than this from its centre (m) splits in two. Split flocks may go over the flock cap. 0 = never split.");
+                        FlockSpacing = cfg.Bind(prefix + "Flock", "Spacing", 14f, "Typical distance between Skates in a flock, m.");
             FlockSpeed = cfg.Bind(prefix + "Flock", "Speed", 42f, "Flock cruise speed, m/s.");
             FlockAltitude = cfg.Bind(prefix + "Flock", "Altitude", 220f, "Flock height above ground on the way in, m.");
             FlockAirRange = cfg.Bind(prefix + "Flock", "AirTargetRange", 5000f, "Flocks go after enemy aircraft and helicopters within this range, m.");

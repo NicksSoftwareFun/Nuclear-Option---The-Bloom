@@ -182,6 +182,9 @@ namespace TheBloom.Swarm
             int ff = System.Math.Max(1, ftFrames);
             sb.Append($" | cpu: main={ftMain / ff:0.0}ms render={ftRender / ff:0.0}ms gpu={ftGpu / ff:0.0}ms total={ftTotal / ff:0.0}ms");
             ftMain = ftRender = ftGpu = ftTotal = 0; ftFrames = 0;
+            var pp = TheBloom.Swarm.Director.PackParts;
+            sb.Append($" | packParts: main={pp[0] * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00} march={pp[1] * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00} carriers={pp[2] * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
+            pp[0] = pp[1] = pp[2] = 0;
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

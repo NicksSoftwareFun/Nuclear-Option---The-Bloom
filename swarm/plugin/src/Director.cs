@@ -133,7 +133,8 @@ namespace TheBloom.Swarm
             dt = Mathf.Min(dt, 0.1f);
 
             long tq = Prof.Now;
-            Terrain.Complete();
+            bool bg = Settings.AsyncCrowdStep.Value; // ground rays then go with the background step
+            if (!bg) Terrain.Complete();
             Parts[0] += Prof.Now - tq; tq = Prof.Now;
             Targets.Tick(dt);
             Parts[1] += Prof.Now - tq; tq = Prof.Now;
@@ -181,6 +182,7 @@ namespace TheBloom.Swarm
                 // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
                 pack.Marching = !UpdatePackMain(pack);
             }
+            PackParts[0] += Prof.Now - tq; long tpp = Prof.Now;
             Roads.Prepare();
             marching.Clear();
             foreach (Pack pack in Packs) if (pack.StepThisFrame && pack.Marching) marching.Add(pack);
@@ -190,6 +192,7 @@ namespace TheBloom.Swarm
                 Pack pk = marching[k];
                 March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);
             });
+            PackParts[1] += Prof.Now - tpp; tpp = Prof.Now;
             int maxCarriers = Settings.MaxCarriers.Value;
             // At the cap, a stand-in moves from the pack furthest from the defenders to a closer pack that has none
             // (playtest 12-28: 20-50 packs near the front could not be seen or locked at the cap of 90).
@@ -238,6 +241,7 @@ namespace TheBloom.Swarm
                 }
             }
 
+            PackParts[2] += Prof.Now - tpp;
             double tStep = watch.Elapsed.TotalMilliseconds;
             Parts[3] += Prof.Now - tq; tq = Prof.Now;
             if (Settings.AsyncCrowdStep.Value) Swarm.StepQueued(dt);
@@ -253,7 +257,7 @@ namespace TheBloom.Swarm
             Targets.CountClingers();
             Swarm.UpdateCorpses();
             Parts[7] += Prof.Now - tq; tq = Prof.Now;
-            Terrain.Schedule();
+            if (!bg) Terrain.Schedule();
             Parts[8] += Prof.Now - tq;
 
             if (AutoWaves && HasSpawnPoint && Settings.WaveInterval.Value > 0f && now >= nextAutoWave)
@@ -272,6 +276,8 @@ namespace TheBloom.Swarm
         private static float nextCarrierSwap;
         /// <summary>Timer ticks: ground read, targets, prune+think, pack moves, step, airborne, flocks, clingers+corpses, ground rays.</summary>
         public static readonly long[] Parts = new long[9];
+        /// <summary>Timer ticks inside packMoves: pack updates on the main thread (fighting packs), marching packs, carriers and dust.</summary>
+        public static readonly long[] PackParts = new long[3];
         private static readonly Vector3[] camPts = new Vector3[ViewCams.Max];
         private static readonly float[] camZoomD = new float[ViewCams.Max];
 

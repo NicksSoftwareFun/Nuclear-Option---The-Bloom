@@ -51,6 +51,7 @@ namespace TheBloom.Swarm
 
         public static void Draw()
         {
+            WaitFill();
             if (Swarm.HighWater == 0 || (Swarm.AliveCount == 0 && Swarm.CorpseCount == 0)) return;
             if (!triedSetup) Setup();
             if (!ready) return;
@@ -135,9 +136,32 @@ namespace TheBloom.Swarm
         }
         public static long FillBgTicks;
 
-        /// <summary>Main thread, once the background step has been joined.</summary>
-        public static void OnJoined()
+        private static System.Threading.Tasks.Task fillTask;
+        private static int fillErrors;
+        /// <summary>Smoothed ms the main thread waited for the draw list.</summary>
+        public static float FillWaitMs;
+
+        /// <summary>Main thread, before the step starts: the task that will make the list captured just now.</summary>
+        public static System.Threading.Tasks.Task NewFillTask()
         {
+            fillTask = new System.Threading.Tasks.Task(() =>
+            {
+                try { FillBackground(); }
+                catch (System.Exception ex) { if (fillErrors++ < 3) SwarmPlugin.Log.LogError("Background draw list: " + ex); }
+            });
+            return fillTask;
+        }
+
+        /// <summary>Main thread: waits for the draw list in the making and takes it over. Safe to call any number of times.</summary>
+        public static void WaitFill()
+        {
+            System.Threading.Tasks.Task t = fillTask;
+            if (t == null) { FillWaitMs *= 0.95f; return; }
+            Swarm.Join(); // the list is started by the step when it ends
+            long w = Prof.Now;
+            try { t.Wait(); } catch { }
+            FillWaitMs = Mathf.Lerp(FillWaitMs, (Prof.Now - w) * 1000f / System.Diagnostics.Stopwatch.Frequency, 0.05f);
+            fillTask = null;
             prepared = filling;
             filling = null;
         }

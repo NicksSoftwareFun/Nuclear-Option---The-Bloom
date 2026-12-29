@@ -360,6 +360,7 @@ namespace TheBloom.Swarm
         public static void ClearAll()
         {
             CancelQueued();
+            SwarmRenderer.WaitFill();
             Init();
             for (int i = 0; i < HighWater; i++)
             {
@@ -386,6 +387,7 @@ namespace TheBloom.Swarm
         public static void Shutdown()
         {
             CancelQueued();
+            SwarmRenderer.WaitFill();
             Terrain.Dispose();
         }
 
@@ -461,6 +463,7 @@ namespace TheBloom.Swarm
         public static void Kick()
         {
             if (stepTask != null || pendingDt <= 0f) return;
+            SwarmRenderer.WaitFill();
             mainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
             float dt = pendingDt;
             pendingDt = 0f;
@@ -474,13 +477,16 @@ namespace TheBloom.Swarm
             applyHw = hw;
             Targets.PrepareFootprints();
             Terrain.CompleteJob();
-            SwarmRenderer.CaptureForBackground(Time.deltaTime);
+            // The next frame's draw list is made in a task of its own that starts when the step ends. It only reads
+            // creature data, so it may run on into the next frame; the renderer waits for it before drawing.
+            System.Threading.Tasks.Task fill = SwarmRenderer.CaptureForBackground(Time.deltaTime) ? SwarmRenderer.NewFillTask() : null;
             crushed.Clear();
             stepTask = System.Threading.Tasks.Task.Run(() =>
             {
                 long t = Prof.Now;
-                try { Terrain.ApplyBackground(); try { Director.PackMovesBackground(); } catch (System.Exception ex) { stepError = ex; } StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); SwarmRenderer.FillBackground(); }
+                try { Terrain.ApplyBackground(); try { Director.PackMovesBackground(); } catch (System.Exception ex) { stepError = ex; } StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); }
                 catch (System.Exception ex) { stepError = ex; }
+                if (fill != null) fill.Start();
                 AsyncStepMs = AsyncStepMs + ((Prof.Now - t) * 1000f / System.Diagnostics.Stopwatch.Frequency - AsyncStepMs) * 0.05f;
             });
         }
@@ -495,7 +501,6 @@ namespace TheBloom.Swarm
             try { t.Wait(); } catch (System.Exception ex) { stepError = ex; }
             stepTask = null;
             pendingApply = true;
-            SwarmRenderer.OnJoined();
             Terrain.ApplyDeferred();
             Terrain.ScheduleBuilt();
             AsyncWaitMs = Mathf.Lerp(AsyncWaitMs, (Prof.Now - w) * 1000f / System.Diagnostics.Stopwatch.Frequency, 0.05f);

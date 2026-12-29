@@ -37,7 +37,7 @@ namespace TheBloom.Swarm
             pcLoggedFor = mission;
             try
             {
-                SwarmPlugin.Log.LogInfo($"PC: cpu={UnityEngine.SystemInfo.processorType} logical={UnityEngine.SystemInfo.processorCount} MHz={UnityEngine.SystemInfo.processorFrequency} ram={UnityEngine.SystemInfo.systemMemorySize}MB gpu={UnityEngine.SystemInfo.graphicsDeviceName} vram={UnityEngine.SystemInfo.graphicsMemorySize}MB screen={UnityEngine.Screen.width}x{UnityEngine.Screen.height} vsync={UnityEngine.QualitySettings.vSyncCount} targetFps={UnityEngine.Application.targetFrameRate} jobWorkers={Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount} swarmWorkers={Par.Workers}");
+                SwarmPlugin.Log.LogInfo($"PC: cpu={UnityEngine.SystemInfo.processorType} logical={UnityEngine.SystemInfo.processorCount} MHz={UnityEngine.SystemInfo.processorFrequency} ram={UnityEngine.SystemInfo.systemMemorySize}MB gpu={UnityEngine.SystemInfo.graphicsDeviceName} vram={UnityEngine.SystemInfo.graphicsMemorySize}MB screen={UnityEngine.Screen.width}x{UnityEngine.Screen.height} vsync={UnityEngine.QualitySettings.vSyncCount} targetFps={UnityEngine.Application.targetFrameRate} jobWorkers={Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount} swarmWorkers={Par.Workers} workerLimit={Par.Options.MaxDegreeOfParallelism}");
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogWarning("PC details: " + ex.Message); }
         }
@@ -199,6 +199,7 @@ namespace TheBloom.Swarm
             TheBloom.Swarm.Scatter.RebuildBgTicks = 0;
             {
                 double f = 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames);
+                sb.Append($" fillWait={SwarmRenderer.FillWaitMs:0.00}");
                 sb.Append($" | hud: gui={GuiTicks * f:0.00} guiJoin={GuiJoinTicks * f:0.00} outlines={HudOutlines.DrawTicks * f:0.00} lines={HudOutlines.LinesDrawn / System.Math.Max(1, frames)}");
                 GuiTicks = GuiJoinTicks = 0; HudOutlines.DrawTicks = 0; HudOutlines.LinesDrawn = 0;
             }

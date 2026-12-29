@@ -300,7 +300,7 @@ namespace TheBloom.Swarm
             marching.Clear();
             foreach (Pack pack in Packs) if (pack.StepThisFrame && pack.Marching) marching.Add(pack);
             float tnowAll = now;
-            System.Threading.Tasks.Parallel.For(0, marching.Count, k =>
+            System.Threading.Tasks.Parallel.For(0, marching.Count, Par.Options, k =>
             {
                 Pack pk = marching[k];
                 March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);

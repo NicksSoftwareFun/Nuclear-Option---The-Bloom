@@ -19,6 +19,7 @@ namespace TheBloom.Swarm
         public Vector3 StageAt;
         public float StageSince;
         public int StageTries;
+        public int Restages;          // rocks thrown again after its forward hive died
         public float Started;
         public bool Done;
         public bool Coastal;          // open water near the target: sea units and Riptails come in here
@@ -561,9 +562,24 @@ namespace TheBloom.Swarm
             if (o.Source != null && o.Source.disabled)
             {
                 // Its hive is gone: the nearest standing one takes over. The ground where it stood still works until then.
-                Unit h = NearestHive(o.Target, out _);
+                Unit h = NearestHive(o.Target, out float hd);
                 if (h != null) { o.Source = h; o.SourcePos = G(h); }
                 else o.Source = null;
+                // The next hive is far away: throw a new rock ahead of the target rather than march across the map.
+                if ((h == null || hd > AssaultReach.Value) && o.Restages < 2 && hives.Count < MaxHives.Value && !HiveDrop.RockInFlight)
+                {
+                    o.Restages++; o.StageTries = 0;
+                    BloomLog.Add($"HIVEMIND offensive {o.Id}: forward hive lost, next hive {(h != null ? hd / 1000f : 0f):0.0} km out, new rock");
+                    TryStage(o, now);
+                    return;
+                }
+            }
+            // A push that has run for 20 minutes without taking its base, and now only reaches it from far away, is called off.
+            if (now - o.Started > 1200f && Flat(o.SourcePos - o.Target) > AssaultReach.Value * 1.5f)
+            {
+                if (o.Base != null) skipBase[o.Base] = now + 600f;
+                End(o, "stalled");
+                return;
             }
             if (o.Base != null)
             {

@@ -14,6 +14,7 @@ namespace TheBloom.Swarm
         private static void Postfix(Unit unit)
         {
             if (unit == null) return;
+            Swarm.Join(); // the background step reads the deck list
             var net = NetworkSceneSingleton<LevelInfo>.i != null ? NetworkSceneSingleton<LevelInfo>.i.roadNetwork : null;
             if (net == null || !net.TryGetNearestPoint(unit.GlobalPosition(), out _, out _, out Road road) || road == null || road.points == null) return;
             int killed = 0;

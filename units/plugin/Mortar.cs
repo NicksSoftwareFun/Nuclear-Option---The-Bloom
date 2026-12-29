@@ -106,10 +106,12 @@ namespace TheBloom
         }
 
         // the speed that carries a glob to a place at the steep angle
-        private static bool Arc(Vector3 from, Vector3 to, out Vector3 speed, out float time)
+        private static bool Arc(Vector3 from, Vector3 to, out Vector3 speed, out float time) => Arc(from, to, Steep, out speed, out time);
+
+        internal static bool Arc(Vector3 from, Vector3 to, float steep, out Vector3 speed, out float time)
         {
             Vector3 flat = Flat(to - from);
-            float x = flat.magnitude, a = Steep * Mathf.Deg2Rad, g = -Physics.gravity.y, below = 2f * Mathf.Cos(a) * Mathf.Cos(a) * (x * Mathf.Tan(a) + from.y - to.y);
+            float x = flat.magnitude, a = steep * Mathf.Deg2Rad, g = -Physics.gravity.y, below = 2f * Mathf.Cos(a) * Mathf.Cos(a) * (x * Mathf.Tan(a) + from.y - to.y);
             speed = Vector3.zero;
             time = 0f;
             if (x < 1f || below <= 0f) return false;

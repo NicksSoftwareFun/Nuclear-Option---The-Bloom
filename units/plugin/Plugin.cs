@@ -57,6 +57,9 @@ namespace TheBloom
             { Roost.Key, new[] { 2.9f, 2f, 0f, 0f } },
             { "Bloom_Snapjaw", new[] { 14f, 4f, 0f, 0f } },
             { "Bloom_BrineTyrant", new[] { 12f, 4f, 0f, 0f } },
+            { "Bloom_Tusker", new[] { 2.7f, 2.7f, 13.6f, 9f } },
+            { Spewer.Key, new[] { 3.4f, 3.4f, 0f, 0f } },
+            { "Bloom_Dreadmaw", new[] { 7.5f, 7.5f, 0f, 0f } },
         };
         private static readonly int Speed = Animator.StringToHash("speed"), Pace = Animator.StringToHash("pace"), Attack = Animator.StringToHash("attack");
         private static readonly Dictionary<Unit, Beast> all = new Dictionary<Unit, Beast>();
@@ -77,6 +80,7 @@ namespace TheBloom
                 b.melee = Melee.On(u, b);
                 Roost.Of(u);
                 Crush.On(u);
+                Spewer.On(u, b);
             }
             all[u] = b;
             return b;

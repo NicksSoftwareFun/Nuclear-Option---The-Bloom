@@ -22,7 +22,7 @@ namespace TheBloom.Swarm
         public float Started;
         public bool Done;
         public bool Coastal;          // open water near the target: sea units and Riptails come in here
-        public Vector3 SeaAt, Shore;  // where sea units come up, and the shore point they are sent to
+        public Vector3 SeaAt, Shore, DeepAt;  // where sea units come up, and the shore point they are sent to
         public float ClearSince = -1f;
         public bool Ready => !Done && !Staging && (Source != null || SourcePos != Vector3.zero);
     }
@@ -106,7 +106,7 @@ namespace TheBloom.Swarm
         {
             setUp = false; bloom = null; SpeedFactor = 1f; State = Phase.BuildUp; Pressure = 0f; Reserve = 0; FlockReserve = 0;
             PulledBack = PulledBackUnits = PulledBackFlocks = ReserveSpent = 0;
-            unitReserve.Clear(); seaSent.Clear(); reefs.Clear(); Offensives.Clear(); hives.Clear(); hived.Clear(); skipBase.Clear(); bases = new Airbase[0];
+            unitReserve.Clear(); seaSent.Clear(); seaNext.Clear(); reefs.Clear(); Offensives.Clear(); hives.Clear(); hived.Clear(); skipBase.Clear(); bases = new Airbase[0];
             nextTick = nextCull = nextTopUp = nextSea = nextObjective = basesAt = 0f; calmSince = -1f; lastBoss = -1e9f;
             progress.Clear(); candidates.Clear(); unitSeen.Clear(); lostLog.Clear(); defendersBefore = -1;
             EggFields.Clear();
@@ -922,6 +922,13 @@ namespace TheBloom.Swarm
                 last = p;
             }
             o.Shore = new Vector3(last.x, sea, last.z);
+            // Warbells hold in water at least 20 m deep, as close to the shore as that allows.
+            o.DeepAt = at;
+            for (float f = 0.6f; f > 0.05f; f -= 0.1f)
+            {
+                Vector3 p = Vector3.Lerp(at, o.Shore, f);
+                if (Ground(p, out float bed, out _, out _) && sea - bed >= 20f) { o.DeepAt = new Vector3(p.x, sea, p.z); break; }
+            }
         }
 
         private static void TopUpSea(float now)
@@ -934,7 +941,7 @@ namespace TheBloom.Swarm
             foreach (Unit u in UnitRegistry.allUnits)
             {
                 if (!(u is Ship s) || u.disabled || u.NetworkHQ != bloom || Carriers.Is(u) || u.SavedUnit != null || u.definition == null || u.definition.jsonKey == null || !u.definition.jsonKey.StartsWith("Bloom_")) continue;
-                Vector3 to = u.definition.jsonKey == "Bloom_Warbell" ? Vector3.Lerp(o.Shore, o.SeaAt, 0.6f) : o.Shore;
+                Vector3 to = u.definition.jsonKey == "Bloom_Warbell" ? o.DeepAt : o.Shore;
                 Vector3 g = G(u);
                 if (NearReef(g) && !seaSent.ContainsKey(u)) continue; // reef guards stay with their reef
                 if (Flat(g - to) < 300f || (seaSent.TryGetValue(u, out Vector3 was) && Flat(was - to) < 250f)) continue;
@@ -952,6 +959,7 @@ namespace TheBloom.Swarm
         }
 
         private static readonly Dictionary<Unit, Vector3> seaSent = new Dictionary<Unit, Vector3>();
+        private static readonly Dictionary<string, float> seaNext = new Dictionary<string, float>();
         private static readonly List<Vector3> reefs = new List<Vector3>();
 
         /// <summary>Within 3 km of an offshore reef spawner (its guards).</summary>
@@ -966,9 +974,22 @@ namespace TheBloom.Swarm
             UnitDefinition def = Carriers.FindByKey(key);
             Spawner sp = NetworkSceneSingleton<Spawner>.i;
             if (def == null || def.unitPrefab == null || sp == null) return false;
-            Vector3 at = o.SeaAt + new Vector3(Random.Range(-400f, 400f), 0f, Random.Range(-400f, 400f));
+            // Big swimmers need deep water and come up slowly: at most one of a kind every few minutes.
+            bool big = key == "Bloom_Warbell" || key == "Bloom_BrineTyrant";
+            float now = Time.time;
+            if (seaNext.TryGetValue(key, out float next) && now < next) return false;
+            float need = big ? 20f : 12f;
             float sea = Datum.LocalSeaY - Datum.originPosition.y;
-            if (Ground(at, out float bed, out _, out _) && sea - bed < 12f) at = o.SeaAt;
+            Vector3 at = Vector3.zero;
+            bool found = false;
+            for (int k = 0; k < 12 && !found; k++)
+            {
+                Vector3 p = o.SeaAt + new Vector3(Random.Range(-600f, 600f), 0f, Random.Range(-600f, 600f)) + (o.SeaAt - o.Shore).normalized * (k * 150f);
+                if (!Ground(p, out float bed, out _, out _) || sea - bed < need) continue;
+                at = p; found = true;
+            }
+            if (!found) { seaNext[key] = now + 60f; return false; }
+            seaNext[key] = now + (big ? 300f : 90f);
             Vector3 to = o.Shore - at; to.y = 0f;
             if (to.sqrMagnitude < 1f) to = Vector3.forward;
             at.y = sea + def.spawnOffset.y;
@@ -978,7 +999,7 @@ namespace TheBloom.Swarm
                 {
                     Ship s = sp.SpawnShip(def.unitPrefab, new GlobalPosition(at), Quaternion.LookRotation(to.normalized), bloom, null, 0.8f, false);
                     if (s == null) return false;
-                    Vector3 dest = key == "Bloom_Warbell" ? Vector3.Lerp(o.Shore, o.SeaAt, 0.6f) : o.Shore;
+                    Vector3 dest = key == "Bloom_Warbell" ? o.DeepAt : o.Shore;
                     s.UnitCommand?.SetDestination(new GlobalPosition(dest), false);
                     seaSent[s] = dest;
                 }
@@ -988,7 +1009,7 @@ namespace TheBloom.Swarm
                     if (v == null) return false;
                     Order(v, o.Target);
                 }
-                BloomLog.Add($"HIVEMIND {def.unitName} comes up off {o.Name}");
+                BloomLog.Add($"HIVEMIND {def.unitName} comes up off {o.Name} at ({at.x:0},{at.z:0})");
                 return true;
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogWarning($"HIVEMIND sea {key} spawn failed: {ex.Message}"); return false; }

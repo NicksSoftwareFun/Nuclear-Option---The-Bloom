@@ -104,6 +104,7 @@ namespace TheBloom
             info.maxSpeed = -1f;
             shells[info] = p;
             looks[info] = big;
+            stockOf[info] = stock.info;
             var body = UnityEngine.Object.Instantiate(stock.prefab, shelf);
             body.name = p.key;
             foreach (var gun in body.GetComponentsInChildren<Gun>(true))
@@ -158,6 +159,17 @@ namespace TheBloom
             internal GameObject[] effects;
         }
 
+        // stock infos that have an SWM copy, so a built-in turret can be pointed at whichever of the two is loaded
+        internal static bool Related(WeaponInfo a, WeaponInfo b)
+        {
+            if (a == null || b == null) return false;
+            if (a == b) return true;
+            foreach (var kv in stockOf) if ((kv.Key == a && kv.Value == b) || (kv.Key == b && kv.Value == a) || (kv.Value == a && kv.Value == b)) return true;
+            if (stockOf.TryGetValue(a, out var sa) && stockOf.TryGetValue(b, out var sb) && sa == sb) return true;
+            return false;
+        }
+        private static readonly Dictionary<WeaponInfo, WeaponInfo> stockOf = new Dictionary<WeaponInfo, WeaponInfo>();
+
         internal static bool Ours(WeaponMount m) => m != null && m.info != null && shells.ContainsKey(m.info);
 
         // The crowd belongs to the swarm plugin. at is in the frame of the map, not of the scene
@@ -181,6 +193,13 @@ namespace TheBloom
         private static void Prefix(Encyclopedia __instance)
         {
             try { GunPods.AddTo(__instance); }
+            catch (Exception e) { Plugin.Log.LogError("Gun pods: " + e); }
+            // the Acid Sprayer's jet took a helicopter's tail off with its first hits (Nick 12-29): less than half the old damage
+            try
+            {
+                foreach (var w in Resources.FindObjectsOfTypeAll<WeaponInfo>())
+                    if (w != null && w.name == "Bloom_Sprayer_Acid" && w.pierceDamage > 120f) { w.pierceDamage = 110f; w.blastDamage = 0.05f; Plugin.Log.LogInfo("Acid Sprayer jet: pierce 110, blast 0.05"); }
+            }
             catch (Exception e) { Plugin.Log.LogError("Gun pods: " + e); }
         }
     }
@@ -230,5 +249,31 @@ namespace TheBloom
     internal static class GunPodOfferPatch
     {
         private static void Postfix(List<WeaponMount> outAvailable) { if (GunPodPickPatch.Picking) outAvailable.RemoveAll(GunPods.Ours); }
+    }
+
+    // A built-in turret (the Chicane's chin gun) links to the weapon station whose info matches its own, and it does so before the gun
+    // takes the loaded mount's info. With the SWM shell loaded the turret would then sit on a stock station with no gun and never fire,
+    // so the turret's station is pointed at the loaded mount's info first. Only for guns that have an SWM copy.
+    [HarmonyPatch(typeof(Hardpoint), nameof(Hardpoint.SpawnMount))]
+    internal static class GunPodTurretPatch
+    {
+        private static readonly AccessTools.FieldRef<Turret, WeaponStation[]> stationsOf = AccessTools.FieldRefAccess<Turret, WeaponStation[]>("weaponStations");
+
+        private static void Prefix(Hardpoint __instance, NuclearOption.SavedMission.Loadout.Mount mount)
+        {
+            try
+            {
+                var wm = mount.WeaponMount;
+                if (wm == null || wm.info == null || __instance.BuiltInTurrets == null) return;
+                foreach (var t in __instance.BuiltInTurrets)
+                {
+                    if (t == null) continue;
+                    var st = stationsOf(t);
+                    if (st == null || st.Length == 0 || st[0] == null) continue;
+                    if (st[0].WeaponInfo != wm.info && GunPods.Related(st[0].WeaponInfo, wm.info)) st[0].WeaponInfo = wm.info;
+                }
+            }
+            catch (Exception e) { Plugin.Log.LogError("Gun pods turret: " + e.Message); }
+        }
     }
 }

@@ -35,11 +35,18 @@ namespace TheBloom
             return new Vector3(full.x * Mathf.Lerp(0.08f, 1f, k * k), full.y * Mathf.Lerp(0.25f, 1f, k), full.z * Mathf.Lerp(0.3f, 1f, k));
         }
 
+        private const float Yield = 1.6f, Pierce = 100f;
+        private static readonly HarmonyLib.AccessTools.FieldRef<Missile, float> yieldOf = HarmonyLib.AccessTools.FieldRefAccess<Missile, float>("blastYield");
+        private static readonly HarmonyLib.AccessTools.FieldRef<Missile, float> pierceOf = HarmonyLib.AccessTools.FieldRefAccess<Missile, float>("pierceDamage");
+
         internal static void On(Missile m)
         {
             if (m.GetComponent<MissileSkate>() != null) return;
             var s = m.gameObject.AddComponent<MissileSkate>();
             s.body = m;
+            // a hit should hurt, not take a helicopter's tail off at once (Nick 12-29): about 40% of the old warhead
+            yieldOf(m) = Yield;
+            pierceOf(m) = Pierce;
             s.born = s.since = Time.time;
             s.seed = Random.value * 50f;
             s.way = m.transform.forward;

@@ -233,9 +233,9 @@ namespace TheBloom
             float reach = self.definition.length * 0.5f;
             Holding = false;
             push = Vector3.zero;
-            foreach (var u in UnitRegistry.allUnits)
+            foreach (var u in Herd.Near(at, 40f))
             {
-                if (u == null || u == self || u.disabled || u.NetworkHQ == null || !(u is GroundVehicle)) continue;
+                if (u == self || u.NetworkHQ == null) continue;
                 Vector3 gap = at - u.transform.position;
                 gap.y = 0f;
                 float d = gap.magnitude;

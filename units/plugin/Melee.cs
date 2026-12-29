@@ -102,9 +102,9 @@ namespace TheBloom
             float far = kind.rams ? 260f : half + 34f, best = float.MaxValue;
             // it stays on its prey unless another vehicle is much closer
             if (prey != null && !prey.disabled && Gap(prey).magnitude < far * 1.3f) best = Gap(prey).magnitude * 0.6f; else prey = null;
-            foreach (var u in UnitRegistry.allUnits)
+            foreach (var g in Herd.Near(transform.position, far))
             {
-                if (!(u is GroundVehicle g) || g.disabled || g.NetworkHQ == null || g.NetworkHQ == self.NetworkHQ || Mathf.Abs(g.transform.position.y - transform.position.y) > 25f) continue;
+                if (g.NetworkHQ == null || g.NetworkHQ == self.NetworkHQ || Mathf.Abs(g.transform.position.y - transform.position.y) > 25f) continue;
                 float d = Gap(g).magnitude;
                 if (d > far || d >= best) continue;
                 best = d;

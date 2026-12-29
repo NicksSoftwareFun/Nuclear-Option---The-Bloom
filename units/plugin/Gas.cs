@@ -291,8 +291,8 @@ namespace TheBloom
             }
             transform.position += drift * dt;
             // about fifty puffs at a time in one cloud, fewer in each when many hang in the air
-            puff += dt * 6f / Mathf.Max(1f, all.Count / 8f);
-            while (puff > 1f) { puff -= 1f; if (age < load.lasts - 4f) Gore.GasPuff(transform.position, load.radius); }
+            puff += dt * 5f / Mathf.Max(1f, all.Count / 12f);
+            while (puff > 1f) { puff -= 1f; if (age < load.lasts - 4f) Gore.GasPuff(transform.position, load.radius, load.lasts - age); }
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (age > nextCrowd)
             {

@@ -9,8 +9,8 @@ namespace TheBloom
     // Two particle systems are shared by every animal, in the map's own coordinates so they stay put when the world origin moves.
     internal static class Gore
     {
-        private static ParticleSystem drops, mist, wake, gas;
-        private static Material dropMat, mistMat, wakeMat;
+        private static ParticleSystem drops, mist, wake, gas, gasBurst;
+        private static Material dropMat, mistMat, wakeMat, gasMat;
         private static bool broken;
         private static float lastBurst;
         private static int close;
@@ -250,52 +250,99 @@ namespace TheBloom
             if (strong > 0.5f && UnityEngine.Random.value < 0.15f && Seen(at, 3500f)) Emit(drops, at, speed * 2f + UnityEngine.Random.insideUnitSphere * 2.5f, size * UnityEngine.Random.Range(0.015f, 0.035f), UnityEngine.Random.Range(0.9f, 2f), Amber);
         }
 
-        // Nerve gas, green and yellow. The puffs are thrown from the burst to their places in the cloud and slow down there.
+        // Nerve gas, green and yellow. The burst is seen at once in the air and rolls down to its place; the puffs that
+        // keep the cloud alive come and go slowly, so that none is seen to appear.
         private static bool GasReady()
         {
             if (!Ready()) return false;
-            if (gas != null) return true;
-            gas = Make("BloomGas", wakeMat, 5000, 0.004f);
-            var drag = gas.limitVelocityOverLifetime; drag.drag = 0.9f; drag.multiplyDragByParticleSize = false; drag.multiplyDragByParticleVelocity = false;
-            var curl = gas.noise; curl.enabled = true; curl.separateAxes = false; curl.strength = 1.2f; curl.frequency = 0.03f; curl.scrollSpeed = 0.2f; curl.octaveCount = 2; curl.quality = ParticleSystemNoiseQuality.Medium;
-            var widen = gas.sizeOverLifetime; widen.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(0.2f, 0.8f), new Keyframe(1f, 1.3f)));
-            var fade = new Gradient();
-            fade.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.8f, 0.85f, 0.7f), 1f) };
-            fade.alphaKeys = new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f) };
-            var tint = gas.colorOverLifetime; tint.color = fade;
+            if (gas != null && gasBurst != null) return true;
+            if (gasMat == null)
+            {
+                // the puffs of the smoke fill a tenth of their squares, which leaves a gas cloud in tufts
+                var soft = Pictures.Sheet("gas");
+                gasMat = new Material(soft != null ? mistMat : wakeMat);
+                if (soft != null) gasMat.SetTexture("_BaseMap", soft); else Plugin.Log.LogWarning("Bloom gas has no picture of its own");
+            }
+            if (gas != null) UnityEngine.Object.Destroy(gas.gameObject);
+            if (gasBurst != null) UnityEngine.Object.Destroy(gasBurst.gameObject);
+            gas = GasSystem("BloomGas", 0.9f,
+                new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(1f, 1.2f)),
+                new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f));
+            gasBurst = GasSystem("BloomGasBurst", BurstDrag,
+                new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.05f, 0.6f), new Keyframe(0.25f, 0.9f), new Keyframe(1f, 1.25f)),
+                new GradientAlphaKey(0.7f, 0f), new GradientAlphaKey(1f, 0.015f), new GradientAlphaKey(0.8f, 0.45f), new GradientAlphaKey(0f, 1f));
             return true;
         }
 
-        private static Color32 GasColor()
+        private const float BurstDrag = 1.4f;
+
+        private static ParticleSystem GasSystem(string name, float slow, AnimationCurve size, params GradientAlphaKey[] alpha)
         {
-            Color32 c = Color32.Lerp(new Color32(206, 214, 46, 150), new Color32(112, 158, 34, 150), UnityEngine.Random.value);
-            c.a = (byte)UnityEngine.Random.Range(95, 165);
+            var ps = Make(name, gasMat, 3000, 0f);
+            var drag = ps.limitVelocityOverLifetime; drag.drag = slow; drag.multiplyDragByParticleSize = false; drag.multiplyDragByParticleVelocity = false;
+            var curl = ps.noise; curl.enabled = true; curl.separateAxes = false; curl.strength = 1.2f; curl.frequency = 0.03f; curl.scrollSpeed = 0.2f; curl.octaveCount = 2; curl.quality = ParticleSystemNoiseQuality.Medium;
+            var widen = ps.sizeOverLifetime; widen.size = new ParticleSystem.MinMaxCurve(1f, size);
+            var fade = new Gradient();
+            fade.colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.8f, 0.85f, 0.7f), 1f) };
+            fade.alphaKeys = alpha;
+            var tint = ps.colorOverLifetime; tint.color = fade;
+            // a puff keeps one shape for its whole life and turns slowly
+            var sheet = ps.textureSheetAnimation;
+            sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
+            sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 0.999f);
+            var turn = ps.rotationOverLifetime; turn.enabled = true; turn.z = new ParticleSystem.MinMaxCurve(-0.06f, 0.06f);
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            r.sortMode = ParticleSystemSortMode.Distance;
+            r.maxParticleSize = 1f;
+            return ps;
+        }
+
+        // the light is painted into the picture from above, so a puff is only tilted a little
+        private static void EmitGas(ParticleSystem ps, Vector3 at, Vector3 vel, float size, float life, Color32 c)
+        {
+            ps.Emit(new ParticleSystem.EmitParams { position = Datum.origin.InverseTransformPoint(at), velocity = vel, startSize = size, startLifetime = life, startColor = c, rotation = UnityEngine.Random.Range(-30f, 30f) }, 1);
+        }
+
+        // high is 0 at the ground, where the gas is darkest, and 1 at the top of the cloud
+        private static Color32 GasColor(float high)
+        {
+            Color32 c = Color32.Lerp(new Color32(104, 146, 34, 255), new Color32(210, 218, 52, 255), Mathf.Clamp01(high * 0.6f + UnityEngine.Random.value * 0.55f));
+            c.a = (byte)UnityEngine.Random.Range(86, 128);
             return c;
         }
 
-        private static Vector3 InCloud(Vector3 mid, float radius)
+        private static Vector3 InCloud(Vector3 mid, float radius, out float high)
         {
-            Vector2 flat = UnityEngine.Random.insideUnitCircle * radius * 0.85f;
-            float tall = Mathf.Sqrt(Mathf.Max(0f, 1f - flat.sqrMagnitude / (radius * radius))) * radius * 0.35f;
-            return mid + new Vector3(flat.x, UnityEngine.Random.value * tall + radius * 0.06f, flat.y);
+            Vector2 flat = UnityEngine.Random.insideUnitCircle * 0.78f;
+            high = Mathf.Pow(UnityEngine.Random.value, 1.4f);
+            float tall = Mathf.Sqrt(1f - flat.sqrMagnitude) * 0.5f;
+            return mid + new Vector3(flat.x, high * tall + 0.12f, flat.y) * radius;
         }
 
         internal static void GasBurst(Vector3 at, Vector3 mid, float radius)
         {
             if (!Seen(at, 14000f) || !GasReady()) return;
-            for (int i = 0; i < 55; i++)
-                Emit(gas, at + UnityEngine.Random.insideUnitSphere * radius * 0.08f, (InCloud(mid, radius) - at) * 0.9f, radius * UnityEngine.Random.Range(0.45f, 0.75f), UnityEngine.Random.Range(7f, 12f), GasColor());
+            // the ball that hangs where the shell opened
+            for (int i = 0; i < 24; i++)
+                EmitGas(gasBurst, at + UnityEngine.Random.insideUnitSphere * radius * 0.08f, UnityEngine.Random.insideUnitSphere * radius * 0.4f, radius * UnityEngine.Random.Range(0.4f, 0.7f), UnityEngine.Random.Range(2.5f, 4.5f), GasColor(1f));
+            // the gas that is thrown out and down
+            for (int i = 0; i < 60; i++)
+            {
+                Vector3 to = InCloud(mid, radius, out float high);
+                EmitGas(gasBurst, at + UnityEngine.Random.insideUnitSphere * radius * 0.05f, (to - at) * BurstDrag, radius * UnityEngine.Random.Range(0.6f, 1f), UnityEngine.Random.Range(8f, 14f), GasColor(high));
+            }
             // liquid that has not turned to gas yet
             for (int i = 0; i < 40; i++)
-                Emit(drops, at, (InCloud(mid, radius) - at) * UnityEngine.Random.Range(0.7f, 1.3f), radius * UnityEngine.Random.Range(0.008f, 0.02f), UnityEngine.Random.Range(0.6f, 1.6f), new Color32(200, 220, 60, 255));
+                Emit(drops, at, (InCloud(mid, radius, out _) - at) * UnityEngine.Random.Range(0.7f, 1.3f), radius * UnityEngine.Random.Range(0.008f, 0.02f), UnityEngine.Random.Range(0.6f, 1.6f), new Color32(200, 220, 60, 255));
         }
 
-        internal static void GasPuff(Vector3 mid, float radius)
+        // left is how many seconds the cloud still has
+        internal static void GasPuff(Vector3 mid, float radius, float left)
         {
             if (!Seen(mid, 14000f) || !GasReady()) return;
-            Vector3 at = InCloud(mid, radius);
+            Vector3 at = InCloud(mid, radius, out float high);
             Vector3 way = at - mid; way.y = 0f;
-            Emit(gas, at, way.normalized * UnityEngine.Random.Range(0f, 1.5f) + Vector3.up * 0.3f, radius * UnityEngine.Random.Range(0.5f, 0.8f), UnityEngine.Random.Range(7f, 11f), GasColor());
+            EmitGas(gas, at, way.normalized * UnityEngine.Random.Range(0f, 1.5f), radius * UnityEngine.Random.Range(0.7f, 1.05f), Mathf.Min(UnityEngine.Random.Range(9f, 14f), left + 3f), GasColor(high));
         }
 
         // fewer and wider puffs for a missile that is far away

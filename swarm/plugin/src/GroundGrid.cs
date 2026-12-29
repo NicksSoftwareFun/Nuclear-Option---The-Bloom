@@ -31,7 +31,7 @@ namespace TheBloom.Swarm
             public readonly byte[] Count = new byte[NodeCount];
             public readonly byte[] Term = new byte[NodeCount];          // kind of the lowest surface kept: 0 object, 1 land, 2 water
             public volatile bool HasData;
-            public bool InJob, Listed;
+            public bool InJob, Listed, Empty;
             public int LastUsed;
             public float SampledAt = -1e9f;
             public int ListIndex;
@@ -101,6 +101,7 @@ namespace TheBloom.Swarm
         private static void ResolveKinds(int n)
         {
             int last = 0;
+            if (kinds.Count > 50000) kinds.Clear();
             for (int k = 0; k < n; k++)
             {
                 int o = k * MaxHits;
@@ -118,7 +119,6 @@ namespace TheBloom.Swarm
                     byte kind = Object;
                     if (c != null && c.gameObject.layer == Terrain.WaterLayer) kind = Water;
                     else if (Scatter.IsGround(c)) kind = Land;
-                    if (kinds.Count > 50000) kinds.Clear();
                     kinds[cid] = kind;
                 }
             }
@@ -137,6 +137,7 @@ namespace TheBloom.Swarm
             for (int t = 0; t < flying.Count; t++)
             {
                 Tile tile = flying[t];
+                bool empty = true;
                 for (int nd = 0; nd < NodeCount; nd++)
                 {
                     int o = (t * NodeCount + nd) * MaxHits;
@@ -165,8 +166,10 @@ namespace TheBloom.Swarm
                     int b = nd * Layers;
                     for (int q = 0; q < cnt; q++) tile.Y[b + q] = ys[first + q];
                     tile.Count[nd] = (byte)cnt;
+                    if (cnt > 0) empty = false;
                     tile.Term[nd] = term;
                 }
+                tile.Empty = empty; // nothing found: read again soon in case the batch missed
                 tile.SampledAt = bgNow;
                 tile.InJob = false;
                 tile.HasData = true;
@@ -308,7 +311,7 @@ namespace TheBloom.Swarm
                     all.RemoveAt(all.Count - 1);
                     continue;
                 }
-                if (refresh > 0 && jobTiles.Count < JobTiles && idle < 240 && bgNow - t.SampledAt > RefreshSeconds)
+                if (refresh > 0 && jobTiles.Count < JobTiles && idle < 240 && bgNow - t.SampledAt > (t.Empty ? 5f : RefreshSeconds))
                 {
                     t.InJob = true;
                     jobTiles.Add(t);

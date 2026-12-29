@@ -55,12 +55,12 @@ namespace TheBloom.Swarm
             if (!hooked) { hooked = true; RenderPipelineManager.beginCameraRendering += OnBegin; }
         }
 
-        public static void Clear() { groups.Clear(); foreach (var r in pool) if (r != null) Object.Destroy(r.gameObject); pool.Clear(); template = null; parent = null; }
+        public static void Clear() { poolCol.Clear(); groups.Clear(); foreach (var r in pool) if (r != null) Object.Destroy(r.gameObject); pool.Clear(); template = null; parent = null; }
 
         private static bool FindTemplate()
         {
             if (template != null && parent != null) return true;
-            pool.Clear();
+            pool.Clear(); poolCol.Clear();
             PhysicalAirbaseOverlay ov = Object.FindFirstObjectByType<PhysicalAirbaseOverlay>(FindObjectsInactive.Include);
             if (ov == null) return false;
             var lines = Traverse.Create(ov).Field("runwayBorderRenderers").GetValue<MeshRenderer[]>();
@@ -91,6 +91,7 @@ namespace TheBloom.Swarm
             foreach (Transform ch in go.transform) Object.Destroy(ch.gameObject);
             MeshRenderer r = go.GetComponent<MeshRenderer>();
             if (used < pool.Count) pool[used] = r; else pool.Add(r);
+            if (used < poolCol.Count) poolCol[used] = new Color(-1f, -1f, -1f, -1f); // a new piece has no colour yet
             used++;
             return r;
         }
@@ -254,9 +255,14 @@ namespace TheBloom.Swarm
             int frame = Time.frameCount;
             if (frame == drawnFrame) return;
             drawnFrame = frame;
+            long t0 = Prof.Now;
             try { Draw(cam); }
             catch (System.Exception ex) { if (errors++ < 3) SwarmPlugin.Log.LogWarning("HUD outlines: " + ex.Message); }
+            DrawTicks += Prof.Now - t0; LinesDrawn += used;
         }
+        /// <summary>For the PROFILE line: time spent placing outline pieces and how many were placed.</summary>
+        public static long DrawTicks, LinesDrawn;
+        private static readonly List<Color> poolCol = new List<Color>();
         private static int errors;
 
         private static void Draw(Camera cam)
@@ -357,15 +363,18 @@ namespace TheBloom.Swarm
             float len = d.magnitude;
             if (len < 0.02f) return;
             MeshRenderer r = Quad();
-            r.enabled = true;
+            int slot = used - 1;
+            if (!r.enabled) r.enabled = true;
             Transform t = r.transform;
-            t.localPosition = (a + b) * 0.5f;
-            t.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            t.SetLocalPositionAndRotation((a + b) * 0.5f, Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg));
             // A touch longer than the gap so corners close.
             float w = LineWidth();
             t.localScale = new Vector3(closeCorners ? len + w : len, w, 1f);
-            if (colorProps.Count > 0)
+            // The colour is written only when this piece last showed another one.
+            while (poolCol.Count <= slot) poolCol.Add(new Color(-1f, -1f, -1f, -1f));
+            if (colorProps.Count > 0 && poolCol[slot] != col)
             {
+                poolCol[slot] = col;
                 r.GetPropertyBlock(mpb);
                 foreach (int p in colorProps) mpb.SetColor(p, col);
                 r.SetPropertyBlock(mpb);

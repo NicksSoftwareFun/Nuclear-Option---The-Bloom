@@ -136,7 +136,7 @@ namespace TheBloom.Swarm
             Swarm.Kick();
         }
 
-        private void OnGUI() { Swarm.Join(); SwarmMarker.Draw(); BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); }
+        private void OnGUI() { long t = Prof.Now; Swarm.Join(); long t1 = Prof.Now; SwarmMarker.Draw(); BloomLog.Draw(); Waves.Draw(); Waves.DrawCounter(); BloomMenu.Draw(); Prof.GuiTicks += Prof.Now - t1; Prof.GuiJoinTicks += t1 - t; }
 
         private void OnDestroy() => Swarm.Shutdown();
     }

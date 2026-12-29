@@ -34,7 +34,7 @@ namespace TheBloom
             while (unit != null && !unit.disabled && built < OwnCap)
             {
                 made.RemoveAll(m => m == null || m.disabled);
-                if (made.Count < AllCap && (beast == null || !beast.Fighting) && Spot(out var at)) yield return Dig(at);
+                if (made.Count < AllCap && (beast == null || !beast.Fighting) && Spot(out var at)) yield return Dig(at.ToGlobalPosition());
                 yield return new WaitForSeconds(Random.Range(45f, 75f));
             }
         }
@@ -50,14 +50,17 @@ namespace TheBloom
             return true;
         }
 
-        private IEnumerator Dig(Vector3 at)
+        private IEnumerator Dig(GlobalPosition spot)
         {
+            // kept as a map position: the floating origin can move during the dig
+            Vector3 at = spot.ToLocalPosition();
             var body = unit.rb;
             bool was = body.isKinematic;
             body.isKinematic = true; // stands still while it digs
             float end = Time.time + Digs;
             while (Time.time < end && unit != null && !unit.disabled)
             {
+                at = spot.ToLocalPosition();
                 beast?.Act("Headbutt");
                 Gore.Soil(at, transform.forward + Vector3.up, 2.5f, 1f);
                 Gore.Dust(at, 4f);
@@ -72,10 +75,10 @@ namespace TheBloom
             Quaternion facing = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             Unit u;
             if (def is BuildingDefinition || prefab.GetComponent<Building>() != null)
-                u = NetworkSceneSingleton<Spawner>.i.SpawnBuilding(prefab, at.ToGlobalPosition(), facing, unit.NetworkHQ, null, null, false, null);
+                u = NetworkSceneSingleton<Spawner>.i.SpawnBuilding(prefab, spot, facing, unit.NetworkHQ, null, null, false, null);
             else
             {
-                var g = NetworkSceneSingleton<Spawner>.i.SpawnVehicle(prefab, at.ToGlobalPosition() + Vector3.up * def.spawnOffset.y, facing, Vector3.zero, unit.NetworkHQ, null, 1f, false, null);
+                var g = NetworkSceneSingleton<Spawner>.i.SpawnVehicle(prefab, spot + Vector3.up * def.spawnOffset.y, facing, Vector3.zero, unit.NetworkHQ, null, 1f, false, null);
                 g.MoveFromDepot();
                 u = g;
             }

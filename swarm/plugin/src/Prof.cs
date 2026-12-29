@@ -193,6 +193,8 @@ namespace TheBloom.Swarm
             TheBloom.Swarm.Director.PackBgTicks = 0;
             sb.Append($" creepBg={CreepRenderer.BuildBgTicks * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
             CreepRenderer.BuildBgTicks = 0;
+            sb.Append($" scatterBg={TheBloom.Swarm.Scatter.RebuildBgTicks * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
+            TheBloom.Swarm.Scatter.RebuildBgTicks = 0;
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

@@ -617,7 +617,18 @@ namespace TheBloom.Swarm
             foreach (BridgeSite s in Sites)
             {
                 if (smax.x < s.BMin.x || smin.x > s.BMax.x || smax.y < s.BMin.y || smin.y > s.BMax.y || smax.z < s.BMin.z || smin.z > s.BMax.z) continue;
-                for (int k = 0; k < s.Total; k++)
+                // A long bridge's box is large: test the round against the bridge's centre line first, then only the
+                // bodies along the stretch it passes (a fight next to a bridge fires thousands of rounds a frame).
+                Vector3 la = new Vector3(s.A.x, s.BodyY + Swarm.BodyHeight * 0.6f, s.A.z), lb = la + s.Dir * s.Span;
+                float half = s.Rows * RowGap * 0.5f + r + 1f;
+                if (SegSegDistSq(start, end, la, lb) > half * half) continue;
+                Vector3 r0 = start - s.A, r1 = end - s.A;
+                float u0 = r0.x * s.Dir.x + r0.z * s.Dir.z, u1 = r1.x * s.Dir.x + r1.z * s.Dir.z;
+                float lo = Mathf.Max(0f, Mathf.Min(u0, u1) - r - 3f), hi = Mathf.Min(s.Span, Mathf.Max(u0, u1) + r + 3f);
+                if (lo > hi) continue;
+                int a0 = Mathf.Clamp(Mathf.FloorToInt(lo / s.Span * s.Along), 0, s.Along - 1);
+                int a1 = Mathf.Clamp(Mathf.CeilToInt(hi / s.Span * s.Along), 0, s.Along - 1);
+                for (int k = a0 * s.Rows; k < (a1 + 1) * s.Rows; k++)
                 {
                     if (s.Slot[k] != BridgeSite.Frozen) continue;
                     Vector3 c = s.SlotPos[k]; c.y += Swarm.BodyHeight * 0.6f;
@@ -631,6 +642,30 @@ namespace TheBloom.Swarm
                 if (SegSphere(start, delta, dd, c, r2, out float t) && t < hitT) { hitT = t; site = null; slot = -1; crawler = cr; }
             }
             return site != null || crawler != null;
+        }
+
+        /// <summary>Squared closest distance between segments p1-q1 and p2-q2.</summary>
+        private static float SegSegDistSq(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2)
+        {
+            Vector3 d1 = q1 - p1, d2 = q2 - p2, rr = p1 - p2;
+            float a = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, rr);
+            float s, t;
+            if (a <= 1e-6f && e <= 1e-6f) return rr.sqrMagnitude;
+            if (a <= 1e-6f) { s = 0f; t = Mathf.Clamp01(f / e); }
+            else
+            {
+                float c = Vector3.Dot(d1, rr);
+                if (e <= 1e-6f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                else
+                {
+                    float b = Vector3.Dot(d1, d2), den = a * e - b * b;
+                    s = den > 1e-6f ? Mathf.Clamp01((b * f - c * e) / den) : 0f;
+                    t = (b * s + f) / e;
+                    if (t < 0f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                    else if (t > 1f) { t = 1f; s = Mathf.Clamp01((b - c) / a); }
+                }
+            }
+            return (p1 + d1 * s - (p2 + d2 * t)).sqrMagnitude;
         }
 
         private static bool SegSphere(Vector3 s, Vector3 d, float dd, Vector3 c, float r2, out float t)

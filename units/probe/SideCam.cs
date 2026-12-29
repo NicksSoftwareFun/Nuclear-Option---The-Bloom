@@ -20,7 +20,7 @@ namespace BloomProbe
         private static RenderTexture target;
         private static float next, started;
         private static string shot = "";
-        private static bool drawn;
+        private static int drawn;
         private static int waiting, number;
 
         internal static bool On
@@ -38,7 +38,7 @@ namespace BloomProbe
             }
         }
 
-        internal static void Name(string name) { shot = Regex.Replace(name, "[^A-Za-z0-9_]+", "_"); started = Time.time; next = Time.time + 0.4f; number++; drawn = false; }
+        internal static void Name(string name) { shot = Regex.Replace(name, "[^A-Za-z0-9_]+", "_"); started = Time.time; next = Time.time + 0.4f; number++; drawn = 0; }
 
         // fast moments are taken ten times a second, the rest once a second
         private static float Step => shot.Contains("throw") || shot.StartsWith("impact") || shot.StartsWith("fall") || shot.StartsWith("burst") ? 0.1f : 1f;
@@ -64,18 +64,19 @@ namespace BloomProbe
                 mine.volumeTrigger = cam.transform;
                 mine.renderShadows = true;
                 mine.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-                drawn = false;
+                drawn = 0;
                 // the mod draws its blood and smoke only near a camera it knows about
                 var gore = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("TheBloom.Gore")).FirstOrDefault(t => t != null);
                 gore?.GetField("Second", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, cam.transform);
             }
-            else if (drawn && waiting < 4) { next = Time.time + Step; Save(); }
+            else if (drawn >= 3 && waiting < 4) { next = Time.time + Step; drawn = 0; Save(); }
             cam.nearClipPlane = main.nearClipPlane;
             cam.farClipPlane = main.farClipPlane;
             cam.transform.SetPositionAndRotation(at, facing);
             cam.fieldOfView = lens;
-            // it draws only the frames that become pictures
-            drawn = cam.enabled = Time.time >= next;
+            // it draws the two frames before each picture as well: the crowd is only drawn for cameras that were on when the frame began
+            cam.enabled = Time.time >= next;
+            if (cam.enabled) drawn++;
         }
 
         private static void Save()

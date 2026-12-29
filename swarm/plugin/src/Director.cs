@@ -54,6 +54,10 @@ namespace TheBloom.Swarm
         // Living bridges: the bridge this pack is building and waiting at, and the one its route goes over.
         public BridgeSite BridgeSite, ViaSite;
         public int BridgeEnd;
+        public int ViaEnd;                 // the end of ViaSite the pack goes onto it at
+        public float ViaExitS = -1f;       // route distance where the pack's route leaves ViaSite
+        public float ViaHoldSince = -1f;   // when the front started waiting past the far end for the rest to come over
+        public float ViaBehind;            // share of the pack not yet over ViaSite (refreshed twice a second)
     }
 
     /// <summary>
@@ -452,7 +456,7 @@ namespace TheBloom.Swarm
             int unit = Mathf.Clamp(Settings.PackUnit, 10, 1000);
             int max = Mathf.Clamp(Settings.PackMax, unit, 2500);
             bool enemyNear = Targets.Nearest(pack.Centroid, Settings.SplitRange.Value, pack.Skip) >= 0;
-            bool choke = Roads.DeckHeight(pack.Centroid, out _);
+            bool choke = Roads.DeckHeight(pack.Centroid, out _) || LivingBridges.NearCrossing(pack);
             if ((enemyNear || choke) && n > unit * 3 / 2)
             {
                 // Split along the direction of travel: the front chunk keeps going, the rest follow.
@@ -834,6 +838,23 @@ namespace TheBloom.Swarm
             // cohesion near 0 for minutes and marched at 3 m/s (escal1).
             pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.5f ? 1f : (pack.Cohesion > 0.2f ? 0.85f : 0.7f));
             if (pack.ScrambleUntil > tnow) pack.AnchorSpeed *= Settings.ScrambleBoost.Value;
+            BridgeSite via = pack.ViaSite;
+            if (via != null && (!via.Complete || via.Removed)) via = null;
+            if (via != null && pack.ViaExitS > 0f)
+            {
+                if (pack.S < pack.ViaExitS + 5f)
+                {
+                    // Over a living bridge at full run, without easing off for the spread: the bodies hold the deck.
+                    pack.AnchorSpeed = run * pack.SpeedScale * (pack.ScrambleUntil > tnow ? Settings.ScrambleBoost.Value : 1f);
+                    pack.ViaHoldSince = -1f;
+                }
+                else if (pack.ViaBehind > 0.12f && pack.S >= pack.ViaExitS + LivingBridges.ReformAhead)
+                {
+                    // Past the far end: the front waits there and forms up until the rest is over (at most 45 s).
+                    if (pack.ViaHoldSince < 0f) pack.ViaHoldSince = tnow;
+                    if (tnow - pack.ViaHoldSince < 45f) pack.AnchorSpeed = 0f;
+                }
+            }
             pack.S = Mathf.Min(pack.S + pack.AnchorSpeed * dt, route.Length);
             bool atEnd = pack.S >= route.Length - 0.1f;
 
@@ -852,6 +873,7 @@ namespace TheBloom.Swarm
                 }
                 sortKeys.Sort((x, y) => x.Key.CompareTo(y.Key));
                 for (int k = 0; k < m.Count; k++) m[k] = sortKeys[k].Value;
+                if (via != null) pack.ViaBehind = LivingBridges.ShareNotOver(via, pack.ViaEnd, m);
             }
 
             // Big packs spread into a field off the road instead of a long thin column.
@@ -865,7 +887,8 @@ namespace TheBloom.Swarm
                 bool bridge;
                 Vector3 c = route.PointAt(Mathf.Max(arc, 0f), out tan, out bridge);
                 if (arc < 0f) c -= tan * (-arc);
-                float width = (bridge || Roads.DeckHeight(c, out _)) ? narrow : wide;
+                bool living = via != null && LivingBridges.OnLivingDeck(via, c);
+                float width = living ? LivingBridges.LaneWidth(via) : ((bridge || Roads.DeckHeight(c, out _)) ? narrow : wide);
                 int cols = Mathf.Max(1, Mathf.FloorToInt(width / ColSpacing));
                 Vector3 right = new Vector3(tan.z, 0f, -tan.x);
                 Vector3 follow = atEnd ? Vector3.zero : tan * pack.AnchorSpeed;
@@ -885,6 +908,8 @@ namespace TheBloom.Swarm
                     float maxLat = width * 0.5f;
                     lateral = Mathf.Clamp(lateral, -maxLat, maxLat);
                     Vector3 slot = c + right * lateral + tan * (j2 * RowSpacing * 2.6f);
+                    // A place on (or past) a living bridge is reached by its end, not by swimming straight at it.
+                    if (via != null) slot = LivingBridges.Funnel(via, pack.ViaEnd, Swarm.Pos[i], slot);
                     Swarm.Desired[i] = Steer(i, slot, follow, Swarm.MaxSpeed[i] * 1.15f);
                     float dx = slot.x - Swarm.Pos[i].x, dz = slot.z - Swarm.Pos[i].z;
                     if (dx * dx + dz * dz < 35f * 35f) close++;

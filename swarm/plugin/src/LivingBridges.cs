@@ -512,6 +512,7 @@ namespace TheBloom.Swarm
         {
             pack.BridgeSite = null;
             pack.ViaSite = null;
+            pack.ViaExitS = -1f;
             if (!On || pack.Garrison || ordinary == null) return null;
             // Already on a finished bridge: carry on to the end nearer the goal (a replan half way over used to turn
             // packs round towards the end they came from).
@@ -527,6 +528,9 @@ namespace TheBloom.Swarm
                 for (int k = 0; k < rest.Points.Count; k++) rd.Add(rest.Points[k], rest.Bridge[k]);
                 rd.Roads.AddRange(rest.Roads);
                 pack.ViaSite = s;
+                pack.ViaEnd = e;
+                pack.ViaExitS = rd.Cum.Count > 1 ? rd.Cum[1] : 0f;
+                pack.ViaHoldSince = -1f;
                 s.LastUsed = now;
                 return rd;
             }
@@ -582,6 +586,8 @@ namespace TheBloom.Swarm
                 return Roads.Build(start, nearEnd - dirOut * 20f);
             }
             pack.ViaSite = best;
+            pack.ViaEnd = bestEnd;
+            pack.ViaHoldSince = -1f;
             Route r1 = Roads.Build(start, nearEnd - dirOut * 10f);
             Route r2 = Roads.Build(farEnd + dirOut * 10f, goal);
             var r = new Route();
@@ -589,10 +595,93 @@ namespace TheBloom.Swarm
             Vector3[] line = best.DeckLine;
             if (bestEnd == 0) for (int k = 0; k < line.Length; k++) r.Add(line[k], true);
             else for (int k = line.Length - 1; k >= 0; k--) r.Add(line[k], true);
+            pack.ViaExitS = r.Length;
             for (int k = 0; k < r2.Points.Count; k++) r.Add(r2.Points[k], r2.Bridge[k]);
             r.Roads.AddRange(r1.Roads);
             r.Roads.AddRange(r2.Roads);
             return r;
+        }
+
+        // ---------------------------------------------------------------- crossing a finished bridge
+
+        /// <summary>How far past the far end a crossing pack's front waits for the rest to come over.</summary>
+        public const float ReformAhead = 70f;
+
+        /// <summary>Column width for packs on a living deck: the core rows, less a margin so the edges stay dry.</summary>
+        public static float LaneWidth(BridgeSite s) => Mathf.Max(4f, s.Rows * RowGap - 4f);
+
+        public static bool OnLivingDeck(BridgeSite s, Vector3 p)
+        {
+            Vector3 r = p - s.A;
+            float along = r.x * s.Dir.x + r.z * s.Dir.z, side = r.x * s.Right.x + r.z * s.Right.z;
+            return along > -1f && along < s.Span + 1f && Mathf.Abs(side) < s.Rows * RowGap * 0.5f + 1f;
+        }
+
+        /// <summary>
+        /// Where a creature of a crossing pack should head for its place. Creatures still on the near side whose place
+        /// is out on the bridge or past it go to the bridge's end first; creatures in the water beside the bridge climb
+        /// onto the nearest part of the deck ahead of them. Everyone else heads straight for the place.
+        /// </summary>
+        public static Vector3 Funnel(BridgeSite s, int end, Vector3 pos, Vector3 slot)
+        {
+            Vector3 fwd = end == 0 ? s.Dir : -s.Dir;
+            Vector3 near = s.End(end);
+            Vector3 rp = pos - near, rs = slot - near;
+            float ap = rp.x * fwd.x + rp.z * fwd.z;   // along the crossing, from the near end
+            float asl = rs.x * fwd.x + rs.z * fwd.z;
+            if (asl < 2f) return slot;                  // place still on the near bank
+            float sp = rp.x * s.Right.x + rp.z * s.Right.z;
+            float half = s.Rows * RowGap * 0.5f;
+            float laneHalf = LaneWidth(s) * 0.5f;
+            if (ap > s.Span + 4f) return slot;          // already over
+            if (ap < 2f)
+            {
+                // On the near bank: walk to the mouth of the bridge, then along it.
+                float off = Mathf.Abs(sp) > laneHalf ? Mathf.Sign(sp) * laneHalf : sp;
+                Vector3 mouth = near + s.Right * off + fwd * 6f;
+                mouth.y = slot.y;
+                if (Mathf.Abs(sp) < half && ap > -25f) return slot; // lined up with it: straight on
+                return mouth;
+            }
+            if (Mathf.Abs(sp) > half - 0.5f)
+            {
+                // Beside the deck in the water: climb onto it a few metres ahead.
+                Vector3 onto = near + fwd * Mathf.Min(ap + 5f, s.Span - 2f) + s.Right * (Mathf.Sign(sp) * (laneHalf - 1f));
+                onto.y = slot.y;
+                return onto;
+            }
+            // On the deck: keep to the lane until past the far end.
+            if (asl > s.Span)
+            {
+                Vector3 ahead = near + fwd * Mathf.Min(ap + 12f, s.Span + 6f) + s.Right * Mathf.Clamp(sp, -laneHalf, laneHalf);
+                ahead.y = slot.y;
+                return ahead;
+            }
+            return slot;
+        }
+
+        /// <summary>Share of the given creatures that are not yet past the far end of the bridge.</summary>
+        public static float ShareNotOver(BridgeSite s, int end, List<int> members)
+        {
+            if (members.Count == 0) return 0f;
+            Vector3 fwd = end == 0 ? s.Dir : -s.Dir;
+            Vector3 far = s.End(1 - end);
+            int behind = 0;
+            for (int k = 0; k < members.Count; k++)
+            {
+                Vector3 r = Swarm.Pos[members[k]] - far;
+                if (r.x * fwd.x + r.z * fwd.z < 2f) behind++;
+            }
+            return behind / (float)members.Count;
+        }
+
+        /// <summary>A big host about to go over a living bridge (or on it) breaks into packs that file over one after another.</summary>
+        public static bool NearCrossing(Pack pack)
+        {
+            BridgeSite s = pack.ViaSite;
+            if (s == null || !s.Complete || s.Removed) return false;
+            Vector3 near = s.End(pack.ViaEnd);
+            return Flat(pack.Centroid - near) < 350f || OnLivingDeck(s, pack.Centroid);
         }
 
         private static bool OnDeck(BridgeSite s, Vector3 g)

@@ -115,6 +115,8 @@ namespace TheBloom.Swarm
                 Scan();
                 long el = Prof.Now - tq; ScanTicks += el; if (el > ScanMax) ScanMax = el;
             }
+            // A finished worker build is handed over first, so the next one can start in the same frame.
+            if (buildTask != null && buildTask.IsCompleted) FinishBuild();
             // Ground for a chunk comes from a raycast job scheduled the frame before.
             if (rayChunk != null)
             {
@@ -146,7 +148,6 @@ namespace TheBloom.Swarm
                 }
                 if (pick != null && buildTask == null) { if (pick.H == null) ScheduleGround(pick); else if (Settings.AsyncCreepBuild != null && Settings.AsyncCreepBuild.Value) StartBuild(pick); else Build(pick); }
             }
-            if (buildTask != null && buildTask.IsCompleted) FinishBuild();
             Vector3 origin = Datum.originPosition;
             bool moved = origin != placedOrigin;
             placedOrigin = origin;
@@ -161,7 +162,7 @@ namespace TheBloom.Swarm
                 float dx = (c.Cx + 0.5f) * ChunkSize - camG.x, dz = (c.Cz + 0.5f) * ChunkSize - camG.z;
                 float d2 = (dx * dx + dz * dz) * zoom;
                 int want = d2 < 900f * 900f ? 0 : (d2 < 3500f * 3500f ? 1 : 2);
-                if ((c.Built & (1 << want)) == 0) { c.Dirty = true; want = c.Shown; } // keep the old level until rebuilt
+                if ((c.Built & (1 << want)) == 0) { if (c != buildChunk) c.Dirty = true; want = c.Shown; } // keep the old level until rebuilt
                 if (want != c.Shown && want >= 0)
                 {
                     c.Shown = want;

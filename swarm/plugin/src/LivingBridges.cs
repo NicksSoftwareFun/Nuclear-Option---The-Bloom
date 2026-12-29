@@ -106,13 +106,18 @@ namespace TheBloom.Swarm
         {
             Vector3 o = Datum.originPosition;
             int mask = (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer);
-            if (Physics.RaycastNonAlloc(new Vector3(g.x + o.x, 5000f, g.z + o.z), Vector3.down, hit1, 10000f, mask, QueryTriggerInteraction.Ignore) > 0)
+            float top = 5000f;
+            // Objects (bridge decks and their wreckage, buildings, piers) are looked through: only the ground and the
+            // water count, so a broken bridge's pieces do not split the water into small gaps.
+            for (int tries = 0; tries < 4; tries++)
             {
+                if (Physics.RaycastNonAlloc(new Vector3(g.x + o.x, top, g.z + o.z), Vector3.down, hit1, 10000f, mask, QueryTriggerInteraction.Ignore) == 0) break;
                 y = hit1[0].point.y - o.y;
                 Collider c = hit1[0].collider;
                 if (c != null && c.gameObject.layer == Terrain.WaterLayer) return true;
                 if (y < 0.4f) { y = 0f; return true; } // the sea floor under the open sea (the sea has no collider)
-                return false;
+                if (Scatter.IsGround(c)) return false;
+                top = hit1[0].point.y - 0.5f;
             }
             y = 0f;
             return true;
@@ -170,8 +175,8 @@ namespace TheBloom.Swarm
         /// <summary>The gap on a to b, then the narrowest crossing of the same water within a few hundred metres to either side.</summary>
         private static Gap Probe(Vector3 a, Vector3 b)
         {
-            // Only the first 3 km: a gap further on is found when the pack gets nearer.
-            Gap g = FindGap(a, b, 3000f);
+            // Only the first stretch: a gap further on is found when the pack gets nearer.
+            Gap g = FindGap(a, b, Mathf.Clamp(Settings.BridgeMaxSpan.Value + 1000f, 2000f, 5000f));
             if (!g.Found) return g;
             Vector3 dir = g.B - g.A; dir.y = 0f; dir.Normalize();
             Vector3 right = new Vector3(dir.z, 0f, -dir.x);
@@ -789,7 +794,8 @@ namespace TheBloom.Swarm
                 Vector3 d = pr.B - pr.A; d.y = 0f;
                 if (d.sqrMagnitude < 1f) continue;
                 d.Normalize();
-                Gap g = FindGap(pr.A - d * 80f, pr.B + d * 80f, Flat(pr.B - pr.A) + 160f);
+                // A long bridge is several roads: look well past both ends of this one for the banks.
+                Gap g = FindGap(pr.A - d * 1200f, pr.B + d * 1200f, Flat(pr.B - pr.A) + 2400f);
                 if (!g.Found || SiteNear(g.A, g.B, 150f) != null) continue;
                 MakeSite(g, now, true);
             }

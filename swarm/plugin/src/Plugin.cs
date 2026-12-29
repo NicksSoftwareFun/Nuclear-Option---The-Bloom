@@ -94,6 +94,7 @@ namespace TheBloom.Swarm
             Prof.Add(Prof.Director, t); t = Prof.Now;
             Demo.Tick();
             Assault.Tick();
+            BridgeTest.Tick();
             Overrun.Tick();
             SwarmMarker.Refresh(); HudOutlines.Tick(); KillCredit.Tick(); SwarmShock.Tick(); TheBloom.Swarm.VehicleHold.Tick();
             Nests.Tick(Time.time);
@@ -203,6 +204,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> RibbonWidth;
         public static ConfigEntry<float> BridgeRibbonWidth;
         public static ConfigEntry<bool> BridgesEnabled;
+        public static ConfigEntry<float> BridgeCrawlSpeed;
         public static ConfigEntry<float> BridgeMaxSpan, BridgeMinSpan, BridgeSlotSpacing, BridgeCollapseShare, BridgeBuildersPerSecond, BridgeRebuildDelay;
         public static ConfigEntry<int> BridgeRows, BridgeMaxSites;
         public static ConfigEntry<float> RoutePenalty;
@@ -334,6 +336,7 @@ SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm o
             BridgeSlotSpacing = cfg.Bind(prefix + "Bridges", "Spacing", 4.5f, "Metres between bodies along a living bridge (a creature is about 10 m long, so they overlap).");
             BridgeCollapseShare = cfg.Bind(prefix + "Bridges", "CollapseShare", 0.25f, "Share of a living bridge's bodies that must be killed before it collapses and everything in it and on it drowns.");
             BridgeBuildersPerSecond = cfg.Bind(prefix + "Bridges", "BuildersPerSecond", 10f, "Creatures a waiting pack sends out into its bridge each second.");
+            BridgeCrawlSpeed = cfg.Bind(prefix + "Bridges", "CrawlSpeed", 14f, "How fast builders scramble out over the bodies already in place, m/s (they swim at under half that past the end).");
             BridgeRebuildDelay = cfg.Bind(prefix + "Bridges", "RebuildDelay", 20f, "Seconds after a collapse before the swarm starts the bridge again.");
             BridgeMaxSites = cfg.Bind(prefix + "Bridges", "MaxBridges", 6, "Most living bridges (built or being built) at once.");
             RoutePenalty = cfg.Bind(prefix + "Movement", "RoutePenalty", 0.12f, "Extra route cost per pack already on a road, so packs spread over parallel roads.");

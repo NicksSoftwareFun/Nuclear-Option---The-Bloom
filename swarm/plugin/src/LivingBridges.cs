@@ -62,6 +62,45 @@ namespace TheBloom.Swarm
         private const float CrawlerTimeout = 150f;
 
         public static bool Any => Sites.Count > 0;
+        /// <summary>Test runs: packs take a bridge site whenever it leads towards their goal, even if a road is as short.</summary>
+        public static bool PreferBridges;
+
+        /// <summary>Test runs: a site on the water gap along a to b (bridge decks are looked through), or null.</summary>
+        public static BridgeSite TestSite(Vector3 a, Vector3 b)
+        {
+            Gap g = FindGap(a, b, Flat(b - a));
+            if (!g.Found) { SwarmPlugin.Log.LogInfo($"BRIDGE test: no gap between ({a.x:0},{a.z:0}) and ({b.x:0},{b.z:0})"); return null; }
+            return SiteNear(g.A, g.B, 150f) ?? MakeSite(g, Time.time, false);
+        }
+
+        /// <summary>Test runs: kills n bodies around the middle of the bridge (one burst), as a gun run would.</summary>
+        public static int TestKill(BridgeSite s, int n)
+        {
+            int killed = 0;
+            int mid = s.Along / 2;
+            for (int off = 0; off < s.Along && killed < n; off++)
+                for (int sgn = -1; sgn <= 1 && killed < n; sgn += 2)
+                {
+                    int a = mid + sgn * off;
+                    if (a < 0 || a >= s.Along || (off == 0 && sgn > 0)) continue;
+                    for (int r = 0; r < s.Rows && killed < n; r++)
+                    {
+                        int k = a * s.Rows + r;
+                        if (s.Slot[k] != BridgeSite.Frozen) continue;
+                        if (Damage(s, k, null, 1e6f)) killed++;
+                        if (s.Filled == 0) return killed; // collapsed
+                    }
+                }
+            return killed;
+        }
+
+        /// <summary>Where the building front is (global): the furthest frozen body from end A.</summary>
+        public static Vector3 Front(BridgeSite s)
+        {
+            float best = 0f;
+            for (int k = 0; k < s.Total; k++) if (s.Slot[k] == BridgeSite.Frozen && s.SlotS[k] > best) best = s.SlotS[k];
+            return new Vector3(s.A.x, s.WaterY, s.A.z) + s.Dir * best;
+        }
         public static int FrozenCount { get { int n = 0; foreach (BridgeSite s in Sites) n += s.Filled; return n; } }
         public static int CrawlerCount => crawlers.Count;
         public static int CompleteCount { get { int n = 0; foreach (BridgeSite s in Sites) if (s.Complete) n++; return n; } }
@@ -342,6 +381,7 @@ namespace TheBloom.Swarm
                 // A straight way that runs across this bridge's water would swim it.
                 float against = bestCost;
                 if (straight && !(known && gap.Found) && Crosses(s, start, goal)) against = Mathf.Min(current, bestCost) + s.Span * swimPenalty * 0.9f;
+                if (PreferBridges) against = Mathf.Max(against, current * 3f);
                 if (cost < against) { bestCost = cost; best = s; bestEnd = e; }
             }
             if (best == null && known && gap.Found)
@@ -459,7 +499,8 @@ namespace TheBloom.Swarm
             if (pendingRoads.Count > 0) ProbeDestroyedRoads(now);
             if (Sites.Count == 0 && crawlers.Count == 0) return;
             float run = Settings.RunSpeed.Value;
-            float swim = run * Mathf.Max(0.2f, Settings.SwimSpeedFactor.Value) * 1.4f;
+            float crawl = Mathf.Max(run, Settings.BridgeCrawlSpeed.Value);
+            float swim = crawl * 0.45f;
             for (int k = crawlers.Count - 1; k >= 0; k--)
             {
                 Crawler c = crawlers[k];
@@ -482,7 +523,7 @@ namespace TheBloom.Swarm
                 }
                 // Out along the bridge: over the backs of frozen creatures where there are some, swimming past them.
                 bool overBodies = FrozenAt(s, c.End == 0 ? c.U : s.Span - c.U);
-                float sp = overBodies ? run * 0.8f : swim;
+                float sp = overBodies ? crawl : swim;
                 c.U = Mathf.Min(targetU, c.U + sp * dt);
                 Vector3 slotP = s.SlotPos[c.Slot];
                 Vector3 onLine = end + outDir * c.U;
@@ -815,7 +856,7 @@ namespace TheBloom.Swarm
         {
             if (Sites.Count == 0 && crawlers.Count == 0 && sinkers.Count == 0) return;
             if (!SwarmRenderer.BridgeKit(out Material mat, out Mesh[] meshes, out int nb, out int nRun, out int idleStart, out int nIdle)) return;
-            Camera cam = Camera.main;
+            Camera cam = FilmCam.Focus();
             if (cam == null) return;
             Vector3 origin = Datum.originPosition;
             Vector3 camG = cam.transform.position - origin;

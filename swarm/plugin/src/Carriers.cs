@@ -104,10 +104,21 @@ namespace TheBloom.Swarm
             }
         }
 
+        /// <summary>
+        /// Takes a carrier off every side's list of lased units before it goes. The laser pods refresh that list four
+        /// times a second, and a laser missile launched in between would look up the position of a removed carrier.
+        /// </summary>
+        private static void ClearLaser(Unit u)
+        {
+            foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
+                for (int i = 0; hq != null && i < 64 && hq.IsTargetLased(u); i++) hq.UpdateLasedState(u, false);
+        }
+
         public static void Destroy(Unit u)
         {
             if (u == null) return;
             Unregister(u);
+            ClearLaser(u);
             try
             {
                 var nm = NuclearOption.Networking.NetworkManagerNuclearOption.i;

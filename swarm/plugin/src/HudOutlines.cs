@@ -123,7 +123,7 @@ namespace TheBloom.Swarm
         private static readonly List<List<Vector3>> merged = new List<List<Vector3>>();
         private static Color mergedCol = Color.red;
         private static bool mergedOn;
-        private sealed class Src { public List<Vector2> Poly = new List<Vector2>(); public Vector2 Min, Max; public float Y; public int Cluster; }
+        private sealed class Src { public List<Vector2> Poly = new List<Vector2>(); public Vector2 Min, Max, Mid; public float Y; public int Cluster; }
         private static readonly List<Src> srcs = new List<Src>();
         private static readonly List<Src> srcPool = new List<Src>();
 
@@ -160,7 +160,9 @@ namespace TheBloom.Swarm
                     foreach (Vector3 v in sh) { s.Poly.Add(new Vector2(v.x + drift.x, v.z + drift.z)); y += v.y; }
                     s.Y = y / sh.Count;
                     s.Min = s.Poly[0]; s.Max = s.Poly[0];
-                    foreach (Vector2 v in s.Poly) { s.Min = Vector2.Min(s.Min, v); s.Max = Vector2.Max(s.Max, v); }
+                    Vector2 mid = Vector2.zero;
+                    foreach (Vector2 v in s.Poly) { s.Min = Vector2.Min(s.Min, v); s.Max = Vector2.Max(s.Max, v); mid += v; }
+                    s.Mid = mid / s.Poly.Count;
                     s.Cluster = srcs.Count;
                     srcs.Add(s);
                 }
@@ -258,8 +260,45 @@ namespace TheBloom.Swarm
                 while (merged.Count <= used) merged.Add(new List<Vector3>());
                 List<Vector3> loop = merged[used++];
                 loop.Clear();
-                foreach (Vector2 q in simp) loop.Add(new Vector3(o.x + q.x * cell, y, o.y + q.y * cell));
+                // Each corner takes the height of the pack cells around it, and long edges are cut into pieces that
+                // do the same, so the outline follows a slope instead of running under the hill or floating off it.
+                float piece = Mathf.Max(60f, cell * 3f);
+                for (int v = 0; v < simp.Count; v++)
+                {
+                    Vector2 a = o + simp[v] * cell, b = o + simp[(v + 1) % simp.Count] * cell;
+                    int cuts = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(a, b) / piece), 1, 40);
+                    for (int c = 0; c < cuts; c++)
+                    {
+                        Vector2 p = Vector2.Lerp(a, b, c / (float)cuts);
+                        loop.Add(new Vector3(p.x, GroundAt(p, HeightAt(root, p, y)), p.y));
+                    }
+                }
             }
+        }
+
+        /// <summary>Ground (or sea) height under a point plus the outline lift; the pack-cell height where nothing is hit.</summary>
+        private static float GroundAt(Vector2 p, float packY)
+        {
+            Vector3 o = Datum.originPosition;
+            float top = packY + o.y + 400f;
+            if (Physics.Raycast(new Vector3(p.x + o.x, top, p.y + o.z), Vector3.down, out RaycastHit h, 1200f, 1 << PhysicsLayers.Statics, QueryTriggerInteraction.Ignore))
+                return Mathf.Max(h.point.y - o.y, 0f) + Lift;
+            return Mathf.Max(packY, Lift);
+        }
+
+        /// <summary>Height of the pack cells near a point (inverse square distance to their centres).</summary>
+        private static float HeightAt(int root, Vector2 p, float fallback)
+        {
+            float ws = 0f, ys = 0f;
+            for (int a = 0; a < srcs.Count; a++)
+            {
+                Src s = srcs[a];
+                if (s.Cluster != root) continue;
+                float d2 = (s.Mid - p).sqrMagnitude + 100f;
+                float w = 1f / (d2 * d2); // sharp falloff: the nearest cells decide
+                ws += w; ys += w * s.Y;
+            }
+            return ws > 0f ? ys / ws : fallback;
         }
 
         private static bool Occ(int comp, int w, int h, int x, int z) => x >= 0 && z >= 0 && x < w && z < h && label[z * w + x] == comp;

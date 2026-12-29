@@ -100,6 +100,7 @@ namespace TheBloom.Swarm
             Nests.Tick(Time.time);
             Prof.Add(Prof.Other, t); t = Prof.Now;
             Waves.Tick();
+            Hivemind.Tick();
             Prof.Add(Prof.Waves, t); t = Prof.Now;
             HudTest.Tick();
             Flood.Tick(Time.deltaTime);
@@ -265,6 +266,7 @@ namespace TheBloom.Swarm
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
+            Hivemind.Bind(cfg, prefix);
             MaxFlocks = cfg.Bind(prefix + "Flock", "MaxFlocks", 16, "Most Skate flocks alive at once. Each flock is one hidden aircraft for the game, so more Skates come in bigger flocks past this.");
 SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm outlines that are not selected join into one outer perimeter; the selected pack shows its own full shape.");
             AIStandInHelp = cfg.Bind(prefix + "Swarm", "AIStandInHelp", true, "Game AI aircraft keep attacking the swarm pack they are lining up on instead of switching packs every few seconds; packs under attack keep their stand-in unit, report their walking speed for aiming, and hold a steadier aim point. Only touches choices between swarm packs.");

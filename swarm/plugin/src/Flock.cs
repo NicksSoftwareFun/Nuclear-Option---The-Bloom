@@ -211,6 +211,22 @@ namespace TheBloom.Swarm
             BloomFx.Clear();
         }
 
+        /// <summary>The whole flock goes back into the hive with no kills (hivemind). Returns the Skates removed.</summary>
+        public static int Absorb(Flock f)
+        {
+            int n = 0;
+            foreach (int i in f.Members)
+            {
+                if (!Alive[i] || FlockId[i] != f.Id) continue;
+                Alive[i] = false;
+                AliveCount--;
+                free.Push(i);
+                n++;
+            }
+            f.Members.Clear(); // the next tick drops the flock and its carrier
+            return n;
+        }
+
         private static void DestroyCarrier(Flock f)
         {
             if (f.Carrier == null) return;
@@ -355,7 +371,7 @@ namespace TheBloom.Swarm
 
         private static void FlyAnchor(Flock f, float dt, float now)
         {
-            float speed = Settings.FlockSpeed.Value;
+            float speed = Settings.FlockSpeed.Value * Hivemind.SpeedFactor;
             if (f.AirTarget != null)
             {
                 // Chase the aircraft: head for it and match its height.
@@ -404,7 +420,7 @@ namespace TheBloom.Swarm
         private static void FlyMembers(Flock f, float dt, float now)
         {
             Quaternion rot = Quaternion.Euler(0f, f.Heading, 0f);
-            float maxSpeed = Settings.FlockSpeed.Value * 1.7f;
+            float maxSpeed = Settings.FlockSpeed.Value * 1.7f * Hivemind.SpeedFactor;
             List<int> m = f.Members;
             Vector3 sum = Vector3.zero;
             for (int k = 0; k < m.Count; k++)

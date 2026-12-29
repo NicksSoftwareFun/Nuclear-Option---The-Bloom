@@ -299,7 +299,8 @@ namespace TheBloom.Swarm
                 if (!pack.StepThisFrame) continue;
                 // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
                 List<int> pm = pack.Members;
-                float boost = pack.ScrambleUntil > now ? Settings.ScrambleBoost.Value : 1f;
+                // Scrambling under fire, or the hivemind's peak of aggression (the larger of the two).
+                float boost = Mathf.Max(pack.ScrambleUntil > now ? Settings.ScrambleBoost.Value : 1f, pack.Garrison ? 1f : Hivemind.SpeedFactor);
                 for (int k = 0; k < pm.Count; k++) if (Mine(pack, pm[k])) { Swarm.Far[pm[k]] = far; Swarm.Boost[pm[k]] = boost; }
                 // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
                 pack.Marching = !UpdatePackMain(pack, now);
@@ -821,7 +822,7 @@ namespace TheBloom.Swarm
                 return;
             }
 
-            float run = Settings.RunSpeed.Value;
+            float run = Settings.RunSpeed.Value * Hivemind.SpeedFactor; // faster during the hivemind's peak
             // Spread-out packs ease off so stragglers can catch up, but never crawl: big merged packs measured
             // cohesion near 0 for minutes and marched at 3 m/s (escal1).
             pack.AnchorSpeed = run * 0.8f * pack.SpeedScale * (pack.Cohesion > 0.5f ? 1f : (pack.Cohesion > 0.2f ? 0.85f : 0.7f));

@@ -65,6 +65,7 @@
     <Reference Include="lib\UnityEngine.UIModule.dll" Private="false" />
     <Reference Include="lib\UnityEngine.AudioModule.dll" Private="false" />
     <Reference Include="lib\UnityEngine.ParticleSystemModule.dll" Private="false" />
+    <Reference Include="lib\UnityEngine.AnimationModule.dll" Private="false" />
     <Reference Include="lib\netstandard.dll" Private="false" />
   </ItemGroup>
 </Project>

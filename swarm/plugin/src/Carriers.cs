@@ -190,6 +190,24 @@ namespace TheBloom.Swarm
             }
         }
 
+        /// <summary>A hidden stand-in that is not a pack's (egg fields): registered, hidden, placed by its owner.</summary>
+        public static Unit SpawnStandIn(Vector3 mapPos, string name, List<Rigidbody> bodies)
+        {
+            UnitDefinition def = PackDefinition();
+            FactionHQ hq = Flocks.BloomHQ();
+            if (def == null || hq == null) return null;
+            try
+            {
+                Spawner sp = NetworkSceneSingleton<Spawner>.i;
+                GroundVehicle v = sp.SpawnVehicle(def.unitPrefab, new GlobalPosition(mapPos), Quaternion.identity, Vector3.zero, hq, name, 0.5f, true, null);
+                if (v == null) return null;
+                Register(v);
+                Hide(v, bodies);
+                return v;
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogError("Stand-in spawn failed: " + ex.Message); return null; }
+        }
+
         private static int quickLosses;
 
         public static void MovePackCarrier(Pack p, float now)

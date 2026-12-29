@@ -68,6 +68,7 @@ namespace TheBloom.Swarm
             Taken++;
             Creep.FeedDisc(c, Mathf.Min(range, 700f), 0.9f);
             Director.PlaceGarrison(c);
+            Hivemind.OnBaseTaken(ab, c);
             Waves.Banner($"The Bloom overran {name}", 7f);
             SwarmPlugin.Log.LogInfo($"OVERRUN {name} at ({c.x:0},{c.z:0}) range {range:0}; bases taken {Taken}");
         }

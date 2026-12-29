@@ -91,6 +91,7 @@ namespace TheBloom.Swarm
             foreach (Transform ch in go.transform) Object.Destroy(ch.gameObject);
             MeshRenderer r = go.GetComponent<MeshRenderer>();
             if (used < pool.Count) pool[used] = r; else pool.Add(r);
+            if (used < poolCol.Count) poolCol[used] = new Color(-1f, -1f, -1f, -1f); // a new piece has no colour yet
             used++;
             return r;
         }

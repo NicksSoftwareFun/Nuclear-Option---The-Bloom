@@ -48,6 +48,7 @@ namespace TheBloom.Swarm
         public static readonly Vector3[] Desired = new Vector3[Capacity];
         public static readonly float[] GroundY = new float[Capacity];
         public static readonly bool[] InWater = new bool[Capacity];
+        public static readonly byte[] Kind = new byte[Capacity]; // 0 Skitter, 1 Riptail
         public static readonly float[] Hp = new float[Capacity];
         public static readonly float[] Yaw = new float[Capacity];
         public static readonly float[] Phase = new float[Capacity];
@@ -168,6 +169,7 @@ namespace TheBloom.Swarm
             Desired[i] = Vector3.zero;
             GroundY[i] = globalPos.y;
             InWater[i] = false;
+            Kind[i] = Riptail.Next ? (byte)1 : (byte)0;
             Hp[i] = Settings.CreatureHitPoints.Value;
             Yaw[i] = Random.Range(0f, 360f);
             Phase[i] = Random.Range(0f, 6.28f);

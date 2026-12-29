@@ -45,6 +45,8 @@ namespace TheBloom.Swarm
             public int GuardSize = 60;      // swarmguardsize: Skates per guard flock
             public int FlockCap;            // swarmflockcap=n: keep this many roaming flocks up at all times once waves run
             public string AirCap;           // swarmaircap=GreatSkate:4+Quillback:6: keep this many full Bloom aircraft up
+            public readonly Dictionary<int, string> Boss = new Dictionary<int, string>(); // swarmboss=Dreadmaw@5+Dreadmaw@9: a boss joins that wave
+            public int[] Riptail;           // swarmriptail=0,1,1,2: Riptail packs from the sea per wave (null: Riptail.PacksFor)
         }
 
         private static Plan plan;
@@ -399,6 +401,10 @@ namespace TheBloom.Swarm
                     case "swarmflocks": p.Flocks = Ints(v); break;
                     case "swarmflocksize": int.TryParse(v, out p.FlockSize); break;
                     case "swarmair": p.Air = v; break;
+                    case "swarmriptail": p.Riptail = Ints(v); break;
+                    case "swarmboss":
+                        foreach (string b in v.Split('+')) { string[] kw = b.Split('@'); if (kw.Length == 2 && int.TryParse(kw[1], out int bw)) p.Boss[bw] = kw[0].StartsWith("Bloom_") ? kw[0] : "Bloom_" + kw[0]; }
+                        break;
                     case "swarmflockcap": p.FlockCap = Mathf.Clamp((int)F(v, 0f), 0, 64); break;
                     case "swarmaircap": p.AirCap = v; break;
                     case "swarmguard": p.Guard = Mathf.Clamp((int)F(v, 0f), 0, 8); break;
@@ -441,9 +447,10 @@ namespace TheBloom.Swarm
 
         public static void Tick()
         {
-            if (!MissionManager.IsRunning || Datum.origin == null) { if (scanned) Reset(); return; }
+            if (!MissionManager.IsRunning || Datum.origin == null) { if (scanned) { Reset(); Bosses.Reset(); } return; }
             if (Assault.Active) return;
             float now = Time.time;
+            Bosses.Tick(now);
             if (!scanned)
             {
                 if (Time.timeSinceLevelLoad < 5f || now < scanAt) return;
@@ -690,6 +697,14 @@ namespace TheBloom.Swarm
                 Flocks.Spawn(fc + new Vector3(Random.Range(-200f, 200f), 150f + 40f * (k / Mathf.Max(1, hives.Count)), Random.Range(-200f, 200f)), fsize);
             }
             string extra = flocks > 0 ? $" and {flocks * fsize} Skates" : "";
+            int ripPacks = plan.Riptail != null ? (plan.Riptail.Length == 0 ? 0 : plan.Riptail[Mathf.Min(Wave - 1, plan.Riptail.Length - 1)]) : Riptail.PacksFor(Wave);
+            if (ripPacks > 0)
+            {
+                int rti = Targets.Nearest(sourcePos, 1e7f, null);
+                int rip = Riptail.Send(sourcePos, rti >= 0 ? Targets.Entries[rti].Pos : sourcePos, ripPacks);
+                if (rip > 0) extra += $" and {rip} Riptails from the sea";
+            }
+            if (plan.Boss.TryGetValue(Wave, out string bossKey) && Bosses.Spawn(bossKey, sourcePos, plan.Source.NetworkHQ)) extra += " and a boss";
             int air = SpawnAir(plan.Air, Wave);
             if (air > 0) extra += $" and {air} flyers";
             Banner($"{WaveLabel()}: {size} Bloom{extra}", 8f);

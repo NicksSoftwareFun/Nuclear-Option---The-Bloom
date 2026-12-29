@@ -28,6 +28,14 @@
     <EmbeddedResource Include="res\Scatter_glow.png" LogicalName="Scatter_glow.png" />
     <EmbeddedResource Include="res\Skitter_albedo.png" LogicalName="Skitter_albedo.png" />
     <EmbeddedResource Include="res\Skitter_glow.png" LogicalName="Skitter_glow.png" />
+    <EmbeddedResource Include="res\riptail_run.bin.gz" LogicalName="riptail_run.bin.gz" />
+    <EmbeddedResource Include="res\riptail_attack.bin.gz" LogicalName="riptail_attack.bin.gz" />
+    <EmbeddedResource Include="res\riptail_flail.bin.gz" LogicalName="riptail_flail.bin.gz" />
+    <EmbeddedResource Include="res\riptail_emerge.bin.gz" LogicalName="riptail_emerge.bin.gz" />
+    <EmbeddedResource Include="res\riptail_strafe.bin.gz" LogicalName="riptail_strafe.bin.gz" />
+    <EmbeddedResource Include="res\riptail_idle.bin.gz" LogicalName="riptail_idle.bin.gz" />
+    <EmbeddedResource Include="res\Riptail_albedo.png" LogicalName="Riptail_albedo.png" />
+    <EmbeddedResource Include="res\Riptail_glow.png" LogicalName="Riptail_glow.png" />
     <EmbeddedResource Include="res\Skate_albedo.png" LogicalName="Skate_albedo.png" />
     <EmbeddedResource Include="res\Skate_glow.png" LogicalName="Skate_glow.png" />
     <EmbeddedResource Include="res\Creep_albedo.png" LogicalName="Creep_albedo.png" />

@@ -28,7 +28,8 @@ namespace TheBloom.Swarm
         // Baked Skitter clips (LOD1 mesh): run while moving, attack while clawing.
         private static Mesh[] run, attack, flail, emerge, strafe, idle;
         public static bool HasEmergeClip => emerge != null;
-        private static Material skin;
+        private static Material skin, skin2; // skin2: the Riptail crowd, drawn from buckets 3nb..6nb
+        private static bool hasKind2;
         private static bool baked;
         public const float ModelScale = 0.42f * Swarm.SizeScale;
         // Instances are sorted by bucket (LOD x animation frame) into one array each frame.
@@ -48,6 +49,36 @@ namespace TheBloom.Swarm
         // km away sees it as large as a close view, so it gets the full model (Nick 12-27).
         private static readonly float[] camZoom = new float[ViewCams.Max];
         public static int DrawnFull, DrawnMid, DrawnFar, Culled;
+
+        // The Riptail crowd: the same six clips with the same frame counts as the Skitter, so one bucket layout serves both.
+        private static List<Mesh> LoadKind2(Shader shader, int want)
+        {
+            try
+            {
+                var all = new List<Mesh>();
+                foreach (string c in new[] { "run", "attack", "flail", "emerge", "strafe", "idle" })
+                {
+                    Mesh[] m = FlockRenderer.LoadFrames("riptail_" + c + ".bin.gz", true);
+                    if (m == null) return null;
+                    all.AddRange(m);
+                }
+                if (all.Count != want) { SwarmPlugin.Log.LogWarning($"Riptail crowd has {all.Count} frames, the Skitter {want}: drawn as Skitters"); return null; }
+                skin2 = new Material(shader) { enableInstancing = true, name = "BloomRiptail" };
+                skin2.SetColor("_BaseColor", Color.white);
+                Texture2D albedo = FlockRenderer.LoadTex("Riptail_albedo.png", false), glowTex = FlockRenderer.LoadTex("Riptail_glow.png", false);
+                if (albedo != null) { skin2.SetTexture("_BaseMap", albedo); skin2.SetTexture("_MainTex", albedo); }
+                Matte(skin2);
+                if (glowTex != null)
+                {
+                    skin2.EnableKeyword("_EMISSION");
+                    skin2.SetTexture("_EmissionMap", glowTex);
+                    skin2.SetColor("_EmissionColor", new Color(1f, 0.35f, 0.2f) * 1.1f);
+                    skin2.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                }
+                return all;
+            }
+            catch (System.Exception ex) { SwarmPlugin.Log.LogError("Riptail mesh load failed: " + ex.Message); return null; }
+        }
 
         public static void Draw()
         {
@@ -328,7 +359,7 @@ namespace TheBloom.Swarm
                     // Fewer distinct frames further out: every 2nd frame for the simpler model, every 4th for the
                     // simplest. Each frame in use is a draw call (8,000 draws at 88k in stress80k5).
                     if (lod == 1) bk -= bk & 1; else if (lod == 2) bk -= bk & 3;
-                    bucketOf[i] = lod * nb + bk;
+                    bucketOf[i] = (hasKind2 && Swarm.Kind[i] == 1 ? 3 * nb : 0) + lod * nb + bk;
                     work[i] = Pose(p, yaw, rx, rz, tumbling, tumble, sz);
                 }
             });
@@ -342,7 +373,7 @@ namespace TheBloom.Swarm
             for (int i = 0; i < hw; i++) { int bb = bucketOf[i]; if (bb >= 0) order[bucketFill[bb]++] = i; }
             Par.For(total, 4096, (a0, a1) => { for (int k = a0; k < a1; k++) sorted[k] = work[order[k]]; });
             int c0 = 0, c1 = 0, c2 = 0;
-            for (int b = 0; b < nbAll; b++) { int lod = b / nb; if (lod == 0) c0 += bucketCount[b]; else if (lod == 1) c1 += bucketCount[b]; else c2 += bucketCount[b]; }
+            for (int b = 0; b < nbAll; b++) { int lod = (b % (3 * nb)) / nb; if (lod == 0) c0 += bucketCount[b]; else if (lod == 1) c1 += bucketCount[b]; else c2 += bucketCount[b]; }
             l.Full = c0; l.Mid = c1; l.Far = c2; l.Total = total;
             l.Frame = frame;
         }
@@ -363,29 +394,35 @@ namespace TheBloom.Swarm
             // Performance/CrowdShadowProxy: the full models cast no shadows themselves. Their shadows come from the simpler
             // model, one draw for every four animation frames, which cuts the shadow draw calls to a quarter.
             bool proxy = Settings.CrowdShadowProxy != null && Settings.CrowdShadowProxy.Value;
-            var rpNear = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = proxy ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true };
-            var rpFar = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
-            for (int b = 0; b < nbAll; b++)
+            int kinds = hasKind2 ? 2 : 1;
+            for (int kind = 0; kind < kinds; kind++)
             {
-                int c = bucketCount[b];
-                if (c == 0) continue;
-                Mesh mesh = bucketMesh[b];
-                int st0 = bucketStart[b];
-                for (int st = 0; st < c; st += Batch)
-                    Graphics.RenderMeshInstanced(b < nb ? rpNear : rpFar, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
-            }
-            if (!proxy) return;
-            var rpShadow = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.ShadowsOnly, receiveShadows = false };
-            for (int g = 0; g < nb; g += 4)
-            {
-                // The list is sorted by bucket, so the four frames of a group lie next to each other.
-                int c = 0;
-                for (int b = g; b < g + 4 && b < nb; b++) c += bucketCount[b];
-                if (c == 0) continue;
-                Mesh mesh = bucketMesh[nb + g];
-                int st0 = bucketStart[g];
-                for (int st = 0; st < c; st += Batch)
-                    Graphics.RenderMeshInstanced(rpShadow, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
+                Material mat = kind == 0 ? skin : skin2;
+                int k0 = kind * 3 * nb;
+                var rpNear = new RenderParams(mat) { worldBounds = bounds, shadowCastingMode = proxy ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true };
+                var rpFar = new RenderParams(mat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
+                for (int b = k0; b < k0 + 3 * nb; b++)
+                {
+                    int c = bucketCount[b];
+                    if (c == 0) continue;
+                    Mesh mesh = bucketMesh[b];
+                    int st0 = bucketStart[b];
+                    for (int st = 0; st < c; st += Batch)
+                        Graphics.RenderMeshInstanced(b < k0 + nb ? rpNear : rpFar, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
+                }
+                if (!proxy) continue;
+                var rpShadow = new RenderParams(mat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.ShadowsOnly, receiveShadows = false };
+                for (int g = 0; g < nb; g += 4)
+                {
+                    // The list is sorted by bucket, so the four frames of a group lie next to each other.
+                    int c = 0;
+                    for (int b = g; b < g + 4 && b < nb; b++) c += bucketCount[k0 + b];
+                    if (c == 0) continue;
+                    Mesh mesh = bucketMesh[k0 + nb + g];
+                    int st0 = bucketStart[k0 + g];
+                    for (int st = 0; st < c; st += Batch)
+                        Graphics.RenderMeshInstanced(rpShadow, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
+                }
             }
         }
 
@@ -544,9 +581,18 @@ namespace TheBloom.Swarm
                     if (idle != null) all.AddRange(idle);
                     nb = all.Count;
                     Mesh[] mid = MeshLod.Simplify(all, 22f), far = MeshLod.Simplify(all, 9f); // finer than before (14/6) so the switch shows less
-                    bucketMesh = new Mesh[nb * 3];
+                    List<Mesh> rip = LoadKind2(shader, nb);
+                    hasKind2 = rip != null;
+                    bucketMesh = new Mesh[nb * (hasKind2 ? 6 : 3)];
                     for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
-                    bucketFill = new int[nb * 3];
+                    if (hasKind2)
+                    {
+                        Mesh[] rmid = MeshLod.Simplify(rip, 22f), rfar = MeshLod.Simplify(rip, 9f);
+                        for (int b = 0; b < nb; b++) { bucketMesh[3 * nb + b] = rip[b]; bucketMesh[4 * nb + b] = rmid[b]; bucketMesh[5 * nb + b] = rfar[b]; }
+                        foreach (Mesh fm in rip) fm.UploadMeshData(true);
+                        SwarmPlugin.Log.LogInfo($"Riptail crowd: {rip[0].vertexCount} verts, {nb} frames");
+                    }
+                    bucketFill = new int[bucketMesh.Length];
                     SwarmPlugin.Log.LogInfo($"Swarm mesh normals repaired: {MeshLod.Fixed}");
                     SwarmPlugin.Log.LogInfo($"Swarm LODs: {all[0].vertexCount} / {mid[0].vertexCount} / {far[0].vertexCount} verts, {all[0].triangles.Length / 3} / {mid[0].triangles.Length / 3} / {far[0].triangles.Length / 3} triangles");
                     foreach (Mesh fm in all) fm.UploadMeshData(true); // the CPU copy was only needed for the simpler models

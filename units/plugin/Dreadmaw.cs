@@ -150,7 +150,7 @@ namespace TheBloom
 
         private static void Prefix(GroundVehicle __instance)
         {
-            if (Dreadmaw.All.Count == 0 || __instance.disabled || !Plugin.Is(__instance, Dreadmaw.Key)) return;
+            if (__instance.disabled || !Plugin.Is(__instance, Dreadmaw.Key)) return;
             ref var f = ref jobs(__instance);
             if (f.IsCreated) f.Ref().underwater = default;
         }

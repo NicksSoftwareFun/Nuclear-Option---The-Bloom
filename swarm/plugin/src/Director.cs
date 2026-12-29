@@ -742,7 +742,7 @@ namespace TheBloom.Swarm
             Vector3 d = point - Swarm.Pos[i];
             d.y = 0f;
             float dist = d.magnitude;
-            if (Swarm.InWater[i]) maxSpeed *= Settings.SwimSpeedFactor.Value;
+            if (Swarm.InWater[i]) maxSpeed *= Swarm.Kind[i] == 1 ? Riptail.SwimFactor : Settings.SwimSpeedFactor.Value;
             maxSpeed *= Swarm.Boost[i];
             if (dist < 0.25f) return follow;
             float speed = Mathf.Min(maxSpeed, dist * 1.4f + follow.magnitude);

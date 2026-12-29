@@ -76,6 +76,8 @@ namespace TheBloom.Swarm
         private static double Ns(ProfilerRecorder r) => r.Valid && r.LastValue > 0 ? r.LastValue * 1e-6 : 0.0;
 
         public static long Now => Stopwatch.GetTimestamp();
+        /// <summary>Time in the plugin's OnGUI: its own drawing, and waiting there for the background step.</summary>
+        public static long GuiTicks, GuiJoinTicks;
 
         // Fixed steps run before Update; the time from the first one to Update is the whole fixed loop (scripts + physics).
         private static bool inFixed;
@@ -195,6 +197,11 @@ namespace TheBloom.Swarm
             CreepRenderer.BuildBgTicks = 0;
             sb.Append($" scatterBg={TheBloom.Swarm.Scatter.RebuildBgTicks * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
             TheBloom.Swarm.Scatter.RebuildBgTicks = 0;
+            {
+                double f = 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames);
+                sb.Append($" | hud: gui={GuiTicks * f:0.00} guiJoin={GuiJoinTicks * f:0.00} outlines={HudOutlines.DrawTicks * f:0.00} lines={HudOutlines.LinesDrawn / System.Math.Max(1, frames)}");
+                GuiTicks = GuiJoinTicks = 0; HudOutlines.DrawTicks = 0; HudOutlines.LinesDrawn = 0;
+            }
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

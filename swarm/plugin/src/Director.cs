@@ -50,6 +50,9 @@ namespace TheBloom.Swarm
         public float NextWander, LastFight = -1e9f;
         // A member died to fire: the pack scrambles faster until then (Nick 12-28 20:17).
         public float ScrambleUntil;
+        // Living bridges: the bridge this pack is building and waiting at, and the one its route goes over.
+        public BridgeSite BridgeSite, ViaSite;
+        public int BridgeEnd;
     }
 
     /// <summary>
@@ -153,6 +156,7 @@ namespace TheBloom.Swarm
                 }
             }
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
+            LivingBridges.Tick(dt, now);
             int gc = 0, gn = 0;
             foreach (Pack gp in Packs) if (gp.Garrison) { gc++; gn += gp.Members.Count; }
             GarrisonCount = gc; GarrisonCreatures = gn;
@@ -501,6 +505,11 @@ namespace TheBloom.Swarm
                 }
             }
 
+            // Living bridges: a route over a bridge that has since lost a body is planned again (the pack then helps
+            // refill it); a pack feeding a bridge sends creatures out, and moves on over it once it is finished.
+            if (pack.ViaSite != null && !pack.ViaSite.Complete) { pack.ViaSite = null; Replan(pack, pack.RouteGoal, now); }
+            if (pack.BridgeSite != null && LivingBridges.PackThink(pack, now)) { pack.BridgeSite = null; Replan(pack, pack.RouteGoal, now); }
+
             // Expire the give-up list.
             if (pack.SkipUntil.Count > 0)
             {
@@ -719,6 +728,8 @@ namespace TheBloom.Swarm
             if (now < pack.DetourUntil && pack.Route != null && Flat(goal - pack.Centroid) > 700f) return;
             Roads.Use(pack.Route, -1);
             pack.Route = Roads.Build(pack.Centroid, goal);
+            Route living = LivingBridges.Plan(pack, pack.Centroid, goal, pack.Route, now);
+            if (living != null) pack.Route = living;
             Roads.Use(pack.Route, 1);
             pack.RouteGoal = goal;
             pack.LastRouteTime = now;

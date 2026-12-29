@@ -124,6 +124,7 @@ namespace TheBloom.Swarm
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             long tp = Prof.Now;
             SwarmRenderer.Draw();
+            LivingBridges.Draw();
             Prof.Add(Prof.CrowdDraw, tp); tp = Prof.Now;
             FlockRenderer.Draw();
             Prof.Add(Prof.FlockDraw, tp); tp = Prof.Now;
@@ -200,6 +201,9 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> CreatureRadius;
         public static ConfigEntry<float> RibbonWidth;
         public static ConfigEntry<float> BridgeRibbonWidth;
+        public static ConfigEntry<bool> BridgesEnabled;
+        public static ConfigEntry<float> BridgeMaxSpan, BridgeMinSpan, BridgeSlotSpacing, BridgeCollapseShare, BridgeBuildersPerSecond, BridgeRebuildDelay;
+        public static ConfigEntry<int> BridgeRows, BridgeMaxSites;
         public static ConfigEntry<float> RoutePenalty;
         public static ConfigEntry<int> SolverPasses;
 
@@ -321,6 +325,15 @@ SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm o
             CreatureRadius = cfg.Bind(prefix + "Movement", "CreatureRadius", 0.9f, "Sphere radius used for crowd spacing, m.");
             RibbonWidth = cfg.Bind(prefix + "Movement", "RibbonWidth", 12f, "Width of a pack's column along a road, m.");
             BridgeRibbonWidth = cfg.Bind(prefix + "Movement", "BridgeRibbonWidth", 5f, "Column width on bridges, m.");
+            BridgesEnabled = cfg.Bind(prefix + "Bridges", "Enabled", true, "Packs build living bridges out of their own bodies over water that roads only get round with a long detour, and over destroyed road bridges.");
+            BridgeMaxSpan = cfg.Bind(prefix + "Bridges", "MaxSpan", 450f, "Widest water a living bridge spans, m.");
+            BridgeMinSpan = cfg.Bind(prefix + "Bridges", "MinSpan", 30f, "Narrower water than this is just swum, m.");
+            BridgeRows = cfg.Bind(prefix + "Bridges", "Rows", 3, "Creatures side by side across a living bridge.");
+            BridgeSlotSpacing = cfg.Bind(prefix + "Bridges", "Spacing", 4.5f, "Metres between bodies along a living bridge (a creature is about 10 m long, so they overlap).");
+            BridgeCollapseShare = cfg.Bind(prefix + "Bridges", "CollapseShare", 0.25f, "Share of a living bridge's bodies that must be killed before it collapses and everything in it and on it drowns.");
+            BridgeBuildersPerSecond = cfg.Bind(prefix + "Bridges", "BuildersPerSecond", 10f, "Creatures a waiting pack sends out into its bridge each second.");
+            BridgeRebuildDelay = cfg.Bind(prefix + "Bridges", "RebuildDelay", 20f, "Seconds after a collapse before the swarm starts the bridge again.");
+            BridgeMaxSites = cfg.Bind(prefix + "Bridges", "MaxBridges", 6, "Most living bridges (built or being built) at once.");
             RoutePenalty = cfg.Bind(prefix + "Movement", "RoutePenalty", 0.12f, "Extra route cost per pack already on a road, so packs spread over parallel roads.");
             SolverPasses = cfg.Bind(prefix + "Movement", "SolverPasses", 3, "Crowd spacing passes per frame.");
 

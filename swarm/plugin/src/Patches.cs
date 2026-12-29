@@ -39,7 +39,7 @@ namespace TheBloom.Swarm
         {
             if (info == null) return true;
             bool flyers = Flocks.AliveCount > 0;
-            if (!Swarm.HasBounds && !flyers) return true;
+            if (!Swarm.HasBounds && !flyers && !LivingBridges.Any) return true;
             Vector3 start = __instance.position.AsVector3();
             Vector3 seg = __instance.velocity * (1.5f * deltaTime);
 
@@ -56,6 +56,27 @@ namespace TheBloom.Swarm
             int idx = Swarm.HasBounds ? Swarm.RaycastSegment(start, seg, out t) : -1;
             if (fly >= 0 && (idx < 0 || tf < t)) { idx = -1; t = tf; }
             else fly = -1;
+            // Bodies in living bridges, and creatures on their way out to them.
+            if (LivingBridges.Any && LivingBridges.RaycastSegment(start, seg, out float tb, out BridgeSite bSite, out int bSlot, out Crawler bCrawler)
+                && ((idx < 0 && fly < 0) || tb < t))
+            {
+                Vector3 bHit = start + seg * tb;
+                // Water does not shield the bodies: they float in it with their backs out.
+                if (Physics.Linecast(start + Datum.originPosition, bHit + Datum.originPosition, occluders & ~(1 << Terrain.WaterLayer), QueryTriggerInteraction.Ignore)) return true;
+                BloomFx.Blood(bHit + Datum.originPosition, Vector3.up, Vector3.zero, __instance.velocity, Swarm.SizeScale * 0.6f);
+                if (!visualOnly)
+                {
+                    float bmv = Mathf.Max(info.muzzleVelocity, 1f);
+                    float bdmg = info.pierceDamage * __instance.velocity.sqrMagnitude / (bmv * bmv) / Mathf.Max(0.01f, Settings.PierceTolerance.Value)
+                               + info.blastDamage / Mathf.Max(0.01f, Settings.BlastTolerance.Value);
+                    if (LivingBridges.Damage(bSite, bSlot, bCrawler, bdmg)) Swarm.KilledByBullets++;
+                    if (info.blastDamage >= 0.3f) SwarmBlast.Apply(info.blastDamage, bHit, false);
+                }
+                __instance.position = new GlobalPosition(bHit);
+                __instance.impacted = true;
+                __instance.active = false;
+                return false;
+            }
             if (idx < 0 && fly < 0) return true;
 
             Vector3 origin = Datum.originPosition;
@@ -101,7 +122,7 @@ namespace TheBloom.Swarm
     {
         private static void Postfix(float blastYield, Vector3 blastPosition)
         {
-            if (!Swarm.HasBounds && Flocks.AliveCount == 0) return;
+            if (!Swarm.HasBounds && Flocks.AliveCount == 0 && !LivingBridges.Any) return;
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             long t0 = Prof.Now;
             SwarmBlast.Apply(blastYield, blastPosition - Datum.originPosition, true);
@@ -140,6 +161,8 @@ namespace TheBloom.Swarm
         {
             if (yield <= 0f) return;
             int flyKills = Flocks.ApplyBlast(yield, center);
+            int bridgeKills = LivingBridges.ApplyBlast(yield, center);
+            Swarm.KilledByBlast += bridgeKills;
             if (!Swarm.HasBounds) return;
             float p = Mathf.Pow(yield, 0.3333f);
             float range = 20f * p;

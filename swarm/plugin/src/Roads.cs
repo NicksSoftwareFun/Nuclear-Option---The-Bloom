@@ -101,6 +101,12 @@ namespace TheBloom.Swarm
             ExtraDecks.Add(line);
             deckNet = null;
         }
+
+        /// <summary>Takes away a deck added with AddDeck (a living bridge lost a body).</summary>
+        public static void RemoveDeck(Vector3[] line)
+        {
+            if (ExtraDecks.Remove(line)) deckNet = null;
+        }
         private static readonly Dictionary<long, List<int>> deckCells = new Dictionary<long, List<int>>();
         private static long Cell(float x, float z) => ((long)Mathf.FloorToInt(x / 50f) << 32) ^ (uint)Mathf.FloorToInt(z / 50f);
 

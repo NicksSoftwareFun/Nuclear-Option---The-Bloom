@@ -1,0 +1,850 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace TheBloom.Swarm
+{
+    /// <summary>One living bridge: a water gap between two banks that swarm creatures span with their bodies.</summary>
+    internal sealed class BridgeSite
+    {
+        public int Id;
+        public Vector3 A, B;          // global, the last land point on each bank
+        public Vector3 Dir, Right;    // flat unit vectors, A to B and to its right
+        public float Span, WaterY, DeckY, BodyY;
+        public Vector3 BMin, BMax;    // bounds of the bodies, for hit tests
+        public int Rows, Along, Total;
+        public Vector3[] SlotPos;
+        public float[] SlotS, SlotYaw, SlotPitch, SlotRoll, Hp;
+        public byte[] Slot;           // Empty, Frozen or Hole
+        public bool[] Reserved;
+        public int Filled, Holes, Crawling;
+        public bool Complete, Removed;
+        public Vector3[] DeckLine;
+        public float RestUntil, LastUsed, Born;
+        public bool FromRoadBridge;
+        public int Collapses;
+
+        public const byte Empty = 0, Frozen = 2, Hole = 4;
+
+        public Vector3 End(int e) => e == 0 ? A : B;
+        public int Missing => Total - Filled;
+    }
+
+    /// <summary>A creature that has left its pack and is crawling or swimming out to its place in a bridge.</summary>
+    internal sealed class Crawler
+    {
+        public BridgeSite Site;
+        public int Slot, End;
+        public Vector3 Pos;
+        public float U;          // distance out along the bridge from its end
+        public bool OnLine;      // reached the end and is now going out along the bridge
+        public float Hp, Phase, Yaw, Born;
+    }
+
+    /// <summary>
+    /// Living bridges (Nick 12-29 19:23, like fire ants): when a pack's way to its goal crosses water that roads only
+    /// get round with a long detour, the pack builds a bridge out of its own bodies between two banks. Creatures leave
+    /// the pack one by one, swim out to their place and freeze. A frozen creature takes no actions and does not count
+    /// towards the creature cap, but it can be shot. Once every place is filled the bridge is a deck the rest of the
+    /// swarm walks over. Any body killed opens a hole: the deck is gone until a new creature fills it. When a quarter
+    /// of the bridge has been killed (cfg Bridges/CollapseShare, Nick 19:25) the whole thing collapses, and every
+    /// creature in it and on it sinks and dies.
+    /// </summary>
+    internal static class LivingBridges
+    {
+        public static readonly List<BridgeSite> Sites = new List<BridgeSite>();
+        private static readonly List<Crawler> crawlers = new List<Crawler>();
+        private static int nextId = 1;
+        public static int KilledInBridges, CollapseKills, BridgesBuilt, BridgesCollapsed;
+
+        private const float ProbeStep = 10f;
+        private const float RowGap = 3.3f;   // m between body rows across the bridge
+        private const float CrawlerTimeout = 150f;
+
+        public static bool Any => Sites.Count > 0;
+        public static int FrozenCount { get { int n = 0; foreach (BridgeSite s in Sites) n += s.Filled; return n; } }
+        public static int CrawlerCount => crawlers.Count;
+        public static int CompleteCount { get { int n = 0; foreach (BridgeSite s in Sites) if (s.Complete) n++; return n; } }
+
+        private static bool On => Settings.BridgesEnabled != null && Settings.BridgesEnabled.Value;
+
+        public static void Clear()
+        {
+            foreach (BridgeSite s in Sites) RemoveDeck(s);
+            Sites.Clear();
+            crawlers.Clear();
+            sinkers.Clear();
+            probeCache.Clear();
+            pendingRoads.Clear();
+            KilledInBridges = CollapseKills = BridgesBuilt = BridgesCollapsed = 0;
+        }
+
+        // ---------------------------------------------------------------- finding gaps
+
+        private struct Gap
+        {
+            public bool Found;
+            public Vector3 A, B;
+            public float WaterY, Span;
+        }
+
+        private struct CacheEntry { public Gap Gap; public float Until; }
+        private static readonly Dictionary<long, CacheEntry> probeCache = new Dictionary<long, CacheEntry>();
+        private static float nextProbe;
+        public static int ProbeCount;
+        private static readonly RaycastHit[] hit1 = new RaycastHit[1];
+
+        private static long CacheKey(Vector3 a, Vector3 b)
+        {
+            int ax = Mathf.FloorToInt(a.x / 400f), az = Mathf.FloorToInt(a.z / 400f);
+            int bx = Mathf.FloorToInt(b.x / 400f), bz = Mathf.FloorToInt(b.z / 400f);
+            unchecked { return ((long)(ax & 0xFFFF) << 48) | ((long)(az & 0xFFFF) << 32) | ((long)(bx & 0xFFFF) << 16) | (long)(bz & 0xFFFF); }
+        }
+
+        /// <summary>Main thread. Land (false) or water (true) straight down at g, and the surface height.</summary>
+        private static bool Wet(Vector3 g, out float y)
+        {
+            Vector3 o = Datum.originPosition;
+            int mask = (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer);
+            if (Physics.RaycastNonAlloc(new Vector3(g.x + o.x, 5000f, g.z + o.z), Vector3.down, hit1, 10000f, mask, QueryTriggerInteraction.Ignore) > 0)
+            {
+                y = hit1[0].point.y - o.y;
+                Collider c = hit1[0].collider;
+                if (c != null && c.gameObject.layer == Terrain.WaterLayer) return true;
+                if (y < 0.4f) { y = 0f; return true; } // the sea floor under the open sea (the sea has no collider)
+                return false;
+            }
+            y = 0f;
+            return true;
+        }
+
+        /// <summary>The first water gap along a to b that has land on both sides and fits the span limits.</summary>
+        private static Gap FindGap(Vector3 a, Vector3 b, float maxLen)
+        {
+            var g = new Gap();
+            Vector3 d = b - a; d.y = 0f;
+            float len = Mathf.Min(d.magnitude, maxLen);
+            if (len < 10f) return g;
+            Vector3 dir = d.normalized;
+            float minSpan = Settings.BridgeMinSpan.Value, maxSpan = Settings.BridgeMaxSpan.Value;
+            bool haveLand = false, inWater = false;
+            Vector3 lastLand = a;
+            float lastLandY = 0f, waterY = float.MinValue;
+            int steps = Mathf.CeilToInt(len / ProbeStep);
+            for (int k = 0; k <= steps; k++)
+            {
+                Vector3 p = a + dir * Mathf.Min(len, k * ProbeStep);
+                bool wet = Wet(p, out float y);
+                if (!wet)
+                {
+                    if (inWater && haveLand)
+                    {
+                        float span = Flat(p - lastLand);
+                        if (span > maxSpan) return g; // too wide to bridge: the swarm swims or takes the road
+                        // Banks must not tower over the water (a cliff top is no place to start a bridge).
+                        if (span >= minSpan && lastLandY - waterY < 25f && y - waterY < 25f)
+                        {
+                            g.Found = true;
+                            g.A = new Vector3(lastLand.x, lastLandY, lastLand.z);
+                            g.B = new Vector3(p.x, y, p.z);
+                            g.WaterY = Mathf.Max(0f, waterY);
+                            g.Span = span;
+                            return g;
+                        }
+                    }
+                    haveLand = true;
+                    inWater = false;
+                    lastLand = p;
+                    lastLandY = y;
+                    waterY = float.MinValue;
+                }
+                else
+                {
+                    inWater = true;
+                    if (y > waterY) waterY = y;
+                }
+            }
+            return g;
+        }
+
+        /// <summary>The gap on a to b, then the narrowest crossing of the same water within a few hundred metres to either side.</summary>
+        private static Gap Probe(Vector3 a, Vector3 b)
+        {
+            // Only the first 3 km: a gap further on is found when the pack gets nearer.
+            Gap g = FindGap(a, b, 3000f);
+            if (!g.Found) return g;
+            Vector3 dir = g.B - g.A; dir.y = 0f; dir.Normalize();
+            Vector3 right = new Vector3(dir.z, 0f, -dir.x);
+            for (int o = -3; o <= 3; o++)
+            {
+                if (o == 0) continue;
+                Vector3 off = right * (o * 80f);
+                Gap t = FindGap(g.A - dir * 150f + off, g.B + dir * 150f + off, g.Span + 300f);
+                if (t.Found && t.Span < g.Span * 0.92f) g = t;
+            }
+            return g;
+        }
+
+        /// <summary>Cached probe of the straight line start to goal. False when the probe budget for now is spent.</summary>
+        private static bool TryGap(Vector3 start, Vector3 goal, float now, out Gap gap)
+        {
+            long key = CacheKey(start, goal);
+            if (probeCache.TryGetValue(key, out CacheEntry e) && now < e.Until) { gap = e.Gap; return true; }
+            gap = default;
+            if (now < nextProbe) return false;
+            nextProbe = now + 0.5f;
+            gap = Probe(start, goal);
+            ProbeCount++;
+            if (probeCache.Count > 4000) probeCache.Clear();
+            probeCache[key] = new CacheEntry { Gap = gap, Until = now + (gap.Found ? 240f : 120f) };
+            return true;
+        }
+
+        // ---------------------------------------------------------------- sites
+
+        private static BridgeSite SiteNear(Vector3 a, Vector3 b, float range)
+        {
+            foreach (BridgeSite s in Sites)
+            {
+                if (s.Removed) continue;
+                bool same = Flat(s.A - a) < range && Flat(s.B - b) < range;
+                bool swapped = Flat(s.A - b) < range && Flat(s.B - a) < range;
+                if (same || swapped) return s;
+            }
+            return null;
+        }
+
+        private static BridgeSite MakeSite(Gap g, float now, bool fromRoad)
+        {
+            if (Sites.Count >= Settings.BridgeMaxSites.Value)
+            {
+                // Make room: drop an empty, unused site.
+                BridgeSite old = null;
+                foreach (BridgeSite s in Sites) if (s.Filled == 0 && s.Crawling == 0 && (old == null || s.LastUsed < old.LastUsed)) old = s;
+                if (old == null) return null;
+                RemoveSite(old);
+            }
+            var site = new BridgeSite { Id = nextId++, A = g.A, B = g.B, WaterY = g.WaterY, Born = now, LastUsed = now, FromRoadBridge = fromRoad };
+            Vector3 d = g.B - g.A; d.y = 0f;
+            site.Span = d.magnitude;
+            site.Dir = d / Mathf.Max(0.01f, site.Span);
+            site.Right = new Vector3(site.Dir.z, 0f, -site.Dir.x);
+            // Bodies float mostly under the surface with their backs out; walkers go along their backs.
+            site.BodyY = site.WaterY - Swarm.BodyHeight * 0.45f;
+            site.DeckY = site.WaterY + Swarm.BodyHeight * 0.5f;
+            site.Rows = Mathf.Clamp(Settings.BridgeRows.Value, 1, 6);
+            float spacing = Mathf.Max(1.5f, Settings.BridgeSlotSpacing.Value);
+            site.Along = Mathf.Max(2, Mathf.CeilToInt(site.Span / spacing));
+            site.Total = site.Along * site.Rows;
+            int n = site.Total;
+            site.SlotPos = new Vector3[n]; site.SlotS = new float[n]; site.SlotYaw = new float[n]; site.SlotPitch = new float[n]; site.SlotRoll = new float[n];
+            site.Hp = new float[n]; site.Slot = new byte[n]; site.Reserved = new bool[n];
+            float dirYaw = Mathf.Atan2(site.Dir.x, site.Dir.z) * Mathf.Rad2Deg;
+            var rnd = new System.Random(site.Id * 7919 + 17);
+            Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
+            for (int a = 0; a < site.Along; a++)
+                for (int r = 0; r < site.Rows; r++)
+                {
+                    int k = a * site.Rows + r;
+                    float s = (a + 0.5f) * site.Span / site.Along;
+                    float lat = (r - (site.Rows - 1) * 0.5f) * RowGap + ((float)rnd.NextDouble() - 0.5f) * 0.8f;
+                    Vector3 p = site.A + site.Dir * s + site.Right * lat;
+                    p.y = site.BodyY;
+                    site.SlotPos[k] = p;
+                    site.SlotS[k] = s;
+                    // Heads and tails alternate so neighbours lock together; each body lies a little askew.
+                    site.SlotYaw[k] = dirYaw + (((a + r) & 1) == 0 ? 0f : 180f) + ((float)rnd.NextDouble() - 0.5f) * 50f;
+                    site.SlotPitch[k] = ((float)rnd.NextDouble() - 0.5f) * 14f;
+                    site.SlotRoll[k] = ((float)rnd.NextDouble() - 0.5f) * 24f;
+                    mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
+                }
+            site.BMin = mn - new Vector3(6f, 3f, 6f);
+            site.BMax = mx + new Vector3(6f, Swarm.BodyHeight + 4f, 6f);
+            // Walkers ramp from the bank down onto the first bodies and back up onto the far bank.
+            float s0 = site.SlotS[0], s1 = site.SlotS[n - 1];
+            site.DeckLine = new[]
+            {
+                site.A,
+                new Vector3(site.A.x, site.DeckY, site.A.z) + site.Dir * s0,
+                new Vector3(site.A.x, site.DeckY, site.A.z) + site.Dir * s1,
+                site.B,
+            };
+            Sites.Add(site);
+            SwarmPlugin.Log.LogInfo($"BRIDGE site {site.Id} at ({site.A.x:0},{site.A.z:0}) to ({site.B.x:0},{site.B.z:0}): span {site.Span:0} m, water {site.WaterY:0.0} m, {site.Total} creatures{(fromRoad ? ", replaces a destroyed road bridge" : "")}");
+            BloomLog.Add($"Living bridge started: {site.Span:0} m, needs {site.Total} creatures");
+            return site;
+        }
+
+        private static void RemoveSite(BridgeSite s)
+        {
+            RemoveDeck(s);
+            s.Removed = true;
+            for (int k = crawlers.Count - 1; k >= 0; k--) if (crawlers[k].Site == s) crawlers.RemoveAt(k);
+            Sites.Remove(s);
+        }
+
+        private static bool deckOn(BridgeSite s) => s.DeckLine != null && Roads.ExtraDecks.Contains(s.DeckLine);
+
+        private static void AddDeck(BridgeSite s)
+        {
+            if (deckOn(s)) return;
+            Swarm.Join();
+            Roads.AddDeck(s.DeckLine);
+        }
+
+        private static void RemoveDeck(BridgeSite s)
+        {
+            if (!deckOn(s)) return;
+            Swarm.Join();
+            Roads.RemoveDeck(s.DeckLine);
+        }
+
+        // ---------------------------------------------------------------- routing
+
+        /// <summary>
+        /// Called by every pack replan. Returns a route that uses a living bridge (complete: over it; still building:
+        /// to its near end, where the pack gives creatures to it), or null to keep the ordinary route.
+        /// </summary>
+        public static Route Plan(Pack pack, Vector3 start, Vector3 goal, Route ordinary, float now)
+        {
+            pack.BridgeSite = null;
+            pack.ViaSite = null;
+            if (!On || pack.Garrison || ordinary == null) return null;
+            float direct = Flat(goal - start);
+            if (direct < 300f) return null;
+
+            // Only look for water when the ordinary way is a straight line (no road helps, so it may swim) or a road
+            // detour much longer than the straight line. A road about as long as the straight line needs no bridge.
+            bool straight = ordinary.Roads.Count == 0;
+            bool suspicious = straight || ordinary.Length > direct * 1.3f;
+            Gap gap = default;
+            bool known = suspicious && TryGap(start, goal, now, out gap);
+            float swimPenalty = 1f / Mathf.Max(0.1f, Settings.SwimSpeedFactor.Value) - 1f;
+            float current = ordinary.Length;
+            if (straight && known && gap.Found) current += gap.Span * swimPenalty;
+
+            BridgeSite best = null;
+            int bestEnd = 0;
+            float bestCost = current * 0.9f;
+            foreach (BridgeSite s in Sites)
+            {
+                if (s.Removed) continue;
+                int e = Flat(start - s.A) <= Flat(start - s.B) ? 0 : 1;
+                Vector3 near = s.End(e), far = s.End(1 - e);
+                if (Flat(far - goal) >= Flat(near - goal)) continue; // crossing it leads away from the goal
+                float cost = Flat(start - near) + s.Span + Flat(far - goal);
+                if (!s.Complete) cost += s.Missing * 0.5f; // a little for the wait while it is finished
+                // A straight way that runs across this bridge's water would swim it.
+                float against = bestCost;
+                if (straight && !(known && gap.Found) && Crosses(s, start, goal)) against = Mathf.Min(current, bestCost) + s.Span * swimPenalty * 0.9f;
+                if (cost < against) { bestCost = cost; best = s; bestEnd = e; }
+            }
+            if (best == null && known && gap.Found)
+            {
+                float via = Flat(start - gap.A) + gap.Span + Flat(gap.B - goal);
+                if (via < current * 0.85f && pack.Members.Count >= 10)
+                {
+                    best = SiteNear(gap.A, gap.B, 300f) ?? MakeSite(gap, now, false);
+                    if (best != null) bestEnd = Flat(start - best.A) <= Flat(start - best.B) ? 0 : 1;
+                }
+            }
+            if (best == null) return null;
+            best.LastUsed = now;
+
+            Vector3 nearEnd = best.End(bestEnd), farEnd = best.End(1 - bestEnd);
+            Vector3 dirOut = bestEnd == 0 ? best.Dir : -best.Dir;
+            if (!best.Complete)
+            {
+                // Wait on the bank, a little back from the water, and feed the bridge.
+                pack.BridgeSite = best;
+                pack.BridgeEnd = bestEnd;
+                return Roads.Build(start, nearEnd - dirOut * 20f);
+            }
+            pack.ViaSite = best;
+            Route r1 = Roads.Build(start, nearEnd - dirOut * 10f);
+            Route r2 = Roads.Build(farEnd + dirOut * 10f, goal);
+            var r = new Route();
+            for (int k = 0; k < r1.Points.Count; k++) r.Add(r1.Points[k], r1.Bridge[k]);
+            Vector3[] line = best.DeckLine;
+            if (bestEnd == 0) for (int k = 0; k < line.Length; k++) r.Add(line[k], true);
+            else for (int k = line.Length - 1; k >= 0; k--) r.Add(line[k], true);
+            for (int k = 0; k < r2.Points.Count; k++) r.Add(r2.Points[k], r2.Bridge[k]);
+            r.Roads.AddRange(r1.Roads);
+            r.Roads.AddRange(r2.Roads);
+            return r;
+        }
+
+        /// <summary>True when the straight line a to b goes from one bank of the site's water to the other, near the site.</summary>
+        private static bool Crosses(BridgeSite s, Vector3 a, Vector3 b)
+        {
+            Vector3 ra = a - s.A, rb = b - s.A;
+            float ua = ra.x * s.Dir.x + ra.z * s.Dir.z, ub = rb.x * s.Dir.x + rb.z * s.Dir.z;
+            if (!((ua < s.Span * 0.5f) ^ (ub < s.Span * 0.5f))) return false;
+            float t = (s.Span * 0.5f - ua) / (ub - ua);
+            Vector3 x = ra + (rb - ra) * t;
+            float side = x.x * s.Right.x + x.z * s.Right.z;
+            return Mathf.Abs(side) < s.Span * 0.5f + 300f;
+        }
+
+        /// <summary>
+        /// Once a second for a pack feeding a bridge. Sends creatures out from the pack's end. Returns true when the pack
+        /// should plan again (the bridge is finished or gone).
+        /// </summary>
+        public static bool PackThink(Pack pack, float now)
+        {
+            BridgeSite s = pack.BridgeSite;
+            if (s == null || s.Removed || !On) return true;
+            if (s.Complete) return true;
+            s.LastUsed = now;
+            if (now < s.RestUntil) return false;
+            Vector3 end = s.End(pack.BridgeEnd);
+            if (Flat(pack.Centroid - end) > 160f) return false;
+            int free = 0;
+            for (int k = 0; k < s.Total; k++) if (s.Slot[k] != BridgeSite.Frozen && !s.Reserved[k]) free++;
+            int n = Mathf.Min(free, Mathf.Max(1, Mathf.RoundToInt(Settings.BridgeBuildersPerSecond.Value)));
+            if (n <= 0) return false;
+            // The creatures closest to the water go first.
+            List<int> m = pack.Members;
+            cands.Clear();
+            for (int k = 0; k < m.Count; k++)
+            {
+                int i = m[k];
+                if (Swarm.PackId[i] != pack.Id || Swarm.State[i] != CreatureState.Moving || Swarm.EmergeStart[i] >= 0f || Swarm.TunnelStart[i] >= 0f) continue;
+                cands.Add(new KeyValuePair<float, int>(Flat(Swarm.Pos[i] - end), i));
+            }
+            cands.Sort((x, y) => x.Key.CompareTo(y.Key));
+            Swarm.Join();
+            for (int c = 0; c < cands.Count && n > 0; c++)
+            {
+                int i = cands[c].Value;
+                int slot = Reserve(s, pack.BridgeEnd);
+                if (slot < 0) break;
+                var cr = new Crawler { Site = s, Slot = slot, End = pack.BridgeEnd, Pos = Swarm.Pos[i], Hp = Mathf.Max(1f, Swarm.Hp[i]), Phase = Swarm.Phase[i], Yaw = Swarm.Yaw[i], Born = now };
+                Swarm.Retire(i); // leaves the swarm: no longer counted towards the cap
+                if (Swarm.State[i] != CreatureState.Free) { s.Reserved[slot] = false; continue; }
+                crawlers.Add(cr);
+                s.Crawling++;
+                n--;
+            }
+            return false;
+        }
+
+        private static readonly List<KeyValuePair<float, int>> cands = new List<KeyValuePair<float, int>>();
+
+        /// <summary>The open place nearest the given end.</summary>
+        private static int Reserve(BridgeSite s, int end)
+        {
+            int best = -1;
+            float bs = float.MaxValue;
+            for (int k = 0; k < s.Total; k++)
+            {
+                if (s.Slot[k] == BridgeSite.Frozen || s.Reserved[k]) continue;
+                float d = end == 0 ? s.SlotS[k] : s.Span - s.SlotS[k];
+                if (d < bs) { bs = d; best = k; }
+            }
+            if (best >= 0) s.Reserved[best] = true;
+            return best;
+        }
+
+        // ---------------------------------------------------------------- per frame
+
+        /// <summary>Director tick (server): crawlers move out and freeze, finished bridges become decks, old sites go.</summary>
+        public static void Tick(float dt, float now)
+        {
+            if (pendingRoads.Count > 0) ProbeDestroyedRoads(now);
+            if (Sites.Count == 0 && crawlers.Count == 0) return;
+            float run = Settings.RunSpeed.Value;
+            float swim = run * Mathf.Max(0.2f, Settings.SwimSpeedFactor.Value) * 1.4f;
+            for (int k = crawlers.Count - 1; k >= 0; k--)
+            {
+                Crawler c = crawlers[k];
+                BridgeSite s = c.Site;
+                if (s.Removed) { crawlers.RemoveAt(k); continue; }
+                if (now - c.Born > CrawlerTimeout) { s.Reserved[c.Slot] = false; s.Crawling--; crawlers.RemoveAt(k); continue; } // lost on the way
+                Vector3 end = s.End(c.End);
+                Vector3 outDir = c.End == 0 ? s.Dir : -s.Dir;
+                float targetU = c.End == 0 ? s.SlotS[c.Slot] : s.Span - s.SlotS[c.Slot];
+                if (!c.OnLine)
+                {
+                    Vector3 to = end - c.Pos; to.y = 0f;
+                    float d = to.magnitude;
+                    float step = run * dt;
+                    if (d <= step) { c.Pos = end; c.OnLine = true; c.U = 0f; }
+                    else { c.Pos += to * (step / d); c.Pos.y = Mathf.Lerp(c.Pos.y, end.y, Mathf.Clamp01(dt * 2f)); }
+                    if (d > 0.1f) c.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                    c.Phase += step * 1.9f / Swarm.SizeScale;
+                    continue;
+                }
+                // Out along the bridge: over the backs of frozen creatures where there are some, swimming past them.
+                bool overBodies = FrozenAt(s, c.End == 0 ? c.U : s.Span - c.U);
+                float sp = overBodies ? run * 0.8f : swim;
+                c.U = Mathf.Min(targetU, c.U + sp * dt);
+                Vector3 slotP = s.SlotPos[c.Slot];
+                Vector3 onLine = end + outDir * c.U;
+                float lat01 = targetU > 1f ? Mathf.Clamp01(c.U / targetU) : 1f;
+                Vector3 p = Vector3.Lerp(onLine, new Vector3(slotP.x, 0f, slotP.z) - outDir * (targetU - c.U), lat01 * lat01);
+                float rampY = Mathf.Lerp(end.y, overBodies ? s.DeckY : s.WaterY - Swarm.WaterSink + Swarm.PaddleBob * Mathf.Sin(c.Phase * 0.5f), Mathf.Clamp01(c.U / 10f));
+                p.y = rampY;
+                c.Pos = p;
+                c.Yaw = Mathf.Atan2(outDir.x, outDir.z) * Mathf.Rad2Deg;
+                c.Phase += Mathf.Max(7f * dt, sp * dt * 1.9f / Swarm.SizeScale);
+                if (c.U >= targetU - 0.05f)
+                {
+                    // In place: lock on and freeze.
+                    int slot = c.Slot;
+                    if (s.Slot[slot] == BridgeSite.Hole) s.Holes = Mathf.Max(0, s.Holes - 1);
+                    s.Slot[slot] = BridgeSite.Frozen;
+                    s.Reserved[slot] = false;
+                    s.Hp[slot] = c.Hp;
+                    s.Filled++;
+                    s.Crawling--;
+                    crawlers.RemoveAt(k);
+                    if (s.Filled >= s.Total && !s.Complete) Finish(s);
+                }
+            }
+            for (int k = Sites.Count - 1; k >= 0; k--)
+            {
+                BridgeSite s = Sites[k];
+                // Unused, empty sites go after five minutes. Finished bridges stand until they are killed.
+                if (!s.Complete && s.Filled == 0 && s.Crawling == 0 && now - s.LastUsed > 300f) RemoveSite(s);
+            }
+            for (int k = sinkers.Count - 1; k >= 0; k--) if (now - sinkers[k].T0 > SinkSeconds) sinkers.RemoveAt(k);
+        }
+
+        private static bool FrozenAt(BridgeSite s, float sFromA)
+        {
+            int a = Mathf.Clamp(Mathf.FloorToInt(sFromA / s.Span * s.Along), 0, s.Along - 1);
+            for (int r = 0; r < s.Rows; r++) if (s.Slot[a * s.Rows + r] == BridgeSite.Frozen) return true;
+            return false;
+        }
+
+        private static void Finish(BridgeSite s)
+        {
+            s.Complete = true;
+            BridgesBuilt++;
+            AddDeck(s);
+            SwarmPlugin.Log.LogInfo($"BRIDGE {s.Id} complete: {s.Total} creatures over {s.Span:0} m");
+            BloomLog.Add($"Living bridge complete: {s.Span:0} m, {s.Total} creatures", true);
+        }
+
+        /// <summary>A body was killed: the deck is gone until it is replaced; too many gone and it all collapses.</summary>
+        private static void KillSlot(BridgeSite s, int k)
+        {
+            if (s.Slot[k] != BridgeSite.Frozen) return;
+            Vector3 p = s.SlotPos[k];
+            sinkers.Add(new Sinker { Pos = p, Yaw = s.SlotYaw[k], Roll = s.SlotRoll[k], T0 = Time.time });
+            BloomFx.Blood(p + Datum.originPosition + Vector3.up * Swarm.BodyHeight * 0.5f, Vector3.up, Vector3.zero, Vector3.down * 50f, Swarm.SizeScale * 0.6f);
+            s.Slot[k] = BridgeSite.Hole;
+            s.Filled--;
+            s.Holes++;
+            Swarm.TotalKilled++;
+            KilledInBridges++;
+            if (s.Complete)
+            {
+                s.Complete = false;
+                RemoveDeck(s);
+                BloomLog.Add($"Living bridge broken: {s.Holes} gone, refilling");
+            }
+            if (s.Holes >= Mathf.Max(1, Mathf.CeilToInt(s.Total * Mathf.Clamp01(Settings.BridgeCollapseShare.Value)))) Collapse(s);
+        }
+
+        /// <summary>The whole bridge goes down: every creature in it and walking on it sinks and dies.</summary>
+        private static void Collapse(BridgeSite s)
+        {
+            Swarm.Join();
+            float now = Time.time;
+            int dead = 0;
+            for (int k = 0; k < s.Total; k++)
+            {
+                if (s.Slot[k] == BridgeSite.Frozen)
+                {
+                    sinkers.Add(new Sinker { Pos = s.SlotPos[k], Yaw = s.SlotYaw[k], Roll = s.SlotRoll[k], T0 = now + Random.Range(0f, 1.2f) });
+                    dead++;
+                }
+                s.Slot[k] = BridgeSite.Empty;
+                s.Reserved[k] = false;
+            }
+            for (int k = crawlers.Count - 1; k >= 0; k--)
+            {
+                Crawler c = crawlers[k];
+                if (c.Site != s) continue;
+                sinkers.Add(new Sinker { Pos = c.Pos, Yaw = c.Yaw, Roll = 0f, T0 = now });
+                crawlers.RemoveAt(k);
+                dead++;
+            }
+            // Creatures walking on it go down with it (as on a destroyed road bridge).
+            int walkers = 0;
+            float half = s.Rows * RowGap * 0.5f + 4f;
+            for (int i = 0; i < Swarm.HighWater; i++)
+            {
+                if (!Swarm.IsAlive(i)) continue;
+                Vector3 p = Swarm.Pos[i];
+                if (p.x < s.BMin.x - 4f || p.x > s.BMax.x + 4f || p.z < s.BMin.z - 4f || p.z > s.BMax.z + 4f) continue;
+                if (p.y < s.WaterY + 0.3f) continue; // swimming beside it, not on it
+                Vector3 rel = p - s.A;
+                float along = rel.x * s.Dir.x + rel.z * s.Dir.z;
+                float side = rel.x * s.Right.x + rel.z * s.Right.z;
+                if (along < s.SlotS[0] - 2f || along > s.SlotS[s.Total - 1] + 2f || Mathf.Abs(side) > half) continue;
+                BloomFx.GroundGoo(p + Datum.originPosition, Vector3.down * 4f, Swarm.SizeScale * 0.5f);
+                Swarm.KilledByFall++;
+                Swarm.Kill(i, false);
+                walkers++;
+            }
+            Swarm.TotalKilled += dead;
+            KilledInBridges += dead;
+            CollapseKills += dead + walkers;
+            BridgesCollapsed++;
+            s.Collapses++;
+            s.Filled = 0; s.Holes = 0; s.Crawling = 0; s.Complete = false;
+            RemoveDeck(s);
+            s.RestUntil = now + Mathf.Max(0f, Settings.BridgeRebuildDelay.Value);
+            SwarmPlugin.Log.LogInfo($"BRIDGE {s.Id} collapsed: {dead} in the bridge and {walkers} on it died");
+            BloomLog.Add($"Living bridge collapsed: {dead + walkers} creatures drowned", true);
+        }
+
+        // ---------------------------------------------------------------- damage
+
+        /// <summary>Nearest bridge body or crawler hit by the segment (global), or false.</summary>
+        public static bool RaycastSegment(Vector3 start, Vector3 delta, out float hitT, out BridgeSite site, out int slot, out Crawler crawler)
+        {
+            hitT = 1f; site = null; slot = -1; crawler = null;
+            if (Sites.Count == 0) return false;
+            Vector3 end = start + delta;
+            Vector3 smin = Vector3.Min(start, end), smax = Vector3.Max(start, end);
+            float r = Swarm.HitRadius * 0.85f, r2 = r * r;
+            float dd = Vector3.Dot(delta, delta);
+            if (dd < 1e-6f) return false;
+            foreach (BridgeSite s in Sites)
+            {
+                if (smax.x < s.BMin.x || smin.x > s.BMax.x || smax.y < s.BMin.y || smin.y > s.BMax.y || smax.z < s.BMin.z || smin.z > s.BMax.z) continue;
+                for (int k = 0; k < s.Total; k++)
+                {
+                    if (s.Slot[k] != BridgeSite.Frozen) continue;
+                    Vector3 c = s.SlotPos[k]; c.y += Swarm.BodyHeight * 0.6f;
+                    if (SegSphere(start, delta, dd, c, r2, out float t) && t < hitT) { hitT = t; site = s; slot = k; crawler = null; }
+                }
+            }
+            foreach (Crawler cr in crawlers)
+            {
+                Vector3 c = cr.Pos; c.y += Swarm.BodyHeight * 0.4f;
+                if (c.x < smin.x - r || c.x > smax.x + r || c.z < smin.z - r || c.z > smax.z + r || c.y < smin.y - r - 2f || c.y > smax.y + r + 2f) continue;
+                if (SegSphere(start, delta, dd, c, r2, out float t) && t < hitT) { hitT = t; site = null; slot = -1; crawler = cr; }
+            }
+            return site != null || crawler != null;
+        }
+
+        private static bool SegSphere(Vector3 s, Vector3 d, float dd, Vector3 c, float r2, out float t)
+        {
+            Vector3 m = s - c;
+            float b = Vector3.Dot(m, d), cc = Vector3.Dot(m, m) - r2;
+            t = 1f;
+            if (cc > 0f && b > 0f) return false;
+            float disc = b * b - dd * cc;
+            if (disc < 0f) return false;
+            t = Mathf.Max(0f, (-b - Mathf.Sqrt(disc)) / dd);
+            return t <= 1f;
+        }
+
+        /// <summary>Damage to what RaycastSegment found. True if it died.</summary>
+        public static bool Damage(BridgeSite site, int slot, Crawler crawler, float dmg)
+        {
+            if (dmg <= 0f) return false;
+            if (crawler != null)
+            {
+                crawler.Hp -= dmg;
+                if (crawler.Hp > 0f) return false;
+                KillCrawler(crawler);
+                return true;
+            }
+            if (site == null || slot < 0 || site.Slot[slot] != BridgeSite.Frozen) return false;
+            site.Hp[slot] -= dmg;
+            if (site.Hp[slot] > 0f) return false;
+            KillSlot(site, slot);
+            return true;
+        }
+
+        private static void KillCrawler(Crawler c)
+        {
+            int k = crawlers.IndexOf(c);
+            if (k < 0) return;
+            crawlers.RemoveAt(k);
+            c.Site.Reserved[c.Slot] = false;
+            c.Site.Crawling--;
+            sinkers.Add(new Sinker { Pos = c.Pos, Yaw = c.Yaw, Roll = 0f, T0 = Time.time });
+            BloomFx.Blood(c.Pos + Datum.originPosition + Vector3.up * Swarm.BodyHeight * 0.5f, Vector3.up, Vector3.zero, Vector3.down * 50f, Swarm.SizeScale * 0.6f);
+            Swarm.TotalKilled++;
+            KilledInBridges++;
+        }
+
+        /// <summary>Blast by distance with the game's falloff (same as the crowd). Returns kills.</summary>
+        public static int ApplyBlast(float yield, Vector3 center)
+        {
+            if (Sites.Count == 0 && crawlers.Count == 0) return 0;
+            float p = Mathf.Pow(yield, 0.3333f);
+            float range = 20f * p;
+            float tol = Mathf.Max(0.01f, Settings.BlastTolerance.Value);
+            return AreaDamage(center, range, (d) =>
+            {
+                float scaled = Mathf.Max(d / p, 1f);
+                return 25000f / (scaled * scaled * scaled) / tol;
+            });
+        }
+
+        /// <summary>Gas cloud damage within the radius. Returns kills.</summary>
+        public static int ApplyGas(Vector3 center, float radius, float damage)
+        {
+            if (Sites.Count == 0 && crawlers.Count == 0) return 0;
+            return AreaDamage(center, radius, (d) => damage * Random.Range(0.6f, 1.4f));
+        }
+
+        private static int AreaDamage(Vector3 center, float range, System.Func<float, float> dmgAt)
+        {
+            int kills = 0;
+            float r2 = range * range;
+            for (int si = Sites.Count - 1; si >= 0; si--)
+            {
+                if (si >= Sites.Count) continue;
+                BridgeSite s = Sites[si];
+                if (center.x < s.BMin.x - range || center.x > s.BMax.x + range || center.z < s.BMin.z - range || center.z > s.BMax.z + range
+                    || center.y < s.BMin.y - range || center.y > s.BMax.y + range) continue;
+                for (int k = 0; k < s.Total; k++)
+                {
+                    if (s.Slot[k] != BridgeSite.Frozen) continue;
+                    Vector3 c = s.SlotPos[k]; c.y += Swarm.BodyHeight * 0.5f;
+                    float d2 = (c - center).sqrMagnitude;
+                    if (d2 > r2) continue;
+                    float dmg = dmgAt(Mathf.Sqrt(d2));
+                    if (dmg < 1f) continue;
+                    bool wasHere = !s.Removed && s.Slot[k] == BridgeSite.Frozen;
+                    if (wasHere && Damage(s, k, null, dmg)) kills++;
+                    if (s.Filled == 0 && s.Holes == 0) break; // collapsed
+                }
+            }
+            for (int k = crawlers.Count - 1; k >= 0; k--)
+            {
+                if (k >= crawlers.Count) continue;
+                Crawler c = crawlers[k];
+                float d2 = (c.Pos - center).sqrMagnitude;
+                if (d2 > r2) continue;
+                if (Damage(null, -1, c, dmgAt(Mathf.Sqrt(d2)))) kills++;
+            }
+            return kills;
+        }
+
+        // ---------------------------------------------------------------- destroyed road bridges
+
+        private struct PendingRoad { public Vector3 A, B; public float At; }
+        private static readonly List<PendingRoad> pendingRoads = new List<PendingRoad>();
+
+        /// <summary>A road bridge fell: a few seconds later (once its pieces are gone) its water gap becomes a bridge site.</summary>
+        public static void OnRoadBridgeDestroyed(Vector3 a, Vector3 b)
+        {
+            if (!On) return;
+            probeCache.Clear();
+            pendingRoads.Add(new PendingRoad { A = a, B = b, At = Time.time + 4f });
+        }
+
+        private static void ProbeDestroyedRoads(float now)
+        {
+            for (int k = pendingRoads.Count - 1; k >= 0; k--)
+            {
+                PendingRoad pr = pendingRoads[k];
+                if (now < pr.At) continue;
+                pendingRoads.RemoveAt(k);
+                Vector3 d = pr.B - pr.A; d.y = 0f;
+                if (d.sqrMagnitude < 1f) continue;
+                d.Normalize();
+                Gap g = FindGap(pr.A - d * 80f, pr.B + d * 80f, Flat(pr.B - pr.A) + 160f);
+                if (!g.Found || SiteNear(g.A, g.B, 150f) != null) continue;
+                MakeSite(g, now, true);
+            }
+        }
+
+        // ---------------------------------------------------------------- drawing
+
+        private struct Sinker { public Vector3 Pos; public float Yaw, Roll, T0; }
+        private static readonly List<Sinker> sinkers = new List<Sinker>();
+        private const float SinkSeconds = 5f;
+        private static readonly Dictionary<Mesh, List<Matrix4x4>> drawLists = new Dictionary<Mesh, List<Matrix4x4>>();
+        private static readonly List<Mesh> usedMeshes = new List<Mesh>();
+        private static readonly Matrix4x4[] batch = new Matrix4x4[1023];
+
+        /// <summary>LateUpdate: bodies in the bridges, crawlers going out and the dead sinking.</summary>
+        public static void Draw()
+        {
+            if (Sites.Count == 0 && crawlers.Count == 0 && sinkers.Count == 0) return;
+            if (!SwarmRenderer.BridgeKit(out Material mat, out Mesh[] meshes, out int nb, out int nRun, out int idleStart, out int nIdle)) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector3 origin = Datum.originPosition;
+            Vector3 camG = cam.transform.position - origin;
+            float fullSq = Settings.FullDetailDistance.Value * Settings.FullDetailDistance.Value;
+            float maxSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
+            float now = Time.time;
+            float scale = SwarmRenderer.ModelScale;
+            foreach (Mesh m in usedMeshes) drawLists[m].Clear();
+            usedMeshes.Clear();
+            Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
+
+            foreach (BridgeSite s in Sites)
+            {
+                Vector3 mid = (s.BMin + s.BMax) * 0.5f;
+                float reach = (s.BMax - s.BMin).magnitude * 0.5f;
+                float dc = Mathf.Max(0f, (mid - camG).magnitude - reach);
+                if (dc * dc > maxSq) continue;
+                for (int k = 0; k < s.Total; k++)
+                {
+                    if (s.Slot[k] != BridgeSite.Frozen) continue;
+                    Vector3 p = s.SlotPos[k];
+                    float d2 = (p - camG).sqrMagnitude;
+                    int lod = d2 < fullSq ? 0 : 1;
+                    // Holding on: the idle clip, very slow, each body at its own point in it.
+                    uint h = (uint)(k + s.Id * 131) * 2654435761u;
+                    int f = nIdle > 0 ? idleStart + (int)((now * 4f + (h >> 7) % 997) % nIdle) : 0;
+                    float bob = Mathf.Sin(now * 0.8f + (h >> 12) % 100) * 0.12f;
+                    Add(meshes[lod * nb + f], p + Vector3.up * bob + origin, s.SlotYaw[k], s.SlotPitch[k], s.SlotRoll[k], scale, ref mn, ref mx);
+                }
+            }
+            foreach (Crawler c in crawlers)
+            {
+                float d2 = (c.Pos - camG).sqrMagnitude;
+                if (d2 > maxSq) continue;
+                int lod = d2 < fullSq ? 0 : 1;
+                int f = Mathf.FloorToInt(c.Phase * 3.5f) % nRun; if (f < 0) f += nRun;
+                Add(meshes[lod * nb + f], c.Pos + origin, c.Yaw, 0f, 0f, scale, ref mn, ref mx);
+            }
+            foreach (Sinker sk in sinkers)
+            {
+                float t = (now - sk.T0) / SinkSeconds;
+                if (t < 0f) t = 0f;
+                Vector3 p = sk.Pos + Vector3.down * (t * t * Swarm.BodyHeight * 2.2f);
+                int f = nIdle > 0 ? idleStart + nIdle / 2 : 0;
+                Add(meshes[nb + f], p + origin, sk.Yaw, -25f * t, sk.Roll + 70f * t, scale, ref mn, ref mx);
+            }
+            if (usedMeshes.Count == 0) return;
+            var bounds = new Bounds((mn + mx) * 0.5f, (mx - mn) + new Vector3(30f, 30f, 30f));
+            var rp = new RenderParams(mat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
+            foreach (Mesh m in usedMeshes)
+            {
+                List<Matrix4x4> l = drawLists[m];
+                for (int st = 0; st < l.Count; st += batch.Length)
+                {
+                    int n = Mathf.Min(batch.Length, l.Count - st);
+                    l.CopyTo(st, batch, 0, n);
+                    Graphics.RenderMeshInstanced(rp, m, 0, batch, n, 0);
+                }
+            }
+        }
+
+        private static void Add(Mesh m, Vector3 local, float yaw, float pitch, float roll, float scale, ref Vector3 mn, ref Vector3 mx)
+        {
+            if (m == null) return;
+            if (!drawLists.TryGetValue(m, out List<Matrix4x4> l)) drawLists[m] = l = new List<Matrix4x4>(64);
+            if (l.Count == 0) usedMeshes.Add(m);
+            l.Add(Matrix4x4.TRS(local, Quaternion.Euler(pitch, yaw, roll), new Vector3(scale, scale, scale)));
+            mn = Vector3.Min(mn, local); mx = Vector3.Max(mx, local);
+        }
+
+        private static float Flat(Vector3 v) => Mathf.Sqrt(v.x * v.x + v.z * v.z);
+    }
+}

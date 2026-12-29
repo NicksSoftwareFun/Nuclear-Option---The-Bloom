@@ -235,6 +235,14 @@ namespace TheBloom.Swarm
                     Node(tile, n00 + Nodes + 1, limit, ux * uz, ref wsum, ref ysum, ref wbest, ref ybest, ref wet, ref onObject, ref onGround, ref ylo, ref yhi);
                     if (wsum <= 1e-4f)
                     {
+                        // A deck with nothing under it but open sea (a living bridge): walk on the deck.
+                        if (Roads.DeckHeight(p, out float openDeck) && p.y > openDeck - 10f)
+                        {
+                            Swarm.InWater[i] = false;
+                            Swarm.GroundY[i] = openDeck;
+                            if (isFresh) { fresh[i] = false; Swarm.Pos[i].y = openDeck; }
+                            continue;
+                        }
                         if (any) continue; // only surfaces far above, and no ground found under them: keep the old height
                         // Nothing below: open deep water (the sea has no collider) or past a broken edge. Fall.
                         if ((s == CreatureState.Moving || s == CreatureState.Clinging) && p.y > 1f && !Roads.DeckHeight(p, out _))

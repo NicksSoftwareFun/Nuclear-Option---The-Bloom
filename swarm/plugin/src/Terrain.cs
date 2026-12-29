@@ -219,6 +219,14 @@ namespace TheBloom.Swarm
                 // Nothing below within reach: open deep water (the sea has no collider) or past a broken edge.
                 // Fall instead of walking on at the old height (Nick 12-27: a pack ran in mid-air over the bay).
                 CreatureState st = Swarm.State[i];
+                // A deck with nothing under it but open sea (a living bridge): walk on the deck.
+                if ((st == CreatureState.Moving || st == CreatureState.Clinging) && Roads.DeckHeight(Swarm.Pos[i], out float openDeck) && Swarm.Pos[i].y > openDeck - 10f)
+                {
+                    Swarm.InWater[i] = false;
+                    Swarm.GroundY[i] = openDeck;
+                    if (fresh[i]) { fresh[i] = false; Swarm.Pos[i].y = openDeck; }
+                    return 0;
+                }
                 if ((st == CreatureState.Moving || st == CreatureState.Clinging) && Swarm.Pos[i].y > 1f && !Roads.DeckHeight(Swarm.Pos[i], out _))
                 {
                     if (worker) return 1;

@@ -97,6 +97,10 @@ namespace TheBloom.Swarm
               .Append("  gas ").Append(Swarm.KilledByGas)
               .Append("  crushed ").Append(Swarm.KilledByCrush)
               .Append("  absorbed ").Append(Swarm.Absorbed).Append('\n');
+            if (LivingBridges.Any || LivingBridges.KilledInBridges > 0)
+                sb.Append("Living bridges ").Append(LivingBridges.Sites.Count).Append(" (done ").Append(LivingBridges.CompleteCount)
+                  .Append(")   in them ").Append(LivingBridges.FrozenCount).Append("   swimming out ").Append(LivingBridges.CrawlerCount)
+                  .Append("   killed ").Append(LivingBridges.KilledInBridges).Append("   collapses ").Append(LivingBridges.BridgesCollapsed).Append('\n');
             sb.Append("Road nodes ").Append(Roads.NodeCount)
               .Append("   creep cells ").Append(Creep.CellCount).Append(" chunks ").Append(CreepRenderer.ChunkCount).Append(" rebuilds ").Append(CreepRenderer.Rebuilds).Append(" hives ").Append(Creep.Hives).Append(" scatter ").Append(Scatter.Pieces).Append(" nests ").Append(Nests.All.Count).Append(" poured ").Append(Nests.Poured).Append(" lifted ").Append(Nests.Lifted)
               .Append("   auto waves ").Append(Director.AutoWaves ? "on" : "off").Append('\n');

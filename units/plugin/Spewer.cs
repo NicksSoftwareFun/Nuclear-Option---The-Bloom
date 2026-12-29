@@ -86,6 +86,7 @@ namespace TheBloom
                 Vector3 p = Mouth, goal = spot.ToLocalPosition() + new Vector3(off.x, 0f, off.y);
                 if (!Mortar.Arc(p, goal, 47f, out var speed, out float time)) continue;
                 var m = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, p, Quaternion.LookRotation(speed), speed, null, unit);
+                Mortar.Soften(m);
                 m.gameObject.AddComponent<BoulderFlight>().Begin(m, speed, null);
                 Gore.Splat(p, 6f);
                 if (i == 0) Plugin.Log.LogInfo($"{unit.unitName} spews {Shots} globs, {Flat(goal - p).magnitude:0} m, {speed.magnitude:0} m/s, {time:0} s of flight");

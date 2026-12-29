@@ -99,6 +99,7 @@ namespace TheBloom
             // half the way it would need to lead a moving target, so that a driver who changes direction gets away
             if (prey != null && !prey.disabled && prey.rb != null) Arc(p, goal + Flat(prey.rb.linearVelocity) * time * 0.5f, out speed, out time);
             var m = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, p, Quaternion.LookRotation(speed), speed, null, unit);
+            Soften(m);
             m.gameObject.AddComponent<BoulderFlight>().Begin(m, speed, null);
             Gore.Splat(p, 5f);
             Gore.Spores(p + speed.normalized * 4f, 2.2f);
@@ -107,6 +108,12 @@ namespace TheBloom
 
         // the speed that carries a glob to a place at the steep angle
         private static bool Arc(Vector3 from, Vector3 to, out Vector3 speed, out float time) => Arc(from, to, Steep, out speed, out time);
+
+        // The bundle's glob carries a 40 kg blast that wrecked parked aircraft from the grass beside a taxiway (Nick 12-29): 8 kg now.
+        // Ground vehicles inside the splash still burn in the acid pool.
+        private const float GlobYield = 8f;
+        private static readonly HarmonyLib.AccessTools.FieldRef<Missile, float> yieldOf = HarmonyLib.AccessTools.FieldRefAccess<Missile, float>("blastYield");
+        internal static void Soften(Missile m) { if (m != null) yieldOf(m) = GlobYield; }
 
         internal static bool Arc(Vector3 from, Vector3 to, float steep, out Vector3 speed, out float time)
         {

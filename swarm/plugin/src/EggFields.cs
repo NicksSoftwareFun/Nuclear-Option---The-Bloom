@@ -110,7 +110,7 @@ namespace TheBloom.Swarm
                 foreach (EggField f in All) if (f.Base == ab && !f.Hatching && !f.Done) have++;
                 if (pending.Contains(ab))
                 {
-                    if (Hivemind.PlayerDist(c) < HatchRange.Value + 1500f) continue;
+                    if (Hivemind.PlayerDist(c) < HatchRange.Value + 1500f || Hivemind.InView(c, 600f)) continue;
                     pending.Remove(ab);
                     for (int k = have; k < Mathf.Clamp(PerBase.Value, 0, 6); k++) Lay(ab, c, CreaturesPerField.Value, k);
                     continue;
@@ -121,7 +121,7 @@ namespace TheBloom.Swarm
                     continue;
                 }
                 if (!lastHatch.TryGetValue(ab, out float t) || now - t < Relay.Value || have >= PerBase.Value) continue;
-                if (Hivemind.PlayerDist(c) < 6000f) continue;
+                if (Hivemind.PlayerDist(c) < HatchRange.Value + 1500f || Hivemind.InView(c, 600f)) continue;
                 // A new field costs the hive: half a field's creatures out of the reserve at least.
                 int want = CreaturesPerField.Value;
                 if (Hivemind.Reserve < want / 2) continue;

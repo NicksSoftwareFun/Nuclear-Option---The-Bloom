@@ -31,10 +31,10 @@ The hivemind runs on the host during Bloom missions that have a wave plan. Setti
 - Every active airbase the Bloom holds gets a hive, placed on open ground off the runways. A base the Bloom captures later gets one too. No rock is thrown for these.
 - The Bloom pushes at one target at a time (two after the first 10 minutes): the defender airbase that is close to a Bloom hive and to the player. If every hive is more than 6 km from it, a hive rock is thrown 3.5 to 4.5 km short of it, and the push comes out of that forward hive.
 - Wave packs come out at the push's hive and along the last few kilometres, and walk to its target.
-- Crowd packs, large animals and roaming flocks that are more than 8 km from every player, not seen by the defenders, and idle (stopped, or less than 300 m of headway in a minute) go back into the hive with no kill counted. They come out again at the current push.
+- Crowd packs, large animals and roaming flocks that are more than 30 km from every player, outside every player's field of view, not seen by any defender in the last 60 s, and idle (stopped, or less than 300 m of headway in a minute) go back into the hive with no kill counted. They come out again at the current push.
 - Large land animals are kept at set numbers per type, and sea animals come up off coastal targets and swim for the nearest shore. A boss can come during a peak from wave 4, at most one every 10 minutes.
 - A pressure number from 0 to 1 tracks how many Bloom are near the players and how many defenders were lost in the last minute. Build-up runs until it passes 0.7, a peak holds for 40 s, then a relax period of up to 90 s holds back new packs near the players and pauses the next wave.
-- Captured bases get two egg fields once no player is close by. A field hatches into 300 creatures and three large animals when a player comes within 4 km (on the ground or below 1,500 m), when a defender vehicle comes within 1.5 km, or when the eggs are shot. Each egg can be shot or blasted, and takes its share of creatures with it.
+- Captured bases get two egg fields once no player is within 5.5 km or looking that way. A field hatches into 300 creatures and three large animals when a player comes within 4 km (on the ground or below 1,500 m), when a defender vehicle comes within 1.5 km, or when the eggs are shot. Each egg can be shot or blasted, and takes its share of creatures with it.
 
 The HIVEMIND line in the log every 10 s shows the phase, pressure, reserve, hives, egg fields and running offensives.
 

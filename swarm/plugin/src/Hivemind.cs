@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         // ---- Settings ----
         public static ConfigEntry<bool> On;
         public static ConfigEntry<bool> AirbaseHives, Bosses, SeaUnits;
-        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds;
+        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory;
         public static ConfigEntry<int> MaxHives, MaxOffensives;
         public static ConfigEntry<string> UnitCaps, SeaCaps, BossKey;
 
@@ -58,8 +58,9 @@ namespace TheBloom.Swarm
             AssaultReach = cfg.Bind(s, "AssaultReach", 6000f, "A target further than this from every Bloom hive gets a hive rock thrown 3.5-4.5 km short of it first, m.");
             MaxHives = cfg.Bind(s, "MaxHives", 16, "Most Bloom hives standing at once (airbase hives count).");
             MaxOffensives = cfg.Bind(s, "MaxOffensives", 2, "Most offensives at once (one during the first 10 minutes).");
-            CullRange = cfg.Bind(s, "PullBackRange", 8000f, "Idle Bloom further than this from every player go back into the hive, m.");
-            RelaxCullRange = cfg.Bind(s, "PullBackRangeRelaxed", 5000f, "The same during a relax period, m.");
+            CullRange = cfg.Bind(s, "PullBackRange", 30000f, "Idle Bloom go back into the hive only when further than this from every player and out of every player's field of view, m (Nick 12-29: visual detection reaches 10 km and the datalink keeps targets further out).");
+            RelaxCullRange = cfg.Bind(s, "PullBackRangeRelaxed", 30000f, "The same during a relax period, m.");
+            TrackMemory = cfg.Bind(s, "DatalinkMemorySeconds", 60f, "Bloom a defender has seen within this many seconds count as known and are never pulled back, s.");
             PeakSeconds = cfg.Bind(s, "PeakSeconds", 40f, "How long a peak of pressure is held before the Bloom eases off, s.");
             RelaxSeconds = cfg.Bind(s, "RelaxSeconds", 90f, "Longest relax period, s (Hard Mode missions use at most 30).");
             UnitCaps = cfg.Bind(s, "LargeUnitCaps", "Ironback:6,Lobber:6,Matron:3,Plower:4,Roostback:3,Spewer:2,Tusker:2", "Large Bloom land animals the hivemind keeps up, per type.");
@@ -152,7 +153,7 @@ namespace TheBloom.Swarm
         /// <summary>Every player's aircraft or pilot on foot, plus the local cameras (spectators).</summary>
         private static void FindPlayers()
         {
-            players.Clear(); playerAir.Clear();
+            players.Clear(); playerAir.Clear(); viewers.Clear(); camPlanes.Clear();
             Vector3 o = Datum.originPosition;
             foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
             {
@@ -167,10 +168,42 @@ namespace TheBloom.Swarm
                     if (u == null || u.disabled) continue;
                     Vector3 g = u.transform.position - o;
                     players.Add(g);
+                    viewers.Add(new KeyValuePair<Vector3, Vector3>(g, u.transform.forward));
                     if (u is Aircraft && u.radarAlt > 1500f) playerAir.Add(g);
                 }
             }
-            foreach (Camera c in ViewCams.Get()) if (c != null) players.Add(c.transform.position - o);
+            foreach (Camera c in ViewCams.Get())
+            {
+                if (c == null) continue;
+                players.Add(c.transform.position - o);
+                camPlanes.Add(GeometryUtility.CalculateFrustumPlanes(c));
+            }
+        }
+
+        private static readonly List<KeyValuePair<Vector3, Vector3>> viewers = new List<KeyValuePair<Vector3, Vector3>>();
+        private static readonly List<Plane[]> camPlanes = new List<Plane[]>();
+
+        /// <summary>
+        /// Inside a player's field of view: any local camera's view (with a margin), or within 75 degrees of where a
+        /// player's aircraft or pilot points (other players' cameras can't be read, so their nose stands in). Map frame.
+        /// </summary>
+        public static bool InView(Vector3 g, float radius)
+        {
+            Vector3 w = g + Datum.originPosition;
+            float r = radius + 100f;
+            foreach (Plane[] pl in camPlanes)
+            {
+                bool inside = true;
+                for (int k = 0; k < pl.Length && inside; k++) if (pl[k].GetDistanceToPoint(w) < -r) inside = false;
+                if (inside) return true;
+            }
+            foreach (var v in viewers)
+            {
+                Vector3 to = g - v.Key;
+                if (to.sqrMagnitude < 1f) return true;
+                if (Vector3.Angle(v.Value, to) < 75f) return true;
+            }
+            return false;
         }
 
         /// <summary>Flat distance to the nearest player (or camera), 1e9 if none.</summary>
@@ -621,7 +654,7 @@ namespace TheBloom.Swarm
             foreach (FactionHQ hq in FactionRegistry.GetAllHQs())
             {
                 if (hq == null || hq == bloom || hq.trackingDatabase == null) continue;
-                if (hq.trackingDatabase.TryGetValue(u.persistentID, out TrackingInfo ti) && ti != null && ti.Observed()) return true;
+                if (hq.trackingDatabase.TryGetValue(u.persistentID, out TrackingInfo ti) && ti != null && Time.timeSinceLevelLoad - ti.lastSpottedTime < TrackMemory.Value) return true;
             }
             return false;
         }
@@ -645,7 +678,7 @@ namespace TheBloom.Swarm
                 if (routeEnd) { if (pr.RouteEndSince < 0f) pr.RouteEndSince = now; } else pr.RouteEndSince = -1f;
 
                 bool candidate = !p.Garrison && !p.Engaged && p.Target < 0 && p.BridgeSite == null && p.ViaSite == null
-                    && p.FoeDist > 2500f && PlayerDist(p.Centroid) > range && !TheBloom.Swarm.Bosses.IsEscort(p)
+                    && p.FoeDist > 2500f && PlayerDist(p.Centroid) > range && !InView(p.Centroid, 300f) && !TheBloom.Swarm.Bosses.IsEscort(p)
                     && !(p.Carrier != null && Observed(p.Carrier))
                     && now - started > 180f // creatures placed by the mission at the start are left alone for a while
                     && ((pr.RouteEndSince >= 0f && now - pr.RouteEndSince > 30f) || now - pr.At > 60f);
@@ -686,7 +719,7 @@ namespace TheBloom.Swarm
                 if (!unitSeen.ContainsKey(u)) unitSeen[u] = now;
                 Vector3 g = G(u);
                 if (NearReef(g) || EggFields.IsDefender(u)) continue; // guards of the offshore reefs and of taken bases stay
-                bool idle = now - unitSeen[u] > 90f && PlayerDist(g) > range && Targets.Nearest(g, 3000f, null) < 0 && !Observed(u)
+                bool idle = now - unitSeen[u] > 90f && PlayerDist(g) > range && !InView(g, 100f) && Targets.Nearest(g, 3000f, null) < 0 && !Observed(u)
                             && (u.rb == null || u.rb.linearVelocity.sqrMagnitude < 4f || State == Phase.Relax);
                 if (!idle) { candidates.Remove(u); continue; }
                 if (!candidates.TryGetValue(u, out float since)) { candidates[u] = now; continue; }
@@ -708,7 +741,7 @@ namespace TheBloom.Swarm
             for (int n = Flocks.All.Count - 1; n >= 0; n--)
             {
                 Flock f = Flocks.All[n];
-                bool idle = f.Guard == null && f.AirTarget == null && PlayerDist(f.Center) > range && now - f.Born > 60f && !(f.Carrier != null && Observed(f.Carrier))
+                bool idle = f.Guard == null && f.AirTarget == null && PlayerDist(f.Center) > range && !InView(f.Center, 400f) && now - f.Born > 60f && !(f.Carrier != null && Observed(f.Carrier))
                             && Targets.Nearest(f.Center, 3000f, null) < 0;
                 if (!idle) { candidates.Remove(f); continue; }
                 if (!candidates.TryGetValue(f, out float since)) { candidates[f] = now; continue; }

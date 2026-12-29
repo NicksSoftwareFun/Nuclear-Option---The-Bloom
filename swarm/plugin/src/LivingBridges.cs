@@ -462,7 +462,7 @@ namespace TheBloom.Swarm
                 float along = r.x * s.Dir.x + r.z * s.Dir.z, side = r.x * s.Right.x + r.z * s.Right.z;
                 bool onDeck = along > -5f && along < s.Span + 5f && Mathf.Abs(side) < s.Rows * RowGap * 0.5f + 3f;
                 int e = Flat(goal - s.A) > Flat(goal - s.B) ? 0 : 1; // enter at the end away from the goal
-                if (onDeck)
+                if (onDeck && OnDeck(s, at))
                 {
                     enter = at; exit = s.End(1 - e) + (e == 0 ? s.Dir : -s.Dir) * 15f;
                     return true;
@@ -487,6 +487,23 @@ namespace TheBloom.Swarm
             pack.BridgeSite = null;
             pack.ViaSite = null;
             if (!On || pack.Garrison || ordinary == null) return null;
+            // Already on a finished bridge: carry on to the end nearer the goal (a replan half way over used to turn
+            // packs round towards the end they came from).
+            foreach (BridgeSite s in Sites)
+            {
+                if (!s.Complete || s.Removed || !OnDeck(s, start)) continue;
+                int e = Flat(goal - s.A) > Flat(goal - s.B) ? 0 : 1; // the end they came from
+                Vector3 deckExit = s.End(1 - e), deckOut = e == 0 ? s.Dir : -s.Dir;
+                var rd = new Route();
+                rd.Add(start, true);
+                rd.Add(deckExit, true);
+                Route rest = Roads.Build(deckExit + deckOut * 10f, goal);
+                for (int k = 0; k < rest.Points.Count; k++) rd.Add(rest.Points[k], rest.Bridge[k]);
+                rd.Roads.AddRange(rest.Roads);
+                pack.ViaSite = s;
+                s.LastUsed = now;
+                return rd;
+            }
             float direct = Flat(goal - start);
             if (direct < 300f) return null;
 
@@ -552,6 +569,22 @@ namespace TheBloom.Swarm
             return r;
         }
 
+        private static bool OnDeck(BridgeSite s, Vector3 g)
+        {
+            Vector3 r = g - s.A;
+            float along = r.x * s.Dir.x + r.z * s.Dir.z, side = r.x * s.Right.x + r.z * s.Right.z;
+            return along > 2f && along < s.Span - 2f && Mathf.Abs(side) < s.Rows * RowGap * 0.5f + 4f;
+        }
+
+        /// <summary>Living creatures standing on the bridge's deck (for the test log).</summary>
+        public static int OnDeckCount(BridgeSite s)
+        {
+            int n = 0;
+            for (int i = 0; i < Swarm.HighWater; i++)
+                if (Swarm.IsAlive(i) && Swarm.Pos[i].y > s.WaterY + 0.3f && OnDeck(s, Swarm.Pos[i])) n++;
+            return n;
+        }
+
         /// <summary>True when the straight line a to b goes from one bank of the site's water to the other, near the site.</summary>
         private static bool Crosses(BridgeSite s, Vector3 a, Vector3 b)
         {
@@ -576,7 +609,7 @@ namespace TheBloom.Swarm
             s.LastUsed = now;
             if (now < s.RestUntil) return false;
             Vector3 end = s.End(pack.BridgeEnd);
-            if (Flat(pack.Centroid - end) > 160f) return false;
+            if (Flat(pack.Centroid - end) > 400f) return false;
             int free = 0;
             for (int k = 0; k < s.Total; k++) if (s.Slot[k] != BridgeSite.Frozen && !s.Reserved[k]) free++;
             int n = Mathf.Min(free, Mathf.Max(1, Mathf.RoundToInt(Settings.BridgeBuildersPerSecond.Value)));

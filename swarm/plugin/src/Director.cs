@@ -650,7 +650,7 @@ namespace TheBloom.Swarm
             {
                 if (pack.Engaged || pack.Garrison || Flat(pack.Centroid - pack.ProgressPos) > 80f || pack.ProgressAt <= 0f) { pack.ProgressPos = pack.Centroid; pack.ProgressAt = now; }
             }
-            else if (now - pack.ProgressAt > 20f && now >= pack.DetourUntil
+            else if (now - pack.ProgressAt > 20f && now >= pack.DetourUntil && pack.ViaSite == null && pack.BridgeSite == null
                      && !(pack.Route.Length > 0f && pack.S >= pack.Route.Length - 1f) && pack.FoeDist > 1500f
                      && (now - pack.DetoursSince > 300f || pack.Detours < 3))
             {
@@ -757,7 +757,14 @@ namespace TheBloom.Swarm
             Roads.Use(pack.Route, -1);
             pack.Route = Roads.Build(pack.Centroid, goal);
             Route living = LivingBridges.Plan(pack, pack.Centroid, goal, pack.Route, now);
-            if (living != null) pack.Route = living;
+            if (living != null)
+            {
+                pack.Route = living;
+                // A pack that waited on the bank had made no headway for minutes: without this the stall watch sent it
+                // off on a detour along the bank the moment the bridge was finished (bridge test 12-29: no one crossed).
+                pack.ProgressPos = pack.Centroid;
+                pack.ProgressAt = now;
+            }
             Roads.Use(pack.Route, 1);
             pack.RouteGoal = goal;
             pack.LastRouteTime = now;

@@ -110,6 +110,247 @@ namespace TheBloom.Swarm
                 if (now >= g.NextFit) { Fit(g); g.NextFit = now + FitEvery * Random.Range(0.85f, 1.15f); }
             }
             foreach (var k in dead) groups.Remove(k);
+            if (now >= nextMerge) { nextMerge = now + MergeEvery; BuildMerged(); }
+        }
+
+        // ---- one outer perimeter for all unselected packs (Nick 12-29 03:04) ----
+        // When many packs show, only the outermost edge of their combined area is drawn, as one clean shape per
+        // separate mass. The selected pack draws its own full shape. Built a few times a second from the shown
+        // (eased) cell outlines: they are rasterised on a grid, holes filled, and the outer boundary traced and
+        // simplified to straight edges.
+        private const float MergeEvery = 0.3f;
+        private static float nextMerge;
+        private static readonly List<List<Vector3>> merged = new List<List<Vector3>>();
+        private static Color mergedCol = Color.red;
+        private static bool mergedOn;
+        private sealed class Src { public List<Vector2> Poly = new List<Vector2>(); public Vector2 Min, Max; public float Y; public int Cluster; }
+        private static readonly List<Src> srcs = new List<Src>();
+        private static readonly List<Src> srcPool = new List<Src>();
+
+        private static bool MergeWanted()
+        {
+            if (Settings.SwarmOutlineMerge != null && !Settings.SwarmOutlineMerge.Value) return false;
+            int n = 0;
+            foreach (Group g in groups.Values) if (!g.Air && !g.Selected && g.Seen >= Time.frameCount - 3) n++;
+            return n >= 2;
+        }
+
+        private static void BuildMerged()
+        {
+            foreach (var l in merged) l.Clear();
+            int used = 0;
+            mergedOn = MergeWanted();
+            if (!mergedOn) { merged.Clear(); return; }
+            srcs.Clear();
+            int pi = 0;
+            int frame = Time.frameCount;
+            foreach (Group g in groups.Values)
+            {
+                if (g.Air || g.Selected || g.Seen < frame - 3) continue;
+                mergedCol = g.Col;
+                Vector3 drift = Centre(g) - g.FitCentre;
+                for (int c = 0; c < g.Shown.Count; c++)
+                {
+                    List<Vector3> sh = g.Shown[c];
+                    if (sh.Count < 3) continue;
+                    if (pi >= srcPool.Count) srcPool.Add(new Src());
+                    Src s = srcPool[pi++];
+                    s.Poly.Clear();
+                    float y = 0f;
+                    foreach (Vector3 v in sh) { s.Poly.Add(new Vector2(v.x + drift.x, v.z + drift.z)); y += v.y; }
+                    s.Y = y / sh.Count;
+                    s.Min = s.Poly[0]; s.Max = s.Poly[0];
+                    foreach (Vector2 v in s.Poly) { s.Min = Vector2.Min(s.Min, v); s.Max = Vector2.Max(s.Max, v); }
+                    s.Cluster = srcs.Count;
+                    srcs.Add(s);
+                }
+            }
+            // Group outlines whose boxes touch (with a small gap allowed) into clusters.
+            const float Gap = 40f;
+            int n = srcs.Count;
+            for (int a = 0; a < n; a++)
+                for (int b = a + 1; b < n; b++)
+                {
+                    Src A = srcs[a], B = srcs[b];
+                    if (A.Max.x + Gap < B.Min.x || B.Max.x + Gap < A.Min.x || A.Max.y + Gap < B.Min.y || B.Max.y + Gap < A.Min.y) continue;
+                    int ra = Root(a), rb = Root(b);
+                    if (ra != rb) srcs[rb].Cluster = ra;
+                }
+            for (int a = 0; a < n; a++) srcs[a].Cluster = Root(a);
+            for (int root = 0; root < n; root++)
+            {
+                if (srcs[root].Cluster != root) continue;
+                Vector2 mn = new Vector2(float.MaxValue, float.MaxValue), mx = new Vector2(float.MinValue, float.MinValue);
+                float ySum = 0f; int yc = 0;
+                for (int a = 0; a < n; a++) if (srcs[a].Cluster == root) { mn = Vector2.Min(mn, srcs[a].Min); mx = Vector2.Max(mx, srcs[a].Max); ySum += srcs[a].Y; yc++; }
+                TraceCluster(root, mn, mx, ySum / yc, ref used);
+            }
+            while (merged.Count > used) merged.RemoveAt(merged.Count - 1);
+        }
+
+        private static int Root(int a) { while (srcs[a].Cluster != a) a = srcs[a].Cluster; return a; }
+
+        private const int GridMax = 96;
+        private static readonly bool[] occ = new bool[(GridMax + 4) * (GridMax + 4)];
+        private static readonly int[] label = new int[(GridMax + 4) * (GridMax + 4)];
+        private static readonly Stack<int> flood = new Stack<int>();
+        private static readonly List<Vector2> trace = new List<Vector2>();
+        private static readonly List<Vector2> simp = new List<Vector2>();
+
+        private static void TraceCluster(int root, Vector2 mn, Vector2 mx, float y, ref int used)
+        {
+            float size = Mathf.Max(mx.x - mn.x, mx.y - mn.y);
+            float cell = Mathf.Max(12f, size / GridMax);
+            int w = Mathf.Min(GridMax, Mathf.CeilToInt((mx.x - mn.x) / cell)) + 3, h = Mathf.Min(GridMax, Mathf.CeilToInt((mx.y - mn.y) / cell)) + 3;
+            Vector2 o = mn - new Vector2(cell, cell) * 1.5f;
+            // Fill: a grid point is inside when it lies in any outline of the cluster.
+            for (int z = 0; z < h; z++)
+                for (int x = 0; x < w; x++)
+                {
+                    Vector2 p = o + new Vector2((x + 0.5f) * cell, (z + 0.5f) * cell);
+                    bool inside = false;
+                    for (int a = 0; a < srcs.Count && !inside; a++)
+                    {
+                        Src s = srcs[a];
+                        if (s.Cluster != root || p.x < s.Min.x || p.x > s.Max.x || p.y < s.Min.y || p.y > s.Max.y) continue;
+                        inside = InPoly(s.Poly, p);
+                    }
+                    occ[z * w + x] = inside;
+                }
+            // Holes are filled: everything not reachable from the border counts as inside.
+            for (int i = 0; i < w * h; i++) label[i] = 0;
+            flood.Clear();
+            for (int x = 0; x < w; x++) { flood.Push(x); flood.Push((h - 1) * w + x); }
+            for (int z = 0; z < h; z++) { flood.Push(z * w); flood.Push(z * w + w - 1); }
+            while (flood.Count > 0)
+            {
+                int i = flood.Pop();
+                if (label[i] != 0 || occ[i]) continue;
+                label[i] = -1;
+                int x = i % w, z = i / w;
+                if (x > 0) flood.Push(i - 1); if (x < w - 1) flood.Push(i + 1);
+                if (z > 0) flood.Push(i - w); if (z < h - 1) flood.Push(i + w);
+            }
+            for (int i = 0; i < w * h; i++) occ[i] = label[i] != -1;
+            // Each separate mass (4-connected) gets its own outline.
+            for (int i = 0; i < w * h; i++) label[i] = 0;
+            int comp = 0;
+            for (int start = 0; start < w * h; start++)
+            {
+                if (!occ[start] || label[start] != 0) continue;
+                comp++;
+                flood.Push(start);
+                int cnt = 0;
+                while (flood.Count > 0)
+                {
+                    int i = flood.Pop();
+                    if (!occ[i] || label[i] != 0) continue;
+                    label[i] = comp; cnt++;
+                    int x = i % w, z = i / w;
+                    if (x > 0) flood.Push(i - 1); if (x < w - 1) flood.Push(i + 1);
+                    if (z > 0) flood.Push(i - w); if (z < h - 1) flood.Push(i + w);
+                }
+                if (cnt < 2) continue;
+                TraceComponent(comp, w, h, start);
+                if (trace.Count < 3) continue;
+                Douglas(trace, 1.5f, simp); // within one and a half grid cells of the traced edge
+                if (simp.Count < 3) continue;
+                while (merged.Count <= used) merged.Add(new List<Vector3>());
+                List<Vector3> loop = merged[used++];
+                loop.Clear();
+                foreach (Vector2 q in simp) loop.Add(new Vector3(o.x + q.x * cell, y, o.y + q.y * cell));
+            }
+        }
+
+        private static bool Occ(int comp, int w, int h, int x, int z) => x >= 0 && z >= 0 && x < w && z < h && label[z * w + x] == comp;
+
+        /// <summary>
+        /// Walks the outer edge of one mass along grid cell sides, inside on the left, starting at the bottom side of
+        /// its first cell (the lowest row's first cell always has open ground below it). Corners in grid units.
+        /// </summary>
+        private static void TraceComponent(int comp, int w, int h, int start)
+        {
+            trace.Clear();
+            int sx = start % w, sz = start / w;
+            // Directions: 0 +x, 1 +z, 2 -x, 3 -z. Position is a grid corner.
+            int x = sx, z = sz, dir = 0;
+            int limit = 4 * w * h + 8;
+            do
+            {
+                trace.Add(new Vector2(x, z));
+                // Move one side along dir, then pick the next direction: prefer turning left, then straight, then right.
+                switch (dir) { case 0: x++; break; case 1: z++; break; case 2: x--; break; default: z--; break; }
+                for (int turn = 1; turn >= -2; turn--)
+                {
+                    int nd = (dir + turn + 4) & 3;
+                    if (EdgeOk(comp, w, h, x, z, nd)) { dir = nd; break; }
+                }
+            } while ((x != sx || z != sz || dir != 0) && --limit > 0);
+            // Drop corners on straight runs.
+            for (int i = trace.Count - 1; i >= 0 && trace.Count > 3; i--)
+            {
+                Vector2 a = trace[(i + trace.Count - 1) % trace.Count], b = trace[i], c = trace[(i + 1) % trace.Count];
+                if (Mathf.Abs(Cross(a, b, c)) < 0.01f) trace.RemoveAt(i);
+            }
+        }
+
+        /// <summary>The side leaving corner (x, z) in direction d has the mass on its left and open ground on its right.</summary>
+        private static bool EdgeOk(int comp, int w, int h, int x, int z, int d)
+        {
+            switch (d)
+            {
+                case 0: return Occ(comp, w, h, x, z) && !Occ(comp, w, h, x, z - 1);
+                case 1: return Occ(comp, w, h, x - 1, z) && !Occ(comp, w, h, x, z);
+                case 2: return Occ(comp, w, h, x - 1, z - 1) && !Occ(comp, w, h, x - 1, z);
+                default: return Occ(comp, w, h, x, z - 1) && !Occ(comp, w, h, x - 1, z - 1);
+            }
+        }
+
+        private static bool InPoly(List<Vector2> poly, Vector2 p)
+        {
+            bool c = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+            {
+                Vector2 a = poly[i], b = poly[j];
+                if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c;
+            }
+            return c;
+        }
+
+        private static readonly bool[] keep = new bool[4 * (GridMax + 4) * (GridMax + 4)];
+
+        /// <summary>Douglas-Peucker on a closed loop: few straight edges, staying within tol of the traced edge.</summary>
+        private static void Douglas(List<Vector2> loop, float tol, List<Vector2> outp)
+        {
+            outp.Clear();
+            int n = loop.Count;
+            if (n < 4) { outp.AddRange(loop); return; }
+            int far = 0; float fd = -1f;
+            for (int i = 1; i < n; i++) { float d = (loop[i] - loop[0]).sqrMagnitude; if (d > fd) { fd = d; far = i; } }
+            for (int i = 0; i < n; i++) keep[i] = false;
+            keep[0] = keep[far] = true;
+            DpSpan(loop, 0, far, tol);
+            DpSpan(loop, far, n, tol);
+            for (int i = 0; i < n; i++) if (keep[i]) outp.Add(loop[i]);
+        }
+
+        private static void DpSpan(List<Vector2> loop, int a, int b, float tol)
+        {
+            int n = loop.Count;
+            if (b - a < 2) return;
+            Vector2 p0 = loop[a % n], p1 = loop[b % n];
+            Vector2 d = p1 - p0; float len = d.magnitude;
+            int best = -1; float bd = tol;
+            for (int i = a + 1; i < b; i++)
+            {
+                Vector2 q = loop[i % n] - p0;
+                float dist = len > 1e-4f ? Mathf.Abs(q.x * d.y - q.y * d.x) / len : q.magnitude;
+                if (dist > bd) { bd = dist; best = i; }
+            }
+            if (best < 0) return;
+            keep[best % n] = true;
+            DpSpan(loop, a, best, tol);
+            DpSpan(loop, best, b, tol);
         }
 
         private static Vector3 Centre(Group g)
@@ -281,10 +522,31 @@ namespace TheBloom.Swarm
                 Color sel = Color.green;
                 var theme = ThemeManager.Active != null ? ThemeManager.Active.ColorTheme : null;
                 if (theme != null) sel = theme.HudUnitSelected.linear;
+                bool merging = mergedOn && merged.Count > 0;
+                if (merging)
+                    foreach (List<Vector3> loop in merged)
+                    {
+                        int pc = loop.Count;
+                        Vector3 prev = Vector3.zero; bool prevIn = false;
+                        for (int v = 0; v <= pc; v++)
+                        {
+                            Vector3 l = cam.WorldToCollimatedLocal(parent, loop[v % pc] + origin, out bool inFront, collim);
+                            if (v > 0 && inFront && prevIn) Line(prev, l, mergedCol);
+                            prev = l; prevIn = inFront;
+                        }
+                    }
                 foreach (Group g in groups.Values)
                 {
                     if (g.Seen < frame - 3) continue;
                     if (g.Air) { DrawAir(g, cam, g.Selected ? sel : g.Col, origin, collim, dt); continue; }
+                    if (merging && !g.Selected)
+                    {
+                        // Still ease the shapes so they are current when this pack is selected.
+                        float e = Mathf.Clamp01(dt * 4f);
+                        for (int c = 0; c < g.Shown.Count && c < g.Target.Count; c++)
+                            if (g.Shown[c].Count == g.Target[c].Count) for (int v = 0; v < g.Shown[c].Count; v++) g.Shown[c][v] = Vector3.Lerp(g.Shown[c][v], g.Target[c][v], e);
+                        continue;
+                    }
                     Vector3 drift = Centre(g) - g.FitCentre;
                     if (!g.Air) drift.y = 0f;
                     Color col = g.Selected ? sel : g.Col;

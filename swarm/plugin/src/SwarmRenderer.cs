@@ -360,7 +360,10 @@ namespace TheBloom.Swarm
 
             Vector3 bmin = Swarm.HasBounds ? Swarm.BoundsMin + origin : Vector3.zero, bmax = Swarm.HasBounds ? Swarm.BoundsMax + origin : Vector3.zero;
             var bounds = new Bounds((bmin + bmax) * 0.5f, (bmax - bmin) + new Vector3(200f, 200f, 200f));
-            var rpNear = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
+            // Performance/CrowdShadowProxy: the full models cast no shadows themselves. Their shadows come from the simpler
+            // model, one draw for every four animation frames, which cuts the shadow draw calls to a quarter.
+            bool proxy = Settings.CrowdShadowProxy == null || Settings.CrowdShadowProxy.Value;
+            var rpNear = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = proxy ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true };
             var rpFar = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
             for (int b = 0; b < nbAll; b++)
             {
@@ -370,6 +373,19 @@ namespace TheBloom.Swarm
                 int st0 = bucketStart[b];
                 for (int st = 0; st < c; st += Batch)
                     Graphics.RenderMeshInstanced(b < nb ? rpNear : rpFar, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
+            }
+            if (!proxy) return;
+            var rpShadow = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.ShadowsOnly, receiveShadows = false };
+            for (int g = 0; g < nb; g += 4)
+            {
+                // The list is sorted by bucket, so the four frames of a group lie next to each other.
+                int c = 0;
+                for (int b = g; b < g + 4 && b < nb; b++) c += bucketCount[b];
+                if (c == 0) continue;
+                Mesh mesh = bucketMesh[nb + g];
+                int st0 = bucketStart[g];
+                for (int st = 0; st < c; st += Batch)
+                    Graphics.RenderMeshInstanced(rpShadow, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
             }
         }
 

@@ -190,6 +190,28 @@ namespace TheBloom.Swarm
             }
         }
 
+        /// <summary>A hidden, still stand-in of the pack carrier type (living bridges' lock point). Null if none can be made.</summary>
+        public static Unit SpawnStandIn(string name, Vector3 globalPos, List<Rigidbody> bodies)
+        {
+            UnitDefinition def = PackDefinition();
+            if (def == null) return null;
+            FactionHQ hq = Flocks.BloomHQ();
+            if (hq == null) return null;
+            try
+            {
+                GroundVehicle v = NetworkSceneSingleton<Spawner>.i.SpawnVehicle(def.unitPrefab, new GlobalPosition(globalPos), Quaternion.identity, Vector3.zero, hq, name, 0.5f, true, null);
+                if (v == null) return null;
+                Register(v);
+                Hide(v, bodies);
+                return v;
+            }
+            catch (System.Exception ex)
+            {
+                SwarmPlugin.Log.LogError("Stand-in spawn failed: " + ex.Message);
+                return null;
+            }
+        }
+
         private static int quickLosses;
 
         public static void MovePackCarrier(Pack p, float now)

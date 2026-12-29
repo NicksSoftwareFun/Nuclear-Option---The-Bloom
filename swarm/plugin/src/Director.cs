@@ -1013,7 +1013,7 @@ namespace TheBloom.Swarm
             float now = Time.time;
             for (int p = 0; p < packs; p++)
             {
-                int budget = Settings.Cap - Swarm.AliveCount;
+                int budget = Settings.Cap - Swarm.AliveCount - LivingBridges.HeldForCap;
                 if (budget <= 0) break;
                 int count = Mathf.Min(size, budget);
                 var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
@@ -1048,7 +1048,7 @@ namespace TheBloom.Swarm
             Vector3 right = new Vector3(dir.z, 0f, -dir.x);
             for (int p = 0; p < packs; p++)
             {
-                int budget = Settings.Cap - Swarm.AliveCount;
+                int budget = Settings.Cap - Swarm.AliveCount - LivingBridges.HeldForCap;
                 if (budget <= 0) break;
                 int count = Mathf.Min(size, budget);
                 var pack = new Pack { Id = nextPackId++, NextThink = now + p * 0.1f, IdleSince = now, HasGoal = hasGoal, Goal = goal, CarrierBorn = now - 2.5f + p * 0.15f, SpeedScale = speed / Mathf.Max(1f, Settings.RunSpeed.Value) };
@@ -1072,7 +1072,7 @@ namespace TheBloom.Swarm
 
         public static void SpawnWave(Vector3 center, bool auto)
         {
-            int budget = Settings.Cap - Swarm.AliveCount;
+            int budget = Settings.Cap - Swarm.AliveCount - LivingBridges.HeldForCap;
             if (budget <= 0)
             {
                 BloomLog.Add($"Wave skipped: {Swarm.AliveCount} alive is at the cap of {Settings.Cap}");

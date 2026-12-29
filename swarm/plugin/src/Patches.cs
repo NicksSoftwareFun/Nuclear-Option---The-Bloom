@@ -62,7 +62,8 @@ namespace TheBloom.Swarm
             {
                 Vector3 bHit = start + seg * tb;
                 // Water does not shield the bodies: they float in it with their backs out.
-                if (Physics.Linecast(start + Datum.originPosition, bHit + Datum.originPosition, occluders & ~(1 << Terrain.WaterLayer), QueryTriggerInteraction.Ignore)) return true;
+                // Nor does the bridge's own solid deck, which lies over their backs.
+                if (Physics.Linecast(start + Datum.originPosition, bHit + Datum.originPosition, out RaycastHit occ, occluders & ~(1 << Terrain.WaterLayer), QueryTriggerInteraction.Ignore) && !LivingBridges.IsDeck(occ.collider)) return true;
                 BloomFx.Blood(bHit + Datum.originPosition, Vector3.up, Vector3.zero, __instance.velocity, Swarm.SizeScale * 0.6f);
                 if (!visualOnly)
                 {

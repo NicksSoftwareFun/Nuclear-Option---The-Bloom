@@ -44,6 +44,14 @@ namespace TheBloom
             else { hunting = false; Roam(at); return; }
             if (!hunting || Flat(target - goal).magnitude > 300f) { hunting = true; stock = false; from = at; }
             goal = target;
+            // a living bridge of the swarm over water on the way: drive onto it and straight over
+            if (Bridges.Way(at, goal, out var enter, out var exit))
+            {
+                if (Flat(enter - at).magnitude < 40f) Step(exit);
+                else if (Passable(at, enter)) Step(enter);
+                else Send(enter, Flat(enter - at).magnitude);
+                return;
+            }
 
             Vector3 way = Flat(goal - from), side;
             float whole = way.magnitude, left = Flat(goal - at).magnitude;
@@ -127,6 +135,30 @@ namespace TheBloom
         }
 
         private static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+    }
+
+    // the swarm plugin's living bridges, looked up by name (the two plugins may be built apart)
+    internal static class Bridges
+    {
+        private static System.Reflection.MethodInfo way;
+        private static bool looked;
+
+        internal static bool Way(Vector3 at, Vector3 goal, out Vector3 enter, out Vector3 exit)
+        {
+            enter = exit = Vector3.zero;
+            if (!looked)
+            {
+                looked = true;
+                var t = AccessTools.TypeByName("TheBloom.Swarm.LivingBridges");
+                way = t != null ? AccessTools.Method(t, "WayAcross") : null;
+            }
+            if (way == null) return false;
+            var args = new object[] { at, goal, Vector3.zero, Vector3.zero };
+            if (!(bool)way.Invoke(null, args)) return false;
+            enter = (Vector3)args[2];
+            exit = (Vector3)args[3];
+            return true;
+        }
     }
 
     // Without a target and without an airbase the game leaves the way of a helicopter pilot empty, which sends it to the corner of the map.

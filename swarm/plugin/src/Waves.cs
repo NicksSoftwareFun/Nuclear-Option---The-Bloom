@@ -47,6 +47,7 @@ namespace TheBloom.Swarm
             public string AirCap;           // swarmaircap=GreatSkate:4+Quillback:6: keep this many full Bloom aircraft up
             public readonly Dictionary<int, string> Boss = new Dictionary<int, string>(); // swarmboss=Dreadmaw@5+Dreadmaw@9: a boss joins that wave
             public int[] Riptail;           // swarmriptail=0,1,1,2: Riptail packs from the sea per wave (null: Riptail.PacksFor)
+            public bool NoHivemind;         // hivemind=0: this mission runs the old way (waves from the hive, timed rocks)
         }
 
         private static Plan plan;
@@ -154,6 +155,15 @@ namespace TheBloom.Swarm
             }
             int ti = Targets.Nearest(src, 1e7f, null);
             Vector3 home = ti >= 0 ? Targets.Entries[ti].Pos : src;
+            return SpotBetween(src, home, k);
+        }
+
+        /// <summary>
+        /// Where pack k comes out between a hive (src) and what it is sent at (home): at the hive, or a third or 60% of
+        /// the way, never closer than 1.8 km to home, on dry flat ground. Map frame.
+        /// </summary>
+        public static Vector3 SpotBetween(Vector3 src, Vector3 home, int k)
+        {
             Vector3 d = home - src; d.y = 0f;
             float len = d.magnitude;
             Vector3 dir = len > 1f ? d / len : Vector3.forward;
@@ -394,6 +404,7 @@ namespace TheBloom.Swarm
                 switch (k)
                 {
                     case "hold": p.Held = F(v, 0f) > 0.5f; break;
+                    case "hivemind": p.NoHivemind = F(v, 1f) < 0.5f; break;
                     case "swarmexpand": p.Expand = Mathf.Max(0f, F(v, 0f)); break;
                     case "swarmexpandmax": p.ExpandMax = Mathf.Clamp((int)F(v, 16f), 1, 64); break;
                     case "swarmgrow": p.Grow = Mathf.Clamp((int)F(v, 0f), 0, 4000); break;
@@ -509,7 +520,10 @@ namespace TheBloom.Swarm
             RefreshHives(now);
             TickGuards(now);
             TickCaps(now);
-            if (plan.Expand > 0f && !plan.Stopped) Expand(now);
+            // The hivemind throws its rocks only to open assault lines, so the timed rocks stop while it runs.
+            if (plan.Expand > 0f && !plan.Stopped && !Hivemind.Active) Expand(now);
+            // During a relax period the next wave waits.
+            if (Hivemind.Relaxing && Wave > 0 && toSpawn == 0) nextWaveAt += Time.deltaTime;
             if (plan.Grow > 0 && !plan.Stopped && Wave > 0 && Wave >= plan.Sizes.Length && toSpawn == 0)
             {
                 var l = new List<int>(plan.Sizes);
@@ -520,18 +534,21 @@ namespace TheBloom.Swarm
             // Waves keep coming out of the ground where the hive stood even if the player destroys it.
             if (plan.Source != null && !plan.Source.disabled) sourcePos = G(plan.Source);
 
-            // Release the current wave in packs from the source, a few seconds apart.
-            if (toSpawn > 0 && now >= nextRelease)
+            // Release the current wave in packs from the source, a few seconds apart (the hivemind holds them back
+            // near the players during a relax period).
+            if (toSpawn > 0 && now >= nextRelease && Hivemind.MayRelease())
             {
                 int size = Mathf.Clamp(Settings.PackUnit, 20, 1000);
                 int n = Mathf.Min(size, toSpawn);
                 // Packs burst out of the ground at the hive and at two points along the way to the defenders,
                 // so the bulk of a wave is on the move within a minute instead of trickling out of one spot.
-                Vector3 c = SpawnSpot(released);
+                bool hm = Hivemind.Route(out Vector3 hmSource, out Vector3 hmTarget);
+                Vector3 c = hm ? SpotBetween(hmSource, hmTarget, released) : SpawnSpot(released);
                 if (released < 3) BloomLog.Add($"WAVES spawn spot {released % 3} at ({c.x:0},{c.z:0})");
                 released++;
                 Director.LastSpawned.Clear();
-                int made = Director.SpawnPacks(c, 1, n, false, Vector3.zero, Settings.RunSpeed.Value);
+                int made = Director.SpawnPacks(c, 1, n, hm, hm ? hmTarget : Vector3.zero, Settings.RunSpeed.Value);
+                if (hm) Hivemind.Claim(Director.LastSpawned, hmTarget);
                 wavePacks.AddRange(Director.LastSpawned);
                 toSpawn -= Mathf.Max(made, n); // don't stall if the cap trims a pack
                 nextRelease = now + 0.45f;
@@ -701,7 +718,9 @@ namespace TheBloom.Swarm
             if (ripPacks > 0)
             {
                 int rti = Targets.Nearest(sourcePos, 1e7f, null);
-                int rip = Riptail.Send(sourcePos, rti >= 0 ? Targets.Entries[rti].Pos : sourcePos, ripPacks);
+                int rip = Hivemind.SeaRoute(out Vector3 rsrc, out Vector3 rhome)
+                    ? Riptail.Send(rsrc, rhome, ripPacks)
+                    : Riptail.Send(sourcePos, rti >= 0 ? Targets.Entries[rti].Pos : sourcePos, ripPacks);
                 if (rip > 0) extra += $" and {rip} Riptails from the sea";
             }
             if (plan.Boss.TryGetValue(Wave, out string bossKey) && Bosses.Spawn(bossKey, sourcePos, plan.Source.NetworkHQ)) extra += " and a boss";
@@ -788,6 +807,14 @@ namespace TheBloom.Swarm
             if (made > 0) SwarmPlugin.Log.LogInfo($"WAVE {wave}: {made} Bloom aircraft from {spec}");
             return made;
         }
+
+        /// <summary>Where the waves come from when no hive stands (the mission's first Bloom source, or where it stood).</summary>
+        public static Vector3 SourcePos => sourcePos;
+
+        /// <summary>The mission's hive settings hold hivemind=0.</summary>
+        public static bool OptedOut => plan != null && plan.NoHivemind;
+        /// <summary>Hard Mode style missions start part way up the wave list.</summary>
+        public static bool IsHard => plan != null && plan.StartWave > 1;
 
         public static FactionHQ BloomHQ => plan != null && plan.Source != null ? plan.Source.NetworkHQ : null;
         public static void Banner(string text, float secs)

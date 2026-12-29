@@ -39,7 +39,7 @@ namespace TheBloom.Swarm
         {
             if (info == null) return true;
             bool flyers = Flocks.AliveCount > 0;
-            if (!Swarm.HasBounds && !flyers && !LivingBridges.Any) return true;
+            if (!Swarm.HasBounds && !flyers && !LivingBridges.Any && !EggFields.Any) return true;
             Vector3 start = __instance.position.AsVector3();
             Vector3 seg = __instance.velocity * (1.5f * deltaTime);
 
@@ -73,6 +73,25 @@ namespace TheBloom.Swarm
                     if (info.blastDamage >= 0.3f) SwarmBlast.Apply(info.blastDamage, bHit, false);
                 }
                 __instance.position = new GlobalPosition(bHit);
+                __instance.impacted = true;
+                __instance.active = false;
+                return false;
+            }
+            // Eggs in an egg field.
+            if (EggFields.Any && EggFields.RaycastSegment(start, seg, out float te, out EggField eField, out int egg) && ((idx < 0 && fly < 0) || te < t))
+            {
+                Vector3 eHit = start + seg * te;
+                if (Physics.Linecast(start + Datum.originPosition, eHit + Datum.originPosition, occluders, QueryTriggerInteraction.Ignore)) return true;
+                BloomFx.Blood(eHit + Datum.originPosition, Vector3.up, Vector3.zero, __instance.velocity, Swarm.SizeScale * 0.8f);
+                if (!visualOnly)
+                {
+                    float emv = Mathf.Max(info.muzzleVelocity, 1f);
+                    float edmg = info.pierceDamage * __instance.velocity.sqrMagnitude / (emv * emv) / Mathf.Max(0.01f, Settings.PierceTolerance.Value)
+                               + info.blastDamage / Mathf.Max(0.01f, Settings.BlastTolerance.Value);
+                    EggFields.Damage(eField, egg, edmg);
+                    if (info.blastDamage >= 0.3f) SwarmBlast.Apply(info.blastDamage, eHit, false);
+                }
+                __instance.position = new GlobalPosition(eHit);
                 __instance.impacted = true;
                 __instance.active = false;
                 return false;
@@ -122,7 +141,7 @@ namespace TheBloom.Swarm
     {
         private static void Postfix(float blastYield, Vector3 blastPosition)
         {
-            if (!Swarm.HasBounds && Flocks.AliveCount == 0 && !LivingBridges.Any) return;
+            if (!Swarm.HasBounds && Flocks.AliveCount == 0 && !LivingBridges.Any && !EggFields.Any) return;
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             long t0 = Prof.Now;
             SwarmBlast.Apply(blastYield, blastPosition - Datum.originPosition, true);
@@ -182,6 +201,7 @@ namespace TheBloom.Swarm
             int flyKills = Flocks.ApplyBlast(yield, center);
             int bridgeKills = LivingBridges.ApplyBlast(yield, center);
             Swarm.KilledByBlast += bridgeKills;
+            EggFields.ApplyBlast(yield, center);
             if (!Swarm.HasBounds) return;
             float p = Mathf.Pow(yield, 0.3333f);
             float range = 20f * p;

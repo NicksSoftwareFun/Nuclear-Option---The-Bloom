@@ -5,3 +5,4 @@ swarm/plugin/obj/
 __pycache__/
 units/plugin/bin/
 units/plugin/obj/
+units/plugin/lib/

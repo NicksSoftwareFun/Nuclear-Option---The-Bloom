@@ -22,6 +22,16 @@ namespace TheBloom.Swarm
 
         public static void Reset() { escorted.Clear(); escorts.Clear(); bosses.Clear(); }
 
+        /// <summary>True for a boss unit (the hivemind never pulls one back and sends at most one).</summary>
+        public static bool IsBoss(Unit u) => u != null && u.definition != null && u.definition.jsonKey != null && keys.Contains(u.definition.jsonKey);
+
+        /// <summary>True for a crowd pack escorting or following a living boss.</summary>
+        public static bool IsEscort(Pack p)
+        {
+            foreach (var kv in escorts) if (kv.Key != null && !kv.Key.disabled && kv.Value.Contains(p)) return true;
+            return false;
+        }
+
         public static void Tick(float now)
         {
             if (now < nextTick || NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;

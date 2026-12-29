@@ -24,6 +24,20 @@ BepInEx 5 plugin for Nuclear Option 0.35 that runs the small Bloom creatures as 
 - The Skate model's Fly clip is baked into 24 meshes inside the DLL.
 - Shift+F8 spawns a flock 2.6 km from the nearest AeroSentry (or other target).
 
+## Hivemind (0.2.x)
+
+The hivemind runs on the host during Bloom missions that have a wave plan. Settings are in the Hivemind and EggFields sections of the config. Set Hivemind/Enabled to false, or put hivemind=0 in a hive's settings text, to run a mission the old way.
+
+- Every active airbase the Bloom holds gets a hive, placed on open ground off the runways. A base the Bloom captures later gets one too. No rock is thrown for these.
+- The Bloom pushes at one target at a time (two after the first 10 minutes): the defender airbase that is close to a Bloom hive and to the player. If every hive is more than 6 km from it, a hive rock is thrown 3.5 to 4.5 km short of it, and the push comes out of that forward hive.
+- Wave packs come out at the push's hive and along the last few kilometres, and walk to its target.
+- Crowd packs, large animals and roaming flocks that are more than 8 km from every player, not seen by the defenders, and idle (stopped, or less than 300 m of headway in a minute) go back into the hive with no kill counted. They come out again at the current push.
+- Large land animals are kept at set numbers per type, and sea animals come up off coastal targets and swim for the nearest shore. A boss can come during a peak from wave 4, at most one every 10 minutes.
+- A pressure number from 0 to 1 tracks how many Bloom are near the players and how many defenders were lost in the last minute. Build-up runs until it passes 0.7, a peak holds for 40 s, then a relax period of up to 90 s holds back new packs near the players and pauses the next wave.
+- Captured bases get two egg fields once no player is close by. A field hatches into 300 creatures and three large animals when a player comes within 4 km (on the ground or below 1,500 m), when a defender vehicle comes within 1.5 km, or when the eggs are shot. Each egg can be shot or blasted, and takes its share of creatures with it.
+
+The HIVEMIND line in the log every 10 s shows the phase, pressure, reserve, hives, egg fields and running offensives.
+
 ## Recording
 
 Shift+F11 starts and stops recording JPEG frames (1280 wide, 30 fps of game time) into BloomFrames next to the game. Starting the game with `-bloomflockdemo 50` runs a flock demo by itself: once a mission is running it spawns a flock near an AeroSentry, films 50 s with a scripted camera, and writes done.txt beside the frames. Test mission: TEST - Bloom Flock vs AeroSentry (spectator, one AeroSentry and two trucks on the Heartland desert plain).

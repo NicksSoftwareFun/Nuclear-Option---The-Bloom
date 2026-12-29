@@ -211,6 +211,22 @@ namespace TheBloom.Swarm
             BloomFx.Clear();
         }
 
+        /// <summary>The whole flock goes back into the hive with no kills (hivemind). Returns the Skates removed.</summary>
+        public static int Absorb(Flock f)
+        {
+            int n = 0;
+            foreach (int i in f.Members)
+            {
+                if (!Alive[i] || FlockId[i] != f.Id) continue;
+                Alive[i] = false;
+                AliveCount--;
+                free.Push(i);
+                n++;
+            }
+            f.Members.Clear(); // the next tick drops the flock and its carrier
+            return n;
+        }
+
         private static void DestroyCarrier(Flock f)
         {
             if (f.Carrier == null) return;

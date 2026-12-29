@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -20,6 +21,19 @@ namespace TheBloom
         private float lane, seed, nextStroll;
         private Vector3 from, goal, sent, born;
 
+        // Places given by the swarm's hivemind (Order, found by name): an animal with an order marches there instead of to the nearest
+        // objective, unless an enemy on the ground is close. Map coordinates.
+        private static readonly Dictionary<Unit, Vector3> orders = new Dictionary<Unit, Vector3>();
+
+        public static void Order(Unit u, Vector3 place)
+        {
+            if (u == null) return;
+            if (orders.Count > 400) { var gone = new List<Unit>(); foreach (var kv in orders) if (kv.Key == null || kv.Key.disabled) gone.Add(kv.Key); foreach (var g in gone) orders.Remove(g); }
+            orders[u] = place;
+        }
+
+        public static void Unorder(Unit u) { if (u != null) orders.Remove(u); }
+
         internal static March On(GroundVehicle v)
         {
             var m = v.GetComponent<March>();
@@ -39,7 +53,8 @@ namespace TheBloom
         {
             if (!free || self.disabled || self.NetworkholdPosition || commanded(self) || self.NetworkHQ == null || pathfinder(self).IsOnBridge()) return;
             Vector3 at = self.GlobalPosition().AsVector3(), target;
-            if (MissionPosition.TryGetClosestPosition(self, out var place)) target = place.AsVector3();
+            if (orders.TryGetValue(self, out var order) && !(self.NetworkHQ.TryGetNearestGroundEnemy(self.GlobalPosition(), out var close) && Flat(close.lastKnownPosition.AsVector3() - at).magnitude < 1500f)) target = order;
+            else if (MissionPosition.TryGetClosestPosition(self, out var place)) target = place.AsVector3();
             else if (self.NetworkHQ.TryGetNearestGroundEnemy(self.GlobalPosition(), out var foe)) target = foe.lastKnownPosition.AsVector3();
             else { hunting = false; Roam(at); return; }
             if (!hunting || Flat(target - goal).magnitude > 300f) { hunting = true; stock = false; from = at; }

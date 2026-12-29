@@ -389,6 +389,10 @@ namespace TheBloom
             if (__instance.IsServer && (Plugin.Is(__instance, "Bloom_Hive") || Plugin.Is(__instance, "Bloom_Nest") || Plugin.Is(__instance, HiveSettings.Brood) || Plugin.Is(__instance, HiveSettings.Warren) || Plugin.Is(__instance, HiveSettings.Rookery))) __instance.gameObject.AddComponent<HiveWaves>();
             if (Plugin.Is(__instance, "Bloom_Reef")) __instance.gameObject.AddComponent<ReefHurler>();
             if (Plugin.Is(__instance, Mortar.Key)) __instance.gameObject.AddComponent<Mortar>();
+            // the jet took a helicopter's tail off with its first hits (Nick 12-29): less than half the old damage, set once on the shared shot data
+            if (Plugin.Is(__instance, "Bloom_AcidSprayer"))
+                foreach (var gun in __instance.GetComponentsInChildren<Gun>(true))
+                    if (gun.info != null && gun.info.pierceDamage > 120f) { gun.info.pierceDamage = 110f; gun.info.blastDamage = 0.05f; Plugin.Log.LogInfo($"Acid Sprayer jet ({gun.info.name}): pierce 110, blast 0.05"); }
         }
     }
 

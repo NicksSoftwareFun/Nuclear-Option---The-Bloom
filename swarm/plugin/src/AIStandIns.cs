@@ -77,7 +77,13 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>Director: a targeted stand-in is about to be swapped away or dropped.</summary>
-        public static void Spared(bool swap) { if (swap) sparedSwap++; else sparedDrop++; }
+        public static void Spared(bool swap, Unit u = null)
+        {
+            // Once per stand-in per minute: the drop check runs every frame.
+            if (u != null && !sparedUnits.Add(u)) return;
+            if (swap) sparedSwap++; else sparedDrop++;
+        }
+        private static readonly HashSet<Unit> sparedUnits = new HashSet<Unit>();
         public static void HandedOn() => handedOn++;
 
         /// <summary>Carriers.Destroy: counts stand-ins removed while an aircraft was attacking them.</summary>
@@ -91,8 +97,9 @@ namespace TheBloom.Swarm
         {
             nextLog = t + 60f;
             if (assess == 0) return;
-            SwarmPlugin.Log.LogInfo($"AI-PACKS: help={(On ? "on" : "off")} assess={assess} picksPack={picksPack} switchPackToPack={switches} kept={kept} releasedAfter90s={released} removedWhileTargeted={lostTargeted} sparedSwap={sparedSwap} sparedDrop={sparedDrop} handedOn={handedOn} targetedNow={CountTargeted(t)}");
+            SwarmPlugin.Log.LogInfo($"AI-PACKS: help={(On ? "on" : "off")} assess={assess} picksPack={picksPack} switchPackToPack={switches} kept={kept} releasedAfter90s={released} removedWhileTargeted={lostTargeted} sparedSwap={sparedSwap} sparedDrop={sparedDrop} carriers={Carriers.Count} handedOn={handedOn} targetedNow={CountTargeted(t)}");
             assess = picksPack = switches = kept = released = lostTargeted = sparedSwap = sparedDrop = handedOn = 0;
+            sparedUnits.Clear();
             // Forget pilots and stand-ins gone a while.
             var dropAi = new List<AIPilotCombatModes>();
             foreach (var kv in heldSince) if (t - kv.Value > 600f) dropAi.Add(kv.Key);

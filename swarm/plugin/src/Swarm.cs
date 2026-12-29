@@ -446,7 +446,7 @@ namespace TheBloom.Swarm
         private static int applyHw;
         private static System.Exception stepError;
         private static int stepErrors;
-        private static readonly List<int> crushed = new List<int>();
+        private static readonly List<int> crushed = new List<int>(), crushedBy = new List<int>();
         private static int mainThread = -1;
         /// <summary>Smoothed ms of the background step, and ms the main thread waited for it.</summary>
         public static float AsyncStepMs, AsyncWaitMs;
@@ -602,7 +602,7 @@ namespace TheBloom.Swarm
             for (int p = 0; p < passes; p++) SpatialHash.Separate(Pred, minDist);
             // Vehicle and building footprints once, last, so nothing ends inside a hull.
             StepParts[2] += Prof.Now - t0; t0 = Prof.Now;
-            Targets.PushOutOfFootprints(Pred, r, crushedOut);
+            Targets.PushOutOfFootprints(Pred, r, crushedOut, crushedOut != null ? crushedBy : null);
             StepParts[3] += Prof.Now - t0; t0 = Prof.Now;
 
             Par.For(hw, 2048, (a, b) =>
@@ -756,11 +756,12 @@ namespace TheBloom.Swarm
             {
                 int i = crushed[c];
                 if (State[i] != CreatureState.Moving) continue;
+                if (c < crushedBy.Count) Targets.CrushSlow(crushedBy[c]);
                 KilledByCrush++;
                 BloomFx.GroundGoo(Pos[i] + Datum.originPosition, Vector3.zero, Swarm.SizeScale * 0.6f);
                 Kill(i);
             }
-            crushed.Clear();
+            crushed.Clear(); crushedBy.Clear();
             if (hw > HighWater) hw = HighWater;
             for (int i = 0; i < hw; i++)
             {

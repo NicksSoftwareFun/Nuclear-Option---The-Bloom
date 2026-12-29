@@ -128,6 +128,7 @@ namespace TheBloom.Swarm
 
         // Stats for the Bloom Log.
         public static int KilledByBullets;
+        public static int BulletsBlocked; // rounds that reached a creature with the ground or an object in front of it
         public static int KilledByBlast;
         public static int KilledByGas;
         /// <summary>Speed multiplier while the creature's pack scrambles under fire (1 = normal).</summary>

@@ -347,7 +347,7 @@ namespace TheBloom.Swarm
             AutoWaves = false;
             HasSpawnPoint = false;
             WaveIndex = 0;
-            Swarm.KilledByBlast = Swarm.KilledByBullets = Swarm.KilledByCrush = Swarm.KilledByGas = Swarm.Absorbed = 0;
+            Swarm.KilledByBlast = Swarm.BulletsBlocked = Swarm.KilledByFall = Swarm.KilledByFlood = Swarm.KilledByBullets = Swarm.KilledByCrush = Swarm.KilledByGas = Swarm.Absorbed = 0;
         }
 
         public static void ToggleAutoWaves()

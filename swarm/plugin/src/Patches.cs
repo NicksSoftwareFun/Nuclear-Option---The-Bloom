@@ -63,7 +63,7 @@ namespace TheBloom.Swarm
             Vector3 localStart = start + origin;
             Vector3 localHit = hitG + origin;
             // Something solid in front of the creature: let the game handle the bullet.
-            if (Physics.Linecast(localStart, localHit, occluders, QueryTriggerInteraction.Ignore)) return true;
+            if (Physics.Linecast(localStart, localHit, occluders, QueryTriggerInteraction.Ignore)) { if (idx >= 0) Swarm.BulletsBlocked++; return true; }
 
             if (fly >= 0)
             {

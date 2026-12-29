@@ -202,6 +202,7 @@ namespace TheBloom.Swarm
                 sb.Append($" | hud: gui={GuiTicks * f:0.00} guiJoin={GuiJoinTicks * f:0.00} outlines={HudOutlines.DrawTicks * f:0.00} lines={HudOutlines.LinesDrawn / System.Math.Max(1, frames)}");
                 GuiTicks = GuiJoinTicks = 0; HudOutlines.DrawTicks = 0; HudOutlines.LinesDrawn = 0;
             }
+            sb.Append($" | kills: bullets={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} gas={Swarm.KilledByGas} fall={Swarm.KilledByFall} crush={Swarm.KilledByCrush} flood={Swarm.KilledByFlood} blocked={Swarm.BulletsBlocked}");
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

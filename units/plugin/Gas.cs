@@ -19,14 +19,15 @@ namespace TheBloom
             public string mark, word, text;       // mark is part of the stock weapon's name
             public float burst, radius, lasts;    // metres before the ground at which it opens, radius of the cloud (m), seconds it stays
             public float crowd, unit, building;   // damage a second to swarm creatures (they have 100), to large Bloom units and to Bloom buildings
+            public float cost;                    // of one round, millions
         }
 
         private static readonly Load[] loads =
         {
-            new Load { mark = "Kingpin", word = "Kingpin", burst = 30f, radius = 45f, lasts = 30f, crowd = 40f, unit = 4f, building = 0.5f,
-                text = "Anti-swarm nerve gas. Bursts about 30 meters before the ground and leaves a cloud 90 meters wide for 30 seconds. The gas ignores armor and harms only the Bloom." },
-            new Load { mark = "PAB-125", word = "PAB-125", burst = 45f, radius = 75f, lasts = 50f, crowd = 50f, unit = 5f, building = 0.75f,
-                text = "Anti-swarm nerve gas bomb. Bursts about 45 meters before the ground and leaves a cloud 150 meters wide for 50 seconds. The gas ignores armor and harms only the Bloom." },
+            new Load { mark = "Kingpin", word = "Kingpin", burst = 30f, radius = 40f, lasts = 30f, crowd = 40f, unit = 4f, building = 0.5f, cost = 0.12f,
+                text = "Anti-swarm nerve gas. Bursts about 30 meters before the ground and leaves a cloud 80 meters wide for 30 seconds. The gas ignores armor and harms only the Bloom." },
+            new Load { mark = "PAB-125", word = "PAB-125", burst = 45f, radius = 70f, lasts = 50f, crowd = 50f, unit = 5f, building = 0.75f, cost = 0.05f,
+                text = "Anti-swarm nerve gas bomb. Bursts about 45 meters before the ground and leaves a cloud 140 meters wide for 50 seconds. The gas ignores armor and harms only the Bloom." },
         };
 
         private static readonly Dictionary<WeaponInfo, Load> infos = new Dictionary<WeaponInfo, Load>();
@@ -52,7 +53,7 @@ namespace TheBloom
                 int racks = 0;
                 foreach (var stock in book.weaponMounts.ToArray())
                 {
-                    if (stock == null || stock.prefab == null || stock.info == null || stock.info.weaponName == null || ours.Contains(stock)) continue;
+                    if (stock == null || stock.prefab == null || stock.info == null || stock.info.weaponName == null || ours.Contains(stock) || stock.NotAllowed(true)) continue;
                     if (stock.info.weaponPrefab == null || stock.info.weaponName.IndexOf(load.mark, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     string key = "Bloom_" + stock.jsonKey + "_GAS";
                     if (book.weaponMounts.Any(m => m != null && m.jsonKey == key)) continue;
@@ -115,6 +116,7 @@ namespace TheBloom
             def.jsonKey = key;
             def.unitName = "SWM GAS " + old.unitName;
             def.unitPrefab = body;
+            def.value = load.cost;
             var m = body.GetComponent<Missile>();
             m.definition = def;
             infoOf(m) = info;

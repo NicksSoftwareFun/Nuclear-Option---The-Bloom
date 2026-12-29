@@ -154,14 +154,14 @@ namespace TheBloom.Swarm
             }
         }
 
-        public static Texture2D LoadTex(string name, bool linear)
+        public static Texture2D LoadTex(string name, bool linear, bool readable = false)
         {
             byte[] png = Resource(name);
             if (png == null) return null;
             var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear) { name = name };
             // Called through reflection: the span overload of LoadImage is not visible to the net472 compiler.
             var load = typeof(ImageConversion).GetMethod("LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
-            if (load == null || !(bool)load.Invoke(null, new object[] { t, png, true })) return null;
+            if (load == null || !(bool)load.Invoke(null, new object[] { t, png, !readable })) return null;
             return t;
         }
 

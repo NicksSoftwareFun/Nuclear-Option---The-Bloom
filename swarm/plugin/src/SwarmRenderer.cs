@@ -591,14 +591,16 @@ namespace TheBloom.Swarm
                     if (strafe != null) all.AddRange(strafe);
                     if (idle != null) all.AddRange(idle);
                     nb = all.Count;
-                    Mesh[] mid = MeshLod.Simplify(all, 22f), far = MeshLod.Simplify(all, 9f); // finer than before (14/6) so the switch shows less
+                    var look = MeshLod.Look("Skitter_albedo.png", "Skitter_glow.png", new Color(1f, 0.6f, 0.2f) * 1.1f);
+                    Mesh[] mid = MeshLod.Simplify(all, 22f, look), far = MeshLod.Simplify(all, 9f, look); // finer than before (14/6) so the switch shows less
                     List<Mesh> rip = LoadKind2(shader, nb);
                     hasKind2 = rip != null;
                     bucketMesh = new Mesh[nb * (hasKind2 ? 6 : 3)];
                     for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
                     if (hasKind2)
                     {
-                        Mesh[] rmid = MeshLod.Simplify(rip, 22f), rfar = MeshLod.Simplify(rip, 9f);
+                        var rlook = MeshLod.Look("Riptail_albedo.png", "Riptail_glow.png", new Color(1f, 0.35f, 0.2f) * 1.1f);
+                        Mesh[] rmid = MeshLod.Simplify(rip, 22f, rlook), rfar = MeshLod.Simplify(rip, 9f, rlook);
                         for (int b = 0; b < nb; b++) { bucketMesh[3 * nb + b] = rip[b]; bucketMesh[4 * nb + b] = rmid[b]; bucketMesh[5 * nb + b] = rfar[b]; }
                         foreach (Mesh fm in rip) fm.UploadMeshData(true);
                         SwarmPlugin.Log.LogInfo($"Riptail crowd: {rip[0].vertexCount} verts, {nb} frames");

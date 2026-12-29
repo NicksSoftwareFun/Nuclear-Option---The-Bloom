@@ -176,6 +176,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> AsyncCreepBuild;
         public static ConfigEntry<bool> AsyncScatter;
         public static ConfigEntry<int> WorkerThreads;
+        public static ConfigEntry<bool> WorkersYield;
         public static ConfigEntry<int> MaxCarriers;
         public static ConfigEntry<float> CarrierRange;
         public static ConfigEntry<float> FullDetailDistance;
@@ -294,6 +295,10 @@ SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm o
             WorkerThreads = cfg.Bind(prefix + "Performance", "WorkerThreads", 0, "How many threads one of the swarm's background loops may use. 0 uses every processor. A lower number leaves more of the processor to the game's own drawing and jobs.");
             Par.SetThreads(WorkerThreads.Value);
             WorkerThreads.SettingChanged += (o, e) => Par.SetThreads(WorkerThreads.Value);
+            WorkersYield = cfg.Bind(prefix + "Performance", "WorkersYield", false, "The swarm's background loops run at a lower thread priority, so the game's own drawing and physics jobs get a processor first when both want one.");
+            Par.LowPriority = WorkersYield.Value;
+            Par.MainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
+            WorkersYield.SettingChanged += (o, e) => Par.LowPriority = WorkersYield.Value;
             FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
             FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
             MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");

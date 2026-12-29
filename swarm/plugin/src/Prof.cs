@@ -203,7 +203,8 @@ namespace TheBloom.Swarm
                 GuiTicks = GuiJoinTicks = 0; HudOutlines.DrawTicks = 0; HudOutlines.LinesDrawn = 0;
             }
             sb.Append($" | kills: bullets={Swarm.KilledByBullets} blast={Swarm.KilledByBlast} gas={Swarm.KilledByGas} fall={Swarm.KilledByFall} crush={Swarm.KilledByCrush} flood={Swarm.KilledByFlood} blocked={Swarm.BulletsBlocked}");
-            sb.Append($" | wait: fill={SwarmRenderer.FillWaitMs:0.00} workerLimit={Par.Options.MaxDegreeOfParallelism}");
+            sb.Append($" | wait: fill={SwarmRenderer.FillWaitMs:0.00} workerLimit={Par.Options.MaxDegreeOfParallelism} stepStartMax={Swarm.StartDelayMax:0.0}");
+            Swarm.StartDelayMax = 0f;
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

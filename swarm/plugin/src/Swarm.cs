@@ -449,6 +449,11 @@ namespace TheBloom.Swarm
         private static int mainThread = -1;
         /// <summary>Smoothed ms of the background step, and ms the main thread waited for it.</summary>
         public static float AsyncStepMs, AsyncWaitMs;
+        /// <summary>Longest wait of a step for a worker thread since the last PROFILE line, ms.</summary>
+        public static float StartDelayMax;
+        /// <summary>Written by the worker, logged by the main thread at the next join.</summary>
+        public static string SlowStepNote;
+        private static long lastSlowLog;
         public static bool AsyncActive => stepTask != null || pendingApply;
 
         /// <summary>Director tick, async mode: queue this frame's step and apply the last finished one.</summary>
@@ -481,13 +486,34 @@ namespace TheBloom.Swarm
             // creature data, so it may run on into the next frame; the renderer waits for it before drawing.
             System.Threading.Tasks.Task fill = SwarmRenderer.CaptureForBackground(Time.deltaTime) ? SwarmRenderer.NewFillTask() : null;
             crushed.Clear();
+            long queued = Prof.Now;
+            int gc0 = System.GC.CollectionCount(0);
             stepTask = System.Threading.Tasks.Task.Run(() =>
             {
-                long t = Prof.Now;
-                try { Terrain.ApplyBackground(); try { Director.PackMovesBackground(); } catch (System.Exception ex) { stepError = ex; } StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); }
+                long t = Prof.Now, t1 = t, t2 = t, t3 = t;
+                try
+                {
+                    Terrain.ApplyBackground(); t1 = Prof.Now;
+                    try { Director.PackMovesBackground(); } catch (System.Exception ex) { stepError = ex; }
+                    t2 = Prof.Now;
+                    StepCore(dt, frame, now, hw, passes, clip, crushed); t3 = Prof.Now;
+                    Terrain.BuildBackground();
+                }
                 catch (System.Exception ex) { stepError = ex; }
                 if (fill != null) fill.Start();
-                AsyncStepMs = AsyncStepMs + ((Prof.Now - t) * 1000f / System.Diagnostics.Stopwatch.Frequency - AsyncStepMs) * 0.05f;
+                long te = Prof.Now;
+                double f = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                AsyncStepMs = AsyncStepMs + ((float)((te - t) * f) - AsyncStepMs) * 0.05f;
+                float startMs = (float)((t - queued) * f);
+                if (startMs > StartDelayMax) StartDelayMax = startMs;
+                // A step that takes this long is worth a line of its own (at most one every 5 s).
+                if ((te - queued) * f > 100.0 && te - lastSlowLog > 5 * System.Diagnostics.Stopwatch.Frequency)
+                {
+                    lastSlowLog = te;
+                    System.Threading.ThreadPool.GetMaxThreads(out int mx, out _);
+                    System.Threading.ThreadPool.GetAvailableThreads(out int av, out _);
+                    SlowStepNote = $"SLOW STEP {(te - queued) * f:0} ms: start {startMs:0.0} ground {(t1 - t) * f:0.0} packs {(t2 - t1) * f:0.0} step {(t3 - t2) * f:0.0} tiles {(te - t3) * f:0.0} alive {AliveCount} collections {System.GC.CollectionCount(0) - gc0} poolBusy {mx - av}";
+                }
             });
         }
 
@@ -501,6 +527,7 @@ namespace TheBloom.Swarm
             try { t.Wait(); } catch (System.Exception ex) { stepError = ex; }
             stepTask = null;
             pendingApply = true;
+            if (SlowStepNote != null) { SwarmPlugin.Log.LogInfo(SlowStepNote); SlowStepNote = null; }
             Terrain.ApplyDeferred();
             Terrain.ScheduleBuilt();
             AsyncWaitMs = Mathf.Lerp(AsyncWaitMs, (Prof.Now - w) * 1000f / System.Diagnostics.Stopwatch.Frequency, 0.05f);

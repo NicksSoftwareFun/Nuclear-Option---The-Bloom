@@ -371,7 +371,7 @@ namespace TheBloom.Swarm
 
         private static void FlyAnchor(Flock f, float dt, float now)
         {
-            float speed = Settings.FlockSpeed.Value;
+            float speed = Settings.FlockSpeed.Value * Hivemind.SpeedFactor;
             if (f.AirTarget != null)
             {
                 // Chase the aircraft: head for it and match its height.
@@ -420,7 +420,7 @@ namespace TheBloom.Swarm
         private static void FlyMembers(Flock f, float dt, float now)
         {
             Quaternion rot = Quaternion.Euler(0f, f.Heading, 0f);
-            float maxSpeed = Settings.FlockSpeed.Value * 1.7f;
+            float maxSpeed = Settings.FlockSpeed.Value * 1.7f * Hivemind.SpeedFactor;
             List<int> m = f.Members;
             Vector3 sum = Vector3.zero;
             for (int k = 0; k < m.Count; k++)

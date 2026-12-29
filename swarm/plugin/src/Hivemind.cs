@@ -46,7 +46,9 @@ namespace TheBloom.Swarm
         // ---- Settings ----
         public static ConfigEntry<bool> On;
         public static ConfigEntry<bool> AirbaseHives, Bosses, SeaUnits;
-        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory, RelaxMinSeconds, QuietSeconds;
+        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory, RelaxMinSeconds, QuietSeconds, PeakSpeed;
+        /// <summary>Speed multiplier for crowds and flocks: PeakSpeed during a peak, 1 otherwise, eased. Read by worker threads.</summary>
+        public static volatile float SpeedFactor = 1f;
         public static ConfigEntry<int> MaxHives, MaxOffensives;
         public static ConfigEntry<string> UnitCaps, SeaCaps, BossKey;
 
@@ -64,6 +66,7 @@ namespace TheBloom.Swarm
             PeakSeconds = cfg.Bind(s, "PeakSeconds", 180f, "How long a peak of pressure is held before the Bloom eases off, s.");
             RelaxSeconds = cfg.Bind(s, "RelaxSeconds", 300f, "Longest relax period, s (Hard Mode missions use at most 120).");
             RelaxMinSeconds = cfg.Bind(s, "RelaxMinSeconds", 90f, "Shortest relax period, s.");
+            PeakSpeed = cfg.Bind(s, "PeakSpeed", 1.35f, "Bloom crowds and flocks move this much faster during a peak of aggression (eased in and out over about 10 s).");
             QuietSeconds = cfg.Bind(s, "QuietSeconds", 240f, "When the players have had almost nothing to fight for this long, the Bloom pushes at the base nearest them, s.");
             UnitCaps = cfg.Bind(s, "LargeUnitCaps", "Ironback:6,Lobber:6,Matron:3,Plower:4,Roostback:3,Spewer:2,Tusker:2", "Large Bloom land animals the hivemind keeps up, per type.");
             SeaUnits = cfg.Bind(s, "SeaUnits", true, "Sea animals come up off coastal targets and are sent to the shore nearest the target.");
@@ -101,7 +104,7 @@ namespace TheBloom.Swarm
 
         public static void Reset()
         {
-            setUp = false; bloom = null; State = Phase.BuildUp; Pressure = 0f; Reserve = 0; FlockReserve = 0;
+            setUp = false; bloom = null; SpeedFactor = 1f; State = Phase.BuildUp; Pressure = 0f; Reserve = 0; FlockReserve = 0;
             PulledBack = PulledBackUnits = PulledBackFlocks = ReserveSpent = 0;
             unitReserve.Clear(); seaSent.Clear(); reefs.Clear(); Offensives.Clear(); hives.Clear(); hived.Clear(); skipBase.Clear(); bases = new Airbase[0];
             nextTick = nextCull = nextTopUp = nextSea = nextObjective = basesAt = 0f; calmSince = -1f; lastBoss = -1e9f;
@@ -128,6 +131,8 @@ namespace TheBloom.Swarm
                 BloomLog.Add("HIVEMIND awake");
             }
             EggFields.Tick(now);
+            float want = State == Phase.Peak ? Mathf.Max(1f, PeakSpeed.Value) : 1f;
+            SpeedFactor = Mathf.MoveTowards(SpeedFactor, want, Time.deltaTime * 0.04f);
             if (now < nextTick) return;
             nextTick = now + 2f;
             try

@@ -477,7 +477,7 @@ namespace TheBloom.Swarm
             stepTask = System.Threading.Tasks.Task.Run(() =>
             {
                 long t = Prof.Now;
-                try { Terrain.ApplyBackground(); Director.PackMovesBackground(); StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); SwarmRenderer.FillBackground(); }
+                try { Terrain.ApplyBackground(); try { Director.PackMovesBackground(); } catch (System.Exception ex) { stepError = ex; } StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); SwarmRenderer.FillBackground(); }
                 catch (System.Exception ex) { stepError = ex; }
                 AsyncStepMs = AsyncStepMs + ((Prof.Now - t) * 1000f / System.Diagnostics.Stopwatch.Frequency - AsyncStepMs) * 0.05f;
             });

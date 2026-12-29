@@ -66,8 +66,9 @@ namespace TheBloom.Swarm
             int alive = Swarm.AliveCount;
             int baseCap = Settings.BaseCap;
             // The swarm's part of the frame. Creep and scatter are left out, so this reads a little low.
-            // With the crowd step on worker threads its time is not in SimMs; AsyncStepMs (0 when the switch is off) adds it back.
-            float share = (Director.SimMs + Director.DrawMs + Swarm.AsyncStepMs) / Mathf.Max(1f, avgMs);
+            // Work on worker threads runs while the frame is drawn and costs the frame nothing, so only the time the
+            // main thread waited for it counts.
+            float share = (Director.SimMs + Director.DrawMs + Swarm.AsyncWaitMs) / Mathf.Max(1f, avgMs);
             // Slow because of the swarm (or slow enough for slow motion whatever the cause): hold the cap just
             // under the number alive. A PC where the game alone is slow keeps its creatures.
             if ((avgMs > TargetMs && share > 0.15f) || avgMs > SlowMotionMs)

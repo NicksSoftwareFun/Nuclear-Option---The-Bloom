@@ -42,7 +42,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> On, StartBases;
         public static ConfigEntry<int> PerBase, EggsPerField, CreaturesPerField;
         public static ConfigEntry<string> UnitsPerField;
-        public static ConfigEntry<float> HatchRange, EggHitPoints, Relay;
+        public static ConfigEntry<float> HatchRange, VehicleRange, EggHitPoints, Relay;
 
         public static void Bind(ConfigFile cfg, string prefix)
         {
@@ -53,7 +53,8 @@ namespace TheBloom.Swarm
             EggsPerField = cfg.Bind(s, "EggsPerField", 30, "Eggs in one field.");
             CreaturesPerField = cfg.Bind(s, "CreaturesPerField", 300, "Crowd creatures that hatch from one field.");
             UnitsPerField = cfg.Bind(s, "LargeUnitsPerField", "Ironback:1,Plower:1,Roostback:1", "Large animals that climb out of a field when it hatches.");
-            HatchRange = cfg.Bind(s, "HatchRange", 4000f, "A player this close (on the ground, or flying under 1500 m above it) makes a field hatch, m.");
+            HatchRange = cfg.Bind(s, "AircraftRange", 12000f, "Any player or AI aircraft this close makes a field hatch, m.");
+            VehicleRange = cfg.Bind(s, "VehicleRange", 6000f, "Any enemy ground vehicle or pilot on foot this close makes a field hatch, m.");
             EggHitPoints = cfg.Bind(s, "EggHitPoints", 40f, "Damage an egg takes before it bursts dead.");
             Relay = cfg.Bind(s, "RelaySeconds", 240f, "A base still held by the Bloom gets a new field this long after one hatched, if no player is within 6 km, s.");
         }
@@ -191,7 +192,7 @@ namespace TheBloom.Swarm
         {
             if (All.Count == 0) return;
             bool check = now >= nextCheck;
-            if (check) nextCheck = now + 0.5f;
+            if (check) { nextCheck = now + 0.5f; GatherWakers(); }
             bool vis = now >= nextVis;
             if (vis) nextVis = now + 1f;
             Vector3 o = Datum.originPosition;
@@ -216,7 +217,7 @@ namespace TheBloom.Swarm
                 if (vis)
                 {
                     bool near = false;
-                    foreach (Vector3 p in Hivemind.Players) { float dx = p.x - f.Center.x, dz = p.z - f.Center.z; if (dx * dx + dz * dz < 6000f * 6000f) { near = true; break; } }
+                    foreach (Vector3 p in Hivemind.Players) { float dx = p.x - f.Center.x, dz = p.z - f.Center.z; if (dx * dx + dz * dz < (HatchRange.Value + 2000f) * (HatchRange.Value + 2000f)) { near = true; break; } }
                     if (Hivemind.Players.Count == 0) near = true;
                     if (near != f.Visible)
                     {
@@ -227,7 +228,7 @@ namespace TheBloom.Swarm
                 if (!f.Hatching)
                 {
                     if (f.Visible) Pulse(f, now);
-                    if (check && Wakes(f)) StartHatch(f, now, "a player came near");
+                    if (check && Wakes(f)) StartHatch(f, now, "an enemy came near");
                 }
                 else HatchStep(f, now);
             }
@@ -244,16 +245,31 @@ namespace TheBloom.Swarm
             }
         }
 
+        private static readonly List<Vector3> wakeAir = new List<Vector3>(), wakeGround = new List<Vector3>();
+
+        /// <summary>Positions of every non-Bloom aircraft and ground vehicle (and pilots on foot), gathered once per wake check.</summary>
+        private static void GatherWakers()
+        {
+            wakeAir.Clear(); wakeGround.Clear();
+            FactionHQ bloom = Hivemind.BloomHQ;
+            foreach (Unit u in UnitRegistry.allUnits)
+            {
+                if (u == null || u.disabled || u.NetworkHQ == null || u.NetworkHQ == bloom) continue;
+                if (u is Aircraft) wakeAir.Add(Hivemind.G(u));
+                else if (u is GroundVehicle || u is PilotDismounted) wakeGround.Add(Hivemind.G(u));
+            }
+        }
+
+        private static bool Within(List<Vector3> list, Vector3 c, float r)
+        {
+            float r2 = r * r;
+            foreach (Vector3 p in list) { float dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz < r2) return true; }
+            return false;
+        }
+
         private static bool Wakes(EggField f)
         {
-            if (Hivemind.PlayerNear(f.Center, HatchRange.Value)) return true;
-            foreach (TargetEntry e in Targets.Entries)
-            {
-                if (!e.Active || !(e.Unit is GroundVehicle) || e.Unit.disabled) continue;
-                float dx = e.Pos.x - f.Center.x, dz = e.Pos.z - f.Center.z;
-                if (dx * dx + dz * dz < 1500f * 1500f) return true;
-            }
-            return false;
+            return Within(wakeAir, f.Center, HatchRange.Value) || Within(wakeGround, f.Center, VehicleRange.Value);
         }
 
         private static void StartHatch(EggField f, float now, string why)

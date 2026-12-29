@@ -34,9 +34,8 @@ namespace TheBloom.Swarm
         // Instances are sorted by bucket (LOD x animation frame) into one array each frame.
         private static Mesh[] bucketMesh;          // nb * 3: full, simple, simplest
         private static int nb;                     // animation frames over all clips
-        private static int[] bucketCount, bucketStart, bucketFill;
+        private static int[] bucketFill;
         private static readonly Matrix4x4[] work = new Matrix4x4[Swarm.Capacity];
-        private static readonly Matrix4x4[] sorted = new Matrix4x4[Swarm.Capacity];
         private static readonly int[] bucketOf = new int[Swarm.Capacity];
         private static readonly int[] order = new int[Swarm.Capacity];
         // Legs follow how far each creature really moved. Pushed along by the crowd its sim velocity can be
@@ -59,21 +58,125 @@ namespace TheBloom.Swarm
 
             watch.Reset();
             watch.Start();
-            Vector3 origin = Datum.originPosition;
-            Camera cam = Camera.main;
-            CameraStateManager csm = SceneSingleton<CameraStateManager>.i;
-            if (csm != null && csm.mainCamera != null) cam = csm.mainCamera;
-            // Every camera that is drawing (main view, targeting camera...): distance and view tests use the union.
-            int ncam = 0;
-            foreach (Camera c in ViewCams.Get()) AddCam(c, ref ncam);
-            float maxDistSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
-            float fullSq = Settings.FullDetailDistance.Value * Settings.FullDetailDistance.Value;
-            float midSq = Settings.MidDetailDistance.Value * Settings.MidDetailDistance.Value;
-            float now = Time.time, dt = Mathf.Max(Time.deltaTime, 0.0001f);
-            int frame = Par.Frame;
+            // A list made by the background step for this frame is drawn as it is, unless the view has changed too
+            // much since it was made (camera cut, origin shift, zoom): then the list is made again here.
+            DrawList l = prepared;
+            prepared = null;
+            if (l == null || l.Frame != Par.Frame || !StillValid(l))
+            {
+                l = lastDrawn == listA ? listB : listA;
+                Capture(Par.Frame, Time.time, Mathf.Max(Time.deltaTime, 0.0001f), 0f);
+                Fill(l);
+                PreparedInline++;
+            }
+            else PreparedBg++;
+            Submit(l);
+            watch.Stop();
+            RenderMs = Mathf.Lerp(RenderMs, (float)watch.Elapsed.TotalMilliseconds, 0.05f);
+        }
+
+        /// <summary>One frame's instances, sorted by bucket and ready to hand to the renderer.</summary>
+        private sealed class DrawList
+        {
+            public readonly Matrix4x4[] Sorted = new Matrix4x4[Swarm.Capacity];
+            public int[] Count, Start;
+            public int Total, Frame = -1, Full, Mid, Far, Alive;
+            public Vector3 Origin;
+            public int Cams;
+            public readonly Vector3[] CamPos = new Vector3[ViewCams.Max], CamFwd = new Vector3[ViewCams.Max];
+            public readonly float[] CamZoom = new float[ViewCams.Max];
+        }
+
+        // Two lists: the renderer may still read the one handed over this frame while the next is being filled.
+        private static readonly DrawList listA = new DrawList(), listB = new DrawList();
+        private static DrawList lastDrawn, prepared, filling;
+        public static int PreparedBg, PreparedInline;
+
+        // View and clock for the list being made, set on the main thread (Capture) and read by Fill on any thread.
+        private static Vector3 capOrigin;
+        private static int capCams, capFrame, capHw;
+        private static float capNow, capDt, capSlack, capMaxDistSq, capFullSq, capMidSq;
+        private static readonly Vector3[] capFwd = new Vector3[ViewCams.Max];
+
+        private static void Capture(int frame, float now, float dt, float slack)
+        {
+            capOrigin = Datum.originPosition;
+            capCams = 0;
+            foreach (Camera c in ViewCams.Get()) AddCam(c, ref capCams);
+            capMaxDistSq = Settings.CrowdDrawDistance.Value * Settings.CrowdDrawDistance.Value;
+            capFullSq = Settings.FullDetailDistance.Value * Settings.FullDetailDistance.Value;
+            capMidSq = Settings.MidDetailDistance.Value * Settings.MidDetailDistance.Value;
+            capNow = now; capDt = dt; capFrame = frame; capHw = Swarm.HighWater; capSlack = slack;
+        }
+
+        /// <summary>
+        /// End of LateUpdate, before the background step starts (cfg Performance/AsyncCrowdDraw): the step also makes
+        /// the next frame's draw list, from this frame's cameras with a wider view test.
+        /// </summary>
+        public static bool CaptureForBackground(float dtNext)
+        {
+            filling = null;
+            if (!ready || !baked || Settings.AsyncCrowdDraw == null || !Settings.AsyncCrowdDraw.Value) return false;
+            if (Swarm.HighWater == 0) return false;
+            Capture(Par.Frame + 1, Time.time + dtNext, Mathf.Max(dtNext, 0.0001f), 0.15f);
+            filling = lastDrawn == listA ? listB : listA;
+            return true;
+        }
+
+        /// <summary>Background step, after the creatures have moved.</summary>
+        public static void FillBackground()
+        {
+            DrawList l = filling;
+            if (l == null) return;
+            long t0 = Prof.Now;
+            capHw = Mathf.Min(capHw, Swarm.HighWater);
+            Fill(l);
+            FillBgTicks += Prof.Now - t0;
+        }
+        public static long FillBgTicks;
+
+        /// <summary>Main thread, once the background step has been joined.</summary>
+        public static void OnJoined()
+        {
+            prepared = filling;
+            filling = null;
+        }
+
+        // The cameras now against the cameras the list was made for.
+        private static bool StillValid(DrawList l)
+        {
+            if (l.Origin != Datum.originPosition) return false;
+            List<Camera> cams = ViewCams.Get();
+            int n = Mathf.Min(cams.Count, ViewCams.Max);
+            if (n != l.Cams) return false;
+            for (int k = 0; k < n; k++)
+            {
+                Camera c = cams[k];
+                if (c == null) return false;
+                Transform t = c.transform;
+                if ((t.position - l.CamPos[k]).sqrMagnitude > 40f * 40f) return false;
+                if (Vector3.Dot(t.forward, l.CamFwd[k]) < 0.9945f) return false; // 6 degrees
+                float z = Zoom(c);
+                if (z > l.CamZoom[k] * 1.25f || z < l.CamZoom[k] * 0.8f) return false;
+            }
+            return true;
+        }
+
+        private static void Fill(DrawList l)
+        {
+            Vector3 origin = capOrigin;
+            int ncam = capCams;
+            float maxDistSq = capMaxDistSq, fullSq = capFullSq, midSq = capMidSq;
+            float now = capNow, dt = capDt, slack = capSlack;
+            int frame = capFrame;
             int nr = run.Length, na = attack.Length, nfl = flail != null ? flail.Length : 0, nem = emerge != null ? emerge.Length : 0, nst = strafe != null ? strafe.Length : 0, nid = idle != null ? idle.Length : 0;
-            int hw = Swarm.HighWater;
+            int hw = capHw;
             float ms = ModelScale;
+            Matrix4x4[] sorted = l.Sorted;
+            if (l.Count == null || l.Count.Length != bucketMesh.Length) { l.Count = new int[bucketMesh.Length]; l.Start = new int[bucketMesh.Length]; }
+            int[] bucketCount = l.Count, bucketStart = l.Start;
+            l.Origin = origin; l.Frame = -1; l.Cams = ncam; // the frame is stamped when the list is complete
+            for (int k = 0; k < ncam; k++) { l.CamPos[k] = camPts[k]; l.CamFwd[k] = capFwd[k]; l.CamZoom[k] = camZoom[k]; }
 
             // Pass 1 (worker threads): pose, LOD and view test for every creature.
             Par.For(hw, 1024, (a0, a1) =>
@@ -117,7 +220,7 @@ namespace TheBloom.Swarm
                         d2 *= camZoom[k]; // distance as it looks on screen
                         if (d2 > maxDistSq) continue;
                         if (d2 < best) best = d2;
-                        if (!seen && InView(k, p, d2 < fullSq ? 25f : 8f)) seen = true;
+                        if (!seen && InView(k, p, (d2 < fullSq ? 25f : 8f) + (slack > 0f ? slack * (float)System.Math.Sqrt(dx * dx + dy * dy + dz * dz) : 0f))) seen = true;
                     }
                     if (best == float.MaxValue && ncam > 0) continue;
                     if (!seen) continue;
@@ -216,8 +319,20 @@ namespace TheBloom.Swarm
             Par.For(total, 4096, (a0, a1) => { for (int k = a0; k < a1; k++) sorted[k] = work[order[k]]; });
             int c0 = 0, c1 = 0, c2 = 0;
             for (int b = 0; b < nbAll; b++) { int lod = b / nb; if (lod == 0) c0 += bucketCount[b]; else if (lod == 1) c1 += bucketCount[b]; else c2 += bucketCount[b]; }
-            DrawnFull = c0; DrawnMid = c1; DrawnFar = c2; Culled = Swarm.AliveCount + Swarm.CorpseCount - total;
-            if (total == 0) { watch.Stop(); return; }
+            l.Full = c0; l.Mid = c1; l.Far = c2; l.Total = total;
+            l.Frame = frame;
+        }
+
+        private static void Submit(DrawList l)
+        {
+            lastDrawn = l;
+            int total = l.Total;
+            DrawnFull = l.Full; DrawnMid = l.Mid; DrawnFar = l.Far; Culled = Swarm.AliveCount + Swarm.CorpseCount - total;
+            if (total <= 0) return;
+            Vector3 origin = Datum.originPosition;
+            int nbAll = bucketMesh.Length;
+            int[] bucketCount = l.Count, bucketStart = l.Start;
+            Matrix4x4[] sorted = l.Sorted;
 
             Vector3 bmin = Swarm.HasBounds ? Swarm.BoundsMin + origin : Vector3.zero, bmax = Swarm.HasBounds ? Swarm.BoundsMax + origin : Vector3.zero;
             var bounds = new Bounds((bmin + bmax) * 0.5f, (bmax - bmin) + new Vector3(200f, 200f, 200f));
@@ -232,14 +347,13 @@ namespace TheBloom.Swarm
                 for (int st = 0; st < c; st += Batch)
                     Graphics.RenderMeshInstanced(b < nb ? rpNear : rpFar, mesh, 0, sorted, Mathf.Min(Batch, c - st), st0 + st);
             }
-            watch.Stop();
-            RenderMs = Mathf.Lerp(RenderMs, (float)watch.Elapsed.TotalMilliseconds, 0.05f);
         }
 
         private static void AddCam(Camera c, ref int n)
         {
             if (c == null) return;
             camPts[n] = c.transform.position;
+            capFwd[n] = c.transform.forward;
             camZoom[n] = Zoom(c);
             // Frustum planes from the view-projection matrix (Gribb-Hartmann), inward-facing, normalised.
             Matrix4x4 m = c.projectionMatrix * c.worldToCameraMatrix;
@@ -392,7 +506,7 @@ namespace TheBloom.Swarm
                     Mesh[] mid = MeshLod.Simplify(all, 22f), far = MeshLod.Simplify(all, 9f); // finer than before (14/6) so the switch shows less
                     bucketMesh = new Mesh[nb * 3];
                     for (int b = 0; b < nb; b++) { bucketMesh[b] = all[b]; bucketMesh[nb + b] = mid[b]; bucketMesh[2 * nb + b] = far[b]; }
-                    bucketCount = new int[nb * 3]; bucketStart = new int[nb * 3]; bucketFill = new int[nb * 3];
+                    bucketFill = new int[nb * 3];
                     SwarmPlugin.Log.LogInfo($"Swarm mesh normals repaired: {MeshLod.Fixed}");
                     SwarmPlugin.Log.LogInfo($"Swarm LODs: {all[0].vertexCount} / {mid[0].vertexCount} / {far[0].vertexCount} verts, {all[0].triangles.Length / 3} / {mid[0].triangles.Length / 3} / {far[0].triangles.Length / 3} triangles");
                     foreach (Mesh fm in all) fm.UploadMeshData(true); // the CPU copy was only needed for the simpler models

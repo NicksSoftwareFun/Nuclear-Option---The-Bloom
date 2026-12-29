@@ -19,8 +19,10 @@ namespace TheBloom.Swarm
         private static bool tried;
 
         private struct Spot { public Vector3 G; public Quaternion Rot; public byte Kind, MaxStage; public float Size, Appear, ToB, ToC, Shown; public bool Ok; }
-        private static readonly Dictionary<long, Spot[]> spots = new Dictionary<long, Spot[]>();
-        private static readonly List<Matrix4x4>[] list0 = new List<Matrix4x4>[Types], list1 = new List<Matrix4x4>[Types];
+        // Read by the worker rebuild while the main thread adds cells, hence the concurrent dictionary.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, Spot[]> spots = new System.Collections.Concurrent.ConcurrentDictionary<long, Spot[]>();
+        private static List<Matrix4x4>[] list0 = new List<Matrix4x4>[Types], list1 = new List<Matrix4x4>[Types];
+        private static List<Matrix4x4>[] next0 = new List<Matrix4x4>[Types], next1 = new List<Matrix4x4>[Types];
         private static readonly Matrix4x4[] batch = new Matrix4x4[1023];
         private static float nextRebuild;
         private static Vector3 builtOrigin;
@@ -72,7 +74,7 @@ namespace TheBloom.Swarm
                     mat.SetTexture("_EmissionMap", glow);
                     mat.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.25f) * 0.4f);
                 }
-                for (int k = 0; k < Types; k++) { list0[k] = new List<Matrix4x4>(); list1[k] = new List<Matrix4x4>(); }
+                for (int k = 0; k < Types; k++) { list0[k] = new List<Matrix4x4>(); list1[k] = new List<Matrix4x4>(); next0[k] = new List<Matrix4x4>(); next1[k] = new List<Matrix4x4>(); }
                 SwarmPlugin.Log.LogInfo("Creep scatter ready: 9 kinds in 3 growth sizes");
             }
             catch (System.Exception ex) { SwarmPlugin.Log.LogError("Creep scatter load failed: " + ex.Message); lod0 = null; }
@@ -147,6 +149,8 @@ namespace TheBloom.Swarm
             if (lod0 == null || Datum.origin == null) return;
             float now = Time.time;
             Vector3 origin = Datum.originPosition;
+            if (Settings.AsyncScatter != null && Settings.AsyncScatter.Value) { TickAsync(now, origin); return; }
+            if (task != null) { try { task.Wait(); } catch { } task = null; }
             if (now < nextRebuild && (origin - builtOrigin).sqrMagnitude < 1f) return;
             nextRebuild = now + 1f;
             builtOrigin = origin;
@@ -159,7 +163,7 @@ namespace TheBloom.Swarm
             int made = 0, built = 0;
             var gone = new List<long>();
             foreach (var key in spots.Keys) if (!Creep.Cells.ContainsKey(key)) gone.Add(key);
-            foreach (long k in gone) { PuffAll(spots[k], now); spots.Remove(k); }
+            foreach (long k in gone) { PuffAll(spots[k], now); spots.TryRemove(k, out _); }
             foreach (var kv in Creep.Cells)
             {
                 CreepCell c = kv.Value;
@@ -241,14 +245,162 @@ namespace TheBloom.Swarm
         {
             if (mesh == null) return;
             for (int s = 0; s < l.Count; s += batch.Length)
-            {
-                int n = Mathf.Min(batch.Length, l.Count - s);
-                l.CopyTo(s, batch, 0, n);
-                Graphics.RenderMeshInstanced(rp, mesh, 0, batch, n, 0);
-            }
+                Graphics.RenderMeshInstanced(rp, mesh, 0, l, Mathf.Min(batch.Length, l.Count - s), s);
         }
 
-        public static void Clear() { spots.Clear(); Pieces = 0; puffs.Clear(); }
+        public static void Clear()
+        {
+            if (task != null) { try { task.Wait(); } catch { } task = null; }
+            spots.Clear(); Pieces = 0; puffs.Clear(); want.Clear(); wantAt = 0;
+            for (int k = 0; k < Types; k++) { list0[k]?.Clear(); list1[k]?.Clear(); }
+        }
+
+        // ---- Rebuild on a worker thread (cfg Performance/AsyncScatter) ----
+        // Once a second the main thread copies the creep cells; a worker makes the instance lists from the copy and the
+        // main thread swaps them in when they are done. Ground spots for new cells (physics rays) and the puffs of pieces
+        // that went (particles) stay on the main thread, a few per frame.
+        private static System.Threading.Tasks.Task task;
+        private static long[] snapKeys = new long[4096];
+        private static CreepCell[] snapCells = new CreepCell[4096];
+        private static int snapCount;
+        private static Vector3 taskOrigin, taskCam;
+        private static float taskNow, taskRange;
+        private static int taskMade;
+        private static System.Exception taskError;
+        private static readonly List<long> want = new List<long>(), wantNext = new List<long>(), goneNext = new List<long>();
+        private static int wantAt;
+        private static readonly List<Vector4> puffNext = new List<Vector4>();
+        private static readonly HashSet<long> snapSet = new HashSet<long>();
+        public static long RebuildBgTicks;
+
+        private static void TickAsync(float now, Vector3 origin)
+        {
+            // The origin moved: slide what is on screen instead of waiting for the next rebuild.
+            if (origin != builtOrigin)
+            {
+                Vector3 d = origin - builtOrigin;
+                builtOrigin = origin;
+                for (int k = 0; k < Types; k++) { Shift(list0[k], d); Shift(list1[k], d); }
+            }
+            if (task != null)
+            {
+                if (!task.IsCompleted) return;
+                task = null;
+                if (taskError != null) { SwarmPlugin.Log.LogWarning("Scatter rebuild: " + taskError.Message); taskError = null; }
+                else ApplyRebuild(now, origin);
+            }
+            // One new cell a frame gets its spots (8 rays).
+            if (wantAt < want.Count)
+            {
+                long key = want[wantAt++];
+                if (!spots.ContainsKey(key) && Creep.Cells.ContainsKey(key)) spots[key] = MakeSpots(key, (int)(key >> 32), (int)(uint)key);
+            }
+            if (now < nextRebuild) return;
+            nextRebuild = now + 1f;
+            int n = Creep.Cells.Count;
+            if (snapKeys.Length < n) { int cap = Mathf.NextPowerOfTwo(n + 1024); snapKeys = new long[cap]; snapCells = new CreepCell[cap]; }
+            int q = 0;
+            foreach (var kv in Creep.Cells) { snapKeys[q] = kv.Key; snapCells[q] = kv.Value; q++; }
+            snapCount = q;
+            Camera cam = FilmCam.Focus();
+            taskCam = cam != null ? cam.transform.position - origin : Vector3.zero;
+            taskOrigin = origin; taskNow = now; taskRange = Settings.ScatterRange.Value;
+            task = System.Threading.Tasks.Task.Run(() =>
+            {
+                long t0 = Prof.Now;
+                try { Rebuild(); } catch (System.Exception ex) { taskError = ex; }
+                RebuildBgTicks += Prof.Now - t0;
+            });
+        }
+
+        private static void Shift(List<Matrix4x4> l, Vector3 d)
+        {
+            if (l == null) return;
+            for (int i = 0; i < l.Count; i++) { Matrix4x4 m = l[i]; m.m03 += d.x; m.m13 += d.y; m.m23 += d.z; l[i] = m; }
+        }
+
+        private static void Rebuild()
+        {
+            for (int k = 0; k < Types; k++) { next0[k].Clear(); next1[k].Clear(); }
+            wantNext.Clear(); goneNext.Clear(); puffNext.Clear();
+            float now = taskNow;
+            Vector3 origin = taskOrigin, camG = taskCam;
+            float range = taskRange, near = Mathf.Min(350f, range * 0.25f);
+            float range2 = range * range, near2 = near * near;
+            int made = 0;
+            snapSet.Clear();
+            for (int q = 0; q < snapCount; q++) snapSet.Add(snapKeys[q]);
+            foreach (var kv in spots)
+                if (!snapSet.Contains(kv.Key)) { PuffAllBg(kv.Value); goneNext.Add(kv.Key); }
+            for (int q = 0; q < snapCount; q++)
+            {
+                long key = snapKeys[q];
+                CreepCell c = snapCells[q];
+                float age = now - c.Since;
+                if (age < 15f || c.Strength < 0.15f)
+                {
+                    if (spots.TryGetValue(key, out Spot[] old)) PuffAllBg(old);
+                    continue;
+                }
+                int cx = (int)(key >> 32), cz = (int)(uint)key;
+                float dx = (cx + 0.5f) * Creep.CellSize - camG.x, dz = (cz + 0.5f) * Creep.CellSize - camG.z;
+                float d2 = dx * dx + dz * dz;
+                if (d2 > range2) continue;
+                if (!spots.TryGetValue(key, out Spot[] s))
+                {
+                    if (wantNext.Count < 240) wantNext.Add(key);
+                    continue;
+                }
+                float strength = Mathf.Clamp01((c.Strength - 0.15f) * 1.6f);
+                bool farCell = d2 >= near2;
+                for (int k = 0; k < s.Length; k++)
+                {
+                    if (!s[k].Ok || age < s[k].Appear) continue;
+                    if (farCell && (k % 3) != 0) continue;
+                    if (made >= MaxPieces) break;
+                    int stage = StageAt(s[k], age, out float grow);
+                    grow *= strength;
+                    if (grow < 0.06f)
+                    {
+                        if (s[k].Shown > 0f) { puffNext.Add(new Vector4(s[k].G.x, s[k].G.y + s[k].Shown * 0.3f, s[k].G.z, s[k].Shown)); s[k].Shown = 0f; }
+                        continue;
+                    }
+                    float sc = s[k].Size * grow;
+                    s[k].Shown = sc * StageSize[stage];
+                    Matrix4x4 m = Trs(s[k].G + origin, s[k].Rot, sc);
+                    int type = s[k].Kind * 3 + stage;
+                    if (d2 < near2) next0[type].Add(m); else next1[type].Add(m);
+                    made++;
+                }
+            }
+            taskMade = made;
+        }
+
+        private static void PuffAllBg(Spot[] s)
+        {
+            for (int k = 0; k < s.Length; k++)
+                if (s[k].Ok && s[k].Shown > 0f) { puffNext.Add(new Vector4(s[k].G.x, s[k].G.y + s[k].Shown * 0.3f, s[k].G.z, s[k].Shown)); s[k].Shown = 0f; }
+        }
+
+        private static void ApplyRebuild(float now, Vector3 origin)
+        {
+            var a = list0; list0 = next0; next0 = a;
+            var b = list1; list1 = next1; next1 = b;
+            if (origin != taskOrigin)
+            {
+                Vector3 d = origin - taskOrigin;
+                for (int k = 0; k < Types; k++) { Shift(list0[k], d); Shift(list1[k], d); }
+            }
+            builtOrigin = origin;
+            Pieces = taskMade;
+            foreach (long k in goneNext) spots.TryRemove(k, out _);
+            for (int i = 0; i < puffNext.Count && puffs.Count < 3000; i++)
+            {
+                Vector4 p = puffNext[i];
+                puffs.Add(new PuffAt { G = new Vector3(p.x, p.y, p.z), Size = p.w, When = now + Random.Range(0f, 1.2f) });
+            }
+            want.Clear(); want.AddRange(wantNext); wantAt = 0;
+        }
 
         // ---- Coloured smoke when pieces go ----
         private static readonly float[] StageSize = { 2f, 5.5f, 13f };

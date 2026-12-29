@@ -162,37 +162,16 @@ namespace TheBloom.Swarm
             int ncam = CameraPoints(camPts);
             float farSq = Settings.FarSimDistance.Value * Settings.FarSimDistance.Value;
             int frame = Par.Frame;
-            foreach (Pack pack in Packs)
+            // Performance/AsyncPackMoves: where every creature wants to go is worked out by the background step,
+            // right before it moves them, instead of here.
+            packsQueued = false;
+            if (bg && dt > 0f && Settings.AsyncPackMoves != null && Settings.AsyncPackMoves.Value)
             {
-                // Packs nobody is looking at closely and that are not fighting move every few frames.
-                bool far = !pack.Engaged && farSq > 0f && ncam > 0;
-                for (int c = 0; c < ncam && far; c++)
-                {
-                    float dx = pack.Centroid.x - camPts[c].x, dz = pack.Centroid.z - camPts[c].z;
-                    // Scaled by zoom: a pack watched through a zoomed targeting camera counts as close.
-                    if ((dx * dx + dz * dz) * camZoomD[c] < farSq) far = false;
-                }
-                pack.Far = far;
-                pack.StepThisFrame = !(far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0);
-                if (!pack.StepThisFrame) continue;
-                // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
-                List<int> pm = pack.Members;
-                float boost = pack.ScrambleUntil > now ? Settings.ScrambleBoost.Value : 1f;
-                for (int k = 0; k < pm.Count; k++) { Swarm.Far[pm[k]] = far; Swarm.Boost[pm[k]] = boost; }
-                // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
-                pack.Marching = !UpdatePackMain(pack);
+                qDt = dt; qNow = now; qFarSq = farSq; qFrame = frame; qCams = ncam;
+                packsQueued = true;
             }
-            PackParts[0] += Prof.Now - tq; long tpp = Prof.Now;
-            Roads.Prepare();
-            marching.Clear();
-            foreach (Pack pack in Packs) if (pack.StepThisFrame && pack.Marching) marching.Add(pack);
-            float tnowAll = now;
-            System.Threading.Tasks.Parallel.For(0, marching.Count, k =>
-            {
-                Pack pk = marching[k];
-                March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);
-            });
-            PackParts[1] += Prof.Now - tpp; tpp = Prof.Now;
+            else PackMoves(dt, now, farSq, frame, ncam, true);
+            long tpp = Prof.Now;
             int maxCarriers = Settings.MaxCarriers.Value;
             // At the cap, a stand-in moves from the pack furthest from the defenders to a closer pack that has none
             // (playtest 12-28: 20-50 packs near the front could not be seen or locked at the cap of 90).
@@ -272,6 +251,63 @@ namespace TheBloom.Swarm
             SimMsPeak = Mathf.Max(SimMsPeak * 0.999f, ms);
         }
 
+        private static bool packsQueued;
+        private static float qDt, qNow, qFarSq;
+        private static int qFrame, qCams;
+        /// <summary>Worker time spent on pack moves by the background step, for the PROFILE line.</summary>
+        public static long PackBgTicks;
+
+        /// <summary>Background step: the pack moves queued by this frame's tick.</summary>
+        public static void PackMovesBackground()
+        {
+            if (!packsQueued) return;
+            packsQueued = false;
+            long t = Prof.Now;
+            PackMoves(qDt, qNow, qFarSq, qFrame, qCams, false);
+            PackBgTicks += Prof.Now - t;
+        }
+
+        /// <summary>
+        /// Where every creature wants to go this frame: fighting packs claim their target's slots one pack at a time,
+        /// marching packs take their places along the route on worker threads. Plain data only, so it runs on any thread.
+        /// </summary>
+        private static void PackMoves(float dt, float now, float farSq, int frame, int ncam, bool timed)
+        {
+            long tq = Prof.Now;
+            foreach (Pack pack in Packs)
+            {
+                // Packs nobody is looking at closely and that are not fighting move every few frames.
+                bool far = !pack.Engaged && farSq > 0f && ncam > 0;
+                for (int c = 0; c < ncam && far; c++)
+                {
+                    float dx = pack.Centroid.x - camPts[c].x, dz = pack.Centroid.z - camPts[c].z;
+                    // Scaled by zoom: a pack watched through a zoomed targeting camera counts as close.
+                    if ((dx * dx + dz * dz) * camZoomD[c] < farSq) far = false;
+                }
+                pack.Far = far;
+                pack.StepThisFrame = !(far && ((pack.Id + frame) & (Swarm.FarStride - 1)) != 0);
+                if (!pack.StepThisFrame) continue;
+                // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
+                List<int> pm = pack.Members;
+                float boost = pack.ScrambleUntil > now ? Settings.ScrambleBoost.Value : 1f;
+                for (int k = 0; k < pm.Count; k++) { Swarm.Far[pm[k]] = far; Swarm.Boost[pm[k]] = boost; }
+                // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
+                pack.Marching = !UpdatePackMain(pack, now);
+            }
+            if (timed) PackParts[0] += Prof.Now - tq;
+            long tpp = Prof.Now;
+            Roads.Prepare();
+            marching.Clear();
+            foreach (Pack pack in Packs) if (pack.StepThisFrame && pack.Marching) marching.Add(pack);
+            float tnowAll = now;
+            System.Threading.Tasks.Parallel.For(0, marching.Count, k =>
+            {
+                Pack pk = marching[k];
+                March(pk, pk.Far ? dt * Swarm.FarStride : dt, tnowAll);
+            });
+            if (timed) PackParts[1] += Prof.Now - tpp;
+        }
+
         public static float PacksMs, StepMs;
         private static float nextCarrierSwap;
         /// <summary>Timer ticks: ground read, targets, prune+think, pack moves, step, airborne, flocks, clingers+corpses, ground rays.</summary>
@@ -297,6 +333,7 @@ namespace TheBloom.Swarm
         public static void ResetAll()
         {
             FrameGuard.Reset();
+            packsQueued = false;
             Swarm.ClearAll();
             Flocks.Clear();
             Carriers.Clear();
@@ -714,13 +751,13 @@ namespace TheBloom.Swarm
         [System.ThreadStatic] private static List<KeyValuePair<float, int>> sortKeysT;
 
         /// <summary>Main-thread part of a pack update. Returns true if the pack is done for this frame (fighting).</summary>
-        private static bool UpdatePackMain(Pack pack)
+        private static bool UpdatePackMain(Pack pack, float now)
         {
             List<int> m = pack.Members;
             if (m.Count == 0) return true;
             if (pack.Engaged && pack.Target >= 0 && Targets.Entries[pack.Target].Active)
             {
-                UpdateEngaged(pack, Targets.Entries[pack.Target]);
+                UpdateEngaged(pack, Targets.Entries[pack.Target], now);
                 return true;
             }
             for (int k = 0; k < m.Count; k++) if (Swarm.ClingTarget[m[k]] >= 0 || Swarm.State[m[k]] == CreatureState.Clinging) ReleaseCling(m[k]);
@@ -806,13 +843,12 @@ namespace TheBloom.Swarm
         private const float StrafeSeconds = 1.1f;
         private static readonly List<KeyValuePair<float, int>> sortKeys = new List<KeyValuePair<float, int>>(256);
 
-        private static void UpdateEngaged(Pack pack, TargetEntry e)
+        private static void UpdateEngaged(Pack pack, TargetEntry e, float now)
         {
             List<int> m = pack.Members;
             int target = pack.Target;
             Vector3 follow = new Vector3(e.Vel.x, 0f, e.Vel.z);
             float waitRadius = e.Radius + 3.5f * Swarm.SizeScale;
-            float now = Time.time;
             for (int k = 0; k < m.Count; k++)
             {
                 int i = m[k];

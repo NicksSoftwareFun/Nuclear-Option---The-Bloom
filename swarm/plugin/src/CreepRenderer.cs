@@ -121,7 +121,13 @@ namespace TheBloom.Swarm
                 rayJob.Complete();
                 Chunk rc = rayChunk;
                 rayChunk = null;
-                if (chunks.TryGetValue(Key(rc.Cx, rc.Cz), out Chunk still) && still == rc) { TakeGround(rc); Build(rc); }
+                if (chunks.TryGetValue(Key(rc.Cx, rc.Cz), out Chunk still) && still == rc)
+                {
+                    TakeGround(rc);
+                    if (buildTask != null) rc.Dirty = true; // a build is running on a worker: this one waits its turn
+                    else if (Settings.AsyncCreepBuild != null && Settings.AsyncCreepBuild.Value) StartBuild(rc);
+                    else Build(rc);
+                }
             }
             else
             {
@@ -138,8 +144,9 @@ namespace TheBloom.Swarm
                     float d = dx * dx + dz * dz - (c.Go == null ? 4e6f : 0f); // never-built chunks first nearby
                     if (d < pd) { pd = d; pick = c; }
                 }
-                if (pick != null) { if (pick.H == null) ScheduleGround(pick); else Build(pick); }
+                if (pick != null && buildTask == null) { if (pick.H == null) ScheduleGround(pick); else if (Settings.AsyncCreepBuild != null && Settings.AsyncCreepBuild.Value) StartBuild(pick); else Build(pick); }
             }
+            if (buildTask != null && buildTask.IsCompleted) FinishBuild();
             Vector3 origin = Datum.originPosition;
             bool moved = origin != placedOrigin;
             placedOrigin = origin;
@@ -376,6 +383,192 @@ namespace TheBloom.Swarm
             Tint(c);
         }
 
+        // ---- Chunk build on a worker thread (cfg Performance/AsyncCreepBuild) ----
+        // The main thread reads the creep cells around the chunk, a worker works out vertices, normals and triangles
+        // for the three detail levels, and the main thread hands the finished arrays to the meshes a frame or more later.
+        // One build runs at a time, so the buffers are shared.
+        private static System.Threading.Tasks.Task buildTask;
+        private static Chunk buildChunk;
+        private static int buildLod;
+        private static bool buildEmpty;
+        private static System.Exception buildError;
+        private static readonly float[] bCells = new float[12 * 12];
+        private static readonly Vector3[] bVerts = new Vector3[N * N], bNormals = new Vector3[N * N];
+        private static readonly float[] bStr = new float[N * N];
+        private static readonly bool[] bHit = new bool[N * N];
+        private static readonly List<int> bTris = new List<int>(N * N * 6);
+        private static Bounds bBounds;
+        private sealed class CoarseOut { public readonly List<Vector3> V = new List<Vector3>(), Nrm = new List<Vector3>(); public readonly List<Vector2> UV = new List<Vector2>(); public readonly List<int> T = new List<int>(); }
+        private static readonly CoarseOut bMid = new CoarseOut(), bFar = new CoarseOut();
+        private static readonly int[] bRemap = new int[N * N];
+        public static long BuildBgTicks;
+
+        private static void StartBuild(Chunk c)
+        {
+            c.Dirty = false;
+            Rebuilds++;
+            int per = Mathf.RoundToInt(ChunkSize / Creep.CellSize);
+            int cx0 = c.Cx * per - 1, cz0 = c.Cz * per - 1, gw = per + 3;
+            for (int z = 0; z < gw; z++)
+                for (int x = 0; x < gw; x++)
+                    bCells[z * 12 + x] = Creep.Cells.TryGetValue(Creep.Key(cx0 + x, cz0 + z), out CreepCell cc) ? cc.Strength : 0f;
+            c.BuiltSum = c.Sum;
+            buildChunk = c;
+            buildLod = WantLod(c);
+            buildError = null;
+            int lod = buildLod;
+            buildTask = System.Threading.Tasks.Task.Run(() =>
+            {
+                long t0 = Prof.Now;
+                try { Compute(c, lod); } catch (System.Exception ex) { buildError = ex; }
+                BuildBgTicks += Prof.Now - t0;
+            });
+        }
+
+        private static void Compute(Chunk c, int lod)
+        {
+            float bx = c.Cx * ChunkSize, bz = c.Cz * ChunkSize;
+            int per = Mathf.RoundToInt(ChunkSize / Creep.CellSize);
+            int cx0 = c.Cx * per - 1, cz0 = c.Cz * per - 1, gw = per + 3;
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int z = 0; z < N; z++)
+                for (int x = 0; x < N; x++)
+                {
+                    int i = z * N + x;
+                    float gx = bx + x * Step, gz = bz + z * Step;
+                    float fx = gx / Creep.CellSize - 0.5f - cx0, fz = gz / Creep.CellSize - 0.5f - cz0;
+                    int x0 = Mathf.Clamp((int)System.Math.Floor(fx), 0, gw - 2), z0 = Mathf.Clamp((int)System.Math.Floor(fz), 0, gw - 2);
+                    float tx = Mathf.Clamp01(fx - x0), tz = Mathf.Clamp01(fz - z0);
+                    float sa = bCells[z0 * 12 + x0], sb = bCells[z0 * 12 + x0 + 1], sc = bCells[(z0 + 1) * 12 + x0], sd = bCells[(z0 + 1) * 12 + x0 + 1];
+                    float st = (sa + (sb - sa) * tx) + ((sc + (sd - sc) * tx) - (sa + (sb - sa) * tx)) * tz;
+                    bStr[i] = st * 1.4f + c.Noise[i];
+                    float hy = c.H[i];
+                    bHit[i] = bStr[i] >= 0.2f && !float.IsNaN(hy);
+                    if (!bHit[i]) { bVerts[i] = new Vector3(x * Step, 0f, z * Step); continue; }
+                    float edge = Mathf.Clamp01((bStr[i] - 0.3f) / 0.35f);
+                    float y = hy + Mathf.Lerp(-0.15f, Lift + 0.6f * (1f - c.Ny[i]), edge);
+                    bVerts[i] = new Vector3(x * Step, y, z * Step);
+                    if (y < lo) lo = y;
+                    if (y > hi) hi = y;
+                }
+            // Normals from the height of the neighbours on the grid.
+            for (int z = 0; z < N; z++)
+                for (int x = 0; x < N; x++)
+                {
+                    int i = z * N + x;
+                    if (!bHit[i]) { bNormals[i] = Vector3.up; continue; }
+                    float y = bVerts[i].y;
+                    float yl = x > 0 && bHit[i - 1] ? bVerts[i - 1].y : y, yr = x < N - 1 && bHit[i + 1] ? bVerts[i + 1].y : y;
+                    float yd = z > 0 && bHit[i - N] ? bVerts[i - N].y : y, yu = z < N - 1 && bHit[i + N] ? bVerts[i + N].y : y;
+                    float nx = yl - yr, nz = yd - yu, ny = 2f * Step;
+                    float inv = 1f / (float)System.Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                    bNormals[i] = new Vector3(nx * inv, ny * inv, nz * inv);
+                }
+            bTris.Clear();
+            for (int z = 0; z < N - 1; z++)
+                for (int x = 0; x < N - 1; x++)
+                {
+                    int a = z * N + x, b = a + 1, d = a + N, e = d + 1;
+                    if (bHit[a] && bHit[d] && bHit[b] && Mathf.Min(bStr[a], Mathf.Min(bStr[d], bStr[b])) > 0.3f && SpanB(a, d, b) < 1.8f) { bTris.Add(a); bTris.Add(d); bTris.Add(b); }
+                    if (bHit[b] && bHit[d] && bHit[e] && Mathf.Min(bStr[b], Mathf.Min(bStr[d], bStr[e])) > 0.3f && SpanB(b, d, e) < 1.8f) { bTris.Add(b); bTris.Add(d); bTris.Add(e); }
+                }
+            buildEmpty = bTris.Count == 0;
+            if (buildEmpty) return;
+            bBounds = new Bounds(new Vector3(ChunkSize * 0.5f, (lo + hi) * 0.5f, ChunkSize * 0.5f), new Vector3(ChunkSize, hi - lo + 1f, ChunkSize));
+            // The two coarse levels are cheap (441 and 36 points) and always made, so a chunk that drops back from the
+            // full mesh needs no rebuild; the full mesh is only handed over when the camera is near.
+            CoarseB(c, bMid, 4);
+            CoarseB(c, bFar, 16);
+        }
+
+        private static float SpanB(int a, int b, int d)
+        {
+            float lo = Mathf.Min(bVerts[a].y, Mathf.Min(bVerts[b].y, bVerts[d].y));
+            float hi = Mathf.Max(bVerts[a].y, Mathf.Max(bVerts[b].y, bVerts[d].y));
+            return hi - lo;
+        }
+
+        private static void CoarseB(Chunk c, CoarseOut o, int step)
+        {
+            o.V.Clear(); o.Nrm.Clear(); o.UV.Clear(); o.T.Clear();
+            int n = (N - 1) / step + 1;
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    int i = (z * step) * N + x * step;
+                    bRemap[z * n + x] = -1;
+                    if (!bHit[i]) continue;
+                    bRemap[z * n + x] = o.V.Count;
+                    o.V.Add(bVerts[i]); o.Nrm.Add(bNormals[i]); o.UV.Add(c.UV[i]);
+                }
+            float tall = 1.8f * step;
+            for (int z = 0; z < n - 1; z++)
+                for (int x = 0; x < n - 1; x++)
+                {
+                    int a = z * n + x, b = a + 1, d = a + n, e = d + 1;
+                    int ia = (z * step) * N + x * step, ib = ia + step, id = ia + step * N, ie = id + step;
+                    if (bRemap[a] >= 0 && bRemap[b] >= 0 && bRemap[d] >= 0 && Mathf.Min(bStr[ia], Mathf.Min(bStr[id], bStr[ib])) > 0.3f && SpanB(ia, id, ib) < tall) { o.T.Add(bRemap[a]); o.T.Add(bRemap[d]); o.T.Add(bRemap[b]); }
+                    if (bRemap[b] >= 0 && bRemap[d] >= 0 && bRemap[e] >= 0 && Mathf.Min(bStr[ib], Mathf.Min(bStr[id], bStr[ie])) > 0.3f && SpanB(ib, id, ie) < tall) { o.T.Add(bRemap[b]); o.T.Add(bRemap[d]); o.T.Add(bRemap[e]); }
+                }
+        }
+
+        private static Mesh ApplyCoarse(CoarseOut o, Mesh into, int step)
+        {
+            if (into == null) into = new Mesh { name = "BloomCreepLod" + step };
+            into.Clear();
+            if (o.T.Count == 0) return into;
+            into.SetVertices(o.V);
+            into.SetNormals(o.Nrm);
+            into.SetUVs(0, o.UV);
+            into.SetTriangles(o.T, 0, false);
+            into.bounds = bBounds;
+            return into;
+        }
+
+        private static void FinishBuild()
+        {
+            Chunk c = buildChunk;
+            buildTask = null;
+            buildChunk = null;
+            if (buildError != null) { SwarmPlugin.Log.LogWarning("Creep build: " + buildError.Message); buildError = null; return; }
+            if (c == null || !chunks.TryGetValue(Key(c.Cx, c.Cz), out Chunk still) || still != c) return; // its creep went while the build ran
+            if (buildEmpty)
+            {
+                if (c.Go != null) c.Go.SetActive(false);
+                return;
+            }
+            if (c.Go == null)
+            {
+                c.Go = new GameObject("BloomCreep " + c.Cx + "," + c.Cz);
+                Object.DontDestroyOnLoad(c.Go);
+                c.Mesh = new Mesh { name = "BloomCreep", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                c.Mesh.MarkDynamic();
+                c.Go.AddComponent<MeshFilter>().sharedMesh = c.Mesh;
+                c.Renderer = c.Go.AddComponent<MeshRenderer>();
+                c.Renderer.sharedMaterial = mat;
+                c.Renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            c.Go.SetActive(true);
+            c.Mid = ApplyCoarse(bMid, c.Mid, 4);
+            c.Far = ApplyCoarse(bFar, c.Far, 16);
+            c.Built = 2 | 4;
+            int lod = WantLod(c);
+            if (lod == 0 || buildLod == 0)
+            {
+                c.Mesh.Clear();
+                c.Mesh.SetVertices(bVerts);
+                c.Mesh.SetNormals(bNormals);
+                c.Mesh.SetUVs(0, c.UV);
+                c.Mesh.SetTriangles(bTris, 0, false);
+                c.Mesh.bounds = bBounds;
+                c.Built |= 1;
+            }
+            c.Shown = lod;
+            c.Go.GetComponent<MeshFilter>().sharedMesh = lod == 1 ? c.Mid : lod == 2 ? c.Far : c.Mesh;
+            c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + Datum.originPosition;
+            Tint(c);
+        }
+
         /// <summary>Fed creep glows amber; unfed creep loses its glow and goes dull and dark.</summary>
         private static void Tint(Chunk c)
         {
@@ -405,6 +598,7 @@ namespace TheBloom.Swarm
         public static void Clear()
         {
             if (rayChunk != null) { rayJob.Complete(); rayChunk = null; }
+            if (buildTask != null) { try { buildTask.Wait(); } catch { } buildTask = null; buildChunk = null; }
             foreach (Chunk c in chunks.Values) Kill(c);
             chunks.Clear();
         }

@@ -268,13 +268,23 @@ namespace TheBloom
             gas = GasSystem("BloomGas", 0.9f,
                 new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(1f, 1.2f)),
                 new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f));
-            gasBurst = GasSystem("BloomGasBurst", BurstDrag,
+            gasBurst = GasSystem("BloomGasBurst", 0f,
                 new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.05f, 0.6f), new Keyframe(0.25f, 0.9f), new Keyframe(1f, 1.25f)),
                 new GradientAlphaKey(0.7f, 0f), new GradientAlphaKey(1f, 0.015f), new GradientAlphaKey(0.8f, 0.45f), new GradientAlphaKey(0f, 1f));
+            // thrown out fast and at rest after a fifth of its life. Drag cannot do this: it takes the same few metres a
+            // second off every puff, so the fast ones went on into the ground.
+            var slow = gasBurst.limitVelocityOverLifetime; slow.enabled = false;
+            var speed = gasBurst.velocityOverLifetime; speed.enabled = true; speed.speedModifier = new ParticleSystem.MinMaxCurve(1f, Throw);
+            throwSum = 0f;
+            for (int i = 0; i < 500; i++) throwSum += Throw.Evaluate((i + 0.5f) / 500f) / 500f;
             return true;
         }
 
-        private const float BurstDrag = 1.4f;
+        private static readonly AnimationCurve Throw = new AnimationCurve(new Keyframe(0f, 1f, -10f, -10f), new Keyframe(0.08f, 0.4f, -5f, -5f), new Keyframe(0.2f, 0.02f, 0f, 0f), new Keyframe(1f, 0.005f, 0f, 0f));
+        private static float throwSum = 0.1f;
+
+        // a puff of the burst that comes to rest this far from where it starts
+        private static void ThrowGas(Vector3 at, Vector3 way, float size, float life, Color32 c) => EmitGas(gasBurst, at, way / (throwSum * life), size, life, c);
 
         private static ParticleSystem GasSystem(string name, float slow, AnimationCurve size, params GradientAlphaKey[] alpha)
         {
@@ -314,9 +324,12 @@ namespace TheBloom
         private static Vector3 InCloud(Vector3 mid, float radius, out float high)
         {
             Vector2 flat = UnityEngine.Random.insideUnitCircle * 0.78f;
-            high = Mathf.Pow(UnityEngine.Random.value, 1.4f);
+            high = Mathf.Pow(UnityEngine.Random.value, 1.6f);
             float tall = Mathf.Sqrt(1f - flat.sqrMagnitude) * 0.5f;
-            return mid + new Vector3(flat.x, high * tall + 0.12f, flat.y) * radius;
+            Vector3 at = mid + new Vector3(flat.x, 0f, flat.y) * radius;
+            // it follows a slope, unless the cloud hangs in the air
+            if (Physics.Linecast(at + Vector3.up * radius * 0.5f, at - Vector3.up * radius * 0.5f, out var hit, PhysicsLayers.StaticsMask, QueryTriggerInteraction.Ignore)) at.y = Mathf.Max(hit.point.y, Datum.LocalSeaY);
+            return at + Vector3.up * (high * tall + 0.05f) * radius;
         }
 
         internal static void GasBurst(Vector3 at, Vector3 mid, float radius)
@@ -324,12 +337,12 @@ namespace TheBloom
             if (!Seen(at, 14000f) || !GasReady()) return;
             // the ball that hangs where the shell opened
             for (int i = 0; i < 24; i++)
-                EmitGas(gasBurst, at + UnityEngine.Random.insideUnitSphere * radius * 0.08f, UnityEngine.Random.insideUnitSphere * radius * 0.4f, radius * UnityEngine.Random.Range(0.4f, 0.7f), UnityEngine.Random.Range(2.5f, 4.5f), GasColor(1f));
+                ThrowGas(at + UnityEngine.Random.insideUnitSphere * radius * 0.08f, UnityEngine.Random.insideUnitSphere * radius * 0.3f, radius * UnityEngine.Random.Range(0.4f, 0.7f), UnityEngine.Random.Range(2.5f, 4.5f), GasColor(1f));
             // the gas that is thrown out and down
             for (int i = 0; i < 60; i++)
             {
                 Vector3 to = InCloud(mid, radius, out float high);
-                EmitGas(gasBurst, at + UnityEngine.Random.insideUnitSphere * radius * 0.05f, (to - at) * BurstDrag, radius * UnityEngine.Random.Range(0.6f, 1f), UnityEngine.Random.Range(8f, 14f), GasColor(high));
+                ThrowGas(at + UnityEngine.Random.insideUnitSphere * radius * 0.05f, to - at, radius * UnityEngine.Random.Range(0.6f, 1f), UnityEngine.Random.Range(8f, 14f), GasColor(high));
             }
             // liquid that has not turned to gas yet
             for (int i = 0; i < 40; i++)

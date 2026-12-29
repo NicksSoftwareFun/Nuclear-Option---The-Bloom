@@ -27,7 +27,12 @@ namespace TheBloom.Swarm
         private static readonly System.Collections.Generic.Dictionary<int, bool> waterById = new System.Collections.Generic.Dictionary<int, bool>();
         private static readonly System.Collections.Generic.Dictionary<int, bool> landById = new System.Collections.Generic.Dictionary<int, bool>(); // terrain mesh, not an object on it
 
-        public static void MarkFresh(int i) => fresh[i] = true;
+        // A slot can be freed and given to a new creature while its ray is in flight. Each spawn takes a number;
+        // a hit for a creature spawned after the rays were picked belongs to the slot's last owner and is dropped.
+        private static readonly int[] freshSerial = new int[Swarm.Capacity];
+        private static int serial, pickedSerial;
+
+        public static void MarkFresh(int i) { fresh[i] = true; freshSerial[i] = System.Threading.Interlocked.Increment(ref serial); }
         internal static bool[] Fresh => fresh;
 
         // Performance/GroundCache: heights come from GroundGrid's tiles and the per-creature rays below are not used.
@@ -149,6 +154,7 @@ namespace TheBloom.Swarm
         private static int Pick()
         {
             frame++;
+            pickedSerial = serial;
             int n = 0;
             int hw = Swarm.HighWater;
             for (int i = 0; i < hw; i++)
@@ -203,6 +209,7 @@ namespace TheBloom.Swarm
         private static int Apply(int i, RaycastHit h, float oy, bool worker)
         {
             if (Swarm.State[i] == CreatureState.Free) return 0;
+            if (fresh[i] && freshSerial[i] - pickedSerial > 0) return 0;
             // Reading h.collider is a Unity call per creature; the collider id is plain data.
 #pragma warning disable 618
             int cid = h.colliderInstanceID;

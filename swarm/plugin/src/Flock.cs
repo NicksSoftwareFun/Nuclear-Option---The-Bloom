@@ -22,6 +22,7 @@ namespace TheBloom.Swarm
         public Unit AirTarget;
         public Unit Guard;          // a reef this flock stays over (swarmguard); null = roams like any flock
         public float NextAirScan, NextDive;
+        public float NextSplitCheck;
     }
 
     /// <summary>
@@ -270,8 +271,78 @@ namespace TheBloom.Swarm
                 LaunchDives(f, now);
                 FlyMembers(f, dt, now);
                 MoveCarrier(f, now);
+                if (now >= f.NextSplitCheck) { f.NextSplitCheck = now + 2f; TrySplit(f, now); }
             }
             UpdateDebris(dt);
+        }
+
+        private static readonly List<int> partA = new List<int>(), partB = new List<int>(), cruising = new List<int>();
+
+        /// <summary>
+        /// A flock spread too wide (dives scatter it, stragglers fall behind) splits in two, so its HUD frame does not
+        /// fill the view (Nick 12-29 03:07). The far half becomes a new flock with its own carrier. Split flocks may
+        /// go over the flock cap: an edge case.
+        /// </summary>
+        private static void TrySplit(Flock f, float now)
+        {
+            float limit = Settings.FlockSplitDistance != null ? Settings.FlockSplitDistance.Value : 350f;
+            if (limit <= 0f || f.Radius < limit || f.Members.Count < 12 || now - f.Born < 10f) return;
+            // Skates mid-dive are meant to be spread out and stay with their flock; only the rest count.
+            List<int> m = cruising; m.Clear();
+            Vector3 cs = Vector3.zero;
+            foreach (int i in f.Members) if (!Diving[i]) { m.Add(i); cs += Pos[i]; }
+            if (m.Count < 12) return;
+            Vector3 centre = cs / m.Count;
+            float spread = 0f;
+            foreach (int i in m) spread = Mathf.Max(spread, (Pos[i] - centre).sqrMagnitude);
+            if (Mathf.Sqrt(spread) < limit) return;
+            // Two groups along the widest spread: seed with the member furthest from the centre and the one furthest
+            // from that, then a few rounds of nearest-seed assignment.
+            int s0 = m[0]; float d0 = -1f;
+            foreach (int i in m) { float d = (Pos[i] - centre).sqrMagnitude; if (d > d0) { d0 = d; s0 = i; } }
+            int s1 = m[0]; float d1 = -1f;
+            foreach (int i in m) { float d = (Pos[i] - Pos[s0]).sqrMagnitude; if (d > d1) { d1 = d; s1 = i; } }
+            Vector3 c0 = Pos[s0], c1 = Pos[s1];
+            for (int it = 0; it < 4; it++)
+            {
+                partA.Clear(); partB.Clear();
+                Vector3 sa = Vector3.zero, sb = Vector3.zero;
+                foreach (int i in m)
+                {
+                    if ((Pos[i] - c0).sqrMagnitude <= (Pos[i] - c1).sqrMagnitude) { partA.Add(i); sa += Pos[i]; }
+                    else { partB.Add(i); sb += Pos[i]; }
+                }
+                if (partA.Count == 0 || partB.Count == 0) return;
+                c0 = sa / partA.Count; c1 = sb / partB.Count;
+            }
+            if (partA.Count < 6 || partB.Count < 6) return;
+            // The half nearer the anchor stays; the other half leaves.
+            bool aStays = (c0 - f.Anchor).sqrMagnitude <= (c1 - f.Anchor).sqrMagnitude;
+            List<int> leave = aStays ? partB : partA;
+            Vector3 lc = aStays ? c1 : c0;
+            var nf = new Flock
+            {
+                Id = nextId++, Anchor = lc, AnchorVel = f.AnchorVel, Heading = f.Heading, Born = now,
+                OrbitSign = -f.OrbitSign, Guard = f.Guard, AirTarget = f.AirTarget, NextSplitCheck = now + 10f
+            };
+            Quaternion inv = Quaternion.Inverse(Quaternion.Euler(0f, nf.Heading, 0f));
+            float spacing = Settings.FlockSpacing.Value;
+            float r = spacing * Mathf.Pow(leave.Count, 1f / 3f) * 0.75f;
+            foreach (int i in leave)
+            {
+                FlockId[i] = nf.Id;
+                nf.Members.Add(i);
+                // A fresh formation slot near where the Skate is now, inside the normal flock size.
+                Vector3 o = inv * (Pos[i] - lc);
+                o = new Vector3(Mathf.Clamp(o.x, -r * 1.3f, r * 1.3f), Mathf.Clamp(o.y, -r * 0.45f, r * 0.45f), Mathf.Clamp(o.z, -r, r));
+                Offset[i] = o;
+            }
+            f.Members.RemoveAll(i => FlockId[i] != f.Id);
+            nf.Center = lc;
+            nf.Carrier = SpawnCarrier(nf);
+            All.Add(nf);
+            f.NextSplitCheck = now + 10f;
+            BloomLog.Add($"Flock {f.Id} spread to {Mathf.Sqrt(spread):0} m: split, {nf.Members.Count} Skates form flock {nf.Id}", true);
         }
 
         private static float GroundY(Vector3 g)

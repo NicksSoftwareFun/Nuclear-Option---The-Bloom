@@ -587,6 +587,7 @@ namespace TheBloom.Swarm
             float w = 0f, top = 0f, bottom = 0f;
             for (int q = 0; q < m.Count; q += step)
             {
+                if (Flocks.Diving[m[q]]) continue; // Skates diving on a target leave the frame, or it grew to fill the view
                 Vector3 d = Flocks.Pos[m[q]] - c;
                 w = Mathf.Max(w, Mathf.Abs(Vector3.Dot(d, right)));
                 top = Mathf.Max(top, d.y); bottom = Mathf.Min(bottom, d.y);

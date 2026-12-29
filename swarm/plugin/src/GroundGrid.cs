@@ -7,17 +7,17 @@ using UnityEngine;
 namespace TheBloom.Swarm
 {
     /// <summary>
-    /// Ground heights kept in 64 m tiles of 4 m samples (cfg Performance/GroundCache). A tile is filled once by a
+    /// Ground heights kept in 32 m tiles of 2 m samples (cfg Performance/GroundCache). A tile is filled once by a
     /// batch of rays from high above, each ray keeping the surfaces it passes on the way down, and creatures then read
     /// their height from the tile. Rays are cast for ground the swarm has not walked on yet and for a slow refresh,
     /// so their number follows how fast the swarm spreads and not how many creatures there are.
     /// </summary>
     internal static class GroundGrid
     {
-        public const float Cell = 4f;
+        public const float Cell = 2f;
         public const int Cells = 16, Nodes = Cells + 1, NodeCount = Nodes * Nodes;
         public const float TileSize = Cell * Cells;
-        private const int MaxHits = 8, Layers = 4;
+        private const int MaxHits = 8, Layers = 3;
         private const int NewTilesPerFrame = 16, RefreshPerFrame = 2, RefreshPerFrameUrgent = 8, JobTiles = 18;
         private const float RayTop = 6000f, RayLength = 6400f;
         private const float RefreshSeconds = 40f;
@@ -227,12 +227,12 @@ namespace TheBloom.Swarm
                     int ix = Mathf.Clamp((int)fx, 0, Cells - 1), iz = Mathf.Clamp((int)fz, 0, Cells - 1);
                     float ux = Mathf.Clamp01(fx - ix), uz = Mathf.Clamp01(fz - iz);
                     int n00 = iz * Nodes + ix;
-                    float wsum = 0f, ysum = 0f, wbest = -1f; bool wet = false;
+                    float wsum = 0f, ysum = 0f, wbest = -1f, ybest = 0f; bool wet = false; int onObject = 0, onGround = 0; float ylo = float.MaxValue, yhi = float.MinValue;
                     bool any = tile.Count[n00] + tile.Count[n00 + 1] + tile.Count[n00 + Nodes] + tile.Count[n00 + Nodes + 1] > 0;
-                    Node(tile, n00, limit, (1f - ux) * (1f - uz), ref wsum, ref ysum, ref wbest, ref wet);
-                    Node(tile, n00 + 1, limit, ux * (1f - uz), ref wsum, ref ysum, ref wbest, ref wet);
-                    Node(tile, n00 + Nodes, limit, (1f - ux) * uz, ref wsum, ref ysum, ref wbest, ref wet);
-                    Node(tile, n00 + Nodes + 1, limit, ux * uz, ref wsum, ref ysum, ref wbest, ref wet);
+                    Node(tile, n00, limit, (1f - ux) * (1f - uz), ref wsum, ref ysum, ref wbest, ref ybest, ref wet, ref onObject, ref onGround, ref ylo, ref yhi);
+                    Node(tile, n00 + 1, limit, ux * (1f - uz), ref wsum, ref ysum, ref wbest, ref ybest, ref wet, ref onObject, ref onGround, ref ylo, ref yhi);
+                    Node(tile, n00 + Nodes, limit, (1f - ux) * uz, ref wsum, ref ysum, ref wbest, ref ybest, ref wet, ref onObject, ref onGround, ref ylo, ref yhi);
+                    Node(tile, n00 + Nodes + 1, limit, ux * uz, ref wsum, ref ysum, ref wbest, ref ybest, ref wet, ref onObject, ref onGround, ref ylo, ref yhi);
                     if (wsum <= 1e-4f)
                     {
                         if (any) continue; // only surfaces far above, and no ground found under them: keep the old height
@@ -244,7 +244,11 @@ namespace TheBloom.Swarm
                         }
                         continue;
                     }
-                    float y = ysum / wsum;
+                    // Between samples the height is blended. At the edge of an object (a wall top, a container, a low roof)
+                    // a blend would stand the creature part way up its side and inside it, so there the nearest sample decides.
+                    // The same at a ledge or cliff edge (samples more than 3 m apart): blended, the drop became a ramp
+                    // and creatures walked down it where they used to fall.
+                    float y = (onObject > 0 && onGround > 0) || yhi - ylo > 3f ? ybest : ysum / wsum;
                     // Global sea level is y = 0.
                     if (y < 0f) { y = 0f; wet = true; }
                     // A sudden drop while on a bridge means a gap in the deck collider: stay on the road surface.
@@ -265,7 +269,7 @@ namespace TheBloom.Swarm
             SampleTicks += Prof.Now - t0;
         }
 
-        private static void Node(Tile t, int nd, float limit, float w, ref float wsum, ref float ysum, ref float wbest, ref bool wet)
+        private static void Node(Tile t, int nd, float limit, float w, ref float wsum, ref float ysum, ref float wbest, ref float ybest, ref bool wet, ref int onObject, ref int onGround, ref float ylo, ref float yhi)
         {
             if (w <= 0f) return;
             int cnt = t.Count[nd];
@@ -278,7 +282,10 @@ namespace TheBloom.Swarm
                 bool terminal = q == cnt - 1 && term != 0;
                 if (!terminal && y > limit) continue;
                 wsum += w; ysum += y * w;
-                if (w > wbest) { wbest = w; wet = terminal && term == Water; }
+                if (terminal) onGround++; else onObject++;
+                if (y < ylo) ylo = y;
+                if (y > yhi) yhi = y;
+                if (w > wbest) { wbest = w; ybest = y; wet = terminal && term == Water; }
                 return;
             }
         }
@@ -303,7 +310,7 @@ namespace TheBloom.Swarm
                 Tile t = all[sweep];
                 if (t.InJob) { sweep++; continue; }
                 int idle = pf - t.LastUsed;
-                if (idle > 7200 || (all.Count > 6000 && idle > 600))
+                if (idle > 7200 || (all.Count > 12000 && idle > 600))
                 {
                     tiles.TryRemove(t.Key, out _);
                     Tile moved = all[all.Count - 1];

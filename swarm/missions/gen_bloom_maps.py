@@ -33,7 +33,7 @@ save(m, '[BLOOM] From Bad to Worse',
 SRC = 'source/Cold Front/Cold Front.json'
 m = json.load(open(SRC))
 strip(m, 'Primeva')
-PIT = (-36300, 706, -28750)
+PIT = (-36300, 711, -28750)  # on the mat over the pit lake (units/plugin/PitMat.cs); the lake floor is at 705.6
 sites = [PIT, (-37327, 895, -27197), (-29634, 1355, -27806)]
 m['buildings'] += hives('Primeva', sites, (-36458, -8680)) + reef('Primeva', -42396, 15900, 150)
 for a in m['airbases']:

@@ -18689,7 +18689,7 @@
    "UniqueName": "Bloom Hive 1",
    "globalPosition": {
     "x": -36300.0,
-    "y": 706.0,
+    "y": 711.0,
     "z": -28750.0
    },
    "rotation": {
@@ -18718,7 +18718,7 @@
    "UniqueName": "Bloom Hive 1 Spitter",
    "globalPosition": {
     "x": -36390.0,
-    "y": 706.0,
+    "y": 711.0,
     "z": -28770.0
    },
    "rotation": {
@@ -18747,7 +18747,7 @@
    "UniqueName": "Bloom Hive 1 Spore Polyp",
    "globalPosition": {
     "x": -36240.0,
-    "y": 706.0,
+    "y": 711.0,
     "z": -28650.0
    },
    "rotation": {
@@ -18776,7 +18776,7 @@
    "UniqueName": "Bloom Hive 1 Spire",
    "globalPosition": {
     "x": -36760.0,
-    "y": 706.0,
+    "y": 711.0,
     "z": -28810.0
    },
    "rotation": {
@@ -18805,7 +18805,7 @@
    "UniqueName": "Bloom Hive 1 Vents",
    "globalPosition": {
     "x": -35840.0,
-    "y": 706.0,
+    "y": 711.0,
     "z": -28690.0
    },
    "rotation": {

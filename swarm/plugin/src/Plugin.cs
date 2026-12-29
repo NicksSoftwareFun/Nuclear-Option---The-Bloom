@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(CarrierSupplyPatch), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierAeroPatch), typeof(CarrierFloodPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(CarrierSupplyPatch), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierAeroPatch), typeof(CarrierFloodPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch), typeof(AIStandIns)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>
@@ -152,6 +152,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> VehicleHold;
         public static ConfigEntry<bool> Overrun;
         public static ConfigEntry<bool> SwarmOutlines;
+        public static ConfigEntry<bool> AIStandInHelp;
         public static ConfigEntry<bool> SwarmOutlineMerge;
         public static ConfigEntry<float> SwarmOutlineWidth;
         public static ConfigEntry<bool> ShowCounter;
@@ -263,6 +264,7 @@ namespace TheBloom.Swarm
         {
             MaxFlocks = cfg.Bind(prefix + "Flock", "MaxFlocks", 16, "Most Skate flocks alive at once. Each flock is one hidden aircraft for the game, so more Skates come in bigger flocks past this.");
 SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm outlines that are not selected join into one outer perimeter; the selected pack shows its own full shape.");
+            AIStandInHelp = cfg.Bind(prefix + "Swarm", "AIStandInHelp", true, "Game AI aircraft keep attacking the swarm pack they are lining up on instead of switching packs every few seconds; packs under attack keep their stand-in unit, report their walking speed for aiming, and hold a steadier aim point. Only touches choices between swarm packs.");
                         SwarmOutlines = cfg.Bind(prefix + "Swarm", "HudOutlines", true, "Swarm packs and flocks show on the HUD as a wobbling outline around the ground they cover instead of a diamond.");
             ScrambleBoost = cfg.Bind(prefix + "Swarm", "ScrambleSpeed", 2f, "Speed multiplier for a pack after one of its creatures is killed.");
             ScrambleSeconds = cfg.Bind(prefix + "Swarm", "ScrambleSeconds", 8f, "How long a pack scrambles after its last loss, s.");

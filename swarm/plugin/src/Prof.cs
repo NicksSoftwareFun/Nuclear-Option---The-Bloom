@@ -185,6 +185,8 @@ namespace TheBloom.Swarm
             var pp = TheBloom.Swarm.Director.PackParts;
             sb.Append($" | packParts: main={pp[0] * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00} march={pp[1] * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00} carriers={pp[2] * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
             pp[0] = pp[1] = pp[2] = 0;
+            sb.Append($" | ground: cache={(Settings.GroundCache != null && Settings.GroundCache.Value ? "on" : "off")} tiles={GroundGrid.TileCount} rays={GroundGrid.RaysCast / (float)System.Math.Max(1, frames):0} sampleBg={GroundGrid.SampleTicks * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
+            GroundGrid.RaysCast = 0; GroundGrid.SampleTicks = 0;
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

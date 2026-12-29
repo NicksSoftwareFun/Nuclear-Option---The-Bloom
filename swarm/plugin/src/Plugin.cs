@@ -169,6 +169,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> CrowdDrawDistance;
         public static ConfigEntry<float> FarSimDistance;
         public static ConfigEntry<bool> AsyncCrowdStep;
+        public static ConfigEntry<bool> GroundCache;
         public static ConfigEntry<int> MaxCarriers;
         public static ConfigEntry<float> CarrierRange;
         public static ConfigEntry<float> FullDetailDistance;
@@ -277,7 +278,8 @@ namespace TheBloom.Swarm
             MaxCarriers = cfg.Bind(prefix + "Performance", "MaxHiddenCarrierUnits", 90, "Most hidden stand-in units for packs and flocks (what the game's AI, radar and lock-on see). Only packs near a fight get one.");
             CarrierRange = cfg.Bind(prefix + "Performance", "CarrierRange", 5000f, "Packs within this distance of a defender get a hidden stand-in unit (so they can be locked and shot at from range), m.");
             AsyncCrowdStep = cfg.Bind(prefix + "Performance", "AsyncCrowdStep", true, "Run the crowd step on worker threads while the game draws the frame. Creature moves show one frame later.");
-                        FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
+            GroundCache = cfg.Bind(prefix + "Performance", "GroundCache", true, "Creatures read the ground height from a cached grid that is filled once per patch of ground, instead of one physics ray per creature every other frame.");
+            FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
             FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
             MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");
             CrowdDrawDistance = cfg.Bind(prefix + "Swarm", "CrowdDrawDistance", 6000f, "Crowd creatures are drawn out to this distance from the camera, in metres.");

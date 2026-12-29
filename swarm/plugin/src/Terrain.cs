@@ -28,6 +28,28 @@ namespace TheBloom.Swarm
         private static readonly System.Collections.Generic.Dictionary<int, bool> landById = new System.Collections.Generic.Dictionary<int, bool>(); // terrain mesh, not an object on it
 
         public static void MarkFresh(int i) => fresh[i] = true;
+        internal static bool[] Fresh => fresh;
+
+        // Performance/GroundCache: heights come from GroundGrid's tiles and the per-creature rays below are not used.
+        // The setting is read once per tick, at the first ground call, and the other mode's unfinished work is dropped.
+        private static bool gridMode;
+        private static bool UseGrid()
+        {
+            bool want = Settings.GroundCache == null || Settings.GroundCache.Value;
+            if (want == gridMode) return gridMode;
+            if (gridMode) GroundGrid.Drop();
+            else
+            {
+                if (pending) { handle.Complete(); pending = false; }
+                hitsReady = false; built = false; deferredReady = false;
+                deferOwner.Clear(); deferHit.Clear();
+            }
+            gridMode = want;
+            return gridMode;
+        }
+
+        /// <summary>New mission or cleared swarm: cached ground is thrown away.</summary>
+        public static void Reset() => GroundGrid.Clear();
 
         private static void Ensure()
         {
@@ -40,6 +62,15 @@ namespace TheBloom.Swarm
 
         public static void Complete()
         {
+            if (UseGrid())
+            {
+                Roads.Prepare();
+                GroundGrid.CompleteJob(Time.time);
+                GroundGrid.Integrate();
+                GroundGrid.Sample();
+                GroundGrid.ApplyDeferred();
+                return;
+            }
             if (!pending) return;
             handle.Complete();
             pending = false;
@@ -60,6 +91,7 @@ namespace TheBloom.Swarm
 
         public static void CompleteJob()
         {
+            if (UseGrid()) { GroundGrid.CompleteJob(Time.time); return; }
             Ensure();
             if (pending) { handle.Complete(); pending = false; hitsReady = true; }
             int mask = (1 << PhysicsLayers.Statics) | (1 << WaterLayer);
@@ -69,6 +101,7 @@ namespace TheBloom.Swarm
 
         public static void ApplyBackground()
         {
+            if (gridMode) { GroundGrid.Integrate(); GroundGrid.Sample(); return; }
             if (!hitsReady) return;
             hitsReady = false;
             float oy = originAtSchedule.y;
@@ -87,6 +120,7 @@ namespace TheBloom.Swarm
 
         public static void ApplyDeferred()
         {
+            if (gridMode) { GroundGrid.ApplyDeferred(); return; }
             if (!deferredReady) return;
             deferredReady = false;
             for (int q = 0; q < deferOwner.Count; q++) Apply(deferOwner[q], deferHit[q], deferOy, false);
@@ -97,6 +131,7 @@ namespace TheBloom.Swarm
 
         public static void BuildBackground()
         {
+            if (gridMode) { GroundGrid.Build(); return; }
             rayCount = Pick();
             Fill(rayCount, originAtBuild, template);
             built = true;
@@ -104,6 +139,7 @@ namespace TheBloom.Swarm
 
         public static void ScheduleBuilt()
         {
+            if (gridMode) { GroundGrid.ScheduleBuilt(); return; }
             if (!built) return;
             built = false;
             originAtSchedule = originAtBuild;
@@ -230,6 +266,7 @@ namespace TheBloom.Swarm
 
         public static void Schedule()
         {
+            if (gridMode) { GroundGrid.Build(); GroundGrid.ScheduleBuilt(); return; }
             Ensure();
             if (pending) Complete(); // switched modes mid-tick: never drop a running job
             ApplyDeferred();
@@ -250,6 +287,7 @@ namespace TheBloom.Swarm
 
         public static void Dispose()
         {
+            GroundGrid.Dispose();
             if (pending) { handle.Complete(); pending = false; }
             if (commands.IsCreated) commands.Dispose();
             if (hits.IsCreated) hits.Dispose();

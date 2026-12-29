@@ -291,7 +291,7 @@ namespace TheBloom.Swarm
         private static void TickSlice(float now)
         {
             if (sliceAt >= slice.Count) return;
-            int n = Mathf.Max(300, slice.Count / 40);
+            int n = Mathf.Max(200, slice.Count / 80); // a pass over about 80 frames: creep grows in coarser steps for half the per-frame cost
             int end = Mathf.Min(slice.Count, sliceAt + n);
             // Flood water is checked on every 4th pass only (the check was most of this pass's time).
             bool floodPass = (passNo & 3) == 0;

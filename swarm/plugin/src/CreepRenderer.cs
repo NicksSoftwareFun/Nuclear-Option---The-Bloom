@@ -42,6 +42,9 @@ namespace TheBloom.Swarm
             // over a thousand chunks and 16+ million triangles at the full 2 m grid (stress80k3).
             public Mesh Mid, Far;
             public int Shown = -1;
+            // Which detail levels hold the current creep (bit 0 full, 1 mid, 2 far). Only the level in view is built;
+            // another is built when the camera asks for it.
+            public int Built;
         }
         private static Vector3 placedOrigin = new Vector3(float.NaN, 0f, 0f);
         public static int ChunksFull, ChunksMid, ChunksFar;
@@ -150,13 +153,14 @@ namespace TheBloom.Swarm
                 if (moved) c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + origin;
                 float dx = (c.Cx + 0.5f) * ChunkSize - camG.x, dz = (c.Cz + 0.5f) * ChunkSize - camG.z;
                 float d2 = (dx * dx + dz * dz) * zoom;
-                int want = d2 < 900f * 900f || c.Mid == null ? 0 : (d2 < 3500f * 3500f || c.Far == null ? 1 : 2);
-                if (want != c.Shown)
+                int want = d2 < 900f * 900f ? 0 : (d2 < 3500f * 3500f ? 1 : 2);
+                if ((c.Built & (1 << want)) == 0) { c.Dirty = true; want = c.Shown; } // keep the old level until rebuilt
+                if (want != c.Shown && want >= 0)
                 {
                     c.Shown = want;
                     c.Go.GetComponent<MeshFilter>().sharedMesh = want == 0 ? c.Mesh : want == 1 ? c.Mid : c.Far;
                 }
-                if (want == 0) f0++; else if (want == 1) f1++; else f2++;
+                if (want <= 0) f0++; else if (want == 1) f1++; else f2++;
             }
             ChunksFull = f0; ChunksMid = f1; ChunksFar = f2;
         }
@@ -286,6 +290,16 @@ namespace TheBloom.Swarm
                 }
         }
 
+        private static int WantLod(Chunk c)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return 0;
+            Vector3 camG = cam.transform.position - Datum.originPosition;
+            float dx = (c.Cx + 0.5f) * ChunkSize - camG.x, dz = (c.Cz + 0.5f) * ChunkSize - camG.z;
+            float d2 = (dx * dx + dz * dz) * SwarmRenderer.Zoom(cam);
+            return d2 < 900f * 900f ? 0 : (d2 < 3500f * 3500f ? 1 : 2);
+        }
+
         private static void Build(Chunk c)
         {
             c.Dirty = false;
@@ -342,15 +356,22 @@ namespace TheBloom.Swarm
                 c.Renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             c.Go.SetActive(true);
-            c.Mesh.Clear();
-            c.Mesh.vertices = verts;
-            c.Mesh.uv = c.UV;
-            c.Mesh.SetTriangles(tris, 0);
-            c.Mesh.RecalculateNormals();
-            c.Mesh.RecalculateBounds();
-            c.Mid = Coarse(c, c.Mid, 4);
-            c.Far = Coarse(c, c.Far, 16);
-            c.Go.GetComponent<MeshFilter>().sharedMesh = c.Shown == 1 ? c.Mid : c.Shown == 2 ? c.Far : c.Mesh;
+            // Only the detail level the camera wants now: building all three each time was most of creepDraw.
+            int lod = WantLod(c);
+            if (lod == 0)
+            {
+                c.Mesh.Clear();
+                c.Mesh.vertices = verts;
+                c.Mesh.uv = c.UV;
+                c.Mesh.SetTriangles(tris, 0);
+                c.Mesh.RecalculateNormals();
+                c.Mesh.RecalculateBounds();
+            }
+            else if (lod == 1) c.Mid = Coarse(c, c.Mid, 4);
+            else c.Far = Coarse(c, c.Far, 16);
+            c.Built = 1 << lod;
+            c.Shown = lod;
+            c.Go.GetComponent<MeshFilter>().sharedMesh = lod == 1 ? c.Mid : lod == 2 ? c.Far : c.Mesh;
             c.Go.transform.position = new Vector3(bx, 0f, bz) + origin;
             Tint(c);
         }

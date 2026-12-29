@@ -120,7 +120,7 @@ public static class BloomBuild
                 {
                     var n = t.takeName.Substring(t.takeName.LastIndexOf('|') + 1); n = n.Substring(n.LastIndexOf('_') + 1); int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot);
                     if (keep.Any(k => k.name == n)) continue;
-                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst" && n != "Cough" && !new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss" }.Contains(n) && n != "Emerge" && n != "Erupt" && n != "Collapse"; keep.Add(t);
+                    t.name = n; t.loopTime = n != "Attack" && n != "Fling" && n != "Volley" && n != "Drop" && n != "Burst" && n != "Cough" && !new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss", "TailL", "TailR" }.Contains(n) && n != "Emerge" && n != "Erupt" && n != "Collapse"; keep.Add(t);
                 }
                 mi.clipAnimations = keep.ToArray(); log.AppendLine(Path.GetFileName(p) + " clips " + string.Join(",", keep.Select(k => k.name + ":" + k.firstFrame + "-" + k.lastFrame)));
             }
@@ -156,7 +156,9 @@ public static class BloomBuild
         st.speedParameterActive = true; st.speedParameter = "pace";
         var climb = Clip(n, "Emerge"); // the plugin starts this one when the animal digs itself out
         if (climb != null) { var up = ac.layers[0].stateMachine.AddState("Emerge"); up.motion = climb; var on = up.AddTransition(st); on.hasExitTime = true; on.exitTime = .97f; on.duration = .1f; }
-        foreach (var act in new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss" }) { var c = Clip(n, act); if (c == null) continue; var s = ac.layers[0].stateMachine.AddState(act); s.motion = c; var on = s.AddTransition(st); on.hasExitTime = true; on.exitTime = .93f; on.duration = .12f; }
+        foreach (var act in new[] { "Lunge", "Swipe", "Headbutt", "Stomp", "Toss", "TailL", "TailR" }) { var c = Clip(n, act); if (c == null) continue; var s = ac.layers[0].stateMachine.AddState(act); s.motion = c; var on = s.AddTransition(st); on.hasExitTime = true; on.exitTime = .93f; on.duration = .12f; }
+        // a land animal that also swims (Dreadmaw) has its swim loop as a state of its own, started by the plugin
+        if (Clip(n, "Walk") != null && Clip(n, "Swim") != null) { var sw = ac.layers[0].stateMachine.AddState("Swim"); sw.motion = Clip(n, "Swim"); sw.speedParameterActive = true; sw.speedParameter = "pace"; }
         foreach (var go2 in new[] { "Charge", "StrafeL", "StrafeR" }) { var c = Clip(n, go2); if (c == null) continue; var s = ac.layers[0].stateMachine.AddState(go2); s.motion = c; s.speedParameterActive = true; s.speedParameter = "pace"; }
         var atk = Clip(n, "Attack");
         if (atk != null)

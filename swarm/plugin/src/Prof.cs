@@ -187,6 +187,8 @@ namespace TheBloom.Swarm
             pp[0] = pp[1] = pp[2] = 0;
             sb.Append($" | ground: cache={(Settings.GroundCache != null && Settings.GroundCache.Value ? "on" : "off")} tiles={GroundGrid.TileCount} rays={GroundGrid.RaysCast / (float)System.Math.Max(1, frames):0} sampleBg={GroundGrid.SampleTicks * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
             GroundGrid.RaysCast = 0; GroundGrid.SampleTicks = 0;
+            sb.Append($" | draw: bg={SwarmRenderer.PreparedBg} inline={SwarmRenderer.PreparedInline} fillBg={SwarmRenderer.FillBgTicks * 1000.0 / Stopwatch.Frequency / System.Math.Max(1, frames):0.00}");
+            SwarmRenderer.PreparedBg = 0; SwarmRenderer.PreparedInline = 0; SwarmRenderer.FillBgTicks = 0;
             gcAtLog = gcs;
             SwarmPlugin.Log.LogInfo(sb.ToString());
             frames = 0; frameMsSum = 0;

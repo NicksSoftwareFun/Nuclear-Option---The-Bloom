@@ -170,6 +170,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> FarSimDistance;
         public static ConfigEntry<bool> AsyncCrowdStep;
         public static ConfigEntry<bool> GroundCache;
+        public static ConfigEntry<bool> AsyncCrowdDraw;
         public static ConfigEntry<int> MaxCarriers;
         public static ConfigEntry<float> CarrierRange;
         public static ConfigEntry<float> FullDetailDistance;
@@ -279,6 +280,7 @@ namespace TheBloom.Swarm
             CarrierRange = cfg.Bind(prefix + "Performance", "CarrierRange", 5000f, "Packs within this distance of a defender get a hidden stand-in unit (so they can be locked and shot at from range), m.");
             AsyncCrowdStep = cfg.Bind(prefix + "Performance", "AsyncCrowdStep", true, "Run the crowd step on worker threads while the game draws the frame. Creature moves show one frame later.");
             GroundCache = cfg.Bind(prefix + "Performance", "GroundCache", true, "Creatures read the ground height from a cached grid that is filled once per patch of ground, instead of one physics ray per creature every other frame.");
+            AsyncCrowdDraw = cfg.Bind(prefix + "Performance", "AsyncCrowdDraw", true, "The background crowd step also sorts the creatures for drawing, so the main thread only hands the lists to the renderer. Needs AsyncCrowdStep.");
             FarSimDistance = cfg.Bind(prefix + "Performance", "FarSimDistance", 1500f, "Packs further than this from every camera, and not fighting, move every 4th frame (0 = always every frame).");
             FullDetailDistance = cfg.Bind(prefix + "Performance", "FullDetailDistance", 350f, "Crowd creatures closer than this are drawn with the full model and shadows.");
             MidDetailDistance = cfg.Bind(prefix + "Performance", "MidDetailDistance", 1400f, "Crowd creatures closer than this (and past FullDetailDistance) use the simpler model; further out the simplest.");

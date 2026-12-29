@@ -472,11 +472,12 @@ namespace TheBloom.Swarm
             applyHw = hw;
             Targets.PrepareFootprints();
             Terrain.CompleteJob();
+            SwarmRenderer.CaptureForBackground(Time.deltaTime);
             crushed.Clear();
             stepTask = System.Threading.Tasks.Task.Run(() =>
             {
                 long t = Prof.Now;
-                try { Terrain.ApplyBackground(); StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); }
+                try { Terrain.ApplyBackground(); StepCore(dt, frame, now, hw, passes, clip, crushed); Terrain.BuildBackground(); SwarmRenderer.FillBackground(); }
                 catch (System.Exception ex) { stepError = ex; }
                 AsyncStepMs = AsyncStepMs + ((Prof.Now - t) * 1000f / System.Diagnostics.Stopwatch.Frequency - AsyncStepMs) * 0.05f;
             });
@@ -492,6 +493,7 @@ namespace TheBloom.Swarm
             try { t.Wait(); } catch (System.Exception ex) { stepError = ex; }
             stepTask = null;
             pendingApply = true;
+            SwarmRenderer.OnJoined();
             Terrain.ApplyDeferred();
             Terrain.ScheduleBuilt();
             AsyncWaitMs = Mathf.Lerp(AsyncWaitMs, (Prof.Now - w) * 1000f / System.Diagnostics.Stopwatch.Frequency, 0.05f);

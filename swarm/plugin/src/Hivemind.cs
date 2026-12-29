@@ -664,8 +664,9 @@ namespace TheBloom.Swarm
                 {
                     int n = 0;
                     foreach (int i in p.Members) if (Swarm.PackId[i] == p.Id && Swarm.State[i] == CreatureState.Moving) { Swarm.Retire(i); n++; }
-                    p.Members.Clear();
-                    p.Dead = true;
+                    // Thrown or falling ones stay in the pack (it dies off on its own once it is down to a few).
+                    p.Members.RemoveAll(i => Swarm.State[i] == CreatureState.Free || Swarm.PackId[i] != p.Id);
+                    if (p.Members.Count == 0) p.Dead = true;
                     candidates.Remove(p);
                     total += n;
                 }

@@ -189,7 +189,7 @@ namespace TheBloom.Swarm
                     }
                     else if (!pack.Engaged && now - pack.CarrierBorn > 30f && (holder == null || pack.FoeDist > holder.FoeDist))
                     {
-                        if (AIStandIns.On && AIStandIns.Targeted(pack.Carrier)) { AIStandIns.Spared(true); continue; } // an aircraft is lining up on it
+                        if (AIStandIns.On && AIStandIns.Targeted(pack.Carrier)) { AIStandIns.Spared(true, pack.Carrier); continue; } // an aircraft is lining up on it
                         holder = pack;
                     }
                 }
@@ -211,7 +211,7 @@ namespace TheBloom.Swarm
                     Carriers.SpawnForPack(pack);
                 }
                 else if (pack.Carrier != null && !wants && now - pack.CarrierBorn > 30f && Carriers.Count > maxCarriers * 3 / 4
-                         && !(AIStandIns.On && AIStandIns.Targeted(pack.Carrier) && Spare()))
+                         && !(AIStandIns.On && AIStandIns.Targeted(pack.Carrier) && Spare(pack.Carrier)))
                 {
                     Carriers.Destroy(pack.Carrier);
                     pack.Carrier = null;
@@ -387,7 +387,7 @@ namespace TheBloom.Swarm
             }
         }
 
-        private static bool Spare() { AIStandIns.Spared(false); return true; }
+        private static bool Spare(Unit u) { AIStandIns.Spared(false, u); return true; }
 
         private static void RemovePack(int index)
         {

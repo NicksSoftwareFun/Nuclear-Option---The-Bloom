@@ -31,7 +31,7 @@ namespace TheBloom.Swarm
             public readonly byte[] Count = new byte[NodeCount];
             public readonly byte[] Term = new byte[NodeCount];          // kind of the lowest surface kept: 0 object, 1 land, 2 water
             public volatile bool HasData;
-            public bool InJob;
+            public bool InJob, Listed;
             public int LastUsed;
             public float SampledAt = -1e9f;
             public int ListIndex;
@@ -79,8 +79,18 @@ namespace TheBloom.Swarm
             {
                 handle.Complete();
                 pending = false;
-                resultsReady = true;
-                ResolveKinds(flying.Count * NodeCount);
+                if (Datum.originPosition != originAtSchedule)
+                {
+                    // The world was moved (floating origin) while the rays were out, so they may have been cast
+                    // against shifted colliders. The tiles are asked for again.
+                    foreach (Tile t in flying) { t.InJob = false; if (!t.HasData) wanted.Enqueue(t); }
+                    flying.Clear();
+                }
+                else
+                {
+                    resultsReady = true;
+                    ResolveKinds(flying.Count * NodeCount);
+                }
             }
             int mask = (1 << PhysicsLayers.Statics) | (1 << Terrain.WaterLayer);
             template = new RaycastCommand(Vector3.zero, Vector3.down, new QueryParameters(mask, false, QueryTriggerInteraction.Ignore, false), RayLength);
@@ -215,12 +225,14 @@ namespace TheBloom.Swarm
                     float ux = Mathf.Clamp01(fx - ix), uz = Mathf.Clamp01(fz - iz);
                     int n00 = iz * Nodes + ix;
                     float wsum = 0f, ysum = 0f, wbest = -1f; bool wet = false;
+                    bool any = tile.Count[n00] + tile.Count[n00 + 1] + tile.Count[n00 + Nodes] + tile.Count[n00 + Nodes + 1] > 0;
                     Node(tile, n00, limit, (1f - ux) * (1f - uz), ref wsum, ref ysum, ref wbest, ref wet);
                     Node(tile, n00 + 1, limit, ux * (1f - uz), ref wsum, ref ysum, ref wbest, ref wet);
                     Node(tile, n00 + Nodes, limit, (1f - ux) * uz, ref wsum, ref ysum, ref wbest, ref wet);
                     Node(tile, n00 + Nodes + 1, limit, ux * uz, ref wsum, ref ysum, ref wbest, ref wet);
                     if (wsum <= 1e-4f)
                     {
+                        if (any) continue; // only surfaces far above, and no ground found under them: keep the old height
                         // Nothing below: open deep water (the sea has no collider) or past a broken edge. Fall.
                         if ((s == CreatureState.Moving || s == CreatureState.Clinging) && p.y > 1f && !Roads.DeckHeight(p, out _))
                         {
@@ -275,8 +287,7 @@ namespace TheBloom.Swarm
             int pf = Par.Frame;
             while (jobTiles.Count < NewTilesPerFrame && wanted.TryDequeue(out Tile w))
             {
-                w.ListIndex = all.Count;
-                all.Add(w);
+                if (!w.Listed) { w.Listed = true; w.ListIndex = all.Count; all.Add(w); }
                 w.InJob = true;
                 jobTiles.Add(w);
             }

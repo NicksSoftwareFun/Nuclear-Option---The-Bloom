@@ -171,7 +171,7 @@ namespace TheBloom
         // AI pilots take the gas version of what they were going to carry. Where people fight on the other side too, every second aircraft keeps the stock weapon.
         internal static Loadout Swap(Loadout was, FactionHQ hq)
         {
-            if (was == null || hq == null || swaps.Count == 0 || was.mounts == null) return was;
+            if (!Plugin.AiGas.Value || was == null || hq == null || swaps.Count == 0 || was.mounts == null) return was;
             if (!was.mounts.Any(m => m.MountType == MountType.Weapon && m.WeaponMount != null && swaps.ContainsKey(m.WeaponMount))) return was;
             Foes(hq, out bool bloom, out bool others);
             if (!bloom || others && UnityEngine.Random.value < 0.5f) return was;

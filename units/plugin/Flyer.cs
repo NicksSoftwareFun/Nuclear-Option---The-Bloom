@@ -201,11 +201,12 @@ namespace TheBloom
     }
 
     // Within 15 km of the camera the game takes an aircraft apart into a body for every part, held together with joints.
-    // That cost physics time for every flock, and the loose parts stayed behind when the flock moved on.
+    // That cost physics time for every flock, and the loose parts stayed behind when the flock moved on. The Great Skates and
+    // Quillbacks stay in one piece as well: they have no wings to tear off, and far away the game flies every aircraft like that.
     [HarmonyPatch(typeof(Aircraft), nameof(Aircraft.SetComplexPhysics))]
     internal static class OneBodyPatch
     {
-        private static bool Prefix(Aircraft __instance) => !(Flyer.Is(__instance) && Flyer.IsCarrier(__instance));
+        private static bool Prefix(Aircraft __instance) => !(Flyer.Is(__instance) && (Flyer.IsCarrier(__instance) || Plugin.OneBody.Value));
     }
 
     // Bloom flyers hunt by eye. The stock airframes they are made from bring a radar along, so it is taken out of sight

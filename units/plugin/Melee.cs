@@ -30,6 +30,8 @@ namespace TheBloom
                 strikes = new[] { new Strike { clip = "Headbutt", takes = 1.13f, hit = 0.53f, step = 2.8f }, new Strike { clip = "Stomp", takes = 1.33f, hit = 0.73f, step = 1.5f, stomp = true } } } },
             { "Bloom_Matron", new Kind { mass = 76000f, circle = 4.5f, dash = 10f, keep = 5f, rest = 2f, bite = 900f, bites = 4f, shove = 6f, lift = 2f, impact = 10f, stomp = 13f, stride = 4.1f,
                 strikes = new[] { new Strike { clip = "Headbutt", takes = 1.33f, hit = 0.63f, step = 4f }, new Strike { clip = "Stomp", takes = 1.6f, hit = 0.9f, step = 1.5f, stomp = true } } } },
+            { "Bloom_Tusker", new Kind { mass = 18000f, circle = 4f, dash = 10f, keep = 5f, rest = 1.8f, bite = 700f, bites = 3f, shove = 3f, lift = 1f, impact = 5f, stride = 2.8f,
+                strikes = new[] { new Strike { clip = "Headbutt", takes = 1.13f, hit = 0.5f, step = 2.4f }, new Strike { clip = "Lunge", takes = 0.8f, hit = 0.4f, step = 2f } } } },
             { "Bloom_Plower", new Kind { mass = 52000f, dash = 27f, keep = 48f, bite = 700f, bites = 3f, shove = 9f, lift = 5.5f, impact = 35f, rams = true } },
         };
         private enum Mood { None, Circle, Close, Strike, Away, Turn, Charge, Toss, Through }

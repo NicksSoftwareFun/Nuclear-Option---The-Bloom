@@ -81,6 +81,7 @@ namespace TheBloom
                 Roost.Of(u);
                 Crush.On(u);
                 Spewer.On(u, b);
+                Tusker.On(u, b);
             }
             all[u] = b;
             return b;
@@ -101,6 +102,7 @@ namespace TheBloom
         // speed of the legs in close combat, where it also moves sideways
         internal float Stride;
         private Melee melee;
+        internal bool Fighting => melee != null && melee.Busy;
         internal Vector3 Push => push;
         internal bool Has(string clip) => anim != null && anim.HasState(0, Animator.StringToHash(clip));
 

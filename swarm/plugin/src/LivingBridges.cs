@@ -13,6 +13,8 @@ namespace TheBloom.Swarm
         public float Span, WaterY, DeckY, BodyY;
         public Vector3 BMin, BMax;    // bounds of the bodies, for hit tests
         public int Rows, Along, Total;
+        public int[] RowStart;        // first slot of each step along the bridge; RowStart[Along] = Total
+        public float HalfWidth;       // m from the centre line to the outermost body, plus half a row
         public Vector3[] SlotPos;
         public float[] SlotS, SlotYaw, SlotPitch, SlotRoll, Hp;
         public byte[] Slot;           // Empty, Frozen or Hole
@@ -105,9 +107,8 @@ namespace TheBloom.Swarm
                 {
                     int a = mid + sgn * off;
                     if (a < 0 || a >= s.Along || (off == 0 && sgn > 0)) continue;
-                    for (int r = 0; r < s.Rows && killed < n; r++)
+                    for (int k = s.RowStart[a]; k < s.RowStart[a + 1] && killed < n; k++)
                     {
-                        int k = a * s.Rows + r;
                         if (s.Slot[k] != BridgeSite.Frozen) continue;
                         if (Damage(s, k, null, 1e6f)) killed++;
                         if (s.Filled == 0) return killed; // collapsed
@@ -301,31 +302,56 @@ namespace TheBloom.Swarm
             site.Rows = Mathf.Clamp(Settings.BridgeRows.Value, 1, 6);
             float spacing = Mathf.Max(1.5f, Settings.BridgeSlotSpacing.Value);
             site.Along = Mathf.Max(2, Mathf.CeilToInt(site.Span / spacing));
-            site.Total = site.Along * site.Rows;
-            int n = site.Total;
+            // The core is Rows wide all the way across (the deck walkers use). Extra bodies cling to its sides: the
+            // bridge flares out where it meets each shore and its edges wander, a little differently on each side.
+            var rnd = new System.Random(site.Id * 7919 + 17);
+            float flareLen = Mathf.Clamp(site.Span * 0.2f, 15f, 70f);
+            float ph0 = (float)rnd.NextDouble() * 100f, ph1 = (float)rnd.NextDouble() * 100f;
+            var extraL = new int[site.Along];
+            var extraR = new int[site.Along];
+            site.RowStart = new int[site.Along + 1];
+            int n = 0;
+            for (int a = 0; a < site.Along; a++)
+            {
+                float s = (a + 0.5f) * site.Span / site.Along;
+                float shore = Mathf.Clamp01(1f - Mathf.Min(s, site.Span - s) / flareLen);
+                float flare = shore * shore * 4.5f;
+                float wl = Mathf.PerlinNoise(s * 0.025f + ph0, 0.37f) * 0.7f + Mathf.PerlinNoise(s * 0.11f + ph0, 4.1f) * 0.3f;
+                float wr = Mathf.PerlinNoise(s * 0.025f + ph1, 7.73f) * 0.7f + Mathf.PerlinNoise(s * 0.11f + ph1, 9.9f) * 0.3f;
+                extraL[a] = Mathf.Clamp(Mathf.FloorToInt(flare + Mathf.Max(0f, wl - 0.38f) * 4f + (float)rnd.NextDouble() * 0.6f), 0, 6);
+                extraR[a] = Mathf.Clamp(Mathf.FloorToInt(flare + Mathf.Max(0f, wr - 0.38f) * 4f + (float)rnd.NextDouble() * 0.6f), 0, 6);
+                site.RowStart[a] = n;
+                n += site.Rows + extraL[a] + extraR[a];
+            }
+            site.RowStart[site.Along] = n;
+            site.Total = n;
             site.SlotPos = new Vector3[n]; site.SlotS = new float[n]; site.SlotYaw = new float[n]; site.SlotPitch = new float[n]; site.SlotRoll = new float[n];
             site.Hp = new float[n]; site.Slot = new byte[n]; site.Reserved = new bool[n]; site.Pose = new Matrix4x4[n];
             float dirYaw = Mathf.Atan2(site.Dir.x, site.Dir.z) * Mathf.Rad2Deg;
-            var rnd = new System.Random(site.Id * 7919 + 17);
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
+            float maxLat = 0f;
             for (int a = 0; a < site.Along; a++)
-                for (int r = 0; r < site.Rows; r++)
+                for (int j = -extraL[a]; j < site.Rows + extraR[a]; j++)
                 {
-                    int k = a * site.Rows + r;
-                    float s = (a + 0.5f) * site.Span / site.Along;
-                    float lat = (r - (site.Rows - 1) * 0.5f) * RowGap + ((float)rnd.NextDouble() - 0.5f) * 0.8f;
+                    int k = site.RowStart[a] + j + extraL[a];
+                    bool edge = j < 0 || j >= site.Rows;
+                    float s = (a + 0.5f) * site.Span / site.Along + (edge ? ((float)rnd.NextDouble() - 0.5f) * 1.6f : 0f);
+                    float lat = (j - (site.Rows - 1) * 0.5f) * RowGap + ((float)rnd.NextDouble() - 0.5f) * (edge ? 1.4f : 0.8f);
+                    maxLat = Mathf.Max(maxLat, Mathf.Abs(lat));
                     Vector3 p = site.A + site.Dir * s + site.Right * lat;
-                    p.y = site.BodyY;
+                    // Bodies on the fringe sit a little lower, half awash.
+                    p.y = site.BodyY - (edge ? 0.15f + (float)rnd.NextDouble() * 0.25f : 0f);
                     site.SlotPos[k] = p;
                     site.SlotS[k] = s;
                     // Heads and tails alternate so neighbours lock together; each body lies a little askew.
-                    site.SlotYaw[k] = dirYaw + (((a + r) & 1) == 0 ? 0f : 180f) + ((float)rnd.NextDouble() - 0.5f) * 50f;
+                    site.SlotYaw[k] = dirYaw + (((a + j) & 1) == 0 ? 0f : 180f) + ((float)rnd.NextDouble() - 0.5f) * (edge ? 90f : 50f);
                     site.SlotPitch[k] = ((float)rnd.NextDouble() - 0.5f) * 14f;
                     site.SlotRoll[k] = ((float)rnd.NextDouble() - 0.5f) * 24f;
                     float sc = SwarmRenderer.ModelScale * (0.92f + (float)rnd.NextDouble() * 0.16f);
                     site.Pose[k] = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(site.SlotPitch[k], site.SlotYaw[k], site.SlotRoll[k]), new Vector3(sc, sc, sc));
                     mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
                 }
+            site.HalfWidth = maxLat + RowGap * 0.5f;
             site.BMin = mn - new Vector3(6f, 3f, 6f);
             site.BMax = mx + new Vector3(6f, Swarm.BodyHeight + 4f, 6f);
             // Walkers ramp from the bank down onto the first bodies and back up onto the far bank.
@@ -727,7 +753,7 @@ namespace TheBloom.Swarm
         private static bool FrozenAt(BridgeSite s, float sFromA)
         {
             int a = Mathf.Clamp(Mathf.FloorToInt(sFromA / s.Span * s.Along), 0, s.Along - 1);
-            for (int r = 0; r < s.Rows; r++) if (s.Slot[a * s.Rows + r] == BridgeSite.Frozen) return true;
+            for (int k = s.RowStart[a]; k < s.RowStart[a + 1]; k++) if (s.Slot[k] == BridgeSite.Frozen) return true;
             return false;
         }
 
@@ -847,7 +873,7 @@ namespace TheBloom.Swarm
                 // A long bridge's box is large: test the round against the bridge's centre line first, then only the
                 // bodies along the stretch it passes (a fight next to a bridge fires thousands of rounds a frame).
                 Vector3 la = new Vector3(s.A.x, s.BodyY + Swarm.BodyHeight * 0.6f, s.A.z), lb = la + s.Dir * s.Span;
-                float half = s.Rows * RowGap * 0.5f + r + 1f;
+                float half = s.HalfWidth + r + 1f;
                 if (SegSegDistSq(start, end, la, lb) > half * half) continue;
                 Vector3 r0 = start - s.A, r1 = end - s.A;
                 float u0 = r0.x * s.Dir.x + r0.z * s.Dir.z, u1 = r1.x * s.Dir.x + r1.z * s.Dir.z;
@@ -855,7 +881,7 @@ namespace TheBloom.Swarm
                 if (lo > hi) continue;
                 int a0 = Mathf.Clamp(Mathf.FloorToInt(lo / s.Span * s.Along), 0, s.Along - 1);
                 int a1 = Mathf.Clamp(Mathf.CeilToInt(hi / s.Span * s.Along), 0, s.Along - 1);
-                for (int k = a0 * s.Rows; k < (a1 + 1) * s.Rows; k++)
+                for (int k = s.RowStart[a0]; k < s.RowStart[a1 + 1]; k++)
                 {
                     if (s.Slot[k] != BridgeSite.Frozen) continue;
                     Vector3 c = s.SlotPos[k]; c.y += Swarm.BodyHeight * 0.6f;

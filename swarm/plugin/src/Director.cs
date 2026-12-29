@@ -290,7 +290,7 @@ namespace TheBloom.Swarm
                 // Refreshed for every member on each update, so creatures that join from merges and splits follow it.
                 List<int> pm = pack.Members;
                 float boost = pack.ScrambleUntil > now ? Settings.ScrambleBoost.Value : 1f;
-                for (int k = 0; k < pm.Count; k++) { Swarm.Far[pm[k]] = far; Swarm.Boost[pm[k]] = boost; }
+                for (int k = 0; k < pm.Count; k++) if (Mine(pack, pm[k])) { Swarm.Far[pm[k]] = far; Swarm.Boost[pm[k]] = boost; }
                 // Fighting packs claim target slots (shared state): done here. Marching packs go to worker threads below.
                 pack.Marching = !UpdatePackMain(pack, now);
             }
@@ -332,6 +332,7 @@ namespace TheBloom.Swarm
 
         public static void ResetAll()
         {
+            Swarm.Join();
             FrameGuard.Reset();
             packsQueued = false;
             Swarm.ClearAll();
@@ -392,6 +393,7 @@ namespace TheBloom.Swarm
 
         public static void OnTargetLost(int target)
         {
+            Swarm.Join();
             foreach (Pack p in Packs)
             {
                 if (p.Target != target) continue;
@@ -750,6 +752,10 @@ namespace TheBloom.Swarm
         private static readonly List<Pack> marching = new List<Pack>();
         [System.ThreadStatic] private static List<KeyValuePair<float, int>> sortKeysT;
 
+        // The member list is cleaned once a frame in Tick. Pack moves can run later than that (background step), so a
+        // creature killed or handed to another pack in between is skipped here.
+        private static bool Mine(Pack pack, int i) => Swarm.PackId[i] == pack.Id && Swarm.IsAlive(i);
+
         /// <summary>Main-thread part of a pack update. Returns true if the pack is done for this frame (fighting).</summary>
         private static bool UpdatePackMain(Pack pack, float now)
         {
@@ -760,7 +766,7 @@ namespace TheBloom.Swarm
                 UpdateEngaged(pack, Targets.Entries[pack.Target], now);
                 return true;
             }
-            for (int k = 0; k < m.Count; k++) if (Swarm.ClingTarget[m[k]] >= 0 || Swarm.State[m[k]] == CreatureState.Clinging) ReleaseCling(m[k]);
+            for (int k = 0; k < m.Count; k++) if (Mine(pack, m[k]) && (Swarm.ClingTarget[m[k]] >= 0 || Swarm.State[m[k]] == CreatureState.Clinging)) ReleaseCling(m[k]);
             return false;
         }
 
@@ -819,6 +825,7 @@ namespace TheBloom.Swarm
                 for (int col = 0; col < cols && placed < m.Count; col++, placed++)
                 {
                     int i = m[placed];
+                    if (!Mine(pack, i)) continue;
                     // Loose crowd rather than a parade block: fixed per-creature scatter plus a slow sway.
                     uint h = (uint)i * 2654435761u;
                     float j1 = ((h >> 8) & 1023) / 1023f - 0.5f;
@@ -852,6 +859,7 @@ namespace TheBloom.Swarm
             for (int k = 0; k < m.Count; k++)
             {
                 int i = m[k];
+                if (!Mine(pack, i)) continue;
                 if (Swarm.ClingTarget[i] != target) ReleaseCling(i);
                 if (Swarm.ClingTarget[i] < 0)
                 {

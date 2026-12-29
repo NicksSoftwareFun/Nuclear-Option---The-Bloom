@@ -51,11 +51,122 @@ namespace TheBloom.Swarm
             for (int k = 0; k < n; k++) if (later[k] != 0) Apply(k, oy, false);
         }
 
-        private static int Apply(int k, float oy, bool worker)
+        // Background mode (Performance/AsyncCrowdStep): the ground pass goes with the crowd step on worker threads.
+        // Main thread, end of LateUpdate: finish the ray job (CompleteJob). Background task: read the hits (ApplyBackground),
+        // then, after the step, pick and fill next frame's rays (BuildBackground). Main thread at the join: the few
+        // hits that need Unity calls (ApplyDeferred), then start the new ray job (ScheduleBuilt).
+        private static bool hitsReady, deferredReady, built;
+        private static RaycastCommand template;
+
+        public static void CompleteJob()
         {
-            int i = rayOwner[k];
+            Ensure();
+            if (pending) { handle.Complete(); pending = false; hitsReady = true; }
+            int mask = (1 << PhysicsLayers.Statics) | (1 << WaterLayer);
+            template = new RaycastCommand(Vector3.zero, Vector3.down, new QueryParameters(mask, false, QueryTriggerInteraction.Ignore, false), RayLength);
+            originAtBuild = Datum.originPosition;
+        }
+
+        public static void ApplyBackground()
+        {
+            if (!hitsReady) return;
+            hitsReady = false;
+            float oy = originAtSchedule.y;
+            int n = rayCount;
+            Par.For(n, 2048, (a, b) => { for (int k = a; k < b; k++) later[k] = (byte)Apply(k, oy, true); });
+            // Keep the few main-thread cases by creature: the ray lists are refilled for the next frame before the join.
+            deferOwner.Clear(); deferHit.Clear();
+            for (int k = 0; k < n; k++) if (later[k] != 0) { deferOwner.Add(rayOwner[k]); deferHit.Add(hits[k]); }
+            deferOy = oy;
+            deferredReady = true;
+        }
+
+        private static readonly System.Collections.Generic.List<int> deferOwner = new System.Collections.Generic.List<int>();
+        private static readonly System.Collections.Generic.List<RaycastHit> deferHit = new System.Collections.Generic.List<RaycastHit>();
+        private static float deferOy;
+
+        public static void ApplyDeferred()
+        {
+            if (!deferredReady) return;
+            deferredReady = false;
+            for (int q = 0; q < deferOwner.Count; q++) Apply(deferOwner[q], deferHit[q], deferOy, false);
+            deferOwner.Clear(); deferHit.Clear();
+        }
+
+        private static Vector3 originAtBuild;
+
+        public static void BuildBackground()
+        {
+            rayCount = Pick();
+            Fill(rayCount, originAtBuild, template);
+            built = true;
+        }
+
+        public static void ScheduleBuilt()
+        {
+            if (!built) return;
+            built = false;
+            originAtSchedule = originAtBuild;
+            StartJob(rayCount);
+        }
+
+        private static int Pick()
+        {
+            frame++;
+            int n = 0;
+            int hw = Swarm.HighWater;
+            for (int i = 0; i < hw; i++)
+            {
+                CreatureState s = Swarm.State[i];
+                if (s == CreatureState.Free) continue;
+                // Corpses and clinging creatures only need an occasional sample.
+                if (!fresh[i] && s != CreatureState.Moving && ((i + frame) & 7) != 0) continue;
+                // Far creatures move every few frames, so they need ground only as often.
+                if (!fresh[i] && s == CreatureState.Moving && Swarm.Far[i] && ((i + frame) & (Swarm.FarStride - 1)) != 0) continue;
+                // Near creatures: every other frame is plenty (they move under a metre a frame; heights are smoothed).
+                if (!fresh[i] && s == CreatureState.Moving && !Swarm.Far[i] && ((i + frame) & 1) != 0) continue;
+                rayOwner[n++] = i;
+            }
+            return n;
+        }
+
+        private static void Fill(int n, Vector3 origin, RaycastCommand template)
+        {
+            var cmds = commands;
+            Par.For(n, 4096, (a, b) =>
+            {
+                for (int k = a; k < b; k++)
+                {
+                    int i = rayOwner[k];
+                    Vector3 p = Swarm.Pos[i] + origin;
+                    p.y = Mathf.Max(p.y, Swarm.GroundY[i] + origin.y) + RayStart;
+                    // Under a bridge the ray starts below the deck and its girders, or it lands on them and the
+                    // creature is held up there or floats at its old height (Nick 12-28 20:13).
+                    Vector3 g = Swarm.Pos[i];
+                    if (Roads.DeckHeight(g, out float deck) && g.y < deck - 12f)
+                        p.y = Mathf.Max(g.y + origin.y + 3f, Mathf.Min(p.y, deck - 15f + origin.y));
+                    RaycastCommand c = template;
+                    c.from = p;
+                    cmds[k] = c;
+                }
+            });
+        }
+
+        private static void StartJob(int n)
+        {
+            if (n == 0) return;
+            var cmdSlice = commands.GetSubArray(0, n);
+            var hitSlice = hits.GetSubArray(0, n);
+            handle = RaycastCommand.ScheduleBatch(cmdSlice, hitSlice, 32, 1, default(JobHandle));
+            JobHandle.ScheduleBatchedJobs(); // start the workers now rather than at the next sync point
+            pending = true;
+        }
+
+        private static int Apply(int k, float oy, bool worker) => Apply(rayOwner[k], hits[k], oy, worker);
+
+        private static int Apply(int i, RaycastHit h, float oy, bool worker)
+        {
             if (Swarm.State[i] == CreatureState.Free) return 0;
-            RaycastHit h = hits[k];
             // Reading h.collider is a Unity call per creature; the collider id is plain data.
 #pragma warning disable 618
             int cid = h.colliderInstanceID;
@@ -120,54 +231,21 @@ namespace TheBloom.Swarm
         public static void Schedule()
         {
             Ensure();
+            if (pending) Complete(); // switched modes mid-tick: never drop a running job
+            ApplyDeferred();
+            hitsReady = false; built = false;
             Vector3 origin = Datum.originPosition;
             originAtSchedule = origin;
             int mask = (1 << PhysicsLayers.Statics) | (1 << WaterLayer);
             var query = new QueryParameters(mask, false, QueryTriggerInteraction.Ignore, false);
-            frame++;
-            int n = 0;
-            int hw = Swarm.HighWater;
-            for (int i = 0; i < hw; i++)
-            {
-                CreatureState s = Swarm.State[i];
-                if (s == CreatureState.Free) continue;
-                // Corpses and clinging creatures only need an occasional sample.
-                if (!fresh[i] && s != CreatureState.Moving && ((i + frame) & 7) != 0) continue;
-                // Far creatures move every few frames, so they need ground only as often.
-                if (!fresh[i] && s == CreatureState.Moving && Swarm.Far[i] && ((i + frame) & (Swarm.FarStride - 1)) != 0) continue;
-                // Near creatures: every other frame is plenty (they move under a metre a frame; heights are smoothed).
-                if (!fresh[i] && s == CreatureState.Moving && !Swarm.Far[i] && ((i + frame) & 1) != 0) continue;
-                rayOwner[n++] = i;
-            }
+            int n = Pick();
             // One command built the normal way (its constructor asks Unity for the physics scene), then copied:
             // the constructor per creature was a Unity call each.
-            RaycastCommand template = new RaycastCommand(Vector3.zero, Vector3.down, query, RayLength);
+            RaycastCommand tmpl = new RaycastCommand(Vector3.zero, Vector3.down, query, RayLength);
             Roads.Prepare();
-            var cmds = commands;
-            Par.For(n, 4096, (a, b) =>
-            {
-                for (int k = a; k < b; k++)
-                {
-                    int i = rayOwner[k];
-                    Vector3 p = Swarm.Pos[i] + origin;
-                    p.y = Mathf.Max(p.y, Swarm.GroundY[i] + origin.y) + RayStart;
-                    // Under a bridge the ray starts below the deck and its girders, or it lands on them and the
-                    // creature is held up there or floats at its old height (Nick 12-28 20:13).
-                    Vector3 g = Swarm.Pos[i];
-                    if (Roads.DeckHeight(g, out float deck) && g.y < deck - 12f)
-                        p.y = Mathf.Max(g.y + origin.y + 3f, Mathf.Min(p.y, deck - 15f + origin.y));
-                    RaycastCommand c = template;
-                    c.from = p;
-                    cmds[k] = c;
-                }
-            });
+            Fill(n, origin, tmpl);
             rayCount = n;
-            if (n == 0) return;
-            var cmdSlice = commands.GetSubArray(0, n);
-            var hitSlice = hits.GetSubArray(0, n);
-            handle = RaycastCommand.ScheduleBatch(cmdSlice, hitSlice, 32, 1, default(JobHandle));
-            JobHandle.ScheduleBatchedJobs(); // start the workers now rather than at the next sync point
-            pending = true;
+            StartJob(n);
         }
 
         public static void Dispose()

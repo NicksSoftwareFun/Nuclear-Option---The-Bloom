@@ -133,7 +133,8 @@ namespace TheBloom.Swarm
             dt = Mathf.Min(dt, 0.1f);
 
             long tq = Prof.Now;
-            Terrain.Complete();
+            bool bg = Settings.AsyncCrowdStep.Value; // ground rays then go with the background step
+            if (!bg) Terrain.Complete();
             Parts[0] += Prof.Now - tq; tq = Prof.Now;
             Targets.Tick(dt);
             Parts[1] += Prof.Now - tq; tq = Prof.Now;
@@ -253,7 +254,7 @@ namespace TheBloom.Swarm
             Targets.CountClingers();
             Swarm.UpdateCorpses();
             Parts[7] += Prof.Now - tq; tq = Prof.Now;
-            Terrain.Schedule();
+            if (!bg) Terrain.Schedule();
             Parts[8] += Prof.Now - tq;
 
             if (AutoWaves && HasSpawnPoint && Settings.WaveInterval.Value > 0f && now >= nextAutoWave)

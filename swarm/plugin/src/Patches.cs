@@ -136,6 +136,25 @@ namespace TheBloom.Swarm
         /// Same falloff as the game's frag trace: overpressure 25000 / (d / p)^3 with
         /// p = yield^(1/3), out to 20p. Hills between the blast and a creature block it.
         /// </summary>
+        /// <summary>True when a living creature or flock is within range of center (map frame). Used to decide whether a shot into the sea goes off.</summary>
+        public static bool Near(Vector3 center, float range)
+        {
+            if (!Swarm.HasBounds) return false;
+            Vector3 mn = Swarm.BoundsMin, mx = Swarm.BoundsMax;
+            if (center.x < mn.x - range || center.x > mx.x + range || center.z < mn.z - range || center.z > mx.z + range) return false;
+            Swarm.Join();
+            float r2 = range * range;
+            bool useHash = SpatialHash.CellsFor(range) <= 4000;
+            int n = useHash ? SpatialHash.Query(center, range) : Swarm.HighWater;
+            int[] buf = SpatialHash.QueryBuffer;
+            for (int q = 0; q < n; q++)
+            {
+                int i = useHash ? buf[q] : q;
+                if (Swarm.IsAlive(i) && (Swarm.Pos[i] - center).sqrMagnitude <= r2) return true;
+            }
+            return false;
+        }
+
         public static void Apply(float yield, Vector3 center, bool log)
         {
             if (yield <= 0f) return;

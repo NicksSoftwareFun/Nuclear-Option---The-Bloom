@@ -15,7 +15,7 @@ def veh(kind, name, dx, dz, base=hive):
     v['globalPosition'] = {'x': base['globalPosition']['x'] + dx, 'y': base['globalPosition']['y'] + 2, 'z': base['globalPosition']['z'] + dz}
     v['rotation'] = {'x': 0.0, 'y': 0.0, 'z': 0.0, 'w': 1.0}
     return v
-m['vehicles'] += [veh('Bloom_Spewer', 'Test Spewer', -600, 200), veh('Bloom_Tusker', 'Test Tusker 1', -250, 300), veh('Bloom_Tusker', 'Test Tusker 2', -400, 450)]
+m['vehicles'] += [veh('Bloom_Spewer', 'Test Spewer', -600, 200), veh('Bloom_Tusker', 'Test Tusker 1', -250, 300), veh('Bloom_Tusker', 'Test Tusker 2', -450, 250)]
 s0 = [s for s in m['ships'] if s['type'] == 'PatrolBoat1'][0]
 w = copy.deepcopy(s0); w.update(type='Bloom_Warbell', faction=bloom, UniqueName='Test Warbell', holdPosition=False, waypoints=[])
 w['globalPosition'] = {'x': reef['globalPosition']['x'] - 900, 'y': 0.0, 'z': reef['globalPosition']['z'] + 400}

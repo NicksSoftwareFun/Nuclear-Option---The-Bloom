@@ -866,6 +866,39 @@ namespace TheBloom.Swarm
             BloomLog.Add($"Living bridge complete: {s.Span:0} m, {s.Total} creatures", true);
         }
 
+        /// <summary>Most open holes a finished bridge patches from its walkers before it counts as broken.</summary>
+        private const int PatchMaxHoles = 24;
+
+        /// <summary>The nearest creature walking on the deck within 60 m leaves its pack and fills the hole.</summary>
+        private static bool PatchFromDeck(BridgeSite s, int k)
+        {
+            Vector3 hole = s.SlotPos[k];
+            int best = -1;
+            float bd = 60f * 60f;
+            Swarm.Join();
+            for (int i = 0; i < Swarm.HighWater; i++)
+            {
+                if (!Swarm.IsAlive(i) || Swarm.State[i] != CreatureState.Moving || Swarm.EmergeStart[i] >= 0f || Swarm.TunnelStart[i] >= 0f) continue;
+                Vector3 p = Swarm.Pos[i];
+                if (p.y < s.WaterY + 0.3f) continue;
+                float dx = p.x - hole.x, dz = p.z - hole.z, d = dx * dx + dz * dz;
+                if (d >= bd || !OnLivingDeck(s, p)) continue;
+                bd = d; best = i;
+            }
+            if (best < 0) return false;
+            Vector3 r = Swarm.Pos[best] - s.A;
+            float u = Mathf.Clamp(r.x * s.Dir.x + r.z * s.Dir.z, 0f, s.Span);
+            int end = u <= s.SlotS[k] ? 0 : 1;
+            var cr = new Crawler { Site = s, Slot = k, End = end, Pos = Swarm.Pos[best], Hp = Mathf.Max(1f, Swarm.Hp[best]), Phase = Swarm.Phase[best],
+                Yaw = Swarm.Yaw[best], Born = Time.time, OnLine = true, U = end == 0 ? u : s.Span - u };
+            Swarm.Retire(best);
+            if (Swarm.State[best] != CreatureState.Free) return false;
+            s.Reserved[k] = true;
+            crawlers.Add(cr);
+            s.Crawling++;
+            return true;
+        }
+
         /// <summary>A body was killed: the deck is gone until it is replaced; too many gone and it all collapses.</summary>
         private static void KillSlot(BridgeSite s, int k)
         {
@@ -878,6 +911,9 @@ namespace TheBloom.Swarm
             s.Holes++;
             Swarm.TotalKilled++;
             KilledInBridges++;
+            // A creature crossing close by drops into the gap at once, so a few shot bodies do not stop the crossing
+            // (bridge test 12-29: a 5-body hole put 150 walkers in the water and stopped every pack for 45 s).
+            if (s.Complete && s.Holes <= PatchMaxHoles && PatchFromDeck(s, k)) return;
             if (s.Complete)
             {
                 s.Complete = false;

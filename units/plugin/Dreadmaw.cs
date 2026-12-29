@@ -11,7 +11,7 @@ namespace TheBloom
     internal class Dreadmaw : MonoBehaviour
     {
         internal const string Key = "Bloom_Dreadmaw";
-        private const float SwimDepth = 6f, SwimSpeed = 14f, TurnRate = 9f, Ride = 1.2f;
+        private const float SwimDepth = 6f, Pivot = 4.5f, SwimSpeed = 14f, TurnRate = 9f, Ride = 1.2f;
         private const float TailEvery = 5f, TailReach = 48f, TailHit = 0.77f;
         internal static readonly List<Dreadmaw> All = new List<Dreadmaw>();
 
@@ -45,11 +45,16 @@ namespace TheBloom
         private void OnDestroy() => All.Remove(this);
 
         // water depth under the middle of the body; 0 on land
+        private float floor = float.NaN;
+
         private float Depth(out float surface)
         {
+            floor = float.NaN;
             Vector3 p = transform.position;
             surface = WaterManager.GetPositionOnWater(p).y;
-            if (!Ground.Find(p, out var hit)) return 999f;
+            // no terrain found (not loaded yet, or a map piece of another material): keep the current state rather than guess water
+            if (!Ground.Find(p, out var hit)) return swimming ? 999f : 0f;
+            floor = hit.point.y;
             return Mathf.Max(0f, surface - hit.point.y);
         }
 
@@ -62,6 +67,13 @@ namespace TheBloom
             if (!swimming)
             {
                 Ashore = depth < 1f;
+                // fell into the ground (a bad swim height or a physics push): put it back on top
+                if (self.IsServer && !float.IsNaN(floor) && transform.position.y < floor - 2f)
+                {
+                    self.rb.position = new Vector3(transform.position.x, floor + Pivot, transform.position.z);
+                    self.rb.linearVelocity = Vector3.zero;
+                    Plugin.Log.LogWarning(self.unitName + " was under the ground and is put back on top");
+                }
                 Tail();
                 if (self.IsServer) Wade(surface);
                 return;

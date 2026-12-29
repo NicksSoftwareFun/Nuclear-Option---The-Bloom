@@ -362,7 +362,7 @@ namespace TheBloom.Swarm
             var bounds = new Bounds((bmin + bmax) * 0.5f, (bmax - bmin) + new Vector3(200f, 200f, 200f));
             // Performance/CrowdShadowProxy: the full models cast no shadows themselves. Their shadows come from the simpler
             // model, one draw for every four animation frames, which cuts the shadow draw calls to a quarter.
-            bool proxy = Settings.CrowdShadowProxy == null || Settings.CrowdShadowProxy.Value;
+            bool proxy = Settings.CrowdShadowProxy != null && Settings.CrowdShadowProxy.Value;
             var rpNear = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = proxy ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true };
             var rpFar = new RenderParams(skin) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
             for (int b = 0; b < nbAll; b++)

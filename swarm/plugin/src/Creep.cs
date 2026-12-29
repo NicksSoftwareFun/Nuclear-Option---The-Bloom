@@ -97,6 +97,14 @@ namespace TheBloom.Swarm
         }
 
         /// <summary>Adds creep in a disc, falling off towards the rim, with a ragged edge.</summary>
+        /// <summary>Bloom buildings that grow creep around themselves: hives, nests, warrens, rookeries and the colony structures.</summary>
+        public static bool IsHive(string key)
+        {
+            if (!key.StartsWith("Bloom_", System.StringComparison.Ordinal) || key.StartsWith("Bloom_HiveBoulder", System.StringComparison.Ordinal)) return false;
+            return key.StartsWith("Bloom_Hive", System.StringComparison.Ordinal) || key.StartsWith("Bloom_Nest", System.StringComparison.Ordinal)
+                || key == "Bloom_Warren" || key == "Bloom_Rookery" || key == "Bloom_CoralSpire" || key == "Bloom_SmokerVents" || key == "Bloom_AcidWell";
+        }
+
         public static void FeedDisc(Vector3 g, float radius, float amount)
         {
             int r = Mathf.CeilToInt(radius / CellSize);
@@ -142,7 +150,7 @@ namespace TheBloom.Swarm
                 {
                     Vector4 d = discs[discs.Count - 1];
                     discs.RemoveAt(discs.Count - 1);
-                    FeedDisc(new Vector3(d.x, d.y, d.z), d.w, 0.08f);
+                    FeedDisc(new Vector3(d.x, d.y, d.z), d.w, 0.2f);
                 }
             }
             Parts[0] += Prof.Now - tq;
@@ -193,12 +201,15 @@ namespace TheBloom.Swarm
             {
                 if (u == null || u.disabled || u.definition == null) continue;
                 string key = u.definition.jsonKey;
-                if (key == null || !(key.StartsWith("Bloom_Hive", System.StringComparison.Ordinal) || key.StartsWith("Bloom_Nest", System.StringComparison.Ordinal))) continue;
-                if (key.StartsWith("Bloom_HiveBoulder", System.StringComparison.Ordinal)) continue;
+                if (key == null || !IsHive(key)) continue;
                 Hives++;
                 int id = u.GetInstanceID();
                 if (!hiveBorn.TryGetValue(id, out float born)) { born = now; hiveBorn[id] = born; }
-                float radius = Mathf.Min(Settings.CreepHiveMaxRadius.Value, 40f + (now - born) * Settings.CreepHiveGrowth.Value);
+                // A hive building first floods its own footprint and 250 m around it at 8 m/s, then keeps spreading at the normal rate.
+                float start = 40f + (u.definition.length > 0f ? u.definition.length * 0.5f : 0f);
+                float age = now - born, fastFor = 250f / 8f;
+                float radius = age < fastFor ? start + age * 8f : start + 250f + (age - fastFor) * Settings.CreepHiveGrowth.Value;
+                radius = Mathf.Min(Mathf.Max(Settings.CreepHiveMaxRadius.Value, start + 250f), radius);
                 discs.Add(new Vector4(u.transform.position.x - origin.x, u.transform.position.y - origin.y, u.transform.position.z - origin.z, radius)); // fed one per frame
                 hiveSeen[id] = new HiveSeen { G = u.transform.position - origin, Radius = radius, Seen = now };
             }

@@ -97,7 +97,7 @@ namespace TheBloom.Swarm
         private static readonly List<Vector3> playerAir = new List<Vector3>(); // aircraft high above the ground
         private static int releaseTurn;
 
-        public static bool Active => setUp && bloom != null;
+        public static bool Active => setUp && bloom != null && On != null && On.Value;
         public static FactionHQ BloomHQ => bloom;
         public static bool Relaxing => Active && State == Phase.Relax;
         public static IReadOnlyList<Vector3> Players => players;
@@ -118,7 +118,7 @@ namespace TheBloom.Swarm
         public static void Tick()
         {
             if (!MissionManager.IsRunning || Datum.origin == null) { if (setUp || EggFields.Any) Reset(); return; }
-            if (On == null || !On.Value || !IsServer() || Assault.Active) return;
+            if (On == null || !On.Value || !IsServer() || Assault.Active) { SpeedFactor = 1f; return; }
             float now = Time.time;
             if (!setUp)
             {
@@ -130,7 +130,7 @@ namespace TheBloom.Swarm
                 nextTick = now + 1f;
                 BloomLog.Add("HIVEMIND awake");
             }
-            EggFields.Tick(now);
+            try { EggFields.Tick(now); } catch (System.Exception ex) { if (errors++ < 5) SwarmPlugin.Log.LogError("HIVEMIND eggs: " + ex); }
             float want = State == Phase.Peak ? Mathf.Max(1f, PeakSpeed.Value) : 1f;
             SpeedFactor = Mathf.MoveTowards(SpeedFactor, want, Time.deltaTime * 0.04f);
             if (now < nextTick) return;

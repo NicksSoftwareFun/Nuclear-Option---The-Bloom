@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         // ---- Settings ----
         public static ConfigEntry<bool> On;
         public static ConfigEntry<bool> AirbaseHives, Bosses, SeaUnits;
-        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory;
+        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory, RelaxMinSeconds, QuietSeconds;
         public static ConfigEntry<int> MaxHives, MaxOffensives;
         public static ConfigEntry<string> UnitCaps, SeaCaps, BossKey;
 
@@ -61,8 +61,10 @@ namespace TheBloom.Swarm
             CullRange = cfg.Bind(s, "PullBackRange", 30000f, "Idle Bloom go back into the hive only when further than this from every player and out of every player's field of view, m (Nick 12-29: visual detection reaches 10 km and the datalink keeps targets further out).");
             RelaxCullRange = cfg.Bind(s, "PullBackRangeRelaxed", 30000f, "The same during a relax period, m.");
             TrackMemory = cfg.Bind(s, "DatalinkMemorySeconds", 60f, "Bloom a defender has seen within this many seconds count as known and are never pulled back, s.");
-            PeakSeconds = cfg.Bind(s, "PeakSeconds", 40f, "How long a peak of pressure is held before the Bloom eases off, s.");
-            RelaxSeconds = cfg.Bind(s, "RelaxSeconds", 90f, "Longest relax period, s (Hard Mode missions use at most 30).");
+            PeakSeconds = cfg.Bind(s, "PeakSeconds", 180f, "How long a peak of pressure is held before the Bloom eases off, s.");
+            RelaxSeconds = cfg.Bind(s, "RelaxSeconds", 300f, "Longest relax period, s (Hard Mode missions use at most 120).");
+            RelaxMinSeconds = cfg.Bind(s, "RelaxMinSeconds", 90f, "Shortest relax period, s.");
+            QuietSeconds = cfg.Bind(s, "QuietSeconds", 240f, "When the players have had almost nothing to fight for this long, the Bloom pushes at the base nearest them, s.");
             UnitCaps = cfg.Bind(s, "LargeUnitCaps", "Ironback:6,Lobber:6,Matron:3,Plower:4,Roostback:3,Spewer:2,Tusker:2", "Large Bloom land animals the hivemind keeps up, per type.");
             SeaUnits = cfg.Bind(s, "SeaUnits", true, "Sea animals come up off coastal targets and are sent to the shore nearest the target.");
             SeaCaps = cfg.Bind(s, "SeaUnitCaps", "Snapjaw:6,BrineTyrant:2,Warbell:3", "Sea animals the hivemind keeps up when the target is coastal, per type.");
@@ -396,9 +398,10 @@ namespace TheBloom.Swarm
             float raw = Mathf.Clamp01(crowd / 400f) * 0.5f + Mathf.Clamp01(beasts / 6f) * 0.3f + Mathf.Clamp01(lost / 8f) * 0.4f;
             if (Director.FrameMs > FrameGuard.TargetMs) raw += 0.3f; // a struggling PC gets a breather
             raw = Mathf.Clamp01(raw);
-            Pressure = Mathf.Lerp(Pressure, raw, 0.1f); // 2 s ticks: about 20 s to settle
+            Pressure = Mathf.Lerp(Pressure, raw, 0.035f); // 2 s ticks: about a minute to settle, so one strafing run is not a peak
 
-            float relaxMax = Waves.IsHard ? Mathf.Min(30f, RelaxSeconds.Value) : RelaxSeconds.Value;
+            float relaxMax = Waves.IsHard ? Mathf.Min(120f, RelaxSeconds.Value) : RelaxSeconds.Value;
+            float relaxMin = Mathf.Min(relaxMax, Waves.IsHard ? 45f : RelaxMinSeconds.Value);
             switch (State)
             {
                 case Phase.BuildUp:
@@ -409,7 +412,7 @@ namespace TheBloom.Swarm
                     if (now - phaseSince > PeakSeconds.Value) Go(Phase.Relax, now);
                     break;
                 case Phase.Relax:
-                    if ((Pressure < 0.25f && now - phaseSince > 15f) || now - phaseSince > relaxMax) Go(Phase.BuildUp, now);
+                    if ((Pressure < 0.25f && now - phaseSince > relaxMin) || now - phaseSince > relaxMax) Go(Phase.BuildUp, now);
                     break;
             }
         }
@@ -440,7 +443,7 @@ namespace TheBloom.Swarm
             Offensives.RemoveAll(o => o.Done && now - o.Started > 600f);
             int running = 0; foreach (Offensive o in Offensives) if (!o.Done) running++;
             int allowed = now - started < 600f ? 1 : Mathf.Max(1, MaxOffensives.Value);
-            bool calm = calmSince >= 0f && now - calmSince > 60f;
+            bool calm = calmSince >= 0f && now - calmSince > QuietSeconds.Value;
             if ((running < allowed && State != Phase.Peak && now >= nextObjective) || (calm && running < allowed + 1))
             {
                 nextObjective = now + 20f;

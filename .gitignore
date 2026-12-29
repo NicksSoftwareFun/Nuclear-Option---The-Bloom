@@ -3,3 +3,5 @@ swarm/plugin/lib_game/
 swarm/plugin/bin/
 swarm/plugin/obj/
 __pycache__/
+units/plugin/bin/
+units/plugin/obj/

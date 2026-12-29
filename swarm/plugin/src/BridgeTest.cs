@@ -44,7 +44,7 @@ namespace TheBloom.Swarm
                 site = LivingBridges.TestSite(RoadSouth - d * 400f, RoadNorth + d * 400f);
                 if (site == null) { SwarmPlugin.Log.LogInfo("BRIDGETEST no site, stopping"); stage = 3; return; }
                 LivingBridges.PreferBridges = true;
-                Settings.CapOverride = 6000;
+                Settings.CapOverride = 9000;
                 start = now; nextWave = now; nextLog = now + 5f; nextShot = now;
                 stage = 1;
                 Recorder.Start();
@@ -83,7 +83,7 @@ namespace TheBloom.Swarm
                 int via = 0, waiting = 0;
                 foreach (Pack p in Director.Packs) { if (p.ViaSite == site) via++; if (p.BridgeSite == site) waiting++; }
                 Vector3 front = LivingBridges.Front(site);
-                SwarmPlugin.Log.LogInfo($"BRIDGETEST t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} alive={Swarm.AliveCount} packs={Director.Packs.Count} filled={site.Filled}/{site.Total} crawling={site.Crawling} holes={site.Holes} complete={site.Complete} front={Vector3.Distance(front, new Vector3(site.A.x, site.WaterY, site.A.z)):0} m packsWaiting={waiting} packsVia={via} killed={LivingBridges.KilledInBridges} collapseKills={LivingBridges.CollapseKills} probes={LivingBridges.ProbeCount} sim={Director.SimMs:0.0} ms");
+                SwarmPlugin.Log.LogInfo($"BRIDGETEST t={t:0} fps={1000f / Mathf.Max(1f, Director.FrameMs):0} alive={Swarm.AliveCount} packs={Director.Packs.Count} filled={site.Filled}/{site.Total} crawling={site.Crawling} holes={site.Holes} complete={site.Complete} onDeck={LivingBridges.OnDeckCount(site)} front={Vector3.Distance(front, new Vector3(site.A.x, site.WaterY, site.A.z)):0} m packsWaiting={waiting} packsVia={via} killed={LivingBridges.KilledInBridges} collapseKills={LivingBridges.CollapseKills} probes={LivingBridges.ProbeCount} sim={Director.SimMs:0.0} ms");
             }
             if (t > duration) Finish();
         }

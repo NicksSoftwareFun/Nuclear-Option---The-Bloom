@@ -23,6 +23,13 @@ namespace TheBloom.Swarm
         public float RestUntil, LastUsed, Born;
         public bool FromRoadBridge;
         public int Collapses;
+        /// <summary>Finished at least once since it was started or last collapsed: it is now a "building" and its bodies no longer count towards the cap.</summary>
+        public bool Converted;
+        public Unit StandIn;                 // hidden unit at the middle that players and AI lock onto
+        public List<Rigidbody> StandInBodies;
+        public float StandInRetry, StandInHide;
+        public GameObject Deck;              // solid deck so single big Bloom units can drive over
+        public Matrix4x4[] Pose;             // rotation and scale of each body, without its position
 
         public const byte Empty = 0, Frozen = 2, Hole = 4;
 
@@ -62,6 +69,21 @@ namespace TheBloom.Swarm
         private const float CrawlerTimeout = 150f;
 
         public static bool Any => Sites.Count > 0;
+
+        /// <summary>
+        /// Bodies of bridges still being built, and the creatures on their way out to them, count towards the cap (Nick 12-29
+        /// 19:51): the player sees the swarm struggling to make the bridge. Once it is finished the room comes free and new
+        /// waves fill it, while the horde waiting on the bank pours across.
+        /// </summary>
+        public static int HeldForCap
+        {
+            get
+            {
+                int n = 0;
+                foreach (BridgeSite s in Sites) if (!s.Converted) n += s.Filled + s.Crawling;
+                return n;
+            }
+        }
         /// <summary>Test runs: packs take a bridge site whenever it leads towards their goal, even if a road is as short.</summary>
         public static bool PreferBridges;
 
@@ -109,7 +131,7 @@ namespace TheBloom.Swarm
 
         public static void Clear()
         {
-            foreach (BridgeSite s in Sites) RemoveDeck(s);
+            foreach (BridgeSite s in Sites) { RemoveDeck(s); RemoveSolidDeck(s); RemoveStandIn(s); }
             Sites.Clear();
             crawlers.Clear();
             sinkers.Clear();
@@ -282,7 +304,7 @@ namespace TheBloom.Swarm
             site.Total = site.Along * site.Rows;
             int n = site.Total;
             site.SlotPos = new Vector3[n]; site.SlotS = new float[n]; site.SlotYaw = new float[n]; site.SlotPitch = new float[n]; site.SlotRoll = new float[n];
-            site.Hp = new float[n]; site.Slot = new byte[n]; site.Reserved = new bool[n];
+            site.Hp = new float[n]; site.Slot = new byte[n]; site.Reserved = new bool[n]; site.Pose = new Matrix4x4[n];
             float dirYaw = Mathf.Atan2(site.Dir.x, site.Dir.z) * Mathf.Rad2Deg;
             var rnd = new System.Random(site.Id * 7919 + 17);
             Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn;
@@ -300,12 +322,15 @@ namespace TheBloom.Swarm
                     site.SlotYaw[k] = dirYaw + (((a + r) & 1) == 0 ? 0f : 180f) + ((float)rnd.NextDouble() - 0.5f) * 50f;
                     site.SlotPitch[k] = ((float)rnd.NextDouble() - 0.5f) * 14f;
                     site.SlotRoll[k] = ((float)rnd.NextDouble() - 0.5f) * 24f;
+                    float sc = SwarmRenderer.ModelScale * (0.92f + (float)rnd.NextDouble() * 0.16f);
+                    site.Pose[k] = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(site.SlotPitch[k], site.SlotYaw[k], site.SlotRoll[k]), new Vector3(sc, sc, sc));
                     mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p);
                 }
             site.BMin = mn - new Vector3(6f, 3f, 6f);
             site.BMax = mx + new Vector3(6f, Swarm.BodyHeight + 4f, 6f);
             // Walkers ramp from the bank down onto the first bodies and back up onto the far bank.
-            float s0 = site.SlotS[0], s1 = site.SlotS[n - 1];
+            // The ramps run 12 m out, so vehicles can climb onto the solid deck.
+            float s0 = Mathf.Min(Mathf.Max(site.SlotS[0], 12f), site.Span * 0.3f), s1 = site.Span - s0;
             site.DeckLine = new[]
             {
                 site.A,
@@ -322,6 +347,8 @@ namespace TheBloom.Swarm
         private static void RemoveSite(BridgeSite s)
         {
             RemoveDeck(s);
+            RemoveSolidDeck(s);
+            RemoveStandIn(s);
             s.Removed = true;
             for (int k = crawlers.Count - 1; k >= 0; k--) if (crawlers[k].Site == s) crawlers.RemoveAt(k);
             Sites.Remove(s);
@@ -334,6 +361,7 @@ namespace TheBloom.Swarm
             if (deckOn(s)) return;
             Swarm.Join();
             Roads.AddDeck(s.DeckLine);
+            GroundGrid.MarkStale();
         }
 
         private static void RemoveDeck(BridgeSite s)
@@ -341,6 +369,111 @@ namespace TheBloom.Swarm
             if (!deckOn(s)) return;
             Swarm.Join();
             Roads.RemoveDeck(s.DeckLine);
+            GroundGrid.MarkStale();
+        }
+
+        // ---------------------------------------------------------------- the "building": lock point and solid deck
+
+        public static Vector3 Middle(BridgeSite s) => new Vector3(s.A.x, s.DeckY, s.A.z) + s.Dir * (s.Span * 0.5f);
+
+        private static void SpawnStandIn(BridgeSite s)
+        {
+            s.StandInBodies = s.StandInBodies ?? new List<Rigidbody>();
+            s.StandIn = Carriers.SpawnStandIn("Bloom Living Bridge " + s.Id, Middle(s) + Vector3.up * 0.5f, s.StandInBodies);
+            s.StandInHide = Time.time + 1f;
+            if (s.StandIn == null) s.StandInRetry = Time.time + 10f;
+        }
+
+        private static void RemoveStandIn(BridgeSite s)
+        {
+            if (s.StandIn != null) Carriers.Destroy(s.StandIn);
+            s.StandIn = null;
+        }
+
+        /// <summary>Keeps the lock point hidden and on the middle of the deck; a lost one comes back after a few seconds.</summary>
+        private static void KeepStandIn(BridgeSite s, float now)
+        {
+            if (!s.Converted) return;
+            if (s.StandIn == null) { if (now >= s.StandInRetry) SpawnStandIn(s); return; }
+            if (s.StandIn.disabled) { Carriers.Unregister(s.StandIn); s.StandIn = null; s.StandInRetry = now + 5f; return; }
+            if (now >= s.StandInHide) { s.StandInHide = now + 2f; Carriers.Hide(s.StandIn, s.StandInBodies); }
+            Carriers.Place(s.StandIn, s.StandInBodies, Middle(s) + Vector3.up * 0.5f + Datum.originPosition, Quaternion.LookRotation(s.Dir, Vector3.up));
+        }
+
+        /// <summary>Colliders of all solid decks, so the bullet hook can see past them to the bodies.</summary>
+        private static readonly HashSet<int> deckColliders = new HashSet<int>();
+        public static bool IsDeck(Collider c) => c != null && deckColliders.Contains(c.GetInstanceID());
+
+        /// <summary>
+        /// A solid deck along the bodies (one box per stretch of the deck line) on the ground layer, so the game's
+        /// vehicles find ground under their wheels there and its water check lets them drive on. Single big Bloom units
+        /// cross on it. It goes as soon as a body is killed.
+        /// </summary>
+        private static void MakeSolidDeck(BridgeSite s)
+        {
+            if (s.Deck != null || Datum.origin == null) return;
+            var root = new GameObject("Bloom living bridge deck " + s.Id);
+            root.transform.SetParent(Datum.origin, false);
+            root.transform.localPosition = Vector3.zero;
+            float width = s.Rows * RowGap + 1.5f;
+            Vector3[] line = s.DeckLine;
+            for (int k = 0; k + 1 < line.Length; k++)
+            {
+                Vector3 a = line[k], b = line[k + 1];
+                Vector3 d = b - a;
+                float len = d.magnitude;
+                if (len < 0.5f) continue;
+                var go = new GameObject("deck " + k);
+                go.layer = PhysicsLayers.Statics;
+                go.transform.SetParent(root.transform, false);
+                Quaternion rot = Quaternion.LookRotation(d / len, Vector3.up);
+                go.transform.localRotation = rot;
+                // The top face lies on the deck line.
+                go.transform.localPosition = (a + b) * 0.5f - rot * Vector3.up * 1f;
+                var box = go.AddComponent<BoxCollider>();
+                box.size = new Vector3(width, 2f, len + 1f);
+                deckColliders.Add(box.GetInstanceID());
+            }
+            s.Deck = root;
+        }
+
+        private static void RemoveSolidDeck(BridgeSite s)
+        {
+            if (s.Deck == null) return;
+            foreach (BoxCollider b in s.Deck.GetComponentsInChildren<BoxCollider>(true)) deckColliders.Remove(b.GetInstanceID());
+            Object.Destroy(s.Deck);
+            s.Deck = null;
+        }
+
+        /// <summary>
+        /// For single big Bloom units (called by name from the units plugin): when a finished bridge takes them across
+        /// water on the way from 'at' to 'goal', where to drive onto it and off it. Also true while on the deck.
+        /// </summary>
+        public static bool WayAcross(Vector3 at, Vector3 goal, out Vector3 enter, out Vector3 exit)
+        {
+            enter = exit = Vector3.zero;
+            if (!On) return false;
+            BridgeSite best = null;
+            float bestCost = float.MaxValue;
+            foreach (BridgeSite s in Sites)
+            {
+                if (!s.Complete || s.Removed) continue;
+                Vector3 r = at - s.A;
+                float along = r.x * s.Dir.x + r.z * s.Dir.z, side = r.x * s.Right.x + r.z * s.Right.z;
+                bool onDeck = along > -5f && along < s.Span + 5f && Mathf.Abs(side) < s.Rows * RowGap * 0.5f + 3f;
+                int e = Flat(goal - s.A) > Flat(goal - s.B) ? 0 : 1; // enter at the end away from the goal
+                if (onDeck && OnDeck(s, at))
+                {
+                    enter = at; exit = s.End(1 - e) + (e == 0 ? s.Dir : -s.Dir) * 15f;
+                    return true;
+                }
+                if (!Crosses(s, at, goal)) continue;
+                float cost = Flat(at - s.End(e)) + s.Span + Flat(s.End(1 - e) - goal);
+                if (cost < bestCost) { bestCost = cost; best = s; enter = s.End(e) - (e == 0 ? s.Dir : -s.Dir) * 15f; exit = s.End(1 - e) + (e == 0 ? s.Dir : -s.Dir) * 15f; }
+            }
+            if (best != null && bestCost < Flat(goal - at) * 3f) return true;
+            enter = exit = Vector3.zero;
+            return false;
         }
 
         // ---------------------------------------------------------------- routing
@@ -354,6 +487,23 @@ namespace TheBloom.Swarm
             pack.BridgeSite = null;
             pack.ViaSite = null;
             if (!On || pack.Garrison || ordinary == null) return null;
+            // Already on a finished bridge: carry on to the end nearer the goal (a replan half way over used to turn
+            // packs round towards the end they came from).
+            foreach (BridgeSite s in Sites)
+            {
+                if (!s.Complete || s.Removed || !OnDeck(s, start)) continue;
+                int e = Flat(goal - s.A) > Flat(goal - s.B) ? 0 : 1; // the end they came from
+                Vector3 deckExit = s.End(1 - e), deckOut = e == 0 ? s.Dir : -s.Dir;
+                var rd = new Route();
+                rd.Add(start, true);
+                rd.Add(deckExit, true);
+                Route rest = Roads.Build(deckExit + deckOut * 10f, goal);
+                for (int k = 0; k < rest.Points.Count; k++) rd.Add(rest.Points[k], rest.Bridge[k]);
+                rd.Roads.AddRange(rest.Roads);
+                pack.ViaSite = s;
+                s.LastUsed = now;
+                return rd;
+            }
             float direct = Flat(goal - start);
             if (direct < 300f) return null;
 
@@ -419,6 +569,22 @@ namespace TheBloom.Swarm
             return r;
         }
 
+        private static bool OnDeck(BridgeSite s, Vector3 g)
+        {
+            Vector3 r = g - s.A;
+            float along = r.x * s.Dir.x + r.z * s.Dir.z, side = r.x * s.Right.x + r.z * s.Right.z;
+            return along > 2f && along < s.Span - 2f && Mathf.Abs(side) < s.Rows * RowGap * 0.5f + 4f;
+        }
+
+        /// <summary>Living creatures standing on the bridge's deck (for the test log).</summary>
+        public static int OnDeckCount(BridgeSite s)
+        {
+            int n = 0;
+            for (int i = 0; i < Swarm.HighWater; i++)
+                if (Swarm.IsAlive(i) && Swarm.Pos[i].y > s.WaterY + 0.3f && OnDeck(s, Swarm.Pos[i])) n++;
+            return n;
+        }
+
         /// <summary>True when the straight line a to b goes from one bank of the site's water to the other, near the site.</summary>
         private static bool Crosses(BridgeSite s, Vector3 a, Vector3 b)
         {
@@ -443,7 +609,7 @@ namespace TheBloom.Swarm
             s.LastUsed = now;
             if (now < s.RestUntil) return false;
             Vector3 end = s.End(pack.BridgeEnd);
-            if (Flat(pack.Centroid - end) > 160f) return false;
+            if (Flat(pack.Centroid - end) > 400f) return false;
             int free = 0;
             for (int k = 0; k < s.Total; k++) if (s.Slot[k] != BridgeSite.Frozen && !s.Reserved[k]) free++;
             int n = Mathf.Min(free, Mathf.Max(1, Mathf.RoundToInt(Settings.BridgeBuildersPerSecond.Value)));
@@ -548,6 +714,7 @@ namespace TheBloom.Swarm
                     if (s.Filled >= s.Total && !s.Complete) Finish(s);
                 }
             }
+            foreach (BridgeSite s in Sites) KeepStandIn(s, now);
             for (int k = Sites.Count - 1; k >= 0; k--)
             {
                 BridgeSite s = Sites[k];
@@ -567,8 +734,19 @@ namespace TheBloom.Swarm
         private static void Finish(BridgeSite s)
         {
             s.Complete = true;
+            bool first = !s.Converted;
+            s.Converted = true;
             BridgesBuilt++;
             AddDeck(s);
+            MakeSolidDeck(s);
+            if (s.StandIn == null) SpawnStandIn(s);
+            if (first)
+            {
+                // The horde that piled up on the bank goes over in a rush.
+                float now = Time.time;
+                foreach (Pack p in Director.Packs)
+                    if (p.BridgeSite == s) p.ScrambleUntil = now + Mathf.Max(8f, Settings.ScrambleSeconds.Value);
+            }
             SwarmPlugin.Log.LogInfo($"BRIDGE {s.Id} complete: {s.Total} creatures over {s.Span:0} m");
             BloomLog.Add($"Living bridge complete: {s.Span:0} m, {s.Total} creatures", true);
         }
@@ -589,6 +767,7 @@ namespace TheBloom.Swarm
             {
                 s.Complete = false;
                 RemoveDeck(s);
+                RemoveSolidDeck(s);
                 BloomLog.Add($"Living bridge broken: {s.Holes} gone, refilling");
             }
             if (s.Holes >= Mathf.Max(1, Mathf.CeilToInt(s.Total * Mathf.Clamp01(Settings.BridgeCollapseShare.Value)))) Collapse(s);
@@ -641,8 +820,10 @@ namespace TheBloom.Swarm
             CollapseKills += dead + walkers;
             BridgesCollapsed++;
             s.Collapses++;
-            s.Filled = 0; s.Holes = 0; s.Crawling = 0; s.Complete = false;
+            s.Filled = 0; s.Holes = 0; s.Crawling = 0; s.Complete = false; s.Converted = false;
             RemoveDeck(s);
+            RemoveSolidDeck(s);
+            RemoveStandIn(s);
             s.RestUntil = now + Mathf.Max(0f, Settings.BridgeRebuildDelay.Value);
             SwarmPlugin.Log.LogInfo($"BRIDGE {s.Id} collapsed: {dead} in the bridge and {walkers} on it died");
             BloomLog.Add($"Living bridge collapsed: {dead + walkers} creatures drowned", true);
@@ -884,7 +1065,10 @@ namespace TheBloom.Swarm
                     uint h = (uint)(k + s.Id * 131) * 2654435761u;
                     int f = nIdle > 0 ? idleStart + (int)((now * 4f + (h >> 7) % 997) % nIdle) : 0;
                     float bob = Mathf.Sin(now * 0.8f + (h >> 12) % 100) * 0.12f;
-                    Add(meshes[lod * nb + f], p + Vector3.up * bob + origin, s.SlotYaw[k], s.SlotPitch[k], s.SlotRoll[k], scale, ref mn, ref mx);
+                    Matrix4x4 m = s.Pose[k];
+                    Vector3 lp = p + origin; lp.y += bob;
+                    m.m03 = lp.x; m.m13 = lp.y; m.m23 = lp.z;
+                    AddMatrix(meshes[lod * nb + f], m, lp, ref mn, ref mx);
                 }
             }
             foreach (Crawler c in crawlers)
@@ -916,6 +1100,15 @@ namespace TheBloom.Swarm
                     Graphics.RenderMeshInstanced(rp, m, 0, batch, n, 0);
                 }
             }
+        }
+
+        private static void AddMatrix(Mesh m, Matrix4x4 mat, Vector3 local, ref Vector3 mn, ref Vector3 mx)
+        {
+            if (m == null) return;
+            if (!drawLists.TryGetValue(m, out List<Matrix4x4> l)) drawLists[m] = l = new List<Matrix4x4>(64);
+            if (l.Count == 0) usedMeshes.Add(m);
+            l.Add(mat);
+            mn = Vector3.Min(mn, local); mx = Vector3.Max(mx, local);
         }
 
         private static void Add(Mesh m, Vector3 local, float yaw, float pitch, float roll, float scale, ref Vector3 mn, ref Vector3 mx)

@@ -285,7 +285,7 @@ namespace TheBloom
             Plugin.Log.LogInfo(self.unitName + " stomped, " + hurt + " vehicles in reach");
         }
 
-        private static UnitPart Nearest(Unit u, Vector3 from, out Vector3 on)
+        internal static UnitPart Nearest(Unit u, Vector3 from, out Vector3 on)
         {
             UnitPart best = null;
             on = u.transform.position;
@@ -326,7 +326,7 @@ namespace TheBloom
         }
 
         // a parked vehicle is frozen by the game and needs a moment to come loose
-        private static IEnumerator Throw(GroundVehicle v, Vector3 speed, Vector3 spin, float heave, bool report)
+        internal static IEnumerator Throw(GroundVehicle v, Vector3 speed, Vector3 spin, float heave, bool report)
         {
             // and one that was told to hold its position is anchored to the ground until it gets an order
             bool parked = v.rb.isKinematic;

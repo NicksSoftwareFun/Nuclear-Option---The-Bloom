@@ -379,6 +379,7 @@ namespace TheBloom.Swarm
             AirborneCount = 0;
             HasBounds = false;
             SpatialHash.Clear();
+            Terrain.Reset();
         }
 
         public static void Shutdown()

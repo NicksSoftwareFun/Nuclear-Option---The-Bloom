@@ -531,6 +531,17 @@ namespace TheBloom.Swarm
             }
         }
 
+        /// <summary>The baked creature models for the living bridges: material, all frames (full, then simpler, then simplest), and where the run and idle clips sit.</summary>
+        internal static bool BridgeKit(out Material mat, out Mesh[] meshes, out int frames, out int runCount, out int idleStart, out int idleCount)
+        {
+            mat = skin; meshes = bucketMesh; frames = nb;
+            runCount = run != null ? run.Length : 0;
+            idleCount = idle != null ? idle.Length : 0;
+            idleStart = nb - idleCount;
+            if (idleCount == 0 && attack != null) { idleStart = runCount; idleCount = attack.Length; }
+            return baked && skin != null && bucketMesh != null && runCount > 0;
+        }
+
         private static void Setup()
         {
             triedSetup = true;

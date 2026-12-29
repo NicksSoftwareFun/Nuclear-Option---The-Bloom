@@ -361,6 +361,7 @@ namespace TheBloom.Swarm
 
         public static void ClearAll()
         {
+            LivingBridges.Clear();
             CancelQueued();
             SwarmRenderer.WaitFill();
             Init();

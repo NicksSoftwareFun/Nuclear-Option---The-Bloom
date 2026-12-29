@@ -22,6 +22,7 @@ namespace TheBloom.Swarm
         public Vector3 Centroid;
         public Vector3 AimPoint;    // global: middle of the densest knot of creatures, where the carrier (and lock) sits
         public float NextAim;
+        public Vector3 CarrierVel;  // eased walking velocity given to the stand-in's body (AI lead)
         public Vector3 AimOffset, AimOffsetGoal; // knot position relative to the centroid, eased so locks don't jump
         public Vector3 RouteGoal;
         public float LastRouteTime;
@@ -50,6 +51,9 @@ namespace TheBloom.Swarm
         public float NextWander, LastFight = -1e9f;
         // A member died to fire: the pack scrambles faster until then (Nick 12-28 20:17).
         public float ScrambleUntil;
+        // Living bridges: the bridge this pack is building and waiting at, and the one its route goes over.
+        public BridgeSite BridgeSite, ViaSite;
+        public int BridgeEnd;
     }
 
     /// <summary>
@@ -153,6 +157,7 @@ namespace TheBloom.Swarm
                 }
             }
             if (Split.Count > 0) { Packs.AddRange(Split); Split.Clear(); }
+            LivingBridges.Tick(dt, now);
             int gc = 0, gn = 0;
             foreach (Pack gp in Packs) if (gp.Garrison) { gc++; gn += gp.Members.Count; }
             GarrisonCount = gc; GarrisonCreatures = gn;
@@ -186,7 +191,11 @@ namespace TheBloom.Swarm
                     {
                         if ((pack.Engaged || pack.Target >= 0 || pack.FoeDist < Settings.CarrierRange.Value) && now - pack.CarrierBorn > 3f && (needy == null || pack.FoeDist < needy.FoeDist)) needy = pack;
                     }
-                    else if (!pack.Engaged && now - pack.CarrierBorn > 30f && (holder == null || pack.FoeDist > holder.FoeDist)) holder = pack;
+                    else if (!pack.Engaged && now - pack.CarrierBorn > 30f && (holder == null || pack.FoeDist > holder.FoeDist))
+                    {
+                        if (AIStandIns.On && AIStandIns.Targeted(pack.Carrier)) { AIStandIns.Spared(true); continue; } // an aircraft is lining up on it
+                        holder = pack;
+                    }
                 }
                 if (needy != null && holder != null && needy.FoeDist + 500f < holder.FoeDist)
                 {
@@ -205,7 +214,8 @@ namespace TheBloom.Swarm
                     pack.CarrierBorn = now;
                     Carriers.SpawnForPack(pack);
                 }
-                else if (pack.Carrier != null && !wants && now - pack.CarrierBorn > 30f && Carriers.Count > maxCarriers * 3 / 4)
+                else if (pack.Carrier != null && !wants && now - pack.CarrierBorn > 30f && Carriers.Count > maxCarriers * 3 / 4
+                         && !(AIStandIns.On && AIStandIns.Targeted(pack.Carrier) && Spare()))
                 {
                     Carriers.Destroy(pack.Carrier);
                     pack.Carrier = null;
@@ -381,9 +391,31 @@ namespace TheBloom.Swarm
             }
         }
 
+        private static bool Spare() { AIStandIns.Spared(false); return true; }
+
         private static void RemovePack(int index)
         {
             Pack pack = Packs[index];
+            // A stand-in under attack goes to the nearest pack without one (merges end packs often), so the
+            // aircraft's run carries on at the creatures it was aiming at.
+            if (pack.Carrier != null && !pack.Carrier.disabled && AIStandIns.On && AIStandIns.Targeted(pack.Carrier))
+            {
+                Pack heir = null; float best = 800f * 800f;
+                foreach (Pack q in Packs)
+                {
+                    if (q == pack || q.Dead || q.Carrier != null || q.Members.Count == 0) continue;
+                    float d = (q.Centroid - pack.Centroid).sqrMagnitude;
+                    if (d < best) { best = d; heir = q; }
+                }
+                if (heir != null)
+                {
+                    heir.Carrier = pack.Carrier; heir.Bodies = pack.Bodies; heir.CarrierBorn = pack.CarrierBorn; heir.NextHide = pack.NextHide;
+                    heir.AimPoint = pack.AimPoint; heir.AimOffset = pack.AimPoint - heir.Centroid; heir.AimOffsetGoal = heir.AimOffset; heir.CarrierVel = pack.CarrierVel;
+                    Carriers.ByPack[heir.Carrier] = heir;
+                    pack.Carrier = null;
+                    AIStandIns.HandedOn();
+                }
+            }
             Carriers.Destroy(pack.Carrier);
             pack.Carrier = null;
             Roads.Use(pack.Route, -1);
@@ -500,6 +532,11 @@ namespace TheBloom.Swarm
                     return;
                 }
             }
+
+            // Living bridges: a route over a bridge that has since lost a body is planned again (the pack then helps
+            // refill it); a pack feeding a bridge sends creatures out, and moves on over it once it is finished.
+            if (pack.ViaSite != null && !pack.ViaSite.Complete) { pack.ViaSite = null; Replan(pack, pack.RouteGoal, now); }
+            if (pack.BridgeSite != null && LivingBridges.PackThink(pack, now)) { pack.BridgeSite = null; Replan(pack, pack.RouteGoal, now); }
 
             // Expire the give-up list.
             if (pack.SkipUntil.Count > 0)
@@ -719,6 +756,8 @@ namespace TheBloom.Swarm
             if (now < pack.DetourUntil && pack.Route != null && Flat(goal - pack.Centroid) > 700f) return;
             Roads.Use(pack.Route, -1);
             pack.Route = Roads.Build(pack.Centroid, goal);
+            Route living = LivingBridges.Plan(pack, pack.Centroid, goal, pack.Route, now);
+            if (living != null) pack.Route = living;
             Roads.Use(pack.Route, 1);
             pack.RouteGoal = goal;
             pack.LastRouteTime = now;

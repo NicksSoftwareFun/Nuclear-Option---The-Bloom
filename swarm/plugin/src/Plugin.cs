@@ -46,7 +46,7 @@ namespace TheBloom.Swarm
         {
             typeof(BulletPatch), typeof(BlastPatch), typeof(SlowPatch), typeof(AimPatch), typeof(CarrierRadarPatch),
             typeof(CarrierEjectPatch), typeof(CarrierReturnPatch), typeof(CarrierDamagePatch), typeof(CarrierDisablePatch),
-            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(CarrierSupplyPatch), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierAeroPatch), typeof(CarrierFloodPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch)
+            typeof(CarrierFirePatch), typeof(BridgePatch), typeof(ContainerPatch), typeof(SettingsTogglePatch), typeof(SwarmMarkerPatch), typeof(PhysicalMarkerPatch), typeof(BlastCreditPatch), typeof(NukeZonePatch), typeof(SwarmShock), typeof(CarrierSupplyPatch), typeof(PodZoomPatch), typeof(UnitKillCreditPatch), typeof(NukeZoneSeenPatch), typeof(BulletCreditPatch), typeof(LaserCreditPatch), typeof(AeroBreakPatch), typeof(CarrierAeroPatch), typeof(CarrierFloodPatch), typeof(CarrierSensePatch), typeof(GameTimers), typeof(MissileAimPatch), typeof(LaserAimPatch), typeof(AIStandIns)
         };
 
         /// <param name="host">GameObject that gets the swarm's update component.</param>
@@ -94,6 +94,7 @@ namespace TheBloom.Swarm
             Prof.Add(Prof.Director, t); t = Prof.Now;
             Demo.Tick();
             Assault.Tick();
+            BridgeTest.Tick();
             Overrun.Tick();
             SwarmMarker.Refresh(); HudOutlines.Tick(); KillCredit.Tick(); SwarmShock.Tick(); TheBloom.Swarm.VehicleHold.Tick();
             Nests.Tick(Time.time);
@@ -124,6 +125,7 @@ namespace TheBloom.Swarm
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             long tp = Prof.Now;
             SwarmRenderer.Draw();
+            LivingBridges.Draw();
             Prof.Add(Prof.CrowdDraw, tp); tp = Prof.Now;
             FlockRenderer.Draw();
             Prof.Add(Prof.FlockDraw, tp); tp = Prof.Now;
@@ -151,6 +153,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<bool> VehicleHold;
         public static ConfigEntry<bool> Overrun;
         public static ConfigEntry<bool> SwarmOutlines;
+        public static ConfigEntry<bool> AIStandInHelp;
         public static ConfigEntry<bool> SwarmOutlineMerge;
         public static ConfigEntry<float> SwarmOutlineWidth;
         public static ConfigEntry<bool> ShowCounter;
@@ -200,6 +203,10 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> CreatureRadius;
         public static ConfigEntry<float> RibbonWidth;
         public static ConfigEntry<float> BridgeRibbonWidth;
+        public static ConfigEntry<bool> BridgesEnabled;
+        public static ConfigEntry<float> BridgeCrawlSpeed;
+        public static ConfigEntry<float> BridgeMaxSpan, BridgeMinSpan, BridgeSlotSpacing, BridgeCollapseShare, BridgeBuildersPerSecond, BridgeRebuildDelay;
+        public static ConfigEntry<int> BridgeRows, BridgeMaxSites;
         public static ConfigEntry<float> RoutePenalty;
         public static ConfigEntry<int> SolverPasses;
 
@@ -259,6 +266,7 @@ namespace TheBloom.Swarm
         {
             MaxFlocks = cfg.Bind(prefix + "Flock", "MaxFlocks", 16, "Most Skate flocks alive at once. Each flock is one hidden aircraft for the game, so more Skates come in bigger flocks past this.");
 SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm outlines that are not selected join into one outer perimeter; the selected pack shows its own full shape.");
+            AIStandInHelp = cfg.Bind(prefix + "Swarm", "AIStandInHelp", true, "Game AI aircraft keep attacking the swarm pack they are lining up on instead of switching packs every few seconds; packs under attack keep their stand-in unit, report their walking speed for aiming, and hold a steadier aim point. Only touches choices between swarm packs.");
                         SwarmOutlines = cfg.Bind(prefix + "Swarm", "HudOutlines", true, "Swarm packs and flocks show on the HUD as a wobbling outline around the ground they cover instead of a diamond.");
             ScrambleBoost = cfg.Bind(prefix + "Swarm", "ScrambleSpeed", 2f, "Speed multiplier for a pack after one of its creatures is killed.");
             ScrambleSeconds = cfg.Bind(prefix + "Swarm", "ScrambleSeconds", 8f, "How long a pack scrambles after its last loss, s.");
@@ -321,6 +329,16 @@ SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm o
             CreatureRadius = cfg.Bind(prefix + "Movement", "CreatureRadius", 0.9f, "Sphere radius used for crowd spacing, m.");
             RibbonWidth = cfg.Bind(prefix + "Movement", "RibbonWidth", 12f, "Width of a pack's column along a road, m.");
             BridgeRibbonWidth = cfg.Bind(prefix + "Movement", "BridgeRibbonWidth", 5f, "Column width on bridges, m.");
+            BridgesEnabled = cfg.Bind(prefix + "Bridges", "Enabled", true, "Packs build living bridges out of their own bodies over water that roads only get round with a long detour, and over destroyed road bridges.");
+            BridgeMaxSpan = cfg.Bind(prefix + "Bridges", "MaxSpan", 3500f, "Widest water a living bridge spans, m.");
+            BridgeMinSpan = cfg.Bind(prefix + "Bridges", "MinSpan", 30f, "Narrower water than this is just swum, m.");
+            BridgeRows = cfg.Bind(prefix + "Bridges", "Rows", 3, "Creatures side by side across a living bridge.");
+            BridgeSlotSpacing = cfg.Bind(prefix + "Bridges", "Spacing", 4.5f, "Metres between bodies along a living bridge (a creature is about 10 m long, so they overlap).");
+            BridgeCollapseShare = cfg.Bind(prefix + "Bridges", "CollapseShare", 0.25f, "Share of a living bridge's bodies that must be killed before it collapses and everything in it and on it drowns.");
+            BridgeBuildersPerSecond = cfg.Bind(prefix + "Bridges", "BuildersPerSecond", 10f, "Creatures a waiting pack sends out into its bridge each second.");
+            BridgeCrawlSpeed = cfg.Bind(prefix + "Bridges", "CrawlSpeed", 14f, "How fast builders scramble out over the bodies already in place, m/s (they swim at under half that past the end).");
+            BridgeRebuildDelay = cfg.Bind(prefix + "Bridges", "RebuildDelay", 20f, "Seconds after a collapse before the swarm starts the bridge again.");
+            BridgeMaxSites = cfg.Bind(prefix + "Bridges", "MaxBridges", 6, "Most living bridges (built or being built) at once.");
             RoutePenalty = cfg.Bind(prefix + "Movement", "RoutePenalty", 0.12f, "Extra route cost per pack already on a road, so packs spread over parallel roads.");
             SolverPasses = cfg.Bind(prefix + "Movement", "SolverPasses", 3, "Crowd spacing passes per frame.");
 

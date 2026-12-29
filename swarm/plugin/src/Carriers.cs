@@ -117,6 +117,7 @@ namespace TheBloom.Swarm
         public static void Destroy(Unit u)
         {
             if (u == null) return;
+            AIStandIns.OnDestroy(u);
             Unregister(u);
             ClearLaser(u);
             try
@@ -217,9 +218,26 @@ namespace TheBloom.Swarm
                 // Stay with the current knot unless the new one is clearly elsewhere.
                 if ((goal - p.AimOffsetGoal).sqrMagnitude > 15f * 15f || p.AimOffsetGoal == Vector3.zero) p.AimOffsetGoal = goal;
             }
-            p.AimOffset = Vector3.MoveTowards(p.AimOffset, p.AimOffsetGoal, 6f * Time.deltaTime);
+            // Under attack by an AI aircraft, the lock point creeps instead of sliding, so the run it lined up stays good.
+            bool attacked = AIStandIns.On && AIStandIns.Targeted(c);
+            p.AimOffset = Vector3.MoveTowards(p.AimOffset, p.AimOffsetGoal, (attacked ? 1.5f : 6f) * Time.deltaTime);
+            Vector3 lastAim = p.AimPoint;
             p.AimPoint = p.Centroid + p.AimOffset;
             Place(c, p.Bodies, p.AimPoint + Datum.originPosition + Vector3.up * 0.5f, Quaternion.LookRotation(fwd, Vector3.up));
+            // The game's AI leads shots and bomb drops with the target body's velocity. A stand-in moved by hand reads
+            // zero, so its body is made a non-kinematic, gravity-free, collision-free body carrying the pack's speed.
+            Rigidbody rb = c.rb;
+            if (rb != null && AIStandIns.On)
+            {
+                float dt = Time.deltaTime;
+                Vector3 v = dt > 0f && lastAim != Vector3.zero ? (p.AimPoint - lastAim) / dt : Vector3.zero;
+                if (v.sqrMagnitude > 40f * 40f) v = Vector3.zero; // a jump (merge, first frame), not walking
+                if (rb.isKinematic) { rb.isKinematic = false; rb.useGravity = false; rb.detectCollisions = false; }
+                p.CarrierVel = Vector3.Lerp(p.CarrierVel, v, Mathf.Clamp01(dt * 2f));
+                rb.linearVelocity = p.CarrierVel;
+                rb.angularVelocity = Vector3.zero;
+            }
+            else if (rb != null && !rb.isKinematic) rb.isKinematic = true;
         }
 
         /// <summary>

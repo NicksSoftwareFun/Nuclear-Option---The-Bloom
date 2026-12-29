@@ -30,6 +30,7 @@ namespace TheBloom.Swarm
                 killed++;
             }
             Roads.ResetDecks();
+            LivingBridges.OnRoadBridgeDestroyed(road.points[0].AsVector3(), road.points[road.points.Count - 1].AsVector3());
             GroundGrid.MarkStale();
             SwarmPlugin.Log.LogInfo($"Bridge destroyed at {unit.unitName}: {killed} creatures fell with it");
             BloomLog.Add($"Bridge down: {killed} creatures lost");

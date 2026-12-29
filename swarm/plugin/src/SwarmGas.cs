@@ -28,6 +28,8 @@ namespace TheBloom.Swarm
                     if (Flocks.Damage(i, damage, Vector3.down)) kills++;
                 }
             }
+            int bk = LivingBridges.ApplyGas(center, radius, damage);
+            kills += bk; Swarm.KilledByGas += bk;
             if (Swarm.HasBounds)
             {
                 Swarm.Join();

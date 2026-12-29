@@ -485,20 +485,55 @@ namespace TheBloom.Swarm
         /// <summary>Main thread: which footprints crush creatures this step (Unity object checks stay off worker threads).</summary>
         public static void PrepareFootprints()
         {
-            float crush = Settings.CrushSpeed.Value;
             if (crushFlags.Length < Entries.Count) crushFlags = new bool[Entries.Count * 2];
             for (int k = 0; k < Entries.Count; k++)
             {
                 TargetEntry e = Entries[k];
-                crushFlags[k] = e.Vehicle != null && e.Speed > crush;
+                crushFlags[k] = e.Vehicle != null && e.Speed > CrushSpeedFor(e);
             }
+        }
+
+        /// <summary>Mass of a vehicle from its unit definition (vanilla and modded alike), kg.</summary>
+        private static float Mass(TargetEntry e)
+        {
+            UnitDefinition d = e.Unit != null ? e.Unit.definition : null;
+            float m = d != null && d.mass > 1f ? d.mass : (e.Unit != null && e.Unit.rb != null && e.Unit.rb.mass > 1f ? e.Unit.rb.mass : Settings.CrushRefMass.Value);
+            if (d != null && loggedMass.Add(d))
+                SwarmPlugin.Log.LogInfo($"Crush: {d.unitName} mass {m:0} kg (definition {d.mass:0}, body {(e.Unit.rb != null ? e.Unit.rb.mass : 0f):0}) crushes above {Settings.CrushSpeed.Value * Mathf.Clamp(Settings.CrushRefMass.Value / Mathf.Max(1f, m), 0.4f, 4f):0.0} m/s");
+            return m;
+        }
+        private static readonly HashSet<UnitDefinition> loggedMass = new HashSet<UnitDefinition>();
+
+        /// <summary>Heavier vehicles crush at lower speed (Nick 12-29 19:59): CrushSpeed x reference mass / mass, 0.4x to 4x.</summary>
+        public static float CrushSpeedFor(TargetEntry e)
+        {
+            float f = Mathf.Clamp(Settings.CrushRefMass.Value / Mathf.Max(1f, Mass(e)), 0.4f, 4f);
+            return Settings.CrushSpeed.Value * f;
+        }
+
+        /// <summary>
+        /// Main thread: a creature crushed by entry k takes some of the vehicle's speed (momentum shared with the body),
+        /// so a vehicle ploughing a swarm slows below its crush speed and then only pushes through.
+        /// </summary>
+        public static void CrushSlow(int k)
+        {
+            if (k < 0 || k >= Entries.Count) return;
+            TargetEntry e = Entries[k];
+            if (e.Vehicle == null || e.Unit == null) return;
+            Rigidbody rb = e.Unit.rb;
+            if (rb == null || rb.isKinematic) return;
+            float m = Mass(e);
+            float keep = m / (m + Mathf.Max(0f, Settings.CrushCreatureMass.Value));
+            Vector3 v = rb.linearVelocity;
+            rb.linearVelocity = new Vector3(v.x * keep, v.y, v.z * keep);
+            e.Speed *= keep;
         }
 
         /// <summary>
         /// Pushes creatures out of vehicle and building footprints. With crushed given (worker thread),
         /// creatures run over are listed for the main thread instead of killed here.
         /// </summary>
-        public static void PushOutOfFootprints(Vector3[] p, float r, List<int> crushed = null)
+        public static void PushOutOfFootprints(Vector3[] p, float r, List<int> crushed = null, List<int> crushedBy = null)
         {
             if (!Swarm.HasBounds) return;
             bool[] flags = crushFlags;
@@ -528,7 +563,8 @@ namespace TheBloom.Swarm
                     if (px <= 0f || pz <= 0f) continue;
                     if (crushing && Mathf.Abs(lx) < e.HalfWidth && Mathf.Abs(lz) < e.HalfLength)
                     {
-                        if (crushed != null) { crushed.Add(i); continue; }
+                        if (crushed != null) { crushed.Add(i); crushedBy?.Add(k); continue; }
+                        CrushSlow(k);
                         Swarm.KilledByCrush++;
                         BloomFx.GroundGoo(p[i] + Datum.originPosition, Vector3.zero, Swarm.SizeScale * 0.6f);
                         Swarm.Kill(i);

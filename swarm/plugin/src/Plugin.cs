@@ -218,6 +218,7 @@ namespace TheBloom.Swarm
         public static ConfigEntry<float> SlowPerClinger;
         public static ConfigEntry<float> SlowFloor;
         public static ConfigEntry<float> CrushSpeed;
+        public static ConfigEntry<float> CrushRefMass, CrushCreatureMass;
 
         public static ConfigEntry<float> CreatureHitPoints;
         public static ConfigEntry<float> PierceTolerance;
@@ -350,7 +351,9 @@ SwarmOutlineMerge = cfg.Bind(prefix + "Swarm", "HudOutlineMerge", true, "Swarm o
             MaxClawArmorTier = cfg.Bind(prefix + "Combat", "MaxClawArmorTier", 4f, "Buildings above this armour tier are ignored by small creatures.");
             SlowPerClinger = cfg.Bind(prefix + "Combat", "SlowPerClinger", 0.1f, "Vehicle speed lost per clinging creature.");
             SlowFloor = cfg.Bind(prefix + "Combat", "SlowFloor", 0.15f, "Vehicles keep at least this fraction of their speed.");
-            CrushSpeed = cfg.Bind(prefix + "Combat", "CrushSpeed", 5f, "Vehicles faster than this crush creatures under them, m/s.");
+            CrushSpeed = cfg.Bind(prefix + "Combat", "CrushSpeed", 5f, "A vehicle of CrushReferenceMass crushes creatures under it above this speed, m/s. Heavier vehicles crush at lower speed, lighter ones need more (0.4x to 4x).");
+            CrushRefMass = cfg.Bind(prefix + "Combat", "CrushReferenceMass", 20000f, "Vehicle mass (kg, from the unit definition) that crushes at exactly CrushSpeed.");
+            CrushCreatureMass = cfg.Bind(prefix + "Combat", "CrushCreatureMass", 400f, "Each creature crushed slows the vehicle as if it hit this much mass (kg), so a vehicle deep in a swarm drops below its crush speed and can only push its way out.");
 
             CreatureHitPoints = cfg.Bind(prefix + "Creature", "HitPoints", 100f, "Small creature hit points.");
             PierceTolerance = cfg.Bind(prefix + "Creature", "PierceTolerance", 1.5f, "Bullet damage is divided by this.");

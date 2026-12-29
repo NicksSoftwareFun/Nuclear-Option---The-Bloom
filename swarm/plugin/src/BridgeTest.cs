@@ -44,7 +44,7 @@ namespace TheBloom.Swarm
                 site = LivingBridges.TestSite(RoadSouth - d * 400f, RoadNorth + d * 400f);
                 if (site == null) { SwarmPlugin.Log.LogInfo("BRIDGETEST no site, stopping"); stage = 3; return; }
                 LivingBridges.PreferBridges = true;
-                Settings.CapOverride = 6000;
+                Settings.CapOverride = 9000;
                 start = now; nextWave = now; nextLog = now + 5f; nextShot = now;
                 stage = 1;
                 Recorder.Start();

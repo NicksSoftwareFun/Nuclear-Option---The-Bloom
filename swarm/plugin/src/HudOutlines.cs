@@ -564,7 +564,7 @@ namespace TheBloom.Swarm
                 bool merging = mergedOn && merged.Count > 0;
                 // The joined perimeter always draws in the HUD's enemy colour. Taking the colour of the last pack fed in
                 // could pick up a green marker colour (Nick 12-29 23:36: whole outline green with nothing targeted).
-                Color hostile = theme != null ? theme.HudUnitHostile.linear : mergedCol;
+                Color hostile = theme != null ? theme.HudUnitHostile.linear : new Color(1f, 0.25f, 0.2f);
                 if (merging)
                     foreach (List<Vector3> loop in merged)
                     {
@@ -580,7 +580,7 @@ namespace TheBloom.Swarm
                 foreach (Group g in groups.Values)
                 {
                     if (g.Seen < frame - 3) continue;
-                    if (g.Air) { DrawAir(g, cam, g.Selected ? sel : g.Col, origin, collim, dt); continue; }
+                    if (g.Air) { DrawAir(g, cam, g.Selected ? sel : hostile, origin, collim, dt); continue; }
                     if (merging && !g.Selected)
                     {
                         // Still ease the shapes so they are current when this pack is selected.
@@ -591,7 +591,9 @@ namespace TheBloom.Swarm
                     }
                     Vector3 drift = Centre(g) - g.FitCentre;
                     if (!g.Air) drift.y = 0f;
-                    Color col = g.Selected ? sel : g.Col;
+                    // Every pack and flock that is not targeted draws in the enemy colour. The marker colour fed in is the
+                    // neutral one for a carrier the game does not count as an enemy, and that is green (Nick 12-30 00:51).
+                    Color col = g.Selected ? sel : hostile;
                     for (int c = 0; c < g.Shown.Count && c < g.Target.Count; c++)
                     {
                         List<Vector3> shown = g.Shown[c], target = g.Target[c];

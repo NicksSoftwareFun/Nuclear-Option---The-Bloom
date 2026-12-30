@@ -366,7 +366,10 @@ namespace TheBloom.Swarm
         {
             if (__instance == null || __instance.selected || __instance.image == null || !((Behaviour)__instance.image).enabled) return;
             if (!Carriers.Is(__instance.unit)) return;
-            if (SwarmMarker.Take(__instance.unit, ((UnityEngine.UI.Graphic)__instance.image).color))
+            // enemy colour, not the marker's own, which is the green neutral one when the game does not count the carrier as an enemy
+            var theme = NuclearOption.UIStyleSystem.ThemeManager.Active != null ? NuclearOption.UIStyleSystem.ThemeManager.Active.ColorTheme : null;
+            Color hostile = theme != null ? theme.HudUnitHostile : new Color(1f, 0.25f, 0.2f);
+            if (SwarmMarker.Take(__instance.unit, hostile))
                 ((Behaviour)__instance.image).enabled = false;
         }
     }

@@ -89,7 +89,7 @@ namespace TheBloom.Swarm
                 {
                     if (Depth(p) < 10f) continue;
                     p.y = Datum.LocalSeaY - Datum.originPosition.y;
-                    if (sp.SpawnShip(def.unitPrefab, new GlobalPosition(p), face, hq, null, 0.8f, false) != null) made++;
+                    if (SeaSpawn.Spawn(sp, def.unitPrefab, p, face, hq, 0.8f) != null) made++;
                 }
                 else
                 {

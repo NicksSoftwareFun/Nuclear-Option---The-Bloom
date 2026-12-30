@@ -1034,7 +1034,7 @@ namespace TheBloom.Swarm
             {
                 if (def.unitPrefab.GetComponent<Ship>() != null)
                 {
-                    Ship s = sp.SpawnShip(def.unitPrefab, new GlobalPosition(at), Quaternion.LookRotation(to.normalized), bloom, null, 0.8f, false);
+                    Ship s = SeaSpawn.Spawn(sp, def.unitPrefab, at, Quaternion.LookRotation(to.normalized), bloom, 0.8f);
                     if (s == null) return false;
                     Vector3 dest = key == "Bloom_Warbell" ? o.DeepAt : o.Shore;
                     s.UnitCommand?.SetDestination(new GlobalPosition(dest), false);

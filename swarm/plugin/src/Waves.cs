@@ -458,10 +458,11 @@ namespace TheBloom.Swarm
 
         public static void Tick()
         {
-            if (!MissionManager.IsRunning || Datum.origin == null) { if (scanned) { Reset(); Bosses.Reset(); } return; }
+            if (!MissionManager.IsRunning || Datum.origin == null) { if (scanned) { Reset(); Bosses.Reset(); SeaSpawn.Reset(); } return; }
             if (Assault.Active) return;
             float now = Time.time;
             Bosses.Tick(now);
+            SeaSpawn.Tick(now);
             if (!scanned)
             {
                 if (Time.timeSinceLevelLoad < 5f || now < scanAt) return;

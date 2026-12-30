@@ -47,7 +47,7 @@ namespace TheBloom.Swarm
         // ---- Settings ----
         public static ConfigEntry<bool> On;
         public static ConfigEntry<bool> AirbaseHives, Bosses, SeaUnits;
-        public static ConfigEntry<float> AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory, RelaxMinSeconds, QuietSeconds, PeakSpeed;
+        public static ConfigEntry<float> CaptureHiveDelay, CaptureHiveGrace, AssaultReach, CullRange, RelaxCullRange, RelaxSeconds, PeakSeconds, TrackMemory, RelaxMinSeconds, QuietSeconds, PeakSpeed;
         /// <summary>Speed multiplier for crowds and flocks: PeakSpeed during a peak, 1 otherwise, eased. Read by worker threads.</summary>
         public static volatile float SpeedFactor = 1f;
         public static ConfigEntry<int> MaxHives, MaxOffensives;
@@ -58,6 +58,8 @@ namespace TheBloom.Swarm
             string s = prefix + "Hivemind";
             On = cfg.Bind(s, "Enabled", true, "The hivemind runs Bloom missions: hives on Bloom airbases, offensives at one target at a time, assault-line hive rocks, idle Bloom pulled back into the hive, egg fields, and surges of pressure with breaks between.");
             AirbaseHives = cfg.Bind(s, "AirbaseHives", true, "Every active airbase the Bloom holds gets a hive, at the start and after each capture.");
+            CaptureHiveDelay = cfg.Bind(s, "CaptureHiveDelay", 300f, "A base the Bloom takes during the mission grows a hive only after being held this long, s.");
+            CaptureHiveGrace = cfg.Bind(s, "CaptureHiveGrace", 900f, "No hive grows on a captured base in the first this many seconds of a mission, s.");
             AssaultReach = cfg.Bind(s, "AssaultReach", 6000f, "A target further than this from every Bloom hive gets a hive rock thrown 3.5-4.5 km short of it first, m.");
             MaxHives = cfg.Bind(s, "MaxHives", 16, "Most Bloom hives standing at once (airbase hives count).");
             MaxOffensives = cfg.Bind(s, "MaxOffensives", 2, "Most offensives at once (one during the first 10 minutes).");
@@ -103,8 +105,13 @@ namespace TheBloom.Swarm
         public static bool Relaxing => Active && State == Phase.Relax;
         public static IReadOnlyList<Vector3> Players => players;
 
+        private static bool startNoted;
+        private static readonly HashSet<Airbase> startHeld = new HashSet<Airbase>();
+        private static readonly Dictionary<Airbase, float> heldSince = new Dictionary<Airbase, float>();
+
         public static void Reset()
         {
+            startNoted = false; startHeld.Clear(); heldSince.Clear();
             setUp = false; bloom = null; SpeedFactor = 1f; State = Phase.BuildUp; Pressure = 0f; Reserve = 0; FlockReserve = 0;
             PulledBack = PulledBackUnits = PulledBackFlocks = ReserveSpent = 0;
             unitReserve.Clear(); seaSent.Clear(); seaNext.Clear(); reefs.Clear(); Offensives.Clear(); hives.Clear(); hived.Clear(); skipBase.Clear(); bases = new Airbase[0];
@@ -274,9 +281,19 @@ namespace TheBloom.Swarm
         private static void HiveBases(float now)
         {
             if (hives.Count >= MaxHives.Value) return;
+            if (!startNoted && bases.Length > 0)
+            {
+                startNoted = true;
+                foreach (Airbase ab in bases) if (ab != null && ab.CurrentHQ == bloom) startHeld.Add(ab);
+            }
             foreach (Airbase ab in bases)
             {
-                if (!BaseActive(ab) || ab.CurrentHQ != bloom || hived.Contains(ab)) continue;
+                if (ab == null || ab.CurrentHQ != bloom) { if (ab != null) heldSince.Remove(ab); continue; }
+                if (!heldSince.ContainsKey(ab)) heldSince[ab] = now;
+                if (!BaseActive(ab) || hived.Contains(ab)) continue;
+                // A base taken during the mission grows a hive only after it has been held a while, and never early in the
+                // mission: otherwise the Bloom could grab a nearby base in the first minute and spawn beyond it at once.
+                if (!startHeld.Contains(ab) && (now - heldSince[ab] < CaptureHiveDelay.Value || now - started < CaptureHiveGrace.Value)) continue;
                 Vector3 c = ab.center.position - Datum.originPosition;
                 NearestHive(c, out float d);
                 if (d < 1500f) { hived.Add(ab); continue; }
@@ -290,6 +307,7 @@ namespace TheBloom.Swarm
         {
             if (!Active || ab == null) return;
             hived.Remove(ab);
+            heldSince[ab] = Time.time;
             foreach (Offensive o in Offensives) if (o.Base == ab && !o.Done) End(o, "taken");
             EggFields.OnBaseTaken(ab, c, bloom);
         }
@@ -512,7 +530,10 @@ namespace TheBloom.Swarm
             float sea = Datum.LocalSeaY - Datum.originPosition.y;
             for (int k = 0; k < 16; k++)
             {
-                Vector3 p = to + dir * Random.Range(3500f, 4500f) + side * Random.Range(-700f, 700f) * (k < 8 ? 0.5f : 1.2f);
+                // The rock lands 3.5-4.5 km short of the target, but never more than 1.5 x AssaultReach from the hive it
+                // comes from: the front moves in steps instead of jumping past bases the Bloom hasn't fought for.
+                float back = Mathf.Max(Random.Range(3500f, 4500f), Flat(from - to) - AssaultReach.Value * 1.5f);
+                Vector3 p = to + dir * back + side * Random.Range(-700f, 700f) * (k < 8 ? 0.5f : 1.2f);
                 if (!Ground(p, out float y, out Vector3 n, out Collider col) || n.y < 0.9f || y < sea + 2f) continue;
                 if (col != null && col.GetComponentInParent<Unit>() != null) continue;
                 if (!Scatter.IsGround(col)) continue;

@@ -10,7 +10,7 @@ namespace TheBloom
     internal class MissileSkate : MonoBehaviour
     {
         internal const string Key = "Bloom_MissileSkate";
-        private const float Launch = 90f, Gather = 55f, Top = 320f, Life = 50f, HuntTurn = 105f, DiveTurn = 65f, Reach = 9f, Flare = 0.45f, Sight = 2600f;
+        private const float Launch = 90f, Gather = 55f, Top = 320f, Life = 35f, HuntTurn = 105f, DiveTurn = 65f, Reach = 9f, Flare = 0.7f, Sight = 1400f; // Nick 12-30: Roostbacks too deadly, Skates found their target again too easily
         private enum Mood { Leave, Hunt, Stalk, Dive, Lure, Search, Tired }
         private static readonly int Dive = Animator.StringToHash("dive"), Pace = Animator.StringToHash("pace");
 
@@ -166,7 +166,7 @@ namespace TheBloom
                     goal = prey.transform.position + carry * Mathf.Min(gap / Mathf.Max(speed, 1f), 2f);
                     turn = DiveTurn;
                     if (Bites(at, to, carry, dt)) { Plugin.Log.LogInfo("Missile Skate bursts on " + prey.definition.unitName); body.Detonate(-way, true, false); return; }
-                    if ((gap > 25f && Vector3.Dot(to, way) < 0f) || held > 6f) Turn(age > Life ? Mood.Tired : Mood.Hunt);
+                    if ((gap > 25f && Vector3.Dot(to, way) < 0f) || held > 6f) Turn(age > Life || dives >= 2 ? Mood.Tired : Mood.Hunt); // two missed dives and it gives up
                     break;
                 }
                 case Mood.Lure:
@@ -185,10 +185,10 @@ namespace TheBloom
                     want = 120f;
                     turn = 70f;
                     Vector3 to = prey.transform.position - at;
-                    bool sees = held > 2f && to.magnitude < Sight && (Vector3.Angle(way, to) < 60f || to.magnitude < 250f) && !Physics.Linecast(at, prey.transform.position, PhysicsLayers.StaticsMask);
+                    bool sees = held > 3f && to.magnitude < Sight && (Vector3.Angle(way, to) < 35f || to.magnitude < 150f) && !Physics.Linecast(at, prey.transform.position, PhysicsLayers.StaticsMask);
                     found = sees ? found + dt : 0f;
-                    if (found > 0.5f) { body.SetTarget(prey); Turn(Mood.Hunt); Plugin.Log.LogInfo("Missile Skate finds its target again"); }
-                    else if (held > 14f) Turn(Mood.Tired);
+                    if (found > 1.2f) { body.SetTarget(prey); Turn(Mood.Hunt); Plugin.Log.LogInfo("Missile Skate finds its target again"); }
+                    else if (held > 9f) Turn(Mood.Tired);
                     break;
                 }
                 case Mood.Tired:

@@ -868,13 +868,14 @@ namespace TheBloom.Swarm
 
         /// <summary>Most open holes a finished bridge patches from its walkers before it counts as broken.</summary>
         private const int PatchMaxHoles = 24;
+        public static int Patched;
 
-        /// <summary>The nearest creature walking on the deck within 60 m leaves its pack and fills the hole.</summary>
+        /// <summary>The nearest creature walking on the deck leaves its pack and runs along the deck to fill the hole.</summary>
         private static bool PatchFromDeck(BridgeSite s, int k)
         {
             Vector3 hole = s.SlotPos[k];
             int best = -1;
-            float bd = 60f * 60f;
+            float bd = float.MaxValue;
             Swarm.Join();
             for (int i = 0; i < Swarm.HighWater; i++)
             {
@@ -885,14 +886,15 @@ namespace TheBloom.Swarm
                 if (d >= bd || !OnLivingDeck(s, p)) continue;
                 bd = d; best = i;
             }
-            if (best < 0) return false;
+            if (best < 0) { SwarmPlugin.Log.LogInfo($"BRIDGE {s.Id} hole not patched: no creature on the deck"); return false; }
             Vector3 r = Swarm.Pos[best] - s.A;
             float u = Mathf.Clamp(r.x * s.Dir.x + r.z * s.Dir.z, 0f, s.Span);
             int end = u <= s.SlotS[k] ? 0 : 1;
             var cr = new Crawler { Site = s, Slot = k, End = end, Pos = Swarm.Pos[best], Hp = Mathf.Max(1f, Swarm.Hp[best]), Phase = Swarm.Phase[best],
                 Yaw = Swarm.Yaw[best], Born = Time.time, OnLine = true, U = end == 0 ? u : s.Span - u };
             Swarm.Retire(best);
-            if (Swarm.State[best] != CreatureState.Free) return false;
+            if (Swarm.State[best] != CreatureState.Free) { SwarmPlugin.Log.LogInfo($"BRIDGE {s.Id} hole not patched: creature {best} could not leave its pack"); return false; }
+            Patched++;
             s.Reserved[k] = true;
             crawlers.Add(cr);
             s.Crawling++;

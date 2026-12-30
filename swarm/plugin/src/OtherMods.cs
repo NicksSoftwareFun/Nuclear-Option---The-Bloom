@@ -91,6 +91,7 @@ namespace TheBloom.Swarm
             if (done) return;
             done = true;
             Patch(h);
+            ImprovedAICompat.Patch(h);
         }
     }
 

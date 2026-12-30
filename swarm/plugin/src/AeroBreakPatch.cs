@@ -25,10 +25,39 @@ namespace TheBloom.Swarm
             if (__instance == null) return;
             bool own = __instance.rb != null && __instance.rb.gameObject == __instance.gameObject;
             if (own) return;
+            // A part broken off twice (the UL-2's rudder in one frame, aicompare_0172) still carries the body from the first
+            // break, so the game's AddComponent fails, CreateRB throws with no body set, and every later physics step throws in
+            // the aero jobs for every aircraft. Use the body that is already there.
+            Rigidbody have = __instance.gameObject.GetComponent<Rigidbody>();
+            if (have != null) { __instance.rb = have; if (Fixed++ < 20) SwarmPlugin.Log.LogInfo($"AeroBreak: {__instance.name} on {(__instance.parentUnit != null ? __instance.parentUnit.unitName : "?")} broke off again and keeps its body"); return; }
             if (__instance.mass > 0f && AttachValid(__instance)) return; // the game adds one itself
             if (__instance.mass <= 0f) __instance.mass = 50f;
             __instance.rb = __instance.gameObject.GetComponent<Rigidbody>() ?? __instance.gameObject.AddComponent<Rigidbody>();
             if (Fixed++ < 20) SwarmPlugin.Log.LogInfo($"AeroBreak: gave {__instance.name} on {(__instance.parentUnit != null ? __instance.parentUnit.unitName : "?")} its own body");
+        }
+    }
+}
+
+namespace TheBloom.Swarm
+{
+    /// <summary>
+    /// Last guard for the case above: an aircraft part with no body makes AeroPart.UpdateJobFields throw, and the throw stops
+    /// the aero job set-up for every aircraft, every physics step, for the rest of the mission (19,730 errors in 329 s).
+    /// The part gets a body back. The check is one null test for parts that are fine.
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(AeroPart), nameof(AeroPart.UpdateJobFields))]
+    internal static class AeroNoBodyPatch
+    {
+        public static int Fixed;
+
+        private static void Prefix(AeroPart __instance)
+        {
+            if (__instance == null || __instance.rb != null) return;
+            Rigidbody rb = __instance.gameObject.GetComponent<Rigidbody>();
+            if (rb == null && __instance.parentUnit != null && __instance.parentUnit.rb != null && __instance.transform.IsChildOf(__instance.parentUnit.transform)) rb = __instance.parentUnit.rb;
+            if (rb == null) { rb = __instance.gameObject.AddComponent<Rigidbody>(); if (rb != null) rb.mass = __instance.mass > 0f ? __instance.mass : 50f; }
+            __instance.rb = rb;
+            if (Fixed++ < 20) SwarmPlugin.Log.LogInfo($"AeroBreak: {__instance.name} on {(__instance.parentUnit != null ? __instance.parentUnit.unitName : "?")} had no body in the aero step, {(rb != null ? "given one" : "still none")}");
         }
     }
 }

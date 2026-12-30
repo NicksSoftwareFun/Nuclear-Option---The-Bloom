@@ -316,17 +316,23 @@ namespace TheBloom
         // high is 0 at the ground, where the gas is darkest, and 1 at the top of the cloud
         private static Color32 GasColor(float high)
         {
-            Color32 c = Color32.Lerp(new Color32(104, 146, 34, 255), new Color32(210, 218, 52, 255), Mathf.Clamp01(high * 0.6f + UnityEngine.Random.value * 0.55f));
+            Color32 c = Color32.Lerp(new Color32(176, 160, 30, 255), new Color32(240, 222, 64, 255), Mathf.Clamp01(high * 0.6f + UnityEngine.Random.value * 0.55f));
             c.a = (byte)UnityEngine.Random.Range(86, 128);
             return c;
         }
+
+        // the cloud is an oval: shape.x across the way the shell flew, shape.y along it, both times the radius
+        private static Vector3 cloudWay = Vector3.forward;
+        private static Vector2 cloudShape = Vector2.one;
+        internal static void GasShape(Vector3 way, Vector2 shape) { way.y = 0f; cloudWay = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward; cloudShape = shape; }
 
         private static Vector3 InCloud(Vector3 mid, float radius, out float high)
         {
             Vector2 flat = UnityEngine.Random.insideUnitCircle * 0.78f;
             high = Mathf.Pow(UnityEngine.Random.value, 1.6f);
             float tall = Mathf.Sqrt(1f - flat.sqrMagnitude) * 0.5f;
-            Vector3 at = mid + new Vector3(flat.x, 0f, flat.y) * radius;
+            Vector3 across = Vector3.Cross(Vector3.up, cloudWay);
+            Vector3 at = mid + (across * flat.x * cloudShape.x + cloudWay * flat.y * cloudShape.y) * radius;
             // it follows a slope, unless the cloud hangs in the air
             if (Physics.Linecast(at + Vector3.up * radius * 0.5f, at - Vector3.up * radius * 0.5f, out var hit, PhysicsLayers.StaticsMask, QueryTriggerInteraction.Ignore)) at.y = Mathf.Max(hit.point.y, Datum.LocalSeaY);
             return at + Vector3.up * (high * tall + 0.05f) * radius;

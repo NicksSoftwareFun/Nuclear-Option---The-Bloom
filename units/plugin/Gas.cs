@@ -17,16 +17,16 @@ namespace TheBloom
         internal class Load
         {
             public string mark, word, text;       // mark is part of the stock weapon's name
-            public float burst, radius, lasts;    // metres before the ground at which it opens, radius of the cloud (m), seconds it stays
+            public float burst, radius, lasts; public Vector2 shape = Vector2.one; // shape: across and along the flight, times the radius    // metres before the ground at which it opens, radius of the cloud (m), seconds it stays
             public float crowd, unit, building;   // damage a second to swarm creatures (they have 100), to large Bloom units and to Bloom buildings
             public float cost;                    // of one round, millions
         }
 
         private static readonly Load[] loads =
         {
-            new Load { mark = "Kingpin", word = "Kingpin", burst = 30f, radius = 40f, lasts = 30f, crowd = 40f, unit = 4f, building = 0.5f, cost = 0.12f,
+            new Load { mark = "Kingpin", word = "Kingpin", shape = new Vector2(1.6f, 0.65f), burst = 30f, radius = 40f, lasts = 30f, crowd = 40f, unit = 4f, building = 0.5f, cost = 0.12f,
                 text = "Anti-swarm nerve gas. Bursts about 30 meters before the ground and leaves a cloud 80 meters wide for 30 seconds. The gas ignores armor and harms only the Bloom." },
-            new Load { mark = "PAB-125", word = "PAB-125", burst = 45f, radius = 70f, lasts = 50f, crowd = 50f, unit = 5f, building = 0.75f, cost = 0.05f,
+            new Load { mark = "PAB-125", word = "PAB-125", shape = new Vector2(0.65f, 1.6f), burst = 45f, radius = 70f, lasts = 50f, crowd = 50f, unit = 5f, building = 0.75f, cost = 0.05f,
                 text = "Anti-swarm nerve gas bomb. Bursts about 45 meters before the ground and leaves a cloud 140 meters wide for 50 seconds. The gas ignores armor and harms only the Bloom." },
         };
 
@@ -196,6 +196,7 @@ namespace TheBloom
     {
         private static Func<Unit, bool> standIn;
         private static Func<Vector3, float, float, PersistentID, int> cloud;
+        private static Func<Vector3, Vector3, float, float, float, PersistentID, int> oval;
         private static bool looked;
 
         private static void Look()
@@ -206,6 +207,8 @@ namespace TheBloom
             if (t == null) { Plugin.Log.LogInfo("Gas weapons: no swarm plugin, the gas works on Bloom units only"); return; }
             standIn = (Func<Unit, bool>)Delegate.CreateDelegate(typeof(Func<Unit, bool>), t.GetMethod("StandIn", BindingFlags.Public | BindingFlags.Static));
             cloud = (Func<Vector3, float, float, PersistentID, int>)Delegate.CreateDelegate(typeof(Func<Vector3, float, float, PersistentID, int>), t.GetMethod("Apply", BindingFlags.Public | BindingFlags.Static));
+            var o = t.GetMethod("ApplyOval", BindingFlags.Public | BindingFlags.Static);
+            if (o != null) oval = (Func<Vector3, Vector3, float, float, float, PersistentID, int>)Delegate.CreateDelegate(typeof(Func<Vector3, Vector3, float, float, float, PersistentID, int>), o);
         }
 
         internal static bool StandIn(Unit u) { Look(); return standIn != null && standIn(u); }
@@ -213,6 +216,12 @@ namespace TheBloom
         internal static bool Foe(Unit u) => Animal(u) || StandIn(u);
         // at is in the frame of the map
         internal static int Creatures(Vector3 at, float radius, float damage, PersistentID dealer) { Look(); return cloud != null ? cloud(at, radius, damage, dealer) : 0; }
+        internal static int Creatures(Vector3 at, Vector3 way, float along, float across, float damage, PersistentID dealer)
+        {
+            Look();
+            if (oval != null) return oval(at, way, along, across, damage, dealer);
+            return cloud != null ? cloud(at, Mathf.Sqrt(along * across), damage, dealer) : 0;
+        }
     }
 
     // On the missile. Opens it before it reaches the ground, the water or its target. Only the server decides.
@@ -254,7 +263,7 @@ namespace TheBloom
         private PersistentID dealer;
         private float age, nextCrowd = 0.6f, nextUnit = 1f, puff;
         private int kills, hurt;
-        private Vector3 drift;
+        private Vector3 drift, way = Vector3.forward;
 
         internal static void Open(Gas.Load load, Vector3 at, Vector3 speed, PersistentID dealer)
         {
@@ -273,7 +282,9 @@ namespace TheBloom
             Vector3 wind = NetworkSceneSingleton<LevelInfo>.i != null ? NetworkSceneSingleton<LevelInfo>.i.GetWind() : Vector3.zero;
             wind.y = 0f;
             c.drift = Vector3.ClampMagnitude(wind * 0.1f, 1f);
+            if (flat.sqrMagnitude > 1f) c.way = flat.normalized;
             all.Add(c);
+            Gore.GasShape(c.way, load.shape);
             Gore.GasBurst(at, mid, load.radius);
         }
 
@@ -292,12 +303,13 @@ namespace TheBloom
             transform.position += drift * dt;
             // about fifty puffs at a time in one cloud, fewer in each when many hang in the air
             puff += dt * 5f / Mathf.Max(1f, all.Count / 12f);
+            if (puff > 1f) Gore.GasShape(way, load.shape);
             while (puff > 1f) { puff -= 1f; if (age < load.lasts - 4f) Gore.GasPuff(transform.position, load.radius, load.lasts - age); }
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (age > nextCrowd)
             {
                 nextCrowd += CrowdStep;
-                kills += SwarmSide.Creatures(Datum.origin.InverseTransformPoint(transform.position), Reach, load.crowd * CrowdStep, dealer);
+                kills += SwarmSide.Creatures(Datum.origin.InverseTransformPoint(transform.position), way, Reach * load.shape.y, Reach * load.shape.x, load.crowd * CrowdStep, dealer);
             }
             if (age > nextUnit) { nextUnit += UnitStep; Units(); }
         }
@@ -334,7 +346,14 @@ namespace TheBloom
         }
 
         // metres from the middle of the cloud to the edge of a unit
-        private float Gap(Unit u) => (u.transform.position - transform.position).magnitude - Mathf.Min(u.maxRadius * 0.7f, 60f);
+        // measured in the oval's own stretch, so Reach stays the plain radius
+        private float Gap(Unit u)
+        {
+            Vector3 d = u.transform.position - transform.position;
+            Vector3 across = Vector3.Cross(Vector3.up, way);
+            float a = Vector3.Dot(d, way) / load.shape.y, c = Vector3.Dot(d, across) / load.shape.x, h = d.y;
+            return Mathf.Sqrt(a * a + c * c + h * h) - Mathf.Min(u.maxRadius * 0.7f, 60f) / Mathf.Min(load.shape.x, load.shape.y);
+        }
     }
 
     [HarmonyPatch(typeof(Encyclopedia), "AfterLoad", new Type[0])]

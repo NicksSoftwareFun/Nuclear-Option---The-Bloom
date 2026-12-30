@@ -707,11 +707,11 @@ namespace TheBloom.Swarm
             t.localScale = new Vector3(closeCorners ? len + w : len, w, 1f);
             // The colour is written only when this piece last showed another one.
             while (poolCol.Count <= slot) poolCol.Add(new Color(-1f, -1f, -1f, -1f));
-            if (colorProps.Count > 0 && poolCol[slot] != col)
+            if (colorProps.Count > 0)
             {
-                poolCol[slot] = col;
-                // A material of its own per colour as well as the property block (Nick 12-30 01:02: still green with only the block)
-                r.sharedMaterial = MatFor(col);
+                // The game writes its own HUD green into the property block of these pieces between our draws (the status line
+                // showed block green, material red, Nick 12-30 01:13), so the colour is written every time, just before drawing.
+                if (poolCol[slot] != col) { poolCol[slot] = col; r.sharedMaterial = MatFor(col); }
                 r.GetPropertyBlock(mpb);
                 foreach (int p in colorProps) mpb.SetColor(p, col);
                 r.SetPropertyBlock(mpb);

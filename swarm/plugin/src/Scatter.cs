@@ -15,6 +15,7 @@ namespace TheBloom.Swarm
     {
         private const int Kinds = 9, Types = Kinds * 3; // kind * 3 + growth stage (sprout, young, grown)
         private static Mesh[] lod0, lod1;
+        private static readonly bool[] keepFull = new bool[Types];
         private static Material mat;
         private static bool tried;
 
@@ -58,7 +59,12 @@ namespace TheBloom.Swarm
                         var mesh = new Mesh { name = "BloomScatter " + name, vertices = pos, normals = nor, uv = uv, triangles = tri };
                         mesh.RecalculateBounds();
                         if (name.EndsWith("_LOD1")) lod1[m / 2] = mesh; else lod0[m / 2] = mesh;
+                        // The coarse whips, tubes and pods lose most of their glowing tips (50-90% less glow), the table coral turns 10% darker, so the creep
+                        // went dull at the distance where they switch. These three keep the full model; the far cells draw
+                        // only the smallest size, so the cost stays low.
+                        if (name.EndsWith("_LOD1") && (name.StartsWith("CreepWhips") || name.StartsWith("CreepTubes") || name.StartsWith("CreepPods") || name.StartsWith("CreepTable"))) keepFull[m / 2] = true;
                     }
+                    for (int k = 0; k < Types; k++) if (keepFull[k]) lod1[k] = null;
                 }
                 Shader sh = SwarmRenderer.FindLit();
                 if (sh == null) { lod0 = null; return; }

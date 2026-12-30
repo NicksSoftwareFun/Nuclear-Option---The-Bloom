@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace TheBloom
 {
-    // The Bloom's own main menu picture, and two loading pictures that only show for a mission with Bloom in it.
+    // The Bloom's own main menu picture, and a loading picture that only shows for a mission with Bloom in it.
     // They sit in the plugin file because the menu opens before the unit bundle is ready.
     internal static class Pictures
     {
@@ -90,7 +90,7 @@ namespace TheBloom
             if (___activeCount > 1 && (!ours || shown)) return;
             var fit = ___loadingImage.GetComponent<AspectRatioFitter>();
             if (stockShape == 0f && fit != null) stockShape = fit.aspectRatio;
-            var s = ours ? Pictures.Get(Random.value < 0.5f ? "load1" : "load2") : null;
+            var s = ours ? Pictures.Get("load1") : null;
             if (s != null) { Pictures.Hang(___loadingImage, s); Plugin.Log.LogInfo("Loading picture " + s.name); }
             else if (fit != null && stockShape > 0f) fit.aspectRatio = stockShape;
         }

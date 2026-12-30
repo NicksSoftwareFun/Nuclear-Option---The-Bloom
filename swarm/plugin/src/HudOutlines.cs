@@ -55,7 +55,7 @@ namespace TheBloom.Swarm
             if (!hooked) { hooked = true; RenderPipelineManager.beginCameraRendering += OnBegin; }
         }
 
-        public static void Clear() { poolCol.Clear(); groups.Clear(); foreach (var r in pool) if (r != null) Object.Destroy(r.gameObject); pool.Clear(); template = null; parent = null; }
+        public static void Clear() { colourMats.Clear(); poolCol.Clear(); groups.Clear(); foreach (var r in pool) if (r != null) Object.Destroy(r.gameObject); pool.Clear(); template = null; parent = null; }
 
         private static bool FindTemplate()
         {
@@ -81,6 +81,33 @@ namespace TheBloom.Swarm
                 SwarmPlugin.Log.LogInfo($"HUD outlines use the runway line piece: shader {(m != null && m.shader != null ? m.shader.name : "none")}, colour properties {colorProps.Count}, thickness {thickness}");
             }
             return true;
+        }
+
+        private static readonly Dictionary<Color, Material> colourMats = new Dictionary<Color, Material>();
+        private static Material MatFor(Color col)
+        {
+            if (colourMats.TryGetValue(col, out Material m) && m != null) return m;
+            m = new Material(template.sharedMaterial) { name = "BloomOutline " + col };
+            foreach (int p in colorProps) m.SetColor(p, col);
+            if (colourMats.Count > 16) colourMats.Clear();
+            colourMats[col] = m;
+            return m;
+        }
+
+        private static float nextDiag;
+        private static void Diag(Color hostile, Color sel, bool merging)
+        {
+            if (Time.time < nextDiag) return;
+            nextDiag = Time.time + 30f;
+            int n = 0, s = 0;
+            foreach (Group g in groups.Values) if (g.Seen >= Time.frameCount - 3) { n++; if (g.Selected) s++; }
+            string piece = "none";
+            if (pool.Count > 0 && pool[0] != null && colorProps.Count > 0)
+            {
+                pool[0].GetPropertyBlock(mpb);
+                piece = $"block {mpb.GetColor(colorProps[0])}, material {(pool[0].sharedMaterial != null ? pool[0].sharedMaterial.GetColor(colorProps[0]).ToString() : "none")}";
+            }
+            SwarmPlugin.Log.LogInfo($"HUD outlines: {n} groups, {s} selected, joined {merging}, enemy colour {hostile}, selected colour {sel}, first piece {piece}, pieces {used}");
         }
 
         private static MeshRenderer Quad()
@@ -565,6 +592,7 @@ namespace TheBloom.Swarm
                 // The joined perimeter always draws in the HUD's enemy colour. Taking the colour of the last pack fed in
                 // could pick up a green marker colour (Nick 12-29 23:36: whole outline green with nothing targeted).
                 Color hostile = theme != null ? theme.HudUnitHostile.linear : new Color(1f, 0.25f, 0.2f);
+                Diag(hostile, sel, merging);
                 if (merging)
                     foreach (List<Vector3> loop in merged)
                     {
@@ -682,6 +710,8 @@ namespace TheBloom.Swarm
             if (colorProps.Count > 0 && poolCol[slot] != col)
             {
                 poolCol[slot] = col;
+                // A material of its own per colour as well as the property block (Nick 12-30 01:02: still green with only the block)
+                r.sharedMaterial = MatFor(col);
                 r.GetPropertyBlock(mpb);
                 foreach (int p in colorProps) mpb.SetColor(p, col);
                 r.SetPropertyBlock(mpb);

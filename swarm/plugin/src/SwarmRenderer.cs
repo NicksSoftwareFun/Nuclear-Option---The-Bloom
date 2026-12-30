@@ -28,6 +28,8 @@ namespace TheBloom.Swarm
         // Baked Skitter clips (LOD1 mesh): run while moving, attack while clawing.
         private static Mesh[] run, attack, flail, emerge, strafe, idle;
         public static bool HasEmergeClip => emerge != null;
+        private static readonly Material[] shadeMat = new Material[2];
+        private static readonly Color FarShade = new Color(0.6f, 0.36f, 0.42f, 1f);
         private static Material skin, skin2; // skin2: the Riptail crowd, drawn from buckets 3nb..6nb
         private static bool hasKind2;
         private static bool baked;
@@ -400,7 +402,16 @@ namespace TheBloom.Swarm
                 Material mat = kind == 0 ? skin : skin2;
                 int k0 = kind * 3 * nb;
                 var rpNear = new RenderParams(mat) { worldBounds = bounds, shadowCastingMode = proxy ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true };
-                var rpFar = new RenderParams(mat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
+                // The full models shade each other (they cast shadows), the simpler ones do not, so packed thousands deep the far
+                // crowd came out beige against the dark red near one (Nick 12-30 01:04). The simpler models get a darker base
+                // colour in place of that shade; the glow stays the same. Measured from his screenshot: near / far, linear.
+                Material farMat = mat;
+                if (!proxy)
+                {
+                    if (shadeMat[kind] == null && mat != null) { shadeMat[kind] = new Material(mat) { name = mat.name + " far" }; shadeMat[kind].SetColor("_BaseColor", FarShade); }
+                    if (shadeMat[kind] != null) farMat = shadeMat[kind];
+                }
+                var rpFar = new RenderParams(farMat) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
                 for (int b = k0; b < k0 + 3 * nb; b++)
                 {
                     int c = bucketCount[b];

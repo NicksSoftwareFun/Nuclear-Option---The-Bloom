@@ -103,6 +103,22 @@ namespace TheBloom.Swarm
         // Creep glow amber #FFB040, brighter with freshness.
         private static Color Amber(float fresh) => new Color(1f, 176f / 255f, 64f / 255f) * Mathf.Lerp(0.03f, 0.45f, fresh); // dull amber: at 2.2 the creep lit up whole fields at night (Nick 12-27)
 
+        // The origin transform itself: Datum.originPosition is only set after the shift is announced, so on a fast camera the
+        // creep could be drawn a frame at the old origin, a whole field out of place (Nick 12-30 01:06: flashes across the screen).
+        private static Vector3 Origin() => Datum.origin != null ? Datum.origin.position : Datum.originPosition;
+        private static bool hooked;
+
+        // Just before drawing: catches a shift that came after this frame's Tick.
+        private static void Realign()
+        {
+            if (Datum.origin == null) return;
+            Vector3 origin = Datum.origin.position;
+            if (origin == placedOrigin || float.IsNaN(placedOrigin.x)) return;
+            placedOrigin = origin;
+            foreach (Chunk c in chunks.Values)
+                if (c.Go != null && c.Go.activeSelf) c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + origin;
+        }
+
         public static void Tick()
         {
             if (Creep.CellCount == 0 && chunks.Count == 0) return;
@@ -123,7 +139,7 @@ namespace TheBloom.Swarm
                 rayJob.Complete();
                 Chunk rc = rayChunk;
                 rayChunk = null;
-                if (chunks.TryGetValue(Key(rc.Cx, rc.Cz), out Chunk still) && still == rc)
+                if (chunks.TryGetValue(Key(rc.Cx, rc.Cz), out Chunk still) && still == rc && (Origin() - rayOrigin).sqrMagnitude < 1f) // rays from before an origin shift are thrown away and cast again
                 {
                     TakeGround(rc);
                     if (buildTask != null) rc.Dirty = true; // a build is running on a worker: this one waits its turn
@@ -148,9 +164,10 @@ namespace TheBloom.Swarm
                 }
                 if (pick != null && buildTask == null) { if (pick.H == null) ScheduleGround(pick); else if (Settings.AsyncCreepBuild != null && Settings.AsyncCreepBuild.Value) StartBuild(pick); else Build(pick); }
             }
-            Vector3 origin = Datum.originPosition;
+            Vector3 origin = Origin();
             bool moved = origin != placedOrigin;
             placedOrigin = origin;
+            if (!hooked) { hooked = true; UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += (ctx, cams) => Realign(); }
             Camera cam = Camera.main;
             Vector3 camG = cam != null ? cam.transform.position - origin : Vector3.zero;
             float zoom = cam != null ? SwarmRenderer.Zoom(cam) : 1f;
@@ -260,7 +277,7 @@ namespace TheBloom.Swarm
                 rayCmds = new NativeArray<RaycastCommand>(N * N, Allocator.Persistent);
                 rayHits = new NativeArray<RaycastHit>(N * N, Allocator.Persistent);
             }
-            Vector3 origin = Datum.originPosition;
+            Vector3 origin = Origin();
             rayOrigin = origin;
             float bx = c.Cx * ChunkSize, bz = c.Cz * ChunkSize;
             var q = new QueryParameters(1 << PhysicsLayers.Statics, false, QueryTriggerInteraction.Ignore, false);
@@ -312,7 +329,7 @@ namespace TheBloom.Swarm
         {
             c.Dirty = false;
             Rebuilds++;
-            Vector3 origin = Datum.originPosition;
+            Vector3 origin = Origin();
             float bx = c.Cx * ChunkSize, bz = c.Cz * ChunkSize;
             // Cell strengths around the chunk, read once, then sampled bilinearly over cell centres.
             int per = Mathf.RoundToInt(ChunkSize / Creep.CellSize);
@@ -566,7 +583,7 @@ namespace TheBloom.Swarm
             }
             c.Shown = lod;
             c.Go.GetComponent<MeshFilter>().sharedMesh = lod == 1 ? c.Mid : lod == 2 ? c.Far : c.Mesh;
-            c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + Datum.originPosition;
+            c.Go.transform.position = new Vector3(c.Cx * ChunkSize, 0f, c.Cz * ChunkSize) + Origin();
             Tint(c);
         }
 

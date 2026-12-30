@@ -302,9 +302,10 @@ namespace TheBloom
             }
             transform.position += drift * dt;
             // about fifty puffs at a time in one cloud, fewer in each when many hang in the air
-            puff += dt * 5f / Mathf.Max(1f, all.Count / 12f);
-            if (puff > 1f) Gore.GasShape(way, load.shape);
-            while (puff > 1f) { puff -= 1f; if (age < load.lasts - 4f) Gore.GasPuff(transform.position, load.radius, load.lasts - age); }
+            // smaller puffs as it settles, so more of them to cover the wider and flatter cloud
+            puff += dt * 5f * (1f + 1.5f * Settle) / Mathf.Max(1f, all.Count / 12f);
+            if (puff > 1f) Gore.GasShape(way, load.shape, Settle);
+            while (puff > 1f) { puff -= 1f; if (age < load.lasts - 4f) Gore.GasPuff(transform.position, load.radius * Spread, load.lasts - age); }
             if (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active) return;
             if (age > nextCrowd)
             {
@@ -315,7 +316,10 @@ namespace TheBloom
         }
 
         // it spreads for two seconds
-        private float Reach => load.radius * Mathf.Clamp01(0.4f + age * 0.3f);
+        private float Reach => load.radius * Mathf.Clamp01(0.4f + age * 0.3f) * Spread;
+        // after the first few seconds it sinks and spreads out, flat and a third wider by mid life
+        private float Settle => Mathf.Clamp01((age - 3f) / (load.lasts * 0.5f));
+        private float Spread => 1f + 0.35f * Settle;
 
         private void Units()
         {

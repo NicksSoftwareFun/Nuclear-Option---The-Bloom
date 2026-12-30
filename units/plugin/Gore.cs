@@ -324,13 +324,14 @@ namespace TheBloom
         // the cloud is an oval: shape.x across the way the shell flew, shape.y along it, both times the radius
         private static Vector3 cloudWay = Vector3.forward;
         private static Vector2 cloudShape = Vector2.one;
-        internal static void GasShape(Vector3 way, Vector2 shape) { way.y = 0f; cloudWay = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward; cloudShape = shape; }
+        private static float cloudFlat; // 0 when the cloud has just opened, 1 when it has settled low and wide
+        internal static void GasShape(Vector3 way, Vector2 shape, float flat = 0f) { way.y = 0f; cloudWay = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward; cloudShape = shape; cloudFlat = Mathf.Clamp01(flat); }
 
         private static Vector3 InCloud(Vector3 mid, float radius, out float high)
         {
             Vector2 flat = UnityEngine.Random.insideUnitCircle * 0.78f;
             high = Mathf.Pow(UnityEngine.Random.value, 1.6f);
-            float tall = Mathf.Sqrt(1f - flat.sqrMagnitude) * 0.5f;
+            float tall = Mathf.Sqrt(1f - flat.sqrMagnitude) * Mathf.Lerp(0.5f, 0.1f, cloudFlat);
             Vector3 across = Vector3.Cross(Vector3.up, cloudWay);
             Vector3 at = mid + (across * flat.x * cloudShape.x + cloudWay * flat.y * cloudShape.y) * radius;
             // it follows a slope, unless the cloud hangs in the air
@@ -361,7 +362,7 @@ namespace TheBloom
             if (!Seen(mid, 14000f) || !GasReady()) return;
             Vector3 at = InCloud(mid, radius, out float high);
             Vector3 way = at - mid; way.y = 0f;
-            EmitGas(gas, at, way.normalized * UnityEngine.Random.Range(0f, 1.5f), radius * UnityEngine.Random.Range(0.7f, 1.05f), Mathf.Min(UnityEngine.Random.Range(9f, 14f), left + 3f), GasColor(high));
+            EmitGas(gas, at, way.normalized * UnityEngine.Random.Range(0f, 1.5f), radius * UnityEngine.Random.Range(0.7f, 1.05f) * Mathf.Lerp(1f, 0.5f, cloudFlat), Mathf.Min(UnityEngine.Random.Range(9f, 14f), left + 3f), GasColor(high));
         }
 
         // fewer and wider puffs for a missile that is far away

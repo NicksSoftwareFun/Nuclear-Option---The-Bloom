@@ -2,7 +2,7 @@
 
 A PvE mod for Nuclear Option. Seabed mining has woken an alien swarm from the deep, and it is coming ashore. The Bloom grows hives, spreads creep across the land, and sends waves of tens of thousands of creatures at the defenders, backed by turrets, heavy beasts, flying Skate flocks and bombers.
 
-This is a playtest prerelease. Expect rough edges, and please report what you find in the Issues tab.
+Please report problems in the Issues tab.
 
 ## What is in it
 
@@ -12,13 +12,16 @@ This is a playtest prerelease. Expect rough edges, and please report what you fi
 - Swarms show on the cockpit HUD as outlines around the ground they cover.
 - A personal Bloom kill counter.
 - A Bloom menu (Shift+F7) with settings and a hive rock drop.
+- Works alongside the Aircraft Survivability and Gunnery AI Improvements mod.
 
 ## Missions
 
 All missions start with [BLOOM] so they sit together in the mission list.
 
-- [BLOOM] Escalation - Heartland: the BDF holds the north of Heartland while the Bloom spreads from five hives in the south. The waves keep growing until the defenders or your frame rate give out.
-- [BLOOM] Escalation - Heartland Hard Mode: the same at night, and the Bloom opens on its third wave at once.
+- [BLOOM] Escalation - Heartland: the BDF holds the north of Heartland while the Bloom spreads from five hives in the south. An offshore hive appears after wave 3, and destroying it wins the mission.
+- [BLOOM] Escalation - Heartland Hard Mode: the same at night, opening on wave 3. The waves never end.
+- [BLOOM] From Bad to Worse: PALA against the Bloom on the Terminal Control map. The weather turns stormy as the waves grow.
+- [BLOOM] Inverno Mining Pit Containment: the main hive sits in the Inverno mining pits.
 - [BLOOM] HE Gun Pod Test
 
 ## Install
